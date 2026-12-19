@@ -29,6 +29,39 @@ function cleanArmorLevel(v) {
   const n = Number(v);
   return Number.isInteger(n) && n >= 0 && n <= 3 ? n : 0; // nivel invalido = sem protecao
 }
+function cleanPose(v) {
+  const n = Number(v);
+  return n === 1 || n === 2 ? n : 0; // 0 em pe, 1 agachado, 2 deitado
+}
+/* Parede de gelo: servidor guarda posicao, vida e expiracao; snapshot
+   repassa pra todos (colocar, apanhar, quebrar e derreter sincronizados). */
+const ICE_HP = 300, ICE_TTL_MS = 30000, ICE_MAX_PER_PLAYER = 6, ICE_MAX_ROOM = 24;
+function publicWall(w, now) {
+  return { id: w.id, x: r2(w.x), z: r2(w.z), ry: r2(w.ry),
+           hp: Math.max(0, Math.ceil(w.hp)),
+           ttl: Math.max(0, Math.round((w.expiresAt - now) / 100) / 10) };
+}
+/* segmento (x1,z1)->(x2,z2) cruza a parede girada? (teste no referencial dela) */
+function segmentHitsWall(x1, z1, x2, z2, w) {
+  const c = Math.cos(-w.ry), s = Math.sin(-w.ry);
+  const ax = (x1 - w.x) * c - (z1 - w.z) * s, az = (x1 - w.x) * s + (z1 - w.z) * c;
+  const bx = (x2 - w.x) * c - (z2 - w.z) * s, bz = (x2 - w.x) * s + (z2 - w.z) * c;
+  const hw = 1.15, hd = 0.14;
+  let t0 = 0, t1 = 1;
+  const dx = bx - ax, dz = bz - az;
+  const clip = (p, q) => {
+    if (Math.abs(p) < 1e-9) return q >= 0;
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+    else { if (r < t0) return false; if (r < t1) t1 = r; }
+    return true;
+  };
+  return clip(-dx, ax + hw) && clip(dx, hw - ax) && clip(-dz, az + hd) && clip(dz, hd - az);
+}
+function damageWall(room, wall, amount) {
+  wall.hp -= amount;
+  if (wall.hp <= 0) room.walls.delete(wall.id);
+}
 function armorReduction(p) {
   return Math.min(0.60, ARMOR_VEST_RED[p.vest || 0] + ARMOR_HELM_RED[p.helm || 0]);
 }
@@ -122,11 +155,11 @@ function newPlayer(room, name, color) {
     name: cleanName(name), color: cleanColor(color), slot,
     x: spawn[0], y: 0, z: spawn[1], ry: Math.PI,
     hp: 100, alive: true, started: false,
-    weapon: "pistola", speed: 0, grounded: true, firing: false,
+    weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0,
     vest: 0, helm: 0, armorResetUntil: 0,
     cosmetics: { skin: null, gun: null, title: null },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
-    lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0,
+    lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
     hitWindow: [], sse: null
   };
 }
@@ -136,7 +169,7 @@ function publicPlayer(p) {
     x: r2(p.x), y: r2(p.y), z: r2(p.z), ry: r2(p.ry),
     hp: Math.max(0, Math.ceil(p.hp)), alive: p.alive, started: p.started,
     weapon: p.weapon, speed: r2(p.speed), grounded: p.grounded, firing: p.firing,
-    vest: p.vest || 0, helm: p.helm || 0,
+    pose: p.pose || 0, vest: p.vest || 0, helm: p.helm || 0,
     kills: p.kills, deaths: p.deaths,
     cosmetics: p.cosmetics || { skin: null, gun: null, title: null }
   };
@@ -145,7 +178,8 @@ function snapshot(room, now) {
   return {
     type: "snap", t: now, code: room.code,
     zone: zoneAt(room, now),
-    players: [...room.players.values()].map(publicPlayer)
+    players: [...room.players.values()].map(publicPlayer),
+    walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now))
   };
 }
 function sseSend(p, obj) {
@@ -198,6 +232,9 @@ setInterval(() => {
       }
     }
     if (room.players.size === 0) { rooms.delete(code); continue; }
+    // paredes de gelo derretem depois de 30 s
+    if (room.walls) for (const w of [...room.walls.values()])
+      if (now >= w.expiresAt) room.walls.delete(w.id);
     // respawn
     for (const p of room.players.values()) {
       if (!p.alive && p.respawnAt && now >= p.respawnAt) {
@@ -205,7 +242,7 @@ setInterval(() => {
         const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
         p.hp = 100; p.alive = true; p.respawnAt = 0;
-        p.vest = 0; p.helm = 0; // respawn perde colete/capacete
+        p.vest = 0; p.helm = 0; p.pose = 0; // respawn perde colete/capacete e levanta
         p.armorResetUntil = now + 2000; // ignora nivel velho ainda a caminho
         broadcastEvent(room, { kind: "respawn", id: p.id, name: p.name, x: p.x, z: p.z });
       }
@@ -327,7 +364,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/api/create") {
       if (rooms.size >= MAX_ROOMS) return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
       const code = randCode();
-      const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map() };
+      const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map(), walls: new Map() };
       rooms.set(code, room);
       const p = newPlayer(room, body.name, body.color);
       const cos = await shop.cosmeticsForSession(body.sessionToken);
@@ -376,6 +413,7 @@ const server = http.createServer((req, res) => {
         p.helm = cleanArmorLevel(s.ch);
       }
       p.speed = clamp(s.sp, 0, 15);
+      p.pose = p.alive ? cleanPose(s.ps) : 0;
       p.grounded = !!s.g;
       p.firing = !!s.f;
       p.started = true;
@@ -421,14 +459,51 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, { ok: true, targetHp: Math.max(0, Math.ceil(target.hp)) });
       }
 
+      if (ev.kind === "iceplace") {
+        if (t - p.lastIceAt < 400) return sendJson(res, 200, { ok: false, error: "gelo_rapido_demais" });
+        const wx = clamp(ev.x, -MAP_HALF + 2, MAP_HALF - 2);
+        const wz = clamp(ev.z, -MAP_HALF + 2, MAP_HALF - 2);
+        if (Math.hypot(wx - p.x, wz - p.z) > 4.5)
+          return sendJson(res, 200, { ok: false, error: "gelo_longe" });
+        if (!room.walls) room.walls = new Map();
+        const mine = [...room.walls.values()].filter((w) => w.ownerId === p.id).length;
+        if (mine >= ICE_MAX_PER_PLAYER || room.walls.size >= ICE_MAX_ROOM)
+          return sendJson(res, 200, { ok: false, error: "gelo_limite" });
+        p.lastIceAt = t;
+        const wall = { id: crypto.randomBytes(6).toString("hex"), ownerId: p.id,
+          x: wx, z: wz, ry: clamp(ev.ry, -Math.PI * 2, Math.PI * 2),
+          hp: ICE_HP, expiresAt: t + ICE_TTL_MS };
+        room.walls.set(wall.id, wall);
+        return sendJson(res, 200, { ok: true, wall: publicWall(wall, t) });
+      }
+
+      if (ev.kind === "icehit") {
+        const wall = room.walls && room.walls.get(String(ev.wallId || ""));
+        if (!wall) return sendJson(res, 200, { ok: true, ignored: true });
+        if (Math.hypot(wall.x - p.x, wall.z - p.z) > 245)
+          return sendJson(res, 200, { ok: true, ignored: true });
+        damageWall(room, wall, clamp(ev.dmg, 1, 120));
+        return sendJson(res, 200, { ok: true, wallHp: Math.max(0, Math.ceil(wall.hp)) });
+      }
+
       if (ev.kind === "boom") {
         if (t - p.lastBoomAt < 600) return sendJson(res, 200, { ok: true, throttled: true });
         p.lastBoomAt = t;
         const bx = clamp(ev.x, -MAP_HALF, MAP_HALF), by = clamp(ev.y, 0, 30), bz = clamp(ev.z, -MAP_HALF, MAP_HALF);
         broadcastEvent(room, { kind: "boom", id: p.id, x: bx, y: by, z: bz }, p.id);
+        // explosao danifica paredes de gelo perto (protecao usa as de antes)
+        const wallsBefore = room.walls ? [...room.walls.values()] : [];
+        for (const w of wallsBefore) {
+          const wd = Math.hypot(w.x - bx, w.z - bz);
+          if (wd <= 8) damageWall(room, w, (15 + 85 * (1 - wd / 8)) * 1.6);
+        }
         for (const other of room.players.values()) {
           if (!other.alive || !other.started) continue;
           const dist = Math.hypot(other.x - bx, other.z - bz);
+          // parede de gelo entre a explosao e o jogador protege
+          if (dist > 2.2 &&
+              wallsBefore.some((w) => segmentHitsWall(bx, bz, other.x, other.z, w)))
+            continue;
           if (other.id === p.id) {
             if (dist < 3.6) {
               const selfDmg = 38 * (1 - dist / 3.6);
