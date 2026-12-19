@@ -170,10 +170,87 @@
   #btnVault{background:linear-gradient(180deg,#b45cff,#7a2fd0);color:#fff;font-size:22px;margin-top:16px;
     box-shadow:0 6px 0 #4c1a8a, 0 14px 28px rgba(0,0,0,.45);}
   #btnVault:active{transform:translateY(4px);box-shadow:0 2px 0 #4c1a8a;}
-  .vaultEmpty{grid-column:1/-1;text-align:center;color:var(--dim);font-size:14.5px;font-weight:700;
-    line-height:1.5;padding:10px 6px;}
-  .vaultEmpty button{display:block;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:11px;
-    cursor:pointer;font:inherit;font-weight:900;font-size:16px;
+  /* ===== COFRE estilo inventario battle royale (visual proprio) ===== */
+  #vaultOverlay{padding:0;background:#05090f;z-index:45;}
+  .vaultScreen{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
+    background:
+      radial-gradient(90% 55% at 50% -5%, rgba(255,176,46,.35), rgba(255,176,46,0) 60%),
+      radial-gradient(70% 50% at 85% 110%, rgba(180,92,255,.28), rgba(180,92,255,0) 60%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 14px, rgba(255,255,255,0) 14px 28px),
+      linear-gradient(180deg,#16283f 0%, #0d1a2c 48%, #060d18 100%);}
+  .vaultTop{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;
+    background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15));border-bottom:2px solid rgba(255,176,46,.45);}
+  #btnVaultBack{width:52px;height:52px;flex:0 0 auto;border:2px solid rgba(255,255,255,.35);border-radius:12px;
+    background:rgba(255,255,255,.1);color:#fff;font-size:26px;font-weight:900;cursor:pointer;}
+  .vaultTitle{font-size:26px;font-weight:900;font-style:italic;letter-spacing:.04em;line-height:1;
+    text-shadow:0 3px 0 rgba(0,0,0,.45);}
+  .vaultTitle small{display:block;font-size:12px;font-style:normal;letter-spacing:.14em;color:var(--dim);margin-top:3px;}
+  .vaultTopBal{margin-left:auto;text-align:right;font-weight:900;line-height:1.25;}
+  .vaultTopBal .who{font-size:14px;color:#fff;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .vaultTopBal .coins{font-size:21px;color:#ffd23e;}
+  #vaultAuthView{margin:auto;width:min(400px,92vw);background:rgba(10,20,35,.88);border:2px solid rgba(255,176,46,.5);
+    border-radius:18px;padding:22px 20px;text-align:center;}
+  #vaultAuthView .bigLock{font-size:54px;line-height:1.1;}
+  #vaultMainView{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .vaultStage{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    padding:8px 10px 0;min-height:0;}
+  .vaultCharName{text-align:center;font-weight:900;font-style:italic;font-size:20px;line-height:1.15;
+    text-shadow:0 2px 6px rgba(0,0,0,.8);z-index:2;}
+  .vaultCharTitle{text-align:center;font-weight:900;font-size:14px;color:#ffd23e;min-height:19px;
+    text-shadow:0 2px 6px rgba(0,0,0,.8);z-index:2;}
+  .vaultCharWrap{position:relative;line-height:0;}
+  .vaultCharWrap svg{height:min(34vh,300px);width:auto;max-width:72vw;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));}
+  .vaultSide{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  .vaultTabs{display:flex;gap:8px;}
+  .vaultTabs button{flex:1;min-height:54px;border:2px solid rgba(255,255,255,.25);border-radius:12px;cursor:pointer;
+    background:rgba(255,255,255,.07);color:var(--dim);font:inherit;font-weight:900;font-size:16px;font-style:italic;
+    transform:skewX(-6deg);}
+  .vaultTabs button.on{background:linear-gradient(180deg,#ffd23e,#ff8a1e);border-color:#ffd23e;color:#241300;
+    box-shadow:0 4px 0 #a85a00,0 10px 22px rgba(0,0,0,.45);}
+  .vaultGridWrap{flex:1;min-height:0;overflow-y:auto;margin-top:10px;padding:2px;
+    -webkit-overflow-scrolling:touch;touch-action:pan-y;}
+  .vaultGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
+  .vaultSlot{position:relative;aspect-ratio:1/1.08;border:2px solid rgba(255,255,255,.22);border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));color:#fff;font:inherit;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 3px;overflow:hidden;}
+  .vaultSlot .ic{font-size:34px;line-height:1.15;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));}
+  .vaultSlot .nm{font-size:11px;font-weight:800;line-height:1.15;text-align:center;}
+  .vaultSlot .pr{font-size:12px;font-weight:900;color:#ffd23e;}
+  .vaultSlot.locked{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.35));color:#8fa2b8;}
+  .vaultSlot.locked .ic{filter:grayscale(1);opacity:.45;}
+  .vaultSlot .lock{position:absolute;top:4px;right:6px;font-size:15px;}
+  .vaultSlot.owned{border-color:rgba(55,214,122,.65);box-shadow:inset 0 0 18px rgba(55,214,122,.18);}
+  .vaultSlot.equipped{border-color:#ffd23e;box-shadow:0 0 0 2px rgba(255,210,62,.55),inset 0 0 22px rgba(255,210,62,.3);}
+  .vaultSlot .seal{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#ff8a1e,#ffd23e);
+    color:#241300;font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 0;}
+  .vaultSlot.selected{outline:3px solid #fff;outline-offset:-1px;}
+  .vaultSlot.empty{cursor:default;background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.09);
+    box-shadow:inset 0 0 16px rgba(0,0,0,.6);}
+  .vaultSelBar{margin-top:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.18);border-radius:14px;
+    padding:10px 12px;display:flex;align-items:center;gap:12px;}
+  .vaultSelInfo{flex:1;min-width:0;}
+  .vaultSelName{font-weight:900;font-size:17px;line-height:1.2;}
+  .vaultSelDesc{color:var(--dim);font-size:13px;line-height:1.35;}
+  #btnVaultAction{flex:0 0 auto;min-height:58px;min-width:138px;border:0;border-radius:12px;cursor:pointer;font:inherit;
+    font-weight:900;font-style:italic;font-size:17px;padding:8px 14px;
+    background:linear-gradient(180deg,#7dffb0,#25b85c);color:#06280f;box-shadow:0 5px 0 #146c35;}
+  #btnVaultAction.buy{background:linear-gradient(180deg,#ffd23e,#ff8a1e);color:#241300;box-shadow:0 5px 0 #a85a00;}
+  #btnVaultAction.guard{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.5);
+    border:2px solid rgba(255,255,255,.35);}
+  #vaultMsg{min-height:22px;margin-top:6px;font-size:14.5px;font-weight:800;color:var(--accent2);text-align:center;}
+  @media (orientation:landscape) and (max-height:560px){
+    #vaultMainView{flex-direction:row;}
+    .vaultStage{flex:0 0 38%;justify-content:center;padding-bottom:10px;}
+    .vaultCharWrap svg{height:min(58vh,300px);}
+    .vaultSide{flex:1;}
+    .vaultGrid{grid-template-columns:repeat(4,1fr);}
+    .vaultSlot .ic{font-size:28px;}
+  }
+  @media (max-width:380px){
+    .vaultGrid{grid-template-columns:repeat(3,1fr);}
+    .vaultTabs button{font-size:14.5px;}
+    #btnVaultAction{min-width:118px;font-size:15.5px;}
+  }
     background:linear-gradient(180deg,#ffd23e,#f5a623);color:#241300;}
   #menuCoins{margin-top:14px;font-size:17px;font-weight:900;color:var(--accent2);min-height:22px;text-align:center;}
   .shopPanel{width:min(460px,96vw);}
@@ -355,27 +432,84 @@
 </div>
 
 <div class="overlay" id="vaultOverlay">
-  <div class="panel shopPanel">
-    <h2>🔐 Meu Cofre</h2>
-    <p class="note">Aqui ficam guardadas tuas <b>roupas</b> e <b>skins de arma</b> já compradas. Toca em <b>EQUIPAR</b> pra usar e em <b>✅ EQUIPADO</b> pra tirar e guardar de volta.</p>
+  <div class="vaultScreen">
+    <div class="vaultTop">
+      <button id="btnVaultBack" aria-label="Voltar">←</button>
+      <div class="vaultTitle">🔐 COFRE<small>ROUPAS E SKINS DE ARMA</small></div>
+      <div class="vaultTopBal">
+        <div class="who">👤 <span id="vaultAccName">—</span></div>
+        <div class="coins">🪙 <span id="vaultCoins">0</span></div>
+      </div>
+    </div>
     <div id="vaultAuthView">
-      <p class="note">🔐 Teus itens ficam guardados na tua <b>conta da loja</b>. Entra na conta pra ver teu cofre.</p>
+      <div class="bigLock">🔐</div>
+      <p class="note" style="color:var(--dim);line-height:1.5">Teus itens ficam guardados na tua <b>conta da loja</b>.<br>Entra na conta pra ver teu cofre.</p>
       <div class="panelBtns">
         <button class="btnMain" id="btnVaultLogin">👤 ENTRAR NA CONTA</button>
       </div>
     </div>
     <div id="vaultMainView" style="display:none">
-      <div class="shopBal"><span>👤 <span id="vaultAccName"></span></span><span class="coins">🪙 <span id="vaultCoins">0</span></span></div>
-      <div class="shopH">👕 Roupas</div>
-      <div class="shopGrid" id="vaultSkinGrid"></div>
-      <div class="shopH">🔫 Skins de arma</div>
-      <div class="shopGrid" id="vaultGunGrid"></div>
-      <div class="shopH">🏷️ Títulos</div>
-      <div class="shopGrid" id="vaultTitleGrid"></div>
-    </div>
-    <div class="shopMsg" id="vaultMsg"></div>
-    <div class="panelBtns">
-      <button class="btnGhost" id="btnVaultBack">VOLTAR</button>
+      <div class="vaultStage">
+        <div class="vaultCharTitle" id="vaultCharTitle"></div>
+        <div class="vaultCharName" id="vaultCharName"></div>
+        <div class="vaultCharWrap">
+          <svg viewBox="0 0 220 300" role="img" aria-label="Teu personagem">
+            <ellipse id="vcGlow" cx="110" cy="150" rx="88" ry="128" fill="#ffb02e" opacity="0.14"/>
+            <ellipse cx="110" cy="278" rx="76" ry="16" fill="#0a1420"/>
+            <ellipse id="vcRing" cx="110" cy="278" rx="70" ry="14" fill="none" stroke="#ffb02e" stroke-width="5" opacity="0"/>
+            <ellipse cx="110" cy="274" rx="58" ry="11" fill="#24374f"/>
+            <!-- pernas / calca / botas -->
+            <path id="vcPants" d="M84 176 L78 252 L100 252 L106 196 L114 196 L120 252 L142 252 L136 176 Z" fill="#33465e"/>
+            <path d="M74 252 L102 252 L102 266 L70 266 Q70 252 74 252 Z" fill="#1c2735"/>
+            <path d="M118 252 L146 252 Q150 252 150 266 L118 266 Z" fill="#1c2735"/>
+            <!-- bracos -->
+            <path id="vcArmL" d="M66 108 Q46 138 52 172 L70 176 Q70 142 80 120 Z" fill="#2ea6ff"/>
+            <path id="vcArmR" d="M154 108 Q176 128 182 152 L164 162 Q156 138 142 120 Z" fill="#2ea6ff"/>
+            <circle cx="60" cy="178" r="10" fill="#e8b08a"/>
+            <circle cx="172" cy="158" r="10" fill="#e8b08a"/>
+            <!-- tronco / roupa / colete -->
+            <path id="vcShirt" d="M72 96 Q110 82 148 96 L142 182 Q110 192 78 182 Z" fill="#2ea6ff"/>
+            <path id="vcVest" d="M84 100 L136 100 L132 168 Q110 176 88 168 Z" fill="#22344a" opacity="0.92"/>
+            <rect x="92" y="112" width="36" height="10" rx="3" fill="rgba(255,255,255,.22)"/>
+            <rect x="92" y="130" width="16" height="22" rx="3" fill="rgba(255,255,255,.16)"/>
+            <rect x="112" y="130" width="16" height="22" rx="3" fill="rgba(255,255,255,.16)"/>
+            <rect x="78" y="176" width="64" height="10" rx="3" fill="#141f2e"/>
+            <rect x="102" y="177" width="16" height="8" rx="2" fill="#ffd23e"/>
+            <!-- cabeca / bone -->
+            <circle cx="110" cy="62" r="27" fill="#e8b08a"/>
+            <circle cx="100" cy="64" r="3.4" fill="#26303c"/>
+            <circle cx="120" cy="64" r="3.4" fill="#26303c"/>
+            <path d="M100 78 Q110 84 120 78" stroke="#a96f47" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path id="vcCap" d="M82 58 Q84 30 110 30 Q136 30 138 58 Q110 48 82 58 Z" fill="#ff8a1e"/>
+            <path id="vcCapBrim" d="M80 58 Q110 46 146 56 Q148 64 138 64 Q108 56 84 64 Q76 64 80 58 Z" fill="#d96f0d"/>
+            <!-- arma -->
+            <g transform="rotate(-14 150 150)">
+              <rect id="vcGun" x="128" y="140" width="78" height="15" rx="4" fill="#3a4452"/>
+              <rect id="vcGunTop" x="150" y="130" width="30" height="10" rx="3" fill="#3a4452"/>
+              <rect x="196" y="144" width="16" height="7" rx="2" fill="#141c26"/>
+              <path id="vcGunGrip" d="M146 155 L158 155 L154 178 L142 178 Z" fill="#2a3442"/>
+              <path d="M172 155 L184 155 L180 176 L168 176 Z" fill="#141c26"/>
+              <rect x="134" y="144" width="58" height="4" rx="2" fill="rgba(255,255,255,.35)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="vaultSide">
+        <div class="vaultTabs" id="vaultTabs">
+          <button type="button" data-slot="skin">👕 Roupas</button>
+          <button type="button" data-slot="gun">🔫 Armas</button>
+          <button type="button" data-slot="title">🏷️ Títulos</button>
+        </div>
+        <div class="vaultGridWrap"><div class="vaultGrid" id="vaultGrid"></div></div>
+        <div class="vaultSelBar">
+          <div class="vaultSelInfo">
+            <div class="vaultSelName" id="vaultSelName">—</div>
+            <div class="vaultSelDesc" id="vaultSelDesc"></div>
+          </div>
+          <button id="btnVaultAction">EQUIPAR</button>
+        </div>
+        <div id="vaultMsg"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -3097,6 +3231,7 @@ function buyItem(itemId, btn){
   apiPost("/api/loja/comprar-item", { token:account.token, itemId:itemId }).then(function(j){
     if (!j.ok){ btn.disabled = false; shopMsg(shopErr(j)); return; }
     account.profile = j.profile;
+    if (COSMETICS[itemId]) vaultSel[COSMETICS[itemId].slot] = itemId;
     applyCosmetics(); renderShop(); renderVault();
     shopMsg("🎉 Item comprado e equipado! Ficou guardado no teu 🔐 Cofre.");
     SFX.pickup();
@@ -3114,49 +3249,140 @@ function equipItem(slot, itemId){
 $("btnShop").addEventListener("click", openShop);
 $("btnShopBack").addEventListener("click", closeShop);
 
-/* ----- cofre (roupas e skins de arma ja compradas) ----- */
+/* ----- cofre estilo inventario (roupas, skins de arma e titulos) ----- */
+var vaultTab = "skin";
+var vaultSel = { skin:null, gun:null, title:null };
+var vaultGuarded = { skin:null, gun:null, title:null };
 function vaultMsg(t){ var el = $("vaultMsg"); if (el) el.textContent = t || ""; }
+function vaultItems(slot){
+  var items = (account.catalog && account.catalog.items) || [];
+  return items.filter(function(it){ return it.slot === slot; });
+}
+function vaultItemById(id){
+  var items = (account.catalog && account.catalog.items) || [];
+  for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+  return null;
+}
+function vaultColorHex(c, fallback){
+  if (typeof c === "number" && isFinite(c))
+    return "#" + ("000000" + (c >>> 0).toString(16)).slice(-6);
+  return fallback;
+}
+function vaultShade(hex, f){
+  var n = parseInt(String(hex).replace("#",""), 16);
+  if (!isFinite(n)) return hex;
+  function ch(v){ return Math.max(0, Math.min(255, Math.round(v * f))); }
+  var r = ch((n >> 16) & 255), g = ch((n >> 8) & 255), b = ch(n & 255);
+  return "#" + ("000000" + ((r << 16) | (g << 8) | b).toString(16)).slice(-6);
+}
+function vaultPreviewItem(slot){
+  // item selecionado na aba manda na previa; senao, o equipado
+  var sel = vaultSel[slot] && vaultItemById(vaultSel[slot]);
+  if (sel && vaultGuarded[slot] !== sel.id) return sel;
+  if (sel && vaultGuarded[slot] === sel.id) return null;
+  var eq = account.profile && account.profile.equipped[slot];
+  return eq ? vaultItemById(eq) : null;
+}
+function renderVaultChar(){
+  var nameEl = $("vaultCharName"), titleEl = $("vaultCharTitle");
+  if (!nameEl) return;
+  nameEl.textContent = account.profile ? account.profile.name : "";
+  var skin = vaultPreviewItem("skin"), gun = vaultPreviewItem("gun"), title = vaultPreviewItem("title");
+  var shirt = skin ? vaultColorHex(skin.color, "#2ea6ff")
+    : vaultColorHex(typeof settings !== "undefined" ? settings.color : null, "#2ea6ff");
+  var gunC = gun ? vaultColorHex(gun.color, "#3a4452") : "#3a4452";
+  function fill(id, c){ var el = $(id); if (el) el.setAttribute("fill", c); }
+  fill("vcShirt", shirt); fill("vcArmL", vaultShade(shirt, .82)); fill("vcArmR", vaultShade(shirt, .82));
+  fill("vcCap", vaultShade(shirt, 1.08)); fill("vcCapBrim", vaultShade(shirt, .72));
+  fill("vcPants", vaultShade(shirt, .45));
+  fill("vcGun", gunC); fill("vcGunTop", vaultShade(gunC, .8)); fill("vcGunGrip", vaultShade(gunC, .65));
+  var ring = $("vcRing"), glow = $("vcGlow");
+  if (title){
+    var tc = vaultColorHex(title.color, "#ffb02e");
+    titleEl.textContent = title.title || title.name;
+    titleEl.style.color = tc;
+    if (ring){ ring.setAttribute("stroke", tc); ring.setAttribute("opacity", "0.95"); }
+    if (glow){ glow.setAttribute("fill", tc); glow.setAttribute("opacity", "0.2"); }
+  } else {
+    titleEl.textContent = "";
+    if (ring) ring.setAttribute("opacity", "0");
+    if (glow){ glow.setAttribute("fill", shirt); glow.setAttribute("opacity", "0.14"); }
+  }
+}
 function renderVault(){
   var auth = $("vaultAuthView"), main = $("vaultMainView");
   if (!auth || !main) return;
   var logged = !!account.profile;
   auth.style.display = logged ? "none" : "block";
-  main.style.display = logged ? "block" : "none";
+  main.style.display = logged ? "flex" : "none";
+  var accName = $("vaultAccName"), coinsEl = $("vaultCoins");
+  if (accName) accName.textContent = logged ? account.profile.name : "—";
+  if (coinsEl) coinsEl.textContent = logged ? account.profile.coins.toLocaleString("pt-BR") : "0";
   if (!logged) return;
-  $("vaultAccName").textContent = account.profile.name;
-  $("vaultCoins").textContent = account.profile.coins;
-  var items = (account.catalog && account.catalog.items) || [];
-  var sections = [
-    { slot:"skin",  grid:"vaultSkinGrid",  empty:"Nenhuma roupa ainda — compra na Loja de Moedas 🛒" },
-    { slot:"gun",   grid:"vaultGunGrid",   empty:"Nenhuma skin de arma ainda — compra na Loja de Moedas 🛒" },
-    { slot:"title", grid:"vaultTitleGrid", empty:"Nenhum título ainda — compra na Loja de Moedas 🛒" }
-  ];
-  sections.forEach(function(sec){
-    var grid = $(sec.grid); grid.innerHTML = "";
-    var mine = items.filter(function(it){
-      return it.slot === sec.slot && account.profile.items.indexOf(it.id) >= 0;
-    });
-    if (!mine.length){
-      var d = document.createElement("div"); d.className = "vaultEmpty";
-      d.textContent = sec.empty;
-      var sb = document.createElement("button");
-      sb.textContent = "🛒 ABRIR A LOJA";
-      sb.addEventListener("click", function(){ closeVault(); openShop(); });
-      d.appendChild(sb); grid.appendChild(d);
-      return;
-    }
-    mine.forEach(function(it){
-      var equipped = account.profile.equipped[it.slot] === it.id;
-      var card = document.createElement("div"); card.className = "shopCard";
-      card.innerHTML = '<div class="ic">' + escHtml(it.icon) + '</div><div class="nm">' +
-        escHtml(it.name) + '</div><div class="ds">' + escHtml(it.desc) + '</div>';
-      var b = document.createElement("button");
-      if (equipped){ b.textContent = "✅ EQUIPADO (tocar p/ guardar)"; b.className = "equipped"; }
-      else { b.textContent = "EQUIPAR"; b.className = "owned"; }
-      b.addEventListener("click", function(){ equipItem(it.slot, equipped ? null : it.id); });
-      card.appendChild(b); grid.appendChild(card);
-    });
+  if (!vaultSel) vaultSel = { skin:null, gun:null, title:null };
+  if (!vaultTab) vaultTab = "skin";
+  // abas
+  var tabs = $("vaultTabs");
+  if (tabs) Array.prototype.forEach.call(tabs.children, function(b){
+    b.className = b.getAttribute("data-slot") === vaultTab ? "on" : "";
   });
+  var list = vaultItems(vaultTab);
+  // selecao padrao: equipado, senao primeiro que tem, senao primeiro da lista
+  var selOk = list.some(function(it){ return it.id === vaultSel[vaultTab]; });
+  if (!selOk){
+    var eqId = account.profile.equipped[vaultTab];
+    var firstOwned = list.filter(function(it){
+      return account.profile.items.indexOf(it.id) >= 0; })[0];
+    vaultSel[vaultTab] = eqId || (firstOwned && firstOwned.id) || (list[0] && list[0].id) || null;
+  }
+  // grade de slots (todos os itens + vazios pra completar)
+  var grid = $("vaultGrid"); grid.innerHTML = "";
+  list.forEach(function(it){
+    var owned = account.profile.items.indexOf(it.id) >= 0;
+    var equipped = account.profile.equipped[it.slot] === it.id;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "vaultSlot" + (owned ? " owned" : " locked") +
+      (equipped ? " equipped" : "") + (vaultSel[vaultTab] === it.id ? " selected" : "");
+    b.setAttribute("data-item", it.id);
+    b.innerHTML = (owned ? "" : '<span class="lock">🔒</span>') +
+      '<span class="ic">' + escHtml(it.icon) + '</span>' +
+      '<span class="nm">' + escHtml(it.name) + '</span>' +
+      (owned ? "" : '<span class="pr">🪙 ' + it.price.toLocaleString("pt-BR") + '</span>') +
+      (equipped ? '<span class="seal">✅ EQUIPADO</span>' : "");
+    b.addEventListener("click", function(){
+      vaultSel[vaultTab] = it.id;
+      vaultGuarded[vaultTab] = null;
+      vaultMsg("");
+      renderVault();
+    });
+    grid.appendChild(b);
+  });
+  var total = Math.max(12, Math.ceil(list.length / 4) * 4);
+  for (var i = list.length; i < total; i++){
+    var e = document.createElement("div");
+    e.className = "vaultSlot empty";
+    grid.appendChild(e);
+  }
+  // barra do item selecionado + botao de acao
+  var sel = vaultItemById(vaultSel[vaultTab]);
+  var act = $("btnVaultAction");
+  if (sel){
+    var owned2 = account.profile.items.indexOf(sel.id) >= 0;
+    var equipped2 = account.profile.equipped[sel.slot] === sel.id;
+    $("vaultSelName").textContent = sel.icon + " " + sel.name;
+    $("vaultSelDesc").textContent = sel.desc +
+      (owned2 ? (equipped2 ? " · equipado agora" : " · já é teu") : " · ainda não é teu");
+    if (!owned2){ act.textContent = "🛒 COMPRAR NA LOJA · 🪙 " + sel.price.toLocaleString("pt-BR"); act.className = "buy"; }
+    else if (equipped2){ act.textContent = "📦 GUARDAR"; act.className = "guard"; }
+    else { act.textContent = "✅ EQUIPAR"; act.className = ""; }
+    act.style.display = "";
+  } else {
+    $("vaultSelName").textContent = "Nada aqui ainda";
+    $("vaultSelDesc").textContent = "Compra na Loja de Moedas 🛒";
+    act.style.display = "none";
+  }
+  renderVaultChar();
 }
 function openVault(){
   audio();
@@ -3173,6 +3399,22 @@ function closeVault(){ $("vaultOverlay").style.display = "none"; }
 $("btnVault").addEventListener("click", openVault);
 $("btnVaultBack").addEventListener("click", closeVault);
 $("btnVaultLogin").addEventListener("click", function(){ closeVault(); openShop(); });
+$("vaultTabs").addEventListener("click", function(ev){
+  var slot = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-slot");
+  if (!slot) return;
+  vaultTab = slot;
+  vaultMsg("");
+  renderVault();
+});
+$("btnVaultAction").addEventListener("click", function(){
+  var sel = vaultItemById(vaultSel[vaultTab]);
+  if (!sel || !account.profile) return;
+  var owned = account.profile.items.indexOf(sel.id) >= 0;
+  var equipped = account.profile.equipped[sel.slot] === sel.id;
+  if (!owned){ closeVault(); openShop(); return; }
+  vaultGuarded[sel.slot] = equipped ? sel.id : null;
+  equipItem(sel.slot, equipped ? null : sel.id);
+});
 $("btnAccLogin").addEventListener("click", function(){ accAuth("/api/loja/login"); });
 $("btnAccRegister").addEventListener("click", function(){ accAuth("/api/loja/registrar"); });
 $("btnAccRefresh").addEventListener("click", function(){ refreshAccount(true); });
