@@ -173,13 +173,14 @@ function zoneAt(room, now) {
         z: r2(seg.fromZ + (seg.toZ - seg.fromZ) * k),
         r: r2(seg.fromR + (seg.toR - seg.fromR) * k),
         toX: r2(seg.toX), toZ: r2(seg.toZ), toR: seg.toR,
-        phase: seg.phase, stage: seg.stage, cycle
+        phase: seg.phase, stage: seg.stage, cycle,
+        tLeft: Math.max(0, Math.round(seg.dur - t))
       };
     }
     t -= seg.dur;
   }
   const last = segments[segments.length - 1];
-  return { x: last.toX, z: last.toZ, r: last.toR, toX: last.toX, toZ: last.toZ, toR: last.toR, phase: "wait", stage: 4, cycle };
+  return { x: last.toX, z: last.toZ, r: last.toR, toX: last.toX, toZ: last.toZ, toR: last.toR, phase: "wait", stage: 4, cycle, tLeft: 0 };
 }
 
 /* Sala que ficou vazia esperando recomeca limpa quando alguem entra:

@@ -57,7 +57,7 @@
   #hud{position:fixed;inset:0;z-index:10;display:none;pointer-events:none;}
   /* so os controles pegam o toque; o resto da tela e pra arrastar a camera */
   #hud *{pointer-events:none !important;}
-  #hud button, #hud #joyBase, #hud #weaponBar, #hud #minimap{pointer-events:auto !important;}
+  #hud button, #hud #joyBase, #hud #weaponBar{pointer-events:auto !important;}
   #topLeft{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;}
   #hpWrap{width:min(220px,44vw);}
   #hpLabel{font-size:12px;font-weight:800;letter-spacing:.14em;text-shadow:0 1px 3px rgba(0,0,0,.7);}
@@ -67,15 +67,13 @@
   #stats{margin-top:7px;display:flex;gap:8px;font-size:14px;font-weight:800;}
   #stats .chip{background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:5px 10px;}
   #stats .chip b{color:var(--accent2);font-variant-numeric:tabular-nums;}
-  #minimap{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:104px;height:104px;
-    border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(14,34,22,.75);}
-  #btnPause{position:absolute;top:calc(124px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;
+  #btnPause{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;
     border-radius:12px;border:1px solid var(--line);background:var(--plate);color:var(--ink);
     font-size:17px;font-weight:900;pointer-events:auto;cursor:pointer;}
-  #zoneMsg{position:absolute;top:calc(116px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  #zoneMsg{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
     background:rgba(160,20,30,.88);border:1px solid rgba(255,255,255,.4);border-radius:9px;padding:7px 14px;
     font-size:14px;font-weight:800;white-space:nowrap;max-width:94vw;display:none;}
-  #killFeed{position:absolute;top:calc(156px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  #killFeed{position:absolute;top:calc(110px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
     max-width:94vw;overflow:hidden;text-overflow:ellipsis;
     font-size:16px;font-weight:900;font-style:italic;color:var(--accent2);text-shadow:0 2px 6px rgba(0,0,0,.8);
     white-space:nowrap;opacity:0;transition:opacity .25s;}
@@ -130,9 +128,19 @@
   #markPin .dist{display:inline-block;background:rgba(10,18,30,.78);border:1.5px solid #ffd23e;
     color:#ffd23e;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:900;
     font-variant-numeric:tabular-nums;}
-  #btnMap{position:absolute;top:calc(124px + env(safe-area-inset-top,0px));right:68px;width:48px;height:48px;
+  #btnMap{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:68px;width:48px;height:48px;
     border-radius:12px;border:1px solid var(--line);background:var(--plate);color:var(--ink);
     font-size:21px;pointer-events:auto;cursor:pointer;padding:0;}
+  #btnFullscreen{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:124px;width:48px;height:48px;
+    border-radius:12px;border:1px solid var(--line);background:var(--plate);color:var(--ink);
+    font-size:23px;font-weight:900;pointer-events:auto;cursor:pointer;padding:0;line-height:1;}
+  #btnFullscreen.fsOn{background:rgba(255,138,30,.72);border-color:#ffd23e;color:#fff;}
+  #fsMsg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);
+    z-index:90;max-width:92vw;background:rgba(8,16,28,.92);border:2px solid #ffb02e;color:#fff;
+    border-radius:13px;padding:11px 16px;font-size:15px;font-weight:900;text-align:center;
+    box-shadow:0 10px 28px rgba(0,0,0,.55);display:none;pointer-events:none;}
+  html:fullscreen,html:-webkit-full-screen{background:#0b1626;}
+  html:fullscreen body,html:-webkit-full-screen body{width:100%;height:100%;}
   /* mapa grande em tela cheia */
   #mapOverlay{padding:0;background:rgba(4,8,14,.78);z-index:46;align-items:stretch;justify-content:stretch;}
   .mapScreen{flex:1;display:flex;flex-direction:column;min-height:0;height:100%;height:100dvh;
@@ -311,8 +319,8 @@
   .bpRow button{min-height:46px;border:0;border-radius:10px;font:inherit;font-weight:900;
     font-size:14px;cursor:pointer;padding:6px 12px;background:rgba(255,255,255,.14);color:var(--ink);}
   .bpRow button:disabled{opacity:.4;cursor:default;}
-  #btnPickup{position:absolute;left:50%;transform:translateX(-50%);
-    bottom:calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  #btnPickup{position:absolute;left:50%;transform:translateX(-50%);z-index:13;
+    bottom:calc(224px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     min-height:60px;padding:10px 26px;border-radius:999px;border:3px solid #ffd23e;
     background:rgba(120,64,0,.88);color:#fff;font:inherit;font-size:19px;font-weight:900;font-style:italic;
     pointer-events:auto;cursor:pointer;display:none;white-space:nowrap;touch-action:none;
@@ -326,7 +334,7 @@
     pointer-events:auto;cursor:pointer;display:none;white-space:nowrap;touch-action:none;
     box-shadow:0 8px 0 #a85a00,0 18px 34px rgba(0,0,0,.55);z-index:16;}
   #btnJumpPlane:active{transform:translateX(-50%) translateY(5px);box-shadow:0 3px 0 #a85a00;}
-  #planeMsg{position:absolute;top:calc(118px + env(safe-area-inset-top,0px));left:50%;
+  #planeMsg{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:50%;
     transform:translateX(-50%);background:rgba(10,24,42,.85);border:2px solid #ffb02e;
     border-radius:12px;padding:9px 16px;font-size:16px;font-weight:900;text-align:center;
     white-space:nowrap;max-width:94vw;display:none;z-index:16;pointer-events:none;}
@@ -497,7 +505,11 @@
   #lobbyPlateName{font-size:23px;font-weight:900;font-style:italic;}
   #lobbyPlateTitle{font-size:15px;font-weight:900;color:#ffd23e;min-height:19px;}
   #lobbyDragHint{font-size:12px;font-weight:700;color:rgba(255,255,255,.75);}
-  .lobbySide{position:absolute;top:34%;display:flex;flex-direction:column;gap:14px;z-index:5;}
+  .lobbySide{position:absolute;top:30%;display:flex;flex-direction:column;gap:12px;z-index:5;}
+  #btnFullscreenLobby{background:linear-gradient(180deg,#37b6ff,#1769c9);color:#fff;
+    border:2px solid rgba(190,235,255,.85);box-shadow:0 5px 0 #0d4a8f,0 12px 24px rgba(0,0,0,.42);}
+  #btnFullscreenLobby.fsOn{background:linear-gradient(180deg,#ffb02e,#ff7a1e);color:#241300;
+    border-color:#ffe2a8;box-shadow:0 5px 0 #a85a00,0 12px 24px rgba(0,0,0,.42);}
   #lobbySideL{left:12px;} #lobbySideR{right:12px;}
   .lobbySide .bigbtn{width:104px;min-height:84px;font-size:15px !important;line-height:1.25;
     border-radius:18px;margin-top:0 !important;padding:8px 4px;}
@@ -510,7 +522,7 @@
   #lobbyBottom #menuCoins{display:none;}
   #lobbyBottom .hint{margin-top:0;font-size:12px;}
   @media (orientation:landscape) and (max-height:560px){
-    .lobbySide{top:26%;} .lobbySide .bigbtn{width:92px;min-height:62px;font-size:13px !important;}
+    .lobbySide{top:15%;gap:8px;} .lobbySide .bigbtn{width:92px;min-height:54px;font-size:12.5px !important;}
     #btnPlay{min-height:58px;font-size:26px;} #btnOnline{min-height:46px;font-size:19px;}
     #lobbyPlate{bottom:calc(150px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
     #lobbyBottom .hint{display:none;}
@@ -554,9 +566,8 @@
     #btnSettingsMenu{margin-top:10px;min-height:46px;} #menuCoins{margin-top:8px;}
     #menu .hint{display:none;} #loadMsg{margin-top:8px;}
   }
-  @media (min-width:900px){
-    #minimap{width:132px;height:132px;} #btnPause{top:calc(152px + env(safe-area-inset-top,0px));}
-    #btnMap{top:calc(152px + env(safe-area-inset-top,0px));}
+  @media (orientation:landscape) and (max-height:560px){
+    #btnPickup{bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
   }
 </style>
 </head>
@@ -564,6 +575,7 @@
 
 <div id="game"></div>
 <div id="dmgVin"></div>
+<div id="fsMsg" role="status" aria-live="polite"></div>
 
 <div id="hud">
   <div id="topLeft">
@@ -579,8 +591,8 @@
       <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
     </div>
   </div>
-  <canvas id="minimap" width="208" height="208" aria-label="Minimapa — toca pra abrir o mapa"></canvas>
   <button id="btnMap" aria-label="Abrir o mapa">🗺️</button>
+  <button id="btnFullscreen" aria-label="Colocar em tela cheia" title="Tela cheia">⛶</button>
   <button id="btnPause" aria-label="Pausar e ajustes">❚❚</button>
   <div id="zoneMsg">⚠ A zona está fechando! Fique no círculo</div>
   <div id="fpsChip" style="display:none;position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(10,18,28,.65);color:#7fdcff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;pointer-events:none;z-index:30">FPS --</div>
@@ -642,6 +654,7 @@
   <div class="lobbySide" id="lobbySideR">
     <button class="bigbtn" id="btnAccount">👤<br>CRIAR CONTA</button>
     <button class="bigbtn" id="btnSettingsMenu">⚙️<br>AJUSTES</button>
+    <button class="bigbtn" id="btnFullscreenLobby" aria-label="Colocar em tela cheia">⛶<br>TELA CHEIA</button>
   </div>
   <div id="lobbyBottom">
     <div id="loadMsg"></div>
@@ -1022,6 +1035,10 @@
       </div>
     </div>
     <div class="setRow">
+      <button class="btnMain" id="btnFullscreenSettings" style="width:100%">⛶ TELA CHEIA</button>
+      <p class="note">Enche a tela do celular e tenta virar pra paisagem. Toca de novo pra sair.</p>
+    </div>
+    <div class="setRow">
       <button class="btnMain" id="btnEditHud" style="width:100%">🎛️ EDITAR HUD (mover botões)</button>
       <p class="note">Arraste os botões pra onde quiser, mude tamanho e transparência. Fica salvo no celular.</p>
     </div>
@@ -1273,6 +1290,124 @@ $("btnQuitToMenu").addEventListener("click", function(){
   closeSettings(); endToMenu();
 });
 
+/* ================= TELA CHEIA =================
+   Botao no lobby, nos AJUSTES/pausa e no HUD da partida (editavel).
+   Entra de verdade com requestFullscreen, tenta travar em paisagem e
+   sincroniza o rotulo pelo fullscreenchange (vale tambem pro botao
+   voltar do Android). Se o navegador bloquear, avisa e nao quebra. */
+var fsMsgTimer = null;
+function fsElement(){
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function isFullscreen(){ return !!fsElement(); }
+function showFsMsg(text){
+  var el = $("fsMsg");
+  if (!el) return;
+  el.textContent = text;
+  el.style.display = "block";
+  clearTimeout(fsMsgTimer);
+  fsMsgTimer = setTimeout(function(){ el.style.display = "none"; }, 3200);
+}
+function syncFullscreenUI(){
+  var on = isFullscreen();
+  var lobbyBtn = $("btnFullscreenLobby"), setBtn = $("btnFullscreenSettings"),
+      hudBtn = $("btnFullscreen");
+  if (lobbyBtn){
+    lobbyBtn.innerHTML = on ? "⛶<br>SAIR DA<br>TELA CHEIA" : "⛶<br>TELA CHEIA";
+    lobbyBtn.classList.toggle("fsOn", on);
+    lobbyBtn.setAttribute("aria-label", on ? "Sair da tela cheia" : "Colocar em tela cheia");
+  }
+  if (setBtn) setBtn.textContent = on ? "⛶ SAIR DA TELA CHEIA" : "⛶ TELA CHEIA";
+  if (hudBtn){
+    hudBtn.textContent = "⛶";
+    hudBtn.classList.toggle("fsOn", on);
+    hudBtn.setAttribute("aria-label", on ? "Sair da tela cheia" : "Colocar em tela cheia");
+    hudBtn.title = on ? "Sair da tela cheia" : "Tela cheia";
+  }
+  return on;
+}
+function adjustAfterFullscreen(){
+  syncFullscreenUI();
+  [0, 80, 300].forEach(function(ms){
+    setTimeout(function(){
+      try{ if (typeof onResize === "function") onResize(); }catch(e){}
+      try{ if (typeof applyHudLayout === "function") applyHudLayout(); }catch(e){}
+      try{
+        if (typeof lobby !== "undefined" && lobby && lobby.cam){
+          lobby.cam.aspect = innerWidth / Math.max(1, innerHeight);
+          lobby.cam.updateProjectionMatrix();
+        }
+      }catch(e){}
+    }, ms);
+  });
+}
+function lockLandscape(){
+  try{
+    if (screen.orientation && screen.orientation.lock){
+      var p = screen.orientation.lock("landscape");
+      if (p && p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+}
+function unlockOrientation(){
+  try{
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  }catch(e){}
+}
+function toggleFullscreen(){
+  if (isFullscreen()){
+    unlockOrientation();
+    try{
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (!exit) throw new Error("sem exitFullscreen");
+      var pr = exit.call(document);
+      if (pr && pr.catch) pr.catch(function(){
+        showFsMsg("Não consegui sair da tela cheia. Usa o botão voltar do celular.");
+      });
+    }catch(e){
+      showFsMsg("Não consegui sair da tela cheia. Usa o botão voltar do celular.");
+    }
+    adjustAfterFullscreen();
+    return Promise.resolve(false);
+  }
+  var target = document.documentElement;
+  var req = target && (target.requestFullscreen || target.webkitRequestFullscreen);
+  if (!req){
+    showFsMsg("⛶ Tela cheia não funciona neste navegador. Tenta pelo Chrome.");
+    syncFullscreenUI();
+    return Promise.resolve(false);
+  }
+  var result;
+  try{
+    result = req.call(target);
+  }catch(e){
+    showFsMsg("⛶ O navegador bloqueou a tela cheia. Toca no botão de novo.");
+    syncFullscreenUI();
+    return Promise.resolve(false);
+  }
+  return Promise.resolve(result).then(function(){
+    lockLandscape();
+    adjustAfterFullscreen();
+    return true;
+  }).catch(function(){
+    showFsMsg("⛶ O navegador bloqueou a tela cheia. Toca no botão de novo.");
+    syncFullscreenUI();
+    return false;
+  });
+}
+["btnFullscreenLobby", "btnFullscreenSettings", "btnFullscreen"].forEach(function(id){
+  var b = $(id);
+  if (b) b.addEventListener("click", function(){ toggleFullscreen(); });
+});
+document.addEventListener("fullscreenchange", adjustAfterFullscreen);
+document.addEventListener("webkitfullscreenchange", adjustAfterFullscreen);
+window.addEventListener("orientationchange", adjustAfterFullscreen);
+if (window.visualViewport)
+  window.visualViewport.addEventListener("resize", adjustAfterFullscreen);
+syncFullscreenUI();
+window.__zfFullscreen = { toggle:toggleFullscreen, isFullscreen:isFullscreen,
+                          sync:syncFullscreenUI };
+
 /* ================= EDITOR DE HUD (mover/tamanho/transparencia) =================
    Posicoes em % da tela (centro do botao), salvas no celular. Sem edicao,
    o HUD fica exatamente como o padrao. */
@@ -1292,8 +1427,8 @@ var HUD_ITEMS = [
   { id:"btnRun",     label:"Correr",     icon:"🏃", w:66,  h:66 },
   { id:"weaponBar",label:"Barra de armas", icon:"🔫", w:304, h:58 },
   { id:"btnPickup",label:"Pegar",       icon:"🖐️", w:170, h:60 },
-  { id:"minimap",  label:"Minimapa",    icon:"🗺️", w:104, h:104 },
   { id:"btnMap",   label:"Mapa",        icon:"🗺️", w:48,  h:48 },
+  { id:"btnFullscreen", label:"Tela cheia", icon:"⛶", w:48, h:48 },
   { id:"btnPause", label:"Pausa",       icon:"❚❚", w:48,  h:48 }
 ];
 var hudLayout = {};
@@ -1301,6 +1436,7 @@ try{
   var savedHud = JSON.parse(localStorage.getItem("zf3d-hud") || "{}");
   if (savedHud && typeof savedHud === "object") hudLayout = savedHud;
 }catch(e){ hudLayout = {}; }
+delete hudLayout.minimap;   /* minimapa removido: limpa a posicao salva dele */
 function clampHudCfg(item, cfg){
   var W = innerWidth || 390, H = innerHeight || 760;
   var s = Math.max(0.6, Math.min(1.6, Number(cfg.s) || 1));
@@ -1398,7 +1534,7 @@ function openHudEditor(){
     proxy.innerHTML = "<span style='font-size:26px;line-height:1'>" + item.icon +
       "</span><span style='font-size:11px;font-weight:900'>" + item.label + "</span>";
     proxy.style.cssText = "position:absolute;display:flex;flex-direction:column;align-items:center;" +
-      "justify-content:center;gap:2px;border-radius:" + (item.id === "btnPickup" || item.id === "minimap" ? "16px" : "50%") +
+      "justify-content:center;gap:2px;border-radius:" + (item.id === "btnPickup" ? "16px" : "50%") +
       ";border:2px solid rgba(255,255,255,.75);background:rgba(10,22,36,.62);color:#fff;" +
       "font:inherit;cursor:grab;touch-action:none;padding:0";
     stage.appendChild(proxy);
@@ -2186,8 +2322,8 @@ function makeLabel(text, cssColor){
     labelMatCache[key] = new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false });
   }
   var sp = new THREE.Sprite(labelMatCache[key]);
-  sp.scale.set(2.4, 0.6, 1);
-  sp.position.y = 1.45;
+  sp.scale.set(1.55, 0.39, 1);
+  sp.position.y = 1.28;
   return sp;
 }
 function makeWeaponModel(kind){
@@ -2313,9 +2449,11 @@ function makePickup(type, weaponKey, x, z, level){
   model.position.y = 0.62;
   model.traverse(function(o){ if (o.isMesh) o.castShadow = true; });
   g.add(model);
-  g.add(makeLabel(label, css));
+  var labelSprite = makeLabel(label, css);
+  g.add(labelSprite);
   scene.add(g);
-  var pickupObj = { group:g, model:model, ring:ring, taken:false, type:type,
+  var pickupObj = { group:g, model:model, ring:ring, labelSprite:labelSprite,
+                 taken:false, type:type,
                  weapon:weaponKey || null, level:level, label:label,
                  amount:(type === "ammo" ? AMMO_TYPES[weaponKey].pack : 0),
                  phase:Math.random()*6.28, graceUntil:0 };
@@ -2389,7 +2527,7 @@ function buildWorld(){
     mesh.position.x = x; mesh.position.z = z;
     scene.add(mesh);
     obstacles.push({ x:x, z:z, hw:hw, hd:hd, h:height || 3 });
-    cullables.push({ obj:mesh, x:x, z:z, r:88 });   /* longe = nao desenha (leve no celular) */
+    cullables.push({ obj:mesh, x:x, z:z, r:88, kind:"small" }); /* longe = nao desenha */
     mesh.traverse(function(o){ if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; shootables.push(o); } });
     return mesh;
   }
@@ -2437,12 +2575,14 @@ function buildWorld(){
     housesInfo.push(info);
     houseVolumes.push({ x:hx, z:hz, hw:(sideways?d:w)/2, hd:(sideways?w:d)/2,
                         h:hh + 2.5, house:true });
-    cullables.push({ obj:g, x:hx, z:hz, r:112 });
+    var houseCull = { obj:g, x:hx, z:hz, r:112, kind:"big", details:[] };
+    cullables.push(houseCull);
 
     var slab = new THREE.Mesh(new THREE.PlaneGeometry(w+1.8, d+1.8), foundMat);
     slab.rotation.x = -Math.PI/2; slab.position.y = 0.025; g.add(slab);
     var floor = new THREE.Mesh(new THREE.PlaneGeometry(w-t, d-t), floorMat);
     floor.rotation.x = -Math.PI/2; floor.position.y = 0.05; g.add(floor);
+    houseCull.details.push(floor);
 
     function wall(lx, lz, lw, ld){
       boxM(lw, hh, ld, wallMat, lx, hh/2, lz, g);
@@ -2463,34 +2603,35 @@ function buildWorld(){
     roof.position.y = hh + 1.35; roof.rotation.y = Math.PI/4; roof.scale.set(1.05, 1, 0.95);
     g.add(roof);
     if (idx % 2 === 0)
-      boxM(0.8,1.6,0.8,texMat("brick",0xc9a894,0.92,1,1),2.8,hh+1.6,-1.6,g);
+      houseCull.details.push(boxM(0.8,1.6,0.8,texMat("brick",0xc9a894,0.92,1,1),2.8,hh+1.6,-1.6,g));
 
     var hinge = new THREE.Group();                               /* porta ABERTA pra dentro */
     hinge.position.set(-doorW/2, 0, d/2 - t/2);
     boxM(doorW-0.1, doorH-0.08, 0.09, doorMat, (doorW-0.1)/2, doorH/2, 0, hinge);
     hinge.rotation.y = 2.55;
-    g.add(hinge);
-    boxM(2.1, 0.14, 0.9, foundMat, 0, 0.07, d/2 + 0.5, g);       /* degrau da porta */
+    g.add(hinge); houseCull.details.push(hinge);
+    houseCull.details.push(boxM(2.1, 0.14, 0.9, foundMat, 0, 0.07, d/2 + 0.5, g)); /* degrau */
 
     [[-segC, d/2+0.03],[segC, d/2+0.03],[-2.6,-d/2-0.03],[2.6,-d/2-0.03]].forEach(function(win){
-      boxM(1.45, 1.35, 0.14, winMat, win[0], 2.6, win[1], g);
+      houseCull.details.push(boxM(1.45, 1.35, 0.14, winMat, win[0], 2.6, win[1], g));
     });
-    boxM(0.14, 1.35, 1.45, winMat, -w/2-0.03, 2.6, -1.2, g);
-    boxM(0.14, 1.35, 1.45, winMat,  w/2+0.03, 2.6,  1.2, g);
+    houseCull.details.push(boxM(0.14, 1.35, 1.45, winMat, -w/2-0.03, 2.6, -1.2, g));
+    houseCull.details.push(boxM(0.14, 1.35, 1.45, winMat,  w/2+0.03, 2.6,  1.2, g));
 
     var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
       new THREE.MeshStandardMaterial({ color:0xe9e1cf, roughness:0.95,
         emissive:0x7a705c, map:makeTexture("concrete", 3, 3) }));
     ceiling.rotation.x = Math.PI/2; ceiling.position.y = hh - 0.02; g.add(ceiling);
+    houseCull.details.push(ceiling);
 
     if (idx % 3 === 2){                                          /* caixas no canto */
-      boxM(1.35,1.35,1.35,texMat("wood",0xffffff,0.9),-3.55,0.68,-3.1,g);
-      boxM(1.0,1.0,1.0,texMat("wood",0xf0e2cc,0.9),-3.45,1.85,-3.0,g);
+      houseCull.details.push(boxM(1.35,1.35,1.35,texMat("wood",0xffffff,0.9),-3.55,0.68,-3.1,g));
+      houseCull.details.push(boxM(1.0,1.0,1.0,texMat("wood",0xf0e2cc,0.9),-3.45,1.85,-3.0,g));
       var cp = houseLocal(info, -3.55, -3.1);
       obstacles.push({ x:cp[0], z:cp[1], hw:0.7, hd:0.7, h:2.35 });
     } else {                                                     /* mesa encostada no fundo */
-      boxM(2.6,0.16,1.15,texMat("wood",0xd8b98a,0.9),0,0.95,-3.4,g);
-      boxM(2.35,0.88,0.95,texMat("wood",0xb08a5e,0.92),0,0.45,-3.4,g);
+      houseCull.details.push(boxM(2.6,0.16,1.15,texMat("wood",0xd8b98a,0.9),0,0.95,-3.4,g));
+      houseCull.details.push(boxM(2.35,0.88,0.95,texMat("wood",0xb08a5e,0.92),0,0.45,-3.4,g));
       var tp = houseLocal(info, 0, -3.4);
       obstacles.push({ x:tp[0], z:tp[1],
         hw:(sideways?0.6:1.3), hd:(sideways?1.3:0.6), h:1.05 });
@@ -2527,7 +2668,7 @@ function buildWorld(){
   function addStruct(g, x, z, mapW, mapD, color, name){
     g.position.x = x; g.position.z = z;
     scene.add(g);
-    cullables.push({ obj:g, x:x, z:z, r:112 });
+    cullables.push({ obj:g, x:x, z:z, r:112, kind:"big" });
     structuresInfo.push({ x:x, z:z, w:mapW || 8, d:mapD || 8, color:color || "#c9a86a", name:name || null });
     g.traverse(function(o){
       if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; shootables.push(o); }
@@ -2966,22 +3107,29 @@ function buildWorld(){
 
 }
 
+var lastShadowOn = null;
 function applyQuality(){
   if (!renderer) return;
   var k = qualityKnobs();
-  renderer.setPixelRatio(k.pr);
+  renderer.setPixelRatio(flightLight.on ? Math.min(k.pr, 1) : k.pr);
+  var shadowOn = k.shadow > 0 && !flightLight.on;
   renderer.shadowMap.enabled = k.shadow > 0;
   if (sunLight){
-    sunLight.castShadow = k.shadow > 0;
+    sunLight.castShadow = shadowOn;
     if (k.shadow > 0 && sunLight.shadow.mapSize.x !== k.shadow){
       sunLight.shadow.mapSize.set(k.shadow, k.shadow);
       if (sunLight.shadow.map){ sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
     }
   }
   if (scene && texSize() !== lastTexSize) refreshTextures();
-  if (scene) scene.traverse(function(o){
-    if (o.isMesh && o.material) o.material.needsUpdate = true;
-  });
+  /* needsUpdate em tudo recompila material e engasga: so quando a
+     sombra liga/desliga de verdade */
+  if (scene && lastShadowOn !== shadowOn){
+    lastShadowOn = shadowOn;
+    scene.traverse(function(o){
+      if (o.isMesh && o.material) o.material.needsUpdate = true;
+    });
+  }
   onResize();
 }
 
@@ -3099,6 +3247,36 @@ function dropCode(){
   return state.dropPhase === "plane" ? 1 : state.dropPhase === "fall" ? 2
        : state.dropPhase === "chute" ? 3 : 0;
 }
+/* ===== MODO LEVE DO VOO (aviao/queda/paraquedas) =====
+   Do alto o celular desenhava o mapa quase inteiro: ~390 loots com
+   nome flutuando (todos visiveis, o update deles so roda no chao),
+   sombra de tudo e detalhe de casa que nem da pra ver de cima.
+   No voo: loot some, sombra desliga, detalhe das casas some, metade
+   das nuvens some e a resolucao cai pra no maximo 1x. Ao pousar volta
+   tudo (resolucao volta 0,8s depois pra nao engasgar no pouso). */
+var flightLight = { on:false, restoreTimer:0 };
+function setFlightLight(on){
+  if (flightLight.on === on) return;
+  flightLight.on = on;
+  if (flightLight.restoreTimer){ clearTimeout(flightLight.restoreTimer); flightLight.restoreTimer = 0; }
+  pickups.forEach(function(p){ if (on || p.taken) p.group.visible = false; });
+  /* ao desligar, o updatePlayer do proximo frame mostra o loot perto */
+  cullables.forEach(function(cu){
+    if (cu.details) cu.details.forEach(function(d){ d.visible = !on; });
+  });
+  clouds.forEach(function(c, i){ c.visible = !on || i % 2 === 0; });
+  if (sunLight) sunLight.castShadow = !on && qualityKnobs().shadow > 0;
+  if (renderer){
+    if (on){ renderer.setPixelRatio(Math.min(qualityKnobs().pr, 1)); onResize(); }
+    else flightLight.restoreTimer = setTimeout(function(){
+      flightLight.restoreTimer = 0;
+      if (!flightLight.on && renderer){
+        renderer.setPixelRatio(qualityKnobs().pr); onResize();
+      }
+    }, 800);
+  }
+  loopTimers.cull = 0;   /* refaz o culling ja no proximo frame */
+}
 function makeRoute(){
   var ang = Math.random() * Math.PI * 2;
   var dx = Math.sin(ang), dz = Math.cos(ang);
@@ -3112,11 +3290,21 @@ function routeDir(route){
   var len = Math.hypot(dx, dz) || 1;
   return { x:dx/len, z:dz/len, len:len };
 }
-function planePosAt(route, t){
+function planePosAt(route, t, out){
   t = Math.max(0, Math.min(1, t));
-  return { x:route.x1 + (route.x2 - route.x1) * t,
-           y:route.y || PLANE_Y,
-           z:route.z1 + (route.z2 - route.z1) * t };
+  out = out || {};
+  out.x = route.x1 + (route.x2 - route.x1) * t;
+  out.y = route.y || PLANE_Y;
+  out.z = route.z1 + (route.z2 - route.z1) * t;
+  return out;
+}
+var _planePos = { x:0, y:0, z:0 };
+var _dropFwd = null, _dropRight = null, _dropTarget = null; /* criados no boot do 3D */
+function flightDir(route){
+  if (!flight._dirFor || flight._dirFor !== route){
+    flight._dirFor = route; flight._dir = routeDir(route);
+  }
+  return flight._dir;
 }
 function ensurePlaneMesh(){
   if (flight.mesh) return flight.mesh;
@@ -3228,8 +3416,12 @@ var DROP_HIDE_IDS = ["btnFire","btnJump","btnReload","btnKit","btnGrenade",
                      "btnCrouch","btnProne","btnIce","btnAim","btnCamera",
                      "btnBackpack","weaponBar",
                      "btnPickup","crosshair","ammo","lookHint"];
+var _dropHudKey = "";
 function setDropHud(){
   var phase = state ? state.dropPhase : "landed";
+  var key = phase + "|" + (flight.elapsed < 0 ? 0 : 1);
+  if (key === _dropHudKey) return;   /* chamado todo frame no aviao */
+  _dropHudKey = key;
   var dropping = phase && phase !== "landed";
   DROP_HIDE_IDS.forEach(function(id){
     var el = $(id); if (el) el.style.display = dropping ? "none" : "";
@@ -3246,6 +3438,7 @@ function setDropHud(){
     : "🪂 Paraquedas aberto! Guia com o joystick até pousar";
 }
 function setupFlightForMatch(){
+  if (!_dropFwd){ _dropFwd = new THREE.Vector3(); _dropRight = new THREE.Vector3(); _dropTarget = new THREE.Vector3(); }
   flight.route = null; flight.done = true; flight.elapsed = 0;
   if (flight.mesh) flight.mesh.visible = false;
   state.dropPhase = "landed"; state.dropVy = 0;
@@ -3265,7 +3458,7 @@ function setupFlightForMatch(){
   if (route && elapsed < route.dur + 0.5){
     flight.route = route; flight.elapsed = elapsed; flight.done = false;
     ensurePlaneMesh().visible = true;
-    if (scene && scene.fog){ scene.fog.near = 130; scene.fog.far = 460; }
+    if (scene && scene.fog){ scene.fog.near = 105; scene.fog.far = 330; }
     updateFlight(0);
   }
   if (joinPlane && flight.route){
@@ -3280,6 +3473,7 @@ function setupFlightForMatch(){
     player.rotation.set(0, Math.atan2(dir.x, dir.z), 0);
     SFX.plane();
   }
+  setFlightLight(!!(joinPlane && flight.route));
   setDropHud();
 }
 function assignBotDrops(){
@@ -3321,8 +3515,8 @@ function updateFlight(dt){
     }
     return;
   }
-  var pp = planePosAt(route, Math.max(0, t));
-  var dir = routeDir(route);
+  var pp = planePosAt(route, Math.max(0, t), _planePos);
+  var dir = flightDir(route);
   mesh.visible = true;
   mesh.position.set(pp.x, pp.y + Math.sin(flight.elapsed * 1.7) * 0.35, pp.z);
   mesh.rotation.set(0, Math.atan2(dir.x, dir.z), Math.sin(flight.elapsed * 0.9) * 0.03);
@@ -3381,7 +3575,7 @@ function openChuteFor(parts){
 function updateDropPlayer(dt){
   if (!state || state.over) return;
   if (state.dropPhase === "plane"){
-    if (!flight.route){ state.dropPhase = "landed"; setDropHud(); return; }
+    if (!flight.route){ state.dropPhase = "landed"; setFlightLight(false); setDropHud(); return; }
     var route = flight.route, dir = routeDir(route);
     var pp = planePosAt(route, Math.max(0, flight.elapsed) / route.dur);
     player.position.set(pp.x, pp.y - 1.2, pp.z);
@@ -3391,8 +3585,8 @@ function updateDropPlayer(dt){
     if (flight.elapsed >= route.dur * 0.985) jumpFromPlane(true);
     return;
   }
-  var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
-  var right = new THREE.Vector3(Math.cos(camYaw), 0, Math.sin(camYaw));
+  var fwd = _dropFwd.set(Math.sin(camYaw), 0, -Math.cos(camYaw));
+  var right = _dropRight.set(Math.cos(camYaw), 0, Math.sin(camYaw));
   var mx = input.joyX, mz = -input.joyY;
   if (input.keys["KeyW"] || input.keys["ArrowUp"]) mz += 1;
   if (input.keys["KeyS"] || input.keys["ArrowDown"]) mz -= 1;
@@ -3400,7 +3594,7 @@ function updateDropPlayer(dt){
   if (input.keys["KeyA"] || input.keys["ArrowLeft"]) mx -= 1;
   var len = Math.hypot(mx, mz);
   var maxSpeed = state.dropPhase === "fall" ? 14 : 8.5;
-  var targetVel = new THREE.Vector3();
+  var targetVel = _dropTarget.set(0, 0, 0);
   if (len > 0.12)
     targetVel.copy(fwd).multiplyScalar(mz).addScaledVector(right, mx)
       .normalize().multiplyScalar(maxSpeed * Math.min(1, len));
@@ -3430,6 +3624,7 @@ function updateDropPlayer(dt){
 }
 function landDrop(){
   state.dropPhase = "landed"; state.dropVy = 0; state.grounded = true;
+  setFlightLight(false);
   state.vel.multiplyScalar(0.2); state.vy = 0;
   resetDropPose(playerParts);
   player.rotation.x = 0;
@@ -3890,6 +4085,7 @@ function endToMenu(){
   flight.route = null; flight.done = true;
   if (flight.mesh) flight.mesh.visible = false;
   if (state) state.dropPhase = "landed";
+  setFlightLight(false);
   if (playerParts) resetDropPose(playerParts);
   if (player) player.visible = true;
   if (scene && scene.fog){ scene.fog.near = 82; scene.fog.far = 210; }
@@ -4947,10 +5143,10 @@ function doJump(){
 }
 
 /* ================= LOOP ================= */
-var minimapCtx = $("minimap").getContext("2d");
 /* ===== MAPA GRANDE + MARCACAO 📍 =====
-   Tocar no minimapa ou no botao 🗺️ abre o mapa em tela cheia; tocar num
-   ponto marca 📍 (no online a marcacao e compartilhada com a sala). */
+   Sem minimapa na tela (pedido do Vice): so o mapa grande pelo botao
+   🗺️ MAPA. Tocar num ponto marca 📍 (no online a marcacao e
+   compartilhada com a sala) e o pino flutua na tela com a distancia. */
 var myMark = null;          /* {x,z} minha marcacao */
 var roomMarks = {};         /* online: id -> {id,name,x,z} de todo mundo */
 var mapOpen = false, mapWasPaused = false;
@@ -5056,7 +5252,6 @@ function drawWorldMap(c, S, big){
   c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke();
   c.restore();
 }
-function drawMinimap(){ drawWorldMap(minimapCtx, 208, false); }
 function sizeBigMap(){
   var wrap = $("bigMapWrap"), cv = $("bigMap");
   var side = Math.max(240, Math.min(wrap.clientWidth || 360, wrap.clientHeight || 480));
@@ -5157,7 +5352,6 @@ function updateMarkPin(){
     (!best.mine && best.name ? " · " + best.name : "");
 }
 $("btnMap").addEventListener("click", openMap);
-$("minimap").addEventListener("click", openMap);
 $("btnMapClose").addEventListener("click", closeMap);
 $("btnClearMark").addEventListener("click", function(){ clearMark(false); });
 $("bigMap").addEventListener("pointerdown", function(e){
@@ -5226,6 +5420,20 @@ function showCapaFx(killed){
   showCapaFx._t = setTimeout(function(){ el.classList.remove("show"); }, 1300);
 }
 
+function updateZoneMsg(){
+  var el = $("zoneMsg");
+  if (!zone || !inGame || (state && state.over)){ el.style.display = "none"; return; }
+  var secs = Math.max(0, Math.ceil(zone.t || 0));
+  if (zone.phase === "shrink"){
+    el.textContent = "⚠ A zona está fechando! " + secs + "s — fica no círculo";
+    el.style.background = "rgba(160,20,30,.88)";
+    el.style.display = "block";
+  } else if (zone.stage < 4){
+    el.textContent = "🌀 A zona fecha em " + secs + "s";
+    el.style.background = "rgba(10,24,42,.78)";
+    el.style.display = "block";
+  } else el.style.display = "none";
+}
 function updateZone(dt){
   if (!zone) return;
   if (online.active){
@@ -5261,10 +5469,10 @@ function updateZone(dt){
     zone.z = zone.fromZ + (zone.toZ - zone.fromZ) * k;
     if (zone.t <= 0){
       zone.phase = "wait"; zone.t = 45;
-      $("zoneMsg").style.display = "none";
     }
   }
   updateZoneMesh();
+  updateZoneMsg();
 
   state.zoneDmgTick -= dt;
   if (state.zoneDmgTick <= 0){
@@ -5617,6 +5825,14 @@ function updatePlayer(dt){
     var dist = Math.hypot(dx, dz);
     p.group.visible = dist < pickupDist;         /* longe = nao desenha */
     if (dist >= pickupDist) return;
+    if (p.labelSprite){
+      /* nome do loot: de perto encolhe (nao tampa a tela) e colado
+         na camera some; de longe fica no tamanho normal legivel */
+      var camDist = camera ? camera.position.distanceTo(p.group.position) : dist + 6;
+      p.labelSprite.visible = camDist > 2.3;
+      var ls = Math.max(0.36, Math.min(1, camDist / 10));
+      p.labelSprite.scale.set(1.55 * ls, 0.39 * ls, 1);
+    }
     p.model.rotation.y += dt * 1.5;
     p.model.position.y = 0.62 + Math.sin(nowMs*0.0035 + p.phase) * 0.13;
     var pulse = 1 + Math.sin(nowMs*0.005 + p.phase) * 0.16;
@@ -5658,12 +5874,12 @@ function updatePlayer(dt){
 function updateCamera(dt){
   if (state && state.dropPhase === "plane" && flight.route){
     /* camera atras/lado do aviao, vendo o aviao e o mapa embaixo */
-    var route = flight.route, dir = routeDir(route);
-    var pp = planePosAt(route, Math.max(0, flight.elapsed) / route.dur);
-    var side = new THREE.Vector3(-dir.z, 0, dir.x);
-    var desiredP = new THREE.Vector3(pp.x, pp.y, pp.z)
-      .addScaledVector(new THREE.Vector3(dir.x, 0, dir.z), -27)
-      .addScaledVector(side, 11).add(new THREE.Vector3(0, 9, 0));
+    var route = flight.route, dir = flightDir(route);
+    var pp = planePosAt(route, Math.max(0, flight.elapsed) / route.dur, _planePos);
+    if (!_camTmp){ _camTmp = new THREE.Vector3(); _camTmp2 = new THREE.Vector3(); }
+    var desiredP = _camTmp.set(pp.x, pp.y + 9, pp.z)
+      .addScaledVector(_camTmp2.set(dir.x, 0, dir.z), -27)
+      .addScaledVector(_camTmp2.set(-dir.z, 0, dir.x), 11);
     if (!camInit || dt >= 1){ camera.position.copy(desiredP); camInit = true; }
     else camera.position.lerp(desiredP, dampK(4.5, dt));
     camera.lookAt(pp.x + dir.x * 26, pp.y - 17, pp.z + dir.z * 26);
@@ -5755,7 +5971,8 @@ function updateCamera(dt){
   }
 }
 
-var loopTimers = { minimap:0, cull:0, cross:0 };
+var loopTimers = { mark:0, cull:0, cross:0 };
+var _camTmp = null, _camTmp2 = null;
 function loop(){
   requestAnimationFrame(loop);
   if (!threeReady) return;
@@ -5774,7 +5991,7 @@ function loop(){
         if (settings.showFps)
           $("fpsChip").textContent = "FPS " + perf.fps + " · " + effectiveQuality();
       }
-      if (settings.quality === "auto" && perf.since > 2.5 &&
+      if (settings.quality === "auto" && !isDropping() && perf.since > 2.5 &&
           perf.since - perf.lastChange > 2.5){
         var newTier = perf.tier;
         if (perf.ema > 24 && perf.tier > 0) newTier = perf.tier - 1;
@@ -5796,7 +6013,16 @@ function loop(){
       else updatePlayer(dt);
       bots.forEach(function(b){
         if (b.remote){ updateBot(b, dt); return; }
-        if (b.dropPhase && b.dropPhase !== "landed"){ updateBot(b, dt); return; }
+        if (b.dropPhase && b.dropPhase !== "landed"){
+          var ddx = b.parts.group.position.x - player.position.x;
+          var ddz = b.parts.group.position.z - player.position.z;
+          if (ddx*ddx + ddz*ddz > 90*90){
+            b._acc = (b._acc || 0) + dt;
+            if (b._acc < 0.1) return;
+            updateBot(b, b._acc); b._acc = 0; return;
+          }
+          updateBot(b, dt); return;
+        }
         /* bot longe (solo) decide em ritmo menor, sem mudar a velocidade */
         var bdx = b.parts.group.position.x - player.position.x;
         var bdz = b.parts.group.position.z - player.position.z;
@@ -5813,13 +6039,19 @@ function loop(){
       if (loopTimers.cull <= 0){
         loopTimers.cull = 0.15;
         var cullScale = qualityKnobs().cull;
-        if (flight.route && !flight.done)
-          cullScale = Math.max(cullScale, 1.35);   /* do aviao ve mais mapa */
+        var droppingNow = isDropping();
+        var py = player.position.y;
         for (var ci2=0; ci2<cullables.length; ci2++){
           var cu = cullables[ci2];
           var cdx = cu.x - player.position.x, cdz = cu.z - player.position.z;
-          var cr = cu.r * cullScale;
-          cu.obj.visible = (cdx*cdx + cdz*cdz) < cr * cr;
+          var cr;
+          if (droppingNow){
+            /* voo leve: casa/estrutura grande aparece de longe pra
+               escolher onde pousar; arvore/muro/caixa so perto do chao */
+            cr = cu.kind === "big" ? (py > 35 ? 158 : 128)
+                                   : (py > 28 ? 0 : 78);
+          } else cr = cu.r * cullScale;
+          cu.obj.visible = cr > 0 && (cdx*cdx + cdz*cdz) < cr * cr;
         }
         var botDist = qualityKnobs().bots;
         bots.forEach(function(b){
@@ -5828,15 +6060,17 @@ function loop(){
           }
           var fallingB = (b.dropPhase && b.dropPhase !== "landed") ||
                          b.drop === 2 || b.drop === 3;
-          b.parts.group.visible = fallingB ||
-            b.parts.group.position.distanceTo(player.position) < botDist;
+          var bDistNow = b.parts.group.position.distanceTo(player.position);
+          b.parts.group.visible = fallingB
+            ? (!isDropping() || bDistNow < 150)
+            : bDistNow < botDist;
         });
       }
       updateCamera(dt);
       updateParticles(dt);
-      loopTimers.minimap -= dt;
-      if (loopTimers.minimap <= 0){
-        loopTimers.minimap = 0.1; drawMinimap(); updateMarkPin();
+      loopTimers.mark -= dt;
+      if (loopTimers.mark <= 0){
+        loopTimers.mark = 0.1; updateMarkPin();
         if (mapOpen){ drawBigMap(); updateMapHint(); }
       }
       var spread = 0.55 + currentSpread() * 26 + state.recoil * 0.5;
@@ -5912,7 +6146,7 @@ var gameEl = $("game");
    (era isso que fazia "nao da pra arrastar a tela"). */
 function isControlTarget(t){
   return !!(t && t.closest &&
-    t.closest("button, input, select, textarea, a, #joyBase, #weaponBar, #minimap, " +
+    t.closest("button, input, select, textarea, a, #joyBase, #weaponBar, " +
               ".overlay, #menu, #hudEditor"));
 }
 window.addEventListener("pointerdown", function(e){
@@ -6087,7 +6321,7 @@ function applyOnlineZone(z){
     $("zoneMsg").style.display = "block";
     feed("⚠ A zona está fechando!");
   }
-  if (z.phase === "wait") $("zoneMsg").style.display = "none";
+  zone.t = z.tLeft || 0;
   if (newCycle && online.zoneCycle !== -1 && inGame && online.started)
     feed("🌀 Nova rodada: a zona abriu de novo!");
   online.zoneStage = z.stage; online.zoneCycle = z.cycle;
@@ -6095,6 +6329,7 @@ function applyOnlineZone(z){
   zone.toX = z.toX; zone.toZ = z.toZ; zone.toR = z.toR;
   zone.phase = z.phase; zone.stage = z.stage;
   updateZoneMesh();
+  updateZoneMsg();
 }
 function ensureRemote(p){
   for (var i=0;i<bots.length;i++) if (bots[i].remote && bots[i].id === p.id) return bots[i];
@@ -6257,6 +6492,7 @@ function onSelfDeath(killerName){
   $("btnAim").classList.remove("on");
   if (state && isDropping()){
     state.dropPhase = "landed";
+    setFlightLight(false);
     resetDropPose(playerParts);
     setDropHud();
   }
@@ -6291,6 +6527,7 @@ function onSelfRespawn(x, z){
     state.reserve = startReserve(); state.kits = Math.max(state.kits, 1);
     state.ammo[state.weapon] = state.mag; renderWeaponBar();
     state.dropPhase = "landed"; state.dropVy = 0;   /* respawn e no chao, sem aviao */
+    setFlightLight(false);
     resetDropPose(playerParts);
     player.visible = true;
     setDropHud();
