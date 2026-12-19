@@ -20,17 +20,18 @@ const MAX_ROOMS = 300;
 const PLAYER_TIMEOUT_MS = parseInt(process.env.PLAYER_TIMEOUT_MS || "90000", 10);
 const LOBBY_TIMEOUT_MS = parseInt(process.env.LOBBY_TIMEOUT_MS || "300000", 10);
 const EMPTY_ROOM_TTL_MS = parseInt(process.env.EMPTY_ROOM_TTL_MS || "900000", 10);
-const MAP_HALF = 132;
+const MAP_HALF = 264;   // mapa gigante 528x528 (igual ao cliente)
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem letras/numeros confusos
 const SPAWNS = [
-  [-24, 65], [0, 95], [72, 72], [-72, 72],
-  [72, -72], [-72, -72], [0, -95], [95, 0]
+  [-24, 65], [196, 196], [-196, 196], [196, -196],
+  [-196, -196], [36, 200], [200, 36], [-200, 36]
 ];
 const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "bastao"];
 /* teto de dano por tiro de cada arma (headshot de perto): cliente nao
    consegue mandar dano maior que o da arma que ele diz estar usando */
 const WEAPON_MAX_DMG = { pistola: 44, rifle: 50, escopeta: 20, fuzil: 85, bastao: 45 };
 const MELEE_DMG = 40, MELEE_RANGE = 3.2, MELEE_RATE_MS = 450;
+const MARK_RATE_MS = 700; // anti-spam da marcacao no mapa (1 por jogador)
 /* Colete/capacete pegaveis: resistencia contra tiro/granada (zona nao reduz).
    Colete Nv.1/2/3 = -20%/-35%/-50% · Capacete Nv.1/2/3 = -10%/-15%/-20% · teto 60%. */
 const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.50];
@@ -45,7 +46,7 @@ function cleanPose(v) {
 }
 /* Aviao do inicio: rota igual pra sala toda + instante de inicio.
    Estado de queda: 0 chao, 1 no aviao, 2 caindo, 3 paraquedas. */
-const PLANE_Y = 72, PLANE_DUR_MS = 12400, PLANE_DELAY_MS = 4000;
+const PLANE_Y = 84, PLANE_DUR_MS = 22600, PLANE_DELAY_MS = 4000;
 function cleanDrop(v) {
   const n = Number(v);
   return n === 1 || n === 2 || n === 3 ? n : 0;
@@ -53,8 +54,8 @@ function cleanDrop(v) {
 function makePlaneRoute() {
   const ang = Math.random() * Math.PI * 2;
   const dx = Math.sin(ang), dz = Math.cos(ang);
-  const off = (Math.random() * 2 - 1) * 52;
-  const cx = -dz * off, cz = dx * off, half = 155;
+  const off = (Math.random() * 2 - 1) * 115;
+  const cx = -dz * off, cz = dx * off, half = 305;
   return { x1: r2(cx - dx * half), z1: r2(cz - dz * half),
            x2: r2(cx + dx * half), z2: r2(cz + dz * half),
            y: PLANE_Y, dur: PLANE_DUR_MS / 1000, startAt: null };
@@ -132,7 +133,7 @@ function r2(v) { return Math.round(v * 100) / 100; }
 
 /* Zona: linha do tempo igual pra todos, calculada do relogio do servidor.
    Ciclo: espera -> fecha em 4 etapas -> espera -> recomeca. */
-const ZONE_STAGES = [90, 60, 36, 17];
+const ZONE_STAGES = [185, 125, 68, 26];   // proporcional ao mapa 528
 function seededRand(seed) {
   let a = seed >>> 0;
   return function () {
@@ -143,7 +144,10 @@ function seededRand(seed) {
   };
 }
 function zoneAt(room, now) {
-  const WAIT1 = 34, SHRINK = 20, WAIT = 22, WAIT_END = 35;
+  /* Gas bem mais lento (pedido do Vice): ~2x o tempo de antes.
+     Antes: espera 34s, fecha em 20s, pausa 22s, fim 35s (ciclo 215s).
+     Agora: espera 70s, fecha em 40s, pausa 45s, fim 70s (ciclo 435s). */
+  const WAIT1 = 70, SHRINK = 40, WAIT = 45, WAIT_END = 70;
   const cycleDur = (WAIT1 + SHRINK + WAIT + SHRINK + WAIT + SHRINK + WAIT + SHRINK + WAIT_END) * 1000;
   const elapsed = now - room.createdAt;
   const cycle = Math.floor(elapsed / cycleDur);
@@ -186,6 +190,7 @@ function resetRoomFresh(room, now) {
   room.seed = crypto.randomInt(1e9);
   room.plane = makePlaneRoute();
   if (room.walls) room.walls.clear();
+  if (room.marks) room.marks.clear();
   room.emptySince = 0;
 }
 function newPlayer(room, name, color) {
@@ -202,7 +207,7 @@ function newPlayer(room, name, color) {
     cosmetics: { skin: null, gun: null, title: null },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
-    lastMeleeAt: 0,
+    lastMeleeAt: 0, lastMarkAt: 0,
     hitWindow: [], sse: null
   };
 }
@@ -224,7 +229,8 @@ function snapshot(room, now) {
     zone: zoneAt(room, now),
     plane: publicPlane(room),
     players: [...room.players.values()].map(publicPlayer),
-    walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now))
+    walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now)),
+    marks: [...(room.marks || new Map()).values()]
   };
 }
 function sseSend(p, obj) {
@@ -238,7 +244,7 @@ function broadcastEvent(room, ev, exceptId) {
   broadcast(room, { type: "event", ev }, exceptId);
 }
 
-function killPlayer(room, victim, killer, cause, now) {
+function killPlayer(room, victim, killer, cause, now, head) {
   if (!victim.alive) return;
   victim.alive = false;
   victim.hp = 0;
@@ -251,14 +257,24 @@ function killPlayer(room, victim, killer, cause, now) {
     victimId: victim.id, victimName: victim.name,
     killerId: killer ? killer.id : null,
     killerName: killer ? killer.name : null,
-    cause: cause || "tiro"
+    cause: cause || "tiro",
+    head: !!head
   });
 }
-function damage(room, victim, amount, killer, cause, now) {
+function damage(room, victim, amount, killer, cause, now, opts) {
   if (!victim.alive || !victim.started) return 0;
   if (cause !== "zona") amount *= 1 - armorReduction(victim); // colete/capacete seguram
   victim.hp -= amount;
-  if (victim.hp <= 0) killPlayer(room, victim, killer, cause, now);
+  // indicador de dano: a vitima recebe de onde veio (origem) pra seta na tela.
+  // Zona nao tem direcao (from null = borda toda acende).
+  const from = opts && opts.from ? opts.from
+    : (killer && cause !== "zona" ? [r2(killer.x), r2(killer.z)] : null);
+  sseSend(victim, { type: "event", ev: {
+    kind: "hurt", dmg: Math.round(amount), cause: cause || "tiro",
+    head: !!(opts && opts.head), from: from,
+    killerName: killer && killer.id !== victim.id ? killer.name : null
+  }});
+  if (victim.hp <= 0) killPlayer(room, victim, killer, cause, now, opts && opts.head);
   return amount;
 }
 
@@ -276,6 +292,7 @@ setInterval(() => {
       if (now - p.lastSeen > limit) {
         if (p.sse) { try { p.sse.end(); } catch (e) {} }
         room.players.delete(p.id);
+        if (room.marks) room.marks.delete(p.id);
         broadcastEvent(room, { kind: "leave", id: p.id, name: p.name });
       }
     }
@@ -428,7 +445,7 @@ const server = http.createServer((req, res) => {
       }
       const code = randCode();
       const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map(),
-                     walls: new Map(), plane: makePlaneRoute(), emptySince: 0 };
+                     walls: new Map(), marks: new Map(), plane: makePlaneRoute(), emptySince: 0 };
       rooms.set(code, room);
       const p = newPlayer(room, body.name, body.color);
       const cos = await shop.cosmeticsForSession(body.sessionToken);
@@ -504,7 +521,7 @@ const server = http.createServer((req, res) => {
       const s = body.s || {};
       p.drop = p.alive ? cleanDrop(s.ds) : 0;
       if (p.alive) { // morto nao anda: servidor manda na posicao ate o respawn
-        const lim = p.drop ? MAP_HALF + 45 : MAP_HALF; // rota do aviao passa da borda
+        const lim = p.drop ? MAP_HALF + 160 : MAP_HALF; // rota do aviao passa da borda
         p.x = clamp(s.x, -lim, lim);
         p.y = clamp(s.y, 0, 110);
         p.z = clamp(s.z, -lim, lim);
@@ -527,6 +544,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/api/leave") {
       if (p.sse) { try { p.sse.end(); } catch (e) {} }
       room.players.delete(p.id);
+      if (room.marks) room.marks.delete(p.id);
       broadcastEvent(room, { kind: "leave", id: p.id, name: p.name });
       // sala vazia fica viva por EMPTY_ROOM_TTL_MS (amigo ainda pode entrar
       // com o codigo / dono pode reconectar); a limpeza expira depois
@@ -536,6 +554,29 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/event") {
       const ev = body.ev || {};
+
+      if (ev.kind === "mark") {
+        // marcacao no mapa: 1 pino por jogador, compartilhado com a sala.
+        // Pode marcar do aviao/caindo; coordenadas presas no mapa e
+        // ritmo limitado pra ninguem floodar a sala de pinos.
+        if (!p.started) return sendJson(res, 200, { ok: true, ignored: true });
+        if (t - p.lastMarkAt < MARK_RATE_MS)
+          return sendJson(res, 200, { ok: true, throttled: true });
+        p.lastMarkAt = t;
+        if (!room.marks) room.marks = new Map();
+        if (ev.clear) {
+          room.marks.delete(p.id);
+          broadcastEvent(room, { kind: "mark", id: p.id, name: p.name, clear: true }, p.id);
+          return sendJson(res, 200, { ok: true, clear: true });
+        }
+        const mark = { id: p.id, name: p.name,
+          x: r2(clamp(ev.x, -MAP_HALF, MAP_HALF)),
+          z: r2(clamp(ev.z, -MAP_HALF, MAP_HALF)), at: t };
+        room.marks.set(p.id, mark);
+        broadcastEvent(room, { kind: "mark", ...mark }, p.id);
+        return sendJson(res, 200, { ok: true, mark });
+      }
+
       if (!p.alive || !p.started) return sendJson(res, 200, { ok: true, ignored: true });
 
       if (p.drop) return sendJson(res, 200, { ok: true, ignored: true }); // no aviao/caindo nao atira nem usa item
@@ -553,7 +594,8 @@ const server = http.createServer((req, res) => {
         const applied = damage(room, target, MELEE_DMG, p, "bastao", t);
         broadcastEvent(room, { kind: "melee", id: p.id, target: target.id,
                                dmg: Math.round(applied) }, p.id);
-        return sendJson(res, 200, { ok: true,
+        return sendJson(res, 200, { ok: true, dmg: Math.round(applied),
+          killed: !target.alive,
           targetHp: Math.max(0, Math.ceil(target.hp)) });
       }
 
@@ -582,9 +624,12 @@ const server = http.createServer((req, res) => {
         p.hitWindow.push(t);
         const maxDmg = WEAPON_MAX_DMG[ev.weapon] || 85;
         const dmg = clamp(ev.dmg, 1, maxDmg);
-        const applied = damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t);
+        const applied = damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t,
+                               { head: !!ev.head });
         broadcastEvent(room, { kind: "hit", id: p.id, target: target.id, dmg: Math.round(applied), head: !!ev.head }, p.id);
-        return sendJson(res, 200, { ok: true, targetHp: Math.max(0, Math.ceil(target.hp)) });
+        return sendJson(res, 200, { ok: true, dmg: Math.round(applied),
+          head: !!ev.head, killed: !target.alive,
+          targetHp: Math.max(0, Math.ceil(target.hp)) });
       }
 
       if (ev.kind === "iceplace") {
@@ -635,10 +680,10 @@ const server = http.createServer((req, res) => {
           if (other.id === p.id) {
             if (dist < 3.6) {
               const selfDmg = 38 * (1 - dist / 3.6);
-              if (selfDmg > 4) damage(room, other, selfDmg, p, "granada", t);
+              if (selfDmg > 4) damage(room, other, selfDmg, p, "granada", t, { from: [bx, bz] });
             }
           } else if (dist <= 8) {
-            damage(room, other, 15 + 85 * (1 - dist / 8), p, "granada", t);
+            damage(room, other, 15 + 85 * (1 - dist / 8), p, "granada", t, { from: [bx, bz] });
           }
         }
         return sendJson(res, 200, { ok: true });
