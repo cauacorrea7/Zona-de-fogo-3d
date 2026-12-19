@@ -20,7 +20,11 @@ const SPAWNS = [
   [-24, 65], [0, 95], [72, 72], [-72, 72],
   [72, -72], [-72, -72], [0, -95], [95, 0]
 ];
-const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil"];
+const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "bastao"];
+/* teto de dano por tiro de cada arma (headshot de perto): cliente nao
+   consegue mandar dano maior que o da arma que ele diz estar usando */
+const WEAPON_MAX_DMG = { pistola: 44, rifle: 50, escopeta: 20, fuzil: 85, bastao: 45 };
+const MELEE_DMG = 40, MELEE_RANGE = 3.2, MELEE_RATE_MS = 450;
 /* Colete/capacete pegaveis: resistencia contra tiro/granada (zona nao reduz).
    Colete Nv.1/2/3 = -20%/-35%/-50% · Capacete Nv.1/2/3 = -10%/-15%/-20% · teto 60%. */
 const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.50];
@@ -32,6 +36,25 @@ function cleanArmorLevel(v) {
 function cleanPose(v) {
   const n = Number(v);
   return n === 1 || n === 2 ? n : 0; // 0 em pe, 1 agachado, 2 deitado
+}
+/* Aviao do inicio: rota igual pra sala toda + instante de inicio.
+   Estado de queda: 0 chao, 1 no aviao, 2 caindo, 3 paraquedas. */
+const PLANE_Y = 72, PLANE_DUR_MS = 12400, PLANE_DELAY_MS = 4000;
+function cleanDrop(v) {
+  const n = Number(v);
+  return n === 1 || n === 2 || n === 3 ? n : 0;
+}
+function makePlaneRoute() {
+  const ang = Math.random() * Math.PI * 2;
+  const dx = Math.sin(ang), dz = Math.cos(ang);
+  const off = (Math.random() * 2 - 1) * 52;
+  const cx = -dz * off, cz = dx * off, half = 155;
+  return { x1: r2(cx - dx * half), z1: r2(cz - dz * half),
+           x2: r2(cx + dx * half), z2: r2(cz + dz * half),
+           y: PLANE_Y, dur: PLANE_DUR_MS / 1000, startAt: null };
+}
+function publicPlane(room) {
+  return room.plane ? { ...room.plane } : null;
 }
 /* Parede de gelo: servidor guarda posicao, vida e expiracao; snapshot
    repassa pra todos (colocar, apanhar, quebrar e derreter sincronizados). */
@@ -155,11 +178,12 @@ function newPlayer(room, name, color) {
     name: cleanName(name), color: cleanColor(color), slot,
     x: spawn[0], y: 0, z: spawn[1], ry: Math.PI,
     hp: 100, alive: true, started: false,
-    weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0,
-    vest: 0, helm: 0, armorResetUntil: 0,
+    weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
+    vest: 0, helm: 0, backpack: 0, armorResetUntil: 0,
     cosmetics: { skin: null, gun: null, title: null },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
+    lastMeleeAt: 0,
     hitWindow: [], sse: null
   };
 }
@@ -169,7 +193,8 @@ function publicPlayer(p) {
     x: r2(p.x), y: r2(p.y), z: r2(p.z), ry: r2(p.ry),
     hp: Math.max(0, Math.ceil(p.hp)), alive: p.alive, started: p.started,
     weapon: p.weapon, speed: r2(p.speed), grounded: p.grounded, firing: p.firing,
-    pose: p.pose || 0, vest: p.vest || 0, helm: p.helm || 0,
+    pose: p.pose || 0, ds: p.drop || 0, vest: p.vest || 0, helm: p.helm || 0,
+    bp: p.backpack || 0,
     kills: p.kills, deaths: p.deaths,
     cosmetics: p.cosmetics || { skin: null, gun: null, title: null }
   };
@@ -178,6 +203,7 @@ function snapshot(room, now) {
   return {
     type: "snap", t: now, code: room.code,
     zone: zoneAt(room, now),
+    plane: publicPlane(room),
     players: [...room.players.values()].map(publicPlayer),
     walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now))
   };
@@ -197,6 +223,7 @@ function killPlayer(room, victim, killer, cause, now) {
   if (!victim.alive) return;
   victim.alive = false;
   victim.hp = 0;
+  victim.drop = 0;
   victim.deaths++;
   victim.respawnAt = now + 4000;
   if (killer && killer.id !== victim.id) killer.kills++;
@@ -242,7 +269,7 @@ setInterval(() => {
         const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
         p.hp = 100; p.alive = true; p.respawnAt = 0;
-        p.vest = 0; p.helm = 0; p.pose = 0; // respawn perde colete/capacete e levanta
+        p.vest = 0; p.helm = 0; p.pose = 0; p.drop = 0; p.backpack = 0; // respawn no chao, sem aviao/mochila
         p.armorResetUntil = now + 2000; // ignora nivel velho ainda a caminho
         broadcastEvent(room, { kind: "respawn", id: p.id, name: p.name, x: p.x, z: p.z });
       }
@@ -252,7 +279,7 @@ setInterval(() => {
       const zone = zoneAt(room, now);
       const dmg = 1 + zone.stage * 1.2;
       for (const p of room.players.values()) {
-        if (!p.alive || !p.started) continue;
+        if (!p.alive || !p.started || p.drop) continue; // no aviao/caindo: sem dano da zona
         if (Math.hypot(p.x - zone.x, p.z - zone.z) > zone.r)
           damage(room, p, dmg, null, "zona", now);
       }
@@ -295,6 +322,7 @@ function joinResponse(room, p) {
     ok: true, code: room.code, id: p.id, token: p.token,
     spawn: [p.x, p.z], maxPlayers: MAX_PLAYERS,
     zone: zoneAt(room, Date.now()),
+    plane: publicPlane(room), serverNow: Date.now(),
     players: [...room.players.values()].map(publicPlayer)
   };
 }
@@ -364,7 +392,8 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/api/create") {
       if (rooms.size >= MAX_ROOMS) return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
       const code = randCode();
-      const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map(), walls: new Map() };
+      const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map(),
+                     walls: new Map(), plane: makePlaneRoute() };
       rooms.set(code, room);
       const p = newPlayer(room, body.name, body.color);
       const cos = await shop.cosmeticsForSession(body.sessionToken);
@@ -397,22 +426,33 @@ const server = http.createServer((req, res) => {
       return sendJson(res, 200, { ok: true, cosmetics: p.cosmetics });
     }
 
+    if (url.pathname === "/api/plane-start") {
+      // primeiro a jogar liga o relogio do aviao; os outros pegam a mesma rota.
+      // quem chama depois do voo recebe a rota vencida e nasce no chao.
+      if (!room.plane) room.plane = makePlaneRoute();
+      if (!room.plane.startAt) room.plane.startAt = t + PLANE_DELAY_MS;
+      return sendJson(res, 200, { ok: true, plane: publicPlane(room), serverNow: t });
+    }
+
     if (url.pathname === "/api/state") {
       if (t - p.lastStateAt < 45) return sendJson(res, 200, { ok: true, throttled: true });
       p.lastStateAt = t;
       const s = body.s || {};
+      p.drop = p.alive ? cleanDrop(s.ds) : 0;
       if (p.alive) { // morto nao anda: servidor manda na posicao ate o respawn
-        p.x = clamp(s.x, -MAP_HALF, MAP_HALF);
-        p.y = clamp(s.y, 0, 30);
-        p.z = clamp(s.z, -MAP_HALF, MAP_HALF);
+        const lim = p.drop ? MAP_HALF + 45 : MAP_HALF; // rota do aviao passa da borda
+        p.x = clamp(s.x, -lim, lim);
+        p.y = clamp(s.y, 0, 110);
+        p.z = clamp(s.z, -lim, lim);
         p.ry = clamp(s.ry, -Math.PI * 2, Math.PI * 2);
       }
       if (WEAPONS.includes(s.w)) p.weapon = s.w;
       if (p.alive && t >= (p.armorResetUntil || 0)) {
         p.vest = cleanArmorLevel(s.cv);
         p.helm = cleanArmorLevel(s.ch);
+        p.backpack = cleanArmorLevel(s.bp);
       }
-      p.speed = clamp(s.sp, 0, 15);
+      p.speed = clamp(s.sp, 0, 40);
       p.pose = p.alive ? cleanPose(s.ps) : 0;
       p.grounded = !!s.g;
       p.firing = !!s.f;
@@ -432,7 +472,28 @@ const server = http.createServer((req, res) => {
       const ev = body.ev || {};
       if (!p.alive || !p.started) return sendJson(res, 200, { ok: true, ignored: true });
 
+      if (p.drop) return sendJson(res, 200, { ok: true, ignored: true }); // no aviao/caindo nao atira nem usa item
+
+      if (ev.kind === "melee") {
+        if (t - p.lastMeleeAt < MELEE_RATE_MS)
+          return sendJson(res, 200, { ok: true, throttled: true });
+        const target = room.players.get(String(ev.target || ""));
+        if (!target || target.id === p.id || !target.alive || !target.started || target.drop)
+          return sendJson(res, 200, { ok: true, ignored: true });
+        const dist = Math.hypot(target.x - p.x, target.z - p.z);
+        if (dist > MELEE_RANGE)
+          return sendJson(res, 200, { ok: true, ignored: true });
+        p.lastMeleeAt = t;
+        const applied = damage(room, target, MELEE_DMG, p, "bastao", t);
+        broadcastEvent(room, { kind: "melee", id: p.id, target: target.id,
+                               dmg: Math.round(applied) }, p.id);
+        return sendJson(res, 200, { ok: true,
+          targetHp: Math.max(0, Math.ceil(target.hp)) });
+      }
+
       if (ev.kind === "shot") {
+        if (p.weapon === "bastao")
+          return sendJson(res, 200, { ok: true, ignored: true });
         if (t - p.lastShotAt < 70) return sendJson(res, 200, { ok: true, throttled: true });
         p.lastShotAt = t;
         const pts = Array.isArray(ev.to) ? ev.to.slice(0, 6) : [];
@@ -446,14 +507,15 @@ const server = http.createServer((req, res) => {
 
       if (ev.kind === "hit") {
         const target = room.players.get(String(ev.target || ""));
-        if (!target || target.id === p.id || !target.alive || !target.started)
+        if (!target || target.id === p.id || !target.alive || !target.started || target.drop)
           return sendJson(res, 200, { ok: true, ignored: true });
         const dist = Math.hypot(target.x - p.x, target.z - p.z);
         if (dist > 245) return sendJson(res, 200, { ok: true, ignored: true });
         p.hitWindow = p.hitWindow.filter((ts) => t - ts < 1000);
         if (p.hitWindow.length >= 14) return sendJson(res, 200, { ok: true, throttled: true });
         p.hitWindow.push(t);
-        const dmg = clamp(ev.dmg, 1, 120);
+        const maxDmg = WEAPON_MAX_DMG[ev.weapon] || 85;
+        const dmg = clamp(ev.dmg, 1, maxDmg);
         const applied = damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t);
         broadcastEvent(room, { kind: "hit", id: p.id, target: target.id, dmg: Math.round(applied), head: !!ev.head }, p.id);
         return sendJson(res, 200, { ok: true, targetHp: Math.max(0, Math.ceil(target.hp)) });
@@ -498,7 +560,7 @@ const server = http.createServer((req, res) => {
           if (wd <= 8) damageWall(room, w, (15 + 85 * (1 - wd / 8)) * 1.6);
         }
         for (const other of room.players.values()) {
-          if (!other.alive || !other.started) continue;
+          if (!other.alive || !other.started || other.drop) continue;
           const dist = Math.hypot(other.x - bx, other.z - bz);
           // parede de gelo entre a explosao e o jogador protege
           if (dist > 2.2 &&
