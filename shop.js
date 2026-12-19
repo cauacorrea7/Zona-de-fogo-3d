@@ -1,0 +1,587 @@
+"use strict";
+/* Zona de Fogo 3D — LOJA DE MOEDAS (contas, pedidos Pix, painel do dono)
+   Persistencia: Upstash Redis (REST/HTTPS) com documento JSON versionado +
+   CAS via Lua (atomico). Sem banco configurado = loja em manutencao,
+   nenhum pedido e aceito. Adaptador de arquivo SO para teste local
+   (variavel LOJA_DB_FILE). Nenhuma senha/chave real neste arquivo. */
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+const DB_KEY = "zf3d:loja:v1";
+const ORDER_TTL_MS = 30 * 60 * 1000;
+const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
+const OWNER_SESSION_TTL_MS = 12 * 3600 * 1000;
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+const ITEMS = [
+  { id: "skin_ouro",  slot: "skin",  name: "Personagem Dourado", icon: "👑", price: 300,  color: 0xffc400, desc: "Roupa dourada brilhante" },
+  { id: "skin_neon",  slot: "skin",  name: "Personagem Neon Roxo", icon: "💜", price: 500, color: 0xb45cff, desc: "Roupa roxa neon" },
+  { id: "skin_gelo",  slot: "skin",  name: "Personagem Gelo", icon: "🧊", price: 500,  color: 0x35c4ff, desc: "Roupa azul gelo" },
+  { id: "arma_ouro",  slot: "gun",   name: "Arma Dourada", icon: "🔫", price: 400,  color: 0xffc400, desc: "Todas as armas douradas" },
+  { id: "arma_neon",  slot: "gun",   name: "Arma Neon", icon: "✨", price: 600,  color: 0x00e6b0, desc: "Armas verde neon" },
+  { id: "titulo_fogo", slot: "title", name: "Título EM CHAMAS", icon: "🔥", price: 500, color: 0xff6b1e, title: "🔥 EM CHAMAS", desc: "Título + anel de fogo no pé" },
+  { id: "titulo_lenda", slot: "title", name: "Título LENDA", icon: "👑", price: 1000, color: 0xffd23e, title: "👑 LENDA", desc: "Título + anel dourado no pé" }
+];
+const ITEM_BY_ID = {};
+ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
+
+function defaultState() {
+  const itemPrices = {};
+  ITEMS.forEach((i) => { itemPrices[i.id] = i.price; });
+  return {
+    version: 0,
+    config: {
+      pixKey: "", pixName: "", city: "SAO PAULO",
+      packages: [
+        { id: "p100", coins: 100, priceCents: 200 },
+        { id: "p550", coins: 550, priceCents: 1000 },
+        { id: "p1200", coins: 1200, priceCents: 2000 },
+        { id: "p3200", coins: 3200, priceCents: 5000 }
+      ],
+      itemPrices
+    },
+    players: {},   // nomeMinusculo -> jogador
+    sessions: {},  // sha256(token) -> { player, exp }
+    orders: {}     // codigo -> pedido
+  };
+}
+
+class ShopError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+function fail(status, message) { throw new ShopError(status, message); }
+
+/* ---------------- Pix BR Code (copia e cola) ---------------- */
+function emv(id, value) {
+  const v = String(value);
+  return id + String(v.length).padStart(2, "0") + v;
+}
+function crc16(str) {
+  let crc = 0xffff;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let b = 0; b < 8; b++)
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc &= 0xffff;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function normalizeText(s, max) {
+  return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9 ]/g, "").trim().toUpperCase().slice(0, max) || "LOJA";
+}
+function pixCode({ pixKey, pixName, city, priceCents, txid }) {
+  const amount = (priceCents / 100).toFixed(2);
+  const merchant = emv("00", "br.gov.bcb.pix") + emv("01", pixKey);
+  let payload =
+    emv("00", "01") +
+    emv("26", merchant) +
+    emv("52", "0000") +
+    emv("53", "986") +
+    emv("54", amount) +
+    emv("58", "BR") +
+    emv("59", normalizeText(pixName, 25)) +
+    emv("60", normalizeText(city, 15)) +
+    emv("62", emv("05", String(txid).replace(/[^A-Za-z0-9]/g, "").slice(0, 25))) +
+    "6304";
+  return payload + crc16(payload);
+}
+
+/* ---------------- adaptadores de banco ---------------- */
+function cleanEnv(v) {
+  return String(v || "").trim().replace(/^["']+|["']+$/g, "").trim();
+}
+function upstashAdapter(url, token) {
+  const base = cleanEnv(url).replace(/\/+$/, "");
+  token = cleanEnv(token);
+  async function command(args) {
+    const r = await fetch(base, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(args)
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || j.error)
+      throw new Error("upstash: " + ((j && j.error) || ("HTTP " + r.status)));
+    return j.result;
+  }
+  return {
+    kind: "upstash",
+    async load() {
+      const raw = await command(["GET", DB_KEY]);
+      return raw ? JSON.parse(raw) : null;
+    },
+    async saveCas(expectedVersion, doc) {
+      const script =
+        "local cur = redis.call('GET', KEYS[1])\n" +
+        "if cur then\n" +
+        "  local ok, v = pcall(cjson.decode, cur)\n" +
+        "  if ok and v.version == tonumber(ARGV[1]) then\n" +
+        "    redis.call('SET', KEYS[1], ARGV[2]); return 1\n" +
+        "  end\n" +
+        "  return 0\n" +
+        "end\n" +
+        "if tonumber(ARGV[1]) == 0 then redis.call('SET', KEYS[1], ARGV[2]); return 1 end\n" +
+        "return 0";
+      const r = await command(["EVAL", script, "1", DB_KEY, String(expectedVersion), JSON.stringify(doc)]);
+      return r === 1 || r === "1";
+    }
+  };
+}
+
+function fileAdapter(file) {
+  let queue = Promise.resolve();
+  function read() {
+    try { return JSON.parse(fs.readFileSync(file, "utf8")); }
+    catch (e) { return null; }
+  }
+  return {
+    kind: "arquivo-teste",
+    load() { return Promise.resolve(read()); },
+    saveCas(expectedVersion, doc) {
+      const job = queue.then(() => {
+        const cur = read();
+        const curVersion = cur ? cur.version : 0;
+        if (curVersion !== expectedVersion) return false;
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        const tmp = file + ".tmp-" + process.pid;
+        fs.writeFileSync(tmp, JSON.stringify(doc));
+        fs.renameSync(tmp, file);
+        return true;
+      });
+      queue = job.catch(() => {});
+      return job;
+    }
+  };
+}
+
+/* ---------------- loja ---------------- */
+function createShop(env) {
+  env = env || process.env;
+  const ownerPassword = String(env.OWNER_PASSWORD || env.SENHA_DONO || "");
+  let adapter = null;
+  if (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN)
+    adapter = upstashAdapter(env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN);
+  else if (env.LOJA_DB_FILE)
+    adapter = fileAdapter(String(env.LOJA_DB_FILE));
+
+  const ownerSessions = new Map(); // token -> exp
+  const ipHits = new Map();        // ip|acao -> [timestamps]
+
+  function maintenance() {
+    if (!adapter) return "banco_nao_configurado";
+    if (!ownerPassword) return "senha_dono_nao_configurada";
+    return null;
+  }
+  function rateLimit(ip, action, max, windowMs) {
+    const key = ip + "|" + action;
+    const now = Date.now();
+    const hits = (ipHits.get(key) || []).filter((t) => now - t < windowMs);
+    if (hits.length >= max) fail(429, "Muitas tentativas. Espera um pouquinho e tenta de novo.");
+    hits.push(now);
+    ipHits.set(key, hits);
+    if (ipHits.size > 5000) ipHits.clear();
+  }
+
+  async function mutate(fn) {
+    if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const loaded = await adapter.load().catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
+      const state = loaded || defaultState();
+      const draft = JSON.parse(JSON.stringify(state));
+      const out = fn(draft); // pode lancar ShopError (sem gravar)
+      if (out && out.__noSave) return out.value;
+      draft.version = state.version + 1;
+      prune(draft);
+      const saved = await adapter.saveCas(state.version, draft)
+        .catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
+      if (saved) return out;
+      // conflito de versao: alguem gravou junto; tenta de novo com dados novos
+    }
+    fail(409, "Muita gente na loja agora. Tenta de novo.");
+  }
+  async function read(fn) {
+    if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+    const loaded = await adapter.load().catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
+    return fn(loaded || defaultState());
+  }
+  function prune(state) {
+    const now = Date.now();
+    for (const [h, s] of Object.entries(state.sessions))
+      if (!s || s.exp < now) delete state.sessions[h];
+    const orders = Object.values(state.orders);
+    if (orders.length > 600) {
+      orders.sort((a, b) => a.createdAt - b.createdAt);
+      for (const o of orders.slice(0, orders.length - 600))
+        if (o.status !== "aguardando") delete state.orders[o.code];
+    }
+  }
+  function expireOrders(state, now) {
+    let changed = false;
+    for (const o of Object.values(state.orders))
+      if (o.status === "aguardando" && o.expiresAt < now) { o.status = "expirado"; changed = true; }
+    return changed;
+  }
+
+  /* ----- contas ----- */
+  function cleanAccountName(name) {
+    const n = String(name || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 12);
+    if (n.length < 3) fail(400, "Nome precisa ter pelo menos 3 letras.");
+    return n;
+  }
+  function checkPin(pin) {
+    const p = String(pin || "");
+    if (p.length < 4 || p.length > 12) fail(400, "PIN precisa ter de 4 a 12 caracteres.");
+    return p;
+  }
+  function hashPin(pin, salt) {
+    return crypto.scryptSync(String(pin), salt, 32).toString("hex");
+  }
+  function newSession(state, playerKey) {
+    const token = crypto.randomBytes(32).toString("hex");
+    const h = crypto.createHash("sha256").update(token).digest("hex");
+    state.sessions[h] = { player: playerKey, exp: Date.now() + SESSION_TTL_MS };
+    return token;
+  }
+  function authPlayer(state, token) {
+    if (!token) fail(401, "Entra na tua conta primeiro.");
+    const h = crypto.createHash("sha256").update(String(token)).digest("hex");
+    const s = state.sessions[h];
+    if (!s || s.exp < Date.now()) fail(401, "Sessão vencida. Entra de novo.");
+    const p = state.players[s.player];
+    if (!p) fail(401, "Conta não encontrada. Entra de novo.");
+    return { key: s.player, player: p };
+  }
+  function publicProfile(p) {
+    return {
+      name: p.name, coins: p.coins,
+      items: p.items.slice(),
+      equipped: Object.assign({}, p.equipped)
+    };
+  }
+  function catalog(state) {
+    return {
+      packages: state.config.packages.map((p) => ({ id: p.id, coins: p.coins, priceCents: p.priceCents })),
+      items: ITEMS.map((i) => ({
+        id: i.id, slot: i.slot, name: i.name, icon: i.icon, desc: i.desc,
+        color: i.color, title: i.title || null,
+        price: state.config.itemPrices[i.id] != null ? state.config.itemPrices[i.id] : i.price
+      })),
+      pixReady: !!(state.config.pixKey && state.config.pixName)
+    };
+  }
+  function cosmeticsOf(p) {
+    if (!p) return { skin: null, gun: null, title: null };
+    return {
+      skin: p.equipped.skin || null,
+      gun: p.equipped.gun || null,
+      title: p.equipped.title || null
+    };
+  }
+
+  /* ----- dono ----- */
+  function authOwner(token) {
+    const exp = ownerSessions.get(String(token || ""));
+    if (!exp || exp < Date.now()) fail(401, "Senha do dono vencida. Entra de novo.");
+  }
+  function orderPublic(o) {
+    return {
+      code: o.code, playerName: o.playerName, coins: o.coins,
+      priceCents: o.priceCents, status: o.status,
+      createdAt: o.createdAt, expiresAt: o.expiresAt, decidedAt: o.decidedAt || null
+    };
+  }
+
+  const routes = {
+    "/api/loja/status": async () => {
+      const man = maintenance();
+      if (!adapter) return { ok: true, maintenance: true, reason: man, packages: [], items: [], pixReady: false };
+      return read((state) => Object.assign(
+        { ok: true, maintenance: !!man, reason: man }, catalog(state)));
+    },
+
+    "/api/loja/registrar": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "registrar", 10, 10 * 60 * 1000);
+      const name = cleanAccountName(body.name);
+      const pin = checkPin(body.pin);
+      const salt = crypto.randomBytes(16).toString("hex");
+      const pinHash = hashPin(pin, salt);
+      return mutate((state) => {
+        const key = name.toLowerCase();
+        if (state.players[key]) fail(409, "Esse nome já tem conta. Toca em ENTRAR.");
+        const p = {
+          name, salt, pinHash, coins: 0, items: [],
+          equipped: { skin: null, gun: null, title: null },
+          createdAt: Date.now(), failCount: 0, lockUntil: 0
+        };
+        state.players[key] = p;
+        const token = newSession(state, key);
+        return { ok: true, token, profile: publicProfile(p), catalog: catalog(state) };
+      });
+    },
+
+    "/api/loja/login": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "login", 30, 10 * 60 * 1000);
+      const name = cleanAccountName(body.name);
+      const pin = String(body.pin || "");
+      return mutate((state) => {
+        const key = name.toLowerCase();
+        const p = state.players[key];
+        if (!p) fail(401, "Nome ou PIN errado.");
+        if (p.lockUntil && p.lockUntil > Date.now())
+          fail(429, "Conta travada por tentativas erradas. Espera 5 minutos.");
+        const got = Buffer.from(hashPin(pin, p.salt), "hex");
+        const want = Buffer.from(p.pinHash, "hex");
+        if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) {
+          p.failCount = (p.failCount || 0) + 1;
+          if (p.failCount >= 5) { p.lockUntil = Date.now() + 5 * 60 * 1000; p.failCount = 0; }
+          // grava a tentativa errada mesmo respondendo erro:
+          return { __noSave: false, __errorAfterSave: new ShopError(401, "Nome ou PIN errado.") };
+        }
+        p.failCount = 0; p.lockUntil = 0;
+        const token = newSession(state, key);
+        return { ok: true, token, profile: publicProfile(p), catalog: catalog(state) };
+      }).then((r) => {
+        if (r && r.__errorAfterSave) throw r.__errorAfterSave;
+        return r;
+      });
+    },
+
+    "/api/loja/me": async (body) => read((state) => {
+      const { player } = authPlayer(state, body.token);
+      return { ok: true, profile: publicProfile(player), catalog: catalog(state) };
+    }),
+
+    "/api/loja/logout": async (body) => mutate((state) => {
+      const h = crypto.createHash("sha256").update(String(body.token || "")).digest("hex");
+      delete state.sessions[h];
+      return { ok: true };
+    }),
+
+    "/api/loja/pedido": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "pedido", 20, 10 * 60 * 1000);
+      return mutate((state) => {
+        const now = Date.now();
+        expireOrders(state, now);
+        const { key, player } = authPlayer(state, body.token);
+        const cfg = state.config;
+        if (!cfg.pixKey || !cfg.pixName)
+          fail(503, "🛠️ Loja em manutenção: o dono ainda não cadastrou o Pix.");
+        const pkg = cfg.packages.find((p) => p.id === String(body.packageId || ""));
+        if (!pkg) fail(400, "Pacote não encontrado.");
+        const pending = Object.values(state.orders)
+          .filter((o) => o.player === key && o.status === "aguardando").length;
+        if (pending >= 3) fail(409, "Você já tem 3 pedidos esperando. Paga um deles ou espera expirar.");
+        let code;
+        do {
+          code = "ZF";
+          for (let i = 0; i < 6; i++) code += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)];
+        } while (state.orders[code]);
+        const order = {
+          code, player: key, playerName: player.name,
+          coins: pkg.coins, priceCents: pkg.priceCents,
+          status: "aguardando", createdAt: now, expiresAt: now + ORDER_TTL_MS,
+          decidedAt: null
+        };
+        state.orders[code] = order;
+        return {
+          ok: true,
+          order: Object.assign(orderPublic(order), {
+            pixKey: cfg.pixKey,
+            pixCode: pixCode({
+              pixKey: cfg.pixKey, pixName: cfg.pixName, city: cfg.city,
+              priceCents: pkg.priceCents, txid: code
+            })
+          })
+        };
+      });
+    },
+
+    "/api/loja/pedidos": async (body) => mutate((state) => {
+      const changed = expireOrders(state, Date.now());
+      const { key, player } = authPlayer(state, body.token);
+      const mine = Object.values(state.orders)
+        .filter((o) => o.player === key)
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, 20).map(orderPublic);
+      const out = { ok: true, orders: mine, profile: publicProfile(player) };
+      return changed ? out : { __noSave: true, value: out };
+    }),
+
+    "/api/loja/comprar-item": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "comprar", 60, 10 * 60 * 1000);
+      return mutate((state) => {
+        const { player } = authPlayer(state, body.token);
+        const item = ITEM_BY_ID[String(body.itemId || "")];
+        if (!item) fail(400, "Item não encontrado.");
+        if (player.items.includes(item.id))
+          return { __noSave: true, value: { ok: true, already: true, profile: publicProfile(player) } };
+        const price = state.config.itemPrices[item.id] != null
+          ? state.config.itemPrices[item.id] : item.price;
+        if (player.coins < price)
+          fail(402, "🪙 Moedas insuficientes: você tem " + player.coins + " e o item custa " + price + ".");
+        player.coins -= price;
+        player.items.push(item.id);
+        player.equipped[item.slot] = item.id;
+        return { ok: true, profile: publicProfile(player) };
+      });
+    },
+
+    "/api/loja/equipar": async (body) => mutate((state) => {
+      const { player } = authPlayer(state, body.token);
+      const slot = String(body.slot || "");
+      if (!["skin", "gun", "title"].includes(slot)) fail(400, "Item inválido.");
+      const itemId = body.itemId ? String(body.itemId) : null;
+      if (itemId) {
+        const item = ITEM_BY_ID[itemId];
+        if (!item || item.slot !== slot || !player.items.includes(itemId))
+          fail(400, "Você não tem esse item.");
+      }
+      player.equipped[slot] = itemId;
+      return { ok: true, profile: publicProfile(player) };
+    }),
+
+    /* ----- painel do dono ----- */
+    "/api/dono/login": async (body, ip) => {
+      rateLimit(ip, "dono", 10, 10 * 60 * 1000);
+      if (!ownerPassword) fail(503, "Painel não configurado (falta OWNER_PASSWORD no Render).");
+      const got = Buffer.from(crypto.createHash("sha256").update(String(body.password || "")).digest("hex"));
+      const want = Buffer.from(crypto.createHash("sha256").update(ownerPassword).digest("hex"));
+      if (!crypto.timingSafeEqual(got, want)) fail(401, "Senha do dono errada.");
+      const token = crypto.randomBytes(32).toString("hex");
+      ownerSessions.set(token, Date.now() + OWNER_SESSION_TTL_MS);
+      return { ok: true, ownerToken: token };
+    },
+
+    "/api/dono/painel": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const changed = expireOrders(state, Date.now());
+        const all = Object.values(state.orders).sort((a, b) => b.createdAt - a.createdAt);
+        const paid = all.filter((o) => o.status === "pago");
+        const out = {
+          ok: true,
+          config: JSON.parse(JSON.stringify(state.config)),
+          pending: all.filter((o) => o.status === "aguardando").map(orderPublic),
+          history: all.slice(0, 60).map(orderPublic),
+          players: Object.values(state.players)
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((p) => ({ name: p.name, coins: p.coins, items: p.items.length, createdAt: p.createdAt })),
+          totals: {
+            sales: paid.length,
+            revenueCents: paid.reduce((s, o) => s + o.priceCents, 0),
+            coinsSold: paid.reduce((s, o) => s + o.coins, 0),
+            players: Object.keys(state.players).length
+          },
+          items: ITEMS.map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot }))
+        };
+        return changed ? out : { __noSave: true, value: out };
+      });
+    },
+
+    "/api/dono/confirmar": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        expireOrders(state, Date.now());
+        const o = state.orders[String(body.code || "").toUpperCase()];
+        if (!o) fail(404, "Pedido não encontrado.");
+        if (o.status === "pago")
+          return { __noSave: true, value: { ok: true, already: true, order: orderPublic(o) } };
+        if (o.status === "recusado") fail(409, "Esse pedido foi recusado.");
+        const p = state.players[o.player];
+        if (!p) fail(404, "Jogador do pedido não existe mais.");
+        o.status = "pago";
+        o.decidedAt = Date.now();
+        p.coins += o.coins; // uma unica vez: status muda na mesma gravacao atomica
+        return { ok: true, order: orderPublic(o), playerCoins: p.coins };
+      });
+    },
+
+    "/api/dono/recusar": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const o = state.orders[String(body.code || "").toUpperCase()];
+        if (!o) fail(404, "Pedido não encontrado.");
+        if (o.status === "pago") fail(409, "Pedido já pago, não dá pra recusar.");
+        o.status = "recusado";
+        o.decidedAt = Date.now();
+        return { ok: true, order: orderPublic(o) };
+      });
+    },
+
+    "/api/dono/config": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const cfg = state.config;
+        const pixKey = String(body.pixKey == null ? cfg.pixKey : body.pixKey).trim();
+        if (pixKey && (pixKey.length > 77 || /\s/.test(pixKey)))
+          fail(400, "Chave Pix inválida (sem espaços, até 77 caracteres).");
+        cfg.pixKey = pixKey;
+        cfg.pixName = String(body.pixName == null ? cfg.pixName : body.pixName).trim().slice(0, 60);
+        cfg.city = String(body.city == null ? cfg.city : body.city).trim().slice(0, 30) || "SAO PAULO";
+        if (Array.isArray(body.packages)) {
+          if (body.packages.length < 1 || body.packages.length > 8)
+            fail(400, "Deixe de 1 a 8 pacotes.");
+          cfg.packages = body.packages.map((p, i) => {
+            const coins = Math.round(Number(p.coins));
+            const priceCents = Math.round(Number(p.priceCents));
+            if (!(coins >= 1 && coins <= 1000000)) fail(400, "Moedas do pacote inválidas.");
+            if (!(priceCents >= 1 && priceCents <= 1000000)) fail(400, "Preço do pacote inválido.");
+            return { id: "p" + (i + 1) + "_" + coins, coins, priceCents };
+          });
+        }
+        if (body.itemPrices && typeof body.itemPrices === "object") {
+          for (const item of ITEMS) {
+            if (body.itemPrices[item.id] == null) continue;
+            const price = Math.round(Number(body.itemPrices[item.id]));
+            if (!(price >= 0 && price <= 1000000)) fail(400, "Preço de item inválido.");
+            cfg.itemPrices[item.id] = price;
+          }
+        }
+        return { ok: true, config: JSON.parse(JSON.stringify(cfg)) };
+      });
+    },
+
+    "/api/dono/saldo": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const key = String(body.name || "").trim().toLowerCase();
+        const p = state.players[key];
+        if (!p) fail(404, "Jogador não encontrado.");
+        const delta = Math.round(Number(body.delta));
+        if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 1000000)
+          fail(400, "Valor inválido.");
+        if (p.coins + delta < 0) fail(400, "Saldo ficaria negativo.");
+        p.coins += delta;
+        return { ok: true, name: p.name, coins: p.coins };
+      });
+    }
+  };
+
+  return {
+    configured: !!adapter,
+    maintenance: maintenance(),
+    kind: adapter ? adapter.kind : null,
+    isShopRoute(pathname) { return Object.prototype.hasOwnProperty.call(routes, pathname); },
+    async handle(pathname, body, ip) {
+      return routes[pathname](body || {}, ip || "?");
+    },
+    async cosmeticsForSession(token) {
+      if (!adapter || !token) return null;
+      try {
+        return await read((state) => {
+          const { player } = authPlayer(state, token);
+          return cosmeticsOf(player);
+        });
+      } catch (e) { return null; }
+    },
+    _internals: { pixCode, crc16, ITEMS, defaultState }
+  };
+}
+
+module.exports = { createShop, pixCode, crc16, ITEMS };

@@ -6,3 +6,12 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
+    envVars:
+      # Valores secretos: preencher no painel do Render (Environment).
+      # Nunca colocar senha/token de verdade neste arquivo.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false

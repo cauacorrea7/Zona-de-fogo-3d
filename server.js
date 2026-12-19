@@ -7,6 +7,8 @@ const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
 const crypto = require("crypto");
+const { createShop } = require("./shop");
+const shop = createShop(process.env);
 
 const PORT = process.env.PORT || 3000;
 const MAX_PLAYERS = 8;
@@ -110,6 +112,7 @@ function newPlayer(room, name, color) {
     x: spawn[0], y: 0, z: spawn[1], ry: Math.PI,
     hp: 100, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false,
+    cosmetics: { skin: null, gun: null, title: null },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0,
     hitWindow: [], sse: null
@@ -121,7 +124,8 @@ function publicPlayer(p) {
     x: r2(p.x), y: r2(p.y), z: r2(p.z), ry: r2(p.ry),
     hp: Math.max(0, Math.ceil(p.hp)), alive: p.alive, started: p.started,
     weapon: p.weapon, speed: r2(p.speed), grounded: p.grounded, firing: p.firing,
-    kills: p.kills, deaths: p.deaths
+    kills: p.kills, deaths: p.deaths,
+    cosmetics: p.cosmetics || { skin: null, gun: null, title: null }
   };
 }
 function snapshot(room, now) {
@@ -217,7 +221,7 @@ function readBody(req, cb) {
   let size = 0; const chunks = [];
   req.on("data", (c) => {
     size += c.length;
-    if (size > 8192) { req.destroy(); return; }
+    if (size > 32768) { req.destroy(); return; }
     chunks.push(c);
   });
   req.on("end", () => {
@@ -258,7 +262,8 @@ const server = http.createServer((req, res) => {
     return res.end(gz ? indexGz : indexHtml);
   }
   if (req.method === "GET" && url.pathname === "/health") {
-    return sendJson(res, 200, { ok: true, rooms: rooms.size });
+    return sendJson(res, 200, { ok: true, rooms: rooms.size,
+      loja: shop.configured && !shop.maintenance ? "ativa" : "manutencao" });
   }
 
   if (req.method === "GET" && url.pathname === "/api/events") {
@@ -286,9 +291,21 @@ const server = http.createServer((req, res) => {
 
   if (req.method !== "POST") return sendJson(res, 404, { ok: false, error: "nao_encontrado" });
 
-  readBody(req, (body) => {
+  readBody(req, async (body) => {
     if (!body) return sendJson(res, 400, { ok: false, error: "pedido_invalido" });
     const t = Date.now();
+
+    if (shop.isShopRoute(url.pathname)) {
+      const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?")
+        .split(",")[0].trim();
+      try {
+        const out = await shop.handle(url.pathname, body, ip);
+        return sendJson(res, 200, out);
+      } catch (e) {
+        return sendJson(res, e.status || 500,
+          { ok: false, error: "loja", message: e.message || "Erro na loja." });
+      }
+    }
 
     if (url.pathname === "/api/create") {
       if (rooms.size >= MAX_ROOMS) return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
@@ -296,6 +313,8 @@ const server = http.createServer((req, res) => {
       const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map() };
       rooms.set(code, room);
       const p = newPlayer(room, body.name, body.color);
+      const cos = await shop.cosmeticsForSession(body.sessionToken);
+      if (cos) p.cosmetics = cos;
       room.players.set(p.id, p);
       return sendJson(res, 200, joinResponse(room, p));
     }
@@ -306,6 +325,8 @@ const server = http.createServer((req, res) => {
       if (!room) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
       if (room.players.size >= MAX_PLAYERS) return sendJson(res, 409, { ok: false, error: "sala_cheia" });
       const p = newPlayer(room, body.name, body.color);
+      const cos = await shop.cosmeticsForSession(body.sessionToken);
+      if (cos) p.cosmetics = cos;
       room.players.set(p.id, p);
       broadcastEvent(room, { kind: "join", id: p.id, name: p.name }, p.id);
       return sendJson(res, 200, joinResponse(room, p));
@@ -315,6 +336,12 @@ const server = http.createServer((req, res) => {
     const p = authPlayer(room, body);
     if (!room || !p) return sendJson(res, 404, { ok: false, error: "sala_ou_jogador_nao_encontrado" });
     p.lastSeen = t;
+
+    if (url.pathname === "/api/room-cosmetics") {
+      const cos = await shop.cosmeticsForSession(body.sessionToken);
+      p.cosmetics = cos || { skin: null, gun: null, title: null };
+      return sendJson(res, 200, { ok: true, cosmetics: p.cosmetics });
+    }
 
     if (url.pathname === "/api/state") {
       if (t - p.lastStateAt < 45) return sendJson(res, 200, { ok: true, throttled: true });
@@ -410,6 +437,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log("Zona de Fogo 3D online na porta " + PORT +
+    " | loja: " + (shop.maintenance ? "MANUTENCAO (" + shop.maintenance + ")" : "ativa (" + shop.kind + ")") +
     " (pagina " + Math.round(indexHtml.length / 1024) + " KB, gzip " +
     Math.round(indexGz.length / 1024) + " KB)");
 });

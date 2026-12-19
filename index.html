@@ -27,7 +27,7 @@
   #menu h1{margin:6px 0 4px;font-size:clamp(44px,13vw,84px);line-height:.95;font-weight:900;font-style:italic;
     letter-spacing:.01em;text-align:center;text-shadow:0 4px 0 rgba(0,0,0,.35);}
   #menu h1 span{color:var(--accent);}
-  #menu p.sub{margin:0 0 30px;color:var(--dim);font-size:16px;text-align:center;max-width:340px;line-height:1.45;}
+  #menu p.sub{margin:0 0 20px;color:var(--dim);font-size:16px;text-align:center;max-width:340px;line-height:1.45;}
   .bigbtn{display:block;width:min(320px,86vw);min-height:64px;border:0;border-radius:14px;cursor:pointer;
     font:inherit;font-weight:900;font-style:italic;letter-spacing:.04em;}
   #btnPlay{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#241300;font-size:28px;
@@ -50,7 +50,7 @@
     font-size:22px;font-weight:900;font-style:italic;text-align:center;display:none;pointer-events:none;}
   #btnSettingsMenu{margin-top:16px;background:rgba(255,255,255,.08);color:var(--ink);font-size:18px;
     border:2px solid var(--line);min-height:54px;}
-  #menu .hint{margin-top:28px;color:var(--dim);font-size:13.5px;text-align:center;line-height:1.7;}
+  #menu .hint{margin-top:16px;color:var(--dim);font-size:13.5px;text-align:center;line-height:1.7;}
   #menu .hint b{color:var(--ink);}
   #loadMsg{margin-top:18px;font-size:15px;font-weight:700;color:var(--accent2);min-height:22px;text-align:center;}
 
@@ -163,6 +163,46 @@
     background:#3a0d12;border:2px solid var(--bad);border-radius:14px;padding:16px;font-size:15px;line-height:1.5;}
   #errBox button{margin-top:10px;min-height:48px;width:100%;border:0;border-radius:11px;background:var(--bad);
     color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;}
+
+  #btnShop{background:linear-gradient(180deg,#ffd23e,#f5a623);color:#241300;font-size:22px;margin-top:16px;
+    box-shadow:0 6px 0 #a86e00, 0 14px 28px rgba(0,0,0,.45);}
+  #btnShop:active{transform:translateY(4px);box-shadow:0 2px 0 #a86e00;}
+  #menuCoins{margin-top:14px;font-size:17px;font-weight:900;color:var(--accent2);min-height:22px;text-align:center;}
+  .shopPanel{width:min(460px,96vw);}
+  .shopBal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,210,62,.13);
+    border:2px solid rgba(255,210,62,.55);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:900;}
+  .shopBal .coins{font-size:26px;color:#ffd23e;}
+  .shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
+  .shopCard{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;}
+  .shopCard .ic{font-size:34px;line-height:1.1;}
+  .shopCard .nm{font-weight:900;font-size:15px;margin:4px 0 2px;}
+  .shopCard .ds{color:var(--dim);font-size:12.5px;min-height:32px;line-height:1.35;}
+  .shopCard button{width:100%;min-height:52px;margin-top:8px;border:0;border-radius:11px;cursor:pointer;
+    font:inherit;font-weight:900;font-size:16px;background:linear-gradient(180deg,#ffd23e,#f5a623);color:#241300;}
+  .shopCard button:disabled{opacity:.45;cursor:default;}
+  .shopCard button.owned{background:rgba(55,214,122,.25);color:#7dffb0;border:2px solid rgba(55,214,122,.6);}
+  .shopCard button.equipped{background:var(--good);color:#06280f;}
+  .shopH{font-size:18px;font-weight:900;font-style:italic;margin:20px 0 4px;}
+  .shopMsg{min-height:24px;margin-top:12px;font-size:15px;font-weight:800;color:var(--accent2);text-align:center;line-height:1.45;}
+  .pixBox{background:rgba(55,214,122,.12);border:2px solid rgba(55,214,122,.55);border-radius:14px;padding:14px;margin-top:12px;}
+  .pixCode{word-break:break-all;background:rgba(0,0,0,.4);border-radius:10px;padding:10px;font-size:12px;
+    font-family:monospace;max-height:92px;overflow:auto;text-align:left;user-select:text;-webkit-user-select:text;}
+  .orderRow{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.5;}
+  .orderRow .rowBtns{display:flex;gap:8px;margin-top:8px;}
+  .orderRow .rowBtns button{flex:1;min-height:50px;border:0;border-radius:10px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;}
+  .btnOk{background:var(--good);color:#06280f;} .btnNo{background:rgba(255,71,87,.25);color:#ff8a94;border:2px solid rgba(255,71,87,.6) !important;}
+  .cfgInput{width:100%;min-height:52px;border-radius:11px;border:2px solid var(--line);background:rgba(255,255,255,.08);
+    color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:8px 12px;outline:none;margin:4px 0 10px;}
+  .cfgLab{font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--dim);}
+  .cfgGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .ownerLink{display:block;margin:18px auto 0;background:none;border:0;color:var(--dim);font:inherit;
+    font-size:14px;font-weight:800;cursor:pointer;padding:10px;}
+  @media (max-height:760px){
+    #menu h1{font-size:42px;} #menu p.sub{font-size:14px;margin-bottom:12px;}
+    .bigbtn{min-height:52px;} #btnPlay{font-size:24px;} #btnOnline,#btnShop{font-size:20px;margin-top:10px;}
+    #btnSettingsMenu{margin-top:10px;min-height:46px;} #menuCoins{margin-top:8px;}
+    #menu .hint{display:none;} #loadMsg{margin-top:8px;}
+  }
   @media (min-width:900px){
     #minimap{width:132px;height:132px;} #btnPause{top:calc(152px + env(safe-area-inset-top,0px));}
   }
@@ -182,6 +222,7 @@
     <div id="stats">
       <div class="chip">Vivos <b id="aliveNum">9</b></div>
       <div class="chip">Eliminações <b id="killNum">0</b></div>
+      <div class="chip">🪙 <b id="coinNum">0</b></div>
       <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
     </div>
   </div>
@@ -216,6 +257,8 @@
   <p class="sub">Mapa grande! Entre nas casas abertas, pegue armas, kit médico e granadas, elimine os bots e seja o último vivo.</p>
   <button class="bigbtn" id="btnPlay">▶&nbsp; JOGAR</button>
   <button class="bigbtn" id="btnOnline">🌐&nbsp; ONLINE COM AMIGOS</button>
+  <button class="bigbtn" id="btnShop">🛒&nbsp; LOJA DE MOEDAS</button>
+  <div id="menuCoins"></div>
   <button class="bigbtn" id="btnSettingsMenu">⚙&nbsp; AJUSTES</button>
   <div id="loadMsg"></div>
   <div class="hint">
@@ -257,6 +300,91 @@
       </div>
     </div>
     <div id="onlineMsg"></div>
+  </div>
+</div>
+
+
+<div class="overlay" id="shopOverlay">
+  <div class="panel shopPanel">
+    <h2>🛒 Loja de Moedas</h2>
+    <p class="note">Compre moedas com <b>Pix</b> e gaste em skins e títulos. Item é só visual, não dá vantagem.</p>
+    <div id="shopAuthView">
+      <div class="setRow">
+        <div class="lab"><span>Nome da conta</span></div>
+        <input class="onlineInput" id="accNameInput" maxlength="12" placeholder="Ex.: Vice" autocomplete="username">
+      </div>
+      <div class="setRow">
+        <div class="lab"><span>PIN / senha curta (4 a 12)</span></div>
+        <input class="onlineInput" id="accPinInput" type="password" maxlength="12" placeholder="••••" autocomplete="current-password">
+      </div>
+      <p class="note">⚠ Guarda teu PIN! Sem ele não dá pra recuperar a conta nem as moedas.</p>
+      <div class="panelBtns">
+        <button class="btnMain" id="btnAccLogin">👤 ENTRAR</button>
+        <button class="btnGhost" id="btnAccRegister">✨ CRIAR CONTA NOVA</button>
+      </div>
+    </div>
+    <div id="shopMainView" style="display:none">
+      <div class="shopBal"><span>👤 <span id="shopAccName"></span></span><span class="coins">🪙 <span id="shopCoins">0</span></span></div>
+      <div class="shopH">🪙 Comprar moedas (Pix)</div>
+      <div class="shopGrid" id="packGrid"></div>
+      <div id="pixArea"></div>
+      <div class="shopH">🎨 Gastar moedas</div>
+      <div class="shopGrid" id="itemGrid"></div>
+      <div class="shopH">🧾 Meus pedidos</div>
+      <div id="myOrders"></div>
+      <div class="panelBtns">
+        <button class="btnGhost" id="btnAccRefresh">🔄 ATUALIZAR SALDO</button>
+        <button class="btnGhost" id="btnAccLogout">SAIR DA CONTA</button>
+      </div>
+    </div>
+    <div class="shopMsg" id="shopMsg"></div>
+    <div class="panelBtns">
+      <button class="btnGhost" id="btnShopBack">VOLTAR</button>
+    </div>
+    <button class="ownerLink" id="btnOwnerOpen">🔒 Painel do dono</button>
+  </div>
+</div>
+
+<div class="overlay" id="ownerOverlay">
+  <div class="panel shopPanel">
+    <h2>🔒 Painel do dono</h2>
+    <div id="ownerLoginView">
+      <p class="note">Só o dono da loja entra aqui.</p>
+      <input class="cfgInput" id="ownerPassInput" type="password" placeholder="Senha do dono" autocomplete="current-password">
+      <div class="panelBtns">
+        <button class="btnMain" id="btnOwnerLogin">ENTRAR NO PAINEL</button>
+      </div>
+    </div>
+    <div id="ownerMainView" style="display:none">
+      <div class="shopBal"><span>💰 Vendas: <span id="ownerSales">0</span></span><span class="coins" id="ownerRevenue">R$ 0,00</span></div>
+      <div class="shopH">⏳ Pedidos aguardando pagamento</div>
+      <div id="ownerPending"></div>
+      <div class="shopH">⚙ Meu Pix</div>
+      <div class="cfgLab">Chave Pix</div>
+      <input class="cfgInput" id="cfgPixKey" placeholder="CPF, e-mail, celular ou chave aleatória" autocomplete="off">
+      <div class="cfgLab">Nome do recebedor</div>
+      <input class="cfgInput" id="cfgPixName" placeholder="Seu nome" autocomplete="off">
+      <div class="cfgLab">Cidade</div>
+      <input class="cfgInput" id="cfgCity" placeholder="SAO PAULO" autocomplete="off">
+      <div class="shopH">🪙 Pacotes (moedas / preço em R$)</div>
+      <div id="cfgPackages"></div>
+      <div class="shopH">🎨 Preço dos itens (moedas)</div>
+      <div id="cfgItemPrices"></div>
+      <div class="panelBtns">
+        <button class="btnMain" id="btnOwnerSaveCfg">💾 SALVAR PIX E PREÇOS</button>
+      </div>
+      <div class="shopH">👥 Jogadores (ajustar saldo)</div>
+      <div id="ownerPlayers"></div>
+      <div class="shopH">🧾 Histórico de pedidos</div>
+      <div id="ownerHistory"></div>
+      <div class="panelBtns">
+        <button class="btnGhost" id="btnOwnerRefresh">🔄 ATUALIZAR PAINEL</button>
+      </div>
+    </div>
+    <div class="shopMsg" id="ownerMsg"></div>
+    <div class="panelBtns">
+      <button class="btnGhost" id="btnOwnerBack">VOLTAR PRA LOJA</button>
+    </div>
   </div>
 </div>
 
@@ -359,7 +487,8 @@ COLORS.forEach(function(c, i){
     settings.color = c;
     swWrap.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
     b.classList.add("on");
-    if (playerShirtMat) playerShirtMat.color.setHex(c);
+    if (playerShirtMat && !(typeof account !== "undefined" && account.profile && account.profile.equipped.skin))
+      playerShirtMat.color.setHex(c);
   });
   swWrap.appendChild(b);
 });
@@ -1200,6 +1329,7 @@ function initThree(){
   player = playerParts.group;
   playerShirtMat = playerParts.shirtMat;
   scene.add(player);
+  if (typeof applyCosmetics === "function") applyCosmetics();
   flashMesh = new THREE.Mesh(new THREE.ConeGeometry(0.16,0.5,8),
     new THREE.MeshBasicMaterial({ color:0xffc84a, transparent:true, opacity:0.95,
       blending:THREE.AdditiveBlending, depthWrite:false }));
@@ -1260,6 +1390,7 @@ function startMatch(){
   player.visible = true;
   player.scale.set(1,1,1);
   camYaw = 0; camPitch = -0.04; camInit = false;
+  if (typeof applyCosmetics === "function") applyCosmetics();
   updateGunVisual();
 
   for (var i=0;i<(online.active ? 0 : d.bots);i++){   /* online: sem bots, so jogadores */
@@ -1603,7 +1734,11 @@ function updateGunVisual(){
   if (!playerParts || !state) return;
   var w = WEAPONS[state.weapon];
   playerParts.gun.scale.set(w.gunScale[0], w.gunScale[1], w.gunScale[2]);
-  if (playerParts.gunMat) playerParts.gunMat.color.setHex(w.gunColor);
+  if (playerParts.gunMat){
+    var gunSkin = (typeof account !== "undefined" && account.profile &&
+      account.profile.equipped.gun && COSMETICS[account.profile.equipped.gun]) || null;
+    playerParts.gunMat.color.setHex(gunSkin ? gunSkin.color : w.gunColor);
+  }
 }
 function pickupItem(p){
   if (!p || p.taken || !state || state.over) return;
@@ -2359,7 +2494,9 @@ function applyOnlineZone(z){
 }
 function ensureRemote(p){
   for (var i=0;i<bots.length;i++) if (bots[i].remote && bots[i].id === p.id) return bots[i];
-  var parts = makeCharacter(p.color, 0x333a44);
+  var cos0 = p.cosmetics || {};
+  var skin0 = cos0.skin && COSMETICS[cos0.skin];
+  var parts = makeCharacter(skin0 ? skin0.color : p.color, 0x333a44);
   parts.group.position.set(p.x, p.y || 0, p.z);
   parts.group.rotation.y = p.ry || 0;
   scene.add(parts.group);
@@ -2374,8 +2511,10 @@ function ensureRemote(p){
     new THREE.MeshBasicMaterial({ color:0x37d67a, depthTest:false }));
   barFg.position.set(0,0,0.01); barFg.renderOrder = 21;
   barBg.add(barFg); parts.group.add(barBg);
-  var label = makeLabel(p.name, "#4db2ff");
-  label.scale.set(2.7, 0.68, 1);
+  var title0 = cos0.title && COSMETICS[cos0.title];
+  var label = makeLabel(title0 ? title0.title + " " + p.name : p.name,
+                        title0 ? "#ffd23e" : "#4db2ff");
+  label.scale.set(title0 ? 3.6 : 2.7, 0.68, 1);
   label.position.y = 3.05;
   parts.group.add(label);
   var remote = {
@@ -2384,8 +2523,10 @@ function ensureRemote(p){
     tx:p.x, ty:p.y || 0, tz:p.z, try_:p.ry || 0, tspeed:0, tgrounded:true,
     weapon:p.weapon || "pistola", firingUntil:0,
     vel:new THREE.Vector3(), speed:0,
-    walkPhase:Math.random()*6, barBg:barBg, barFg:barFg, deadT:0
+    walkPhase:Math.random()*6, barBg:barBg, barFg:barFg, deadT:0,
+    label:label, cosKey:JSON.stringify(cos0), cosmetics:cos0, ring:null
   };
+  if (title0){ remote.ring = makeRing(title0.color); parts.group.add(remote.ring); }
   hitbox.userData.bot = remote;
   bots.push(remote);
   updateRemoteGun(remote);
@@ -2395,7 +2536,27 @@ function ensureRemote(p){
 function updateRemoteGun(remote){
   var w = WEAPONS[remote.weapon] || WEAPONS.pistola;
   remote.parts.gun.scale.set(w.gunScale[0], w.gunScale[1], w.gunScale[2]);
-  if (remote.parts.gunMat) remote.parts.gunMat.color.setHex(w.gunColor);
+  var gunSkin = remote.cosmetics && remote.cosmetics.gun && COSMETICS[remote.cosmetics.gun];
+  if (remote.parts.gunMat) remote.parts.gunMat.color.setHex(gunSkin ? gunSkin.color : w.gunColor);
+}
+function updateRemoteCosmetics(remote, p){
+  var cos = p.cosmetics || {};
+  var key = JSON.stringify(cos);
+  if (remote.cosKey === key) return;
+  remote.cosKey = key;
+  remote.cosmetics = cos;
+  var skin = cos.skin && COSMETICS[cos.skin];
+  remote.parts.shirtMat.color.setHex(skin ? skin.color : p.color);
+  updateRemoteGun(remote);
+  if (remote.label) remote.parts.group.remove(remote.label);
+  var title = cos.title && COSMETICS[cos.title];
+  remote.label = makeLabel(title ? title.title + " " + p.name : p.name,
+                           title ? "#ffd23e" : "#4db2ff");
+  remote.label.scale.set(title ? 3.6 : 2.7, 0.68, 1);
+  remote.label.position.y = 3.05;
+  remote.parts.group.add(remote.label);
+  if (remote.ring){ remote.parts.group.remove(remote.ring); remote.ring = null; }
+  if (title){ remote.ring = makeRing(title.color); remote.parts.group.add(remote.ring); }
 }
 function updateRemote(bot, dt){
   var pos = bot.parts.group.position;
@@ -2486,6 +2647,7 @@ function applySnapshot(snap){
     if (!scene || !online.started) return;
     var remote = ensureRemote(p);
     remote.name = p.name;
+    updateRemoteCosmetics(remote, p);
     remote.tx = p.x; remote.ty = p.y || 0; remote.tz = p.z; remote.try_ = p.ry || 0;
     remote.tspeed = p.speed || 0; remote.tgrounded = p.grounded !== false;
     if (remote.weapon !== p.weapon){ remote.weapon = p.weapon; updateRemoteGun(remote); }
@@ -2634,7 +2796,7 @@ $("btnOnlineBack").addEventListener("click", function(){
 $("btnCreateRoom").addEventListener("click", function(){
   var name = onlineName();
   onlineMsg("Criando a sala…");
-  apiPost("/api/create", { name:name, color:settings.color })
+  apiPost("/api/create", { name:name, color:settings.color, sessionToken:account.token })
     .then(function(j){
       if (!j.ok){ onlineMsg(roomError(j)); return; }
       enterRoom(j, name);
@@ -2646,7 +2808,7 @@ $("btnJoinRoom").addEventListener("click", function(){
   var code = $("roomCodeInput").value.toUpperCase().trim();
   if (code.length !== 4){ onlineMsg("✏️ Digita o código de 4 letras/números da sala."); return; }
   onlineMsg("Entrando na sala " + code + "…");
-  apiPost("/api/join", { code:code, name:name, color:settings.color })
+  apiPost("/api/join", { code:code, name:name, color:settings.color, sessionToken:account.token })
     .then(function(j){
       if (!j.ok){ onlineMsg(roomError(j)); return; }
       enterRoom(j, name);
@@ -2655,6 +2817,9 @@ $("btnJoinRoom").addEventListener("click", function(){
 });
 $("btnStartOnline").addEventListener("click", function(){
   $("onlineOverlay").style.display = "none";
+  if (online.active)
+    apiPost("/api/room-cosmetics", { code:online.code, id:online.id,
+      token:online.token, sessionToken:account.token }).catch(function(){});
   beginPlay(true);
 });
 $("btnLeaveLobby").addEventListener("click", function(){
@@ -2675,6 +2840,393 @@ try{
   if (salaParam) $("roomCodeInput").value = salaParam.toUpperCase().slice(0, 4);
 }catch(e){}
 addEventListener("pagehide", function(){ if (online.active) leaveOnline(); });
+
+
+
+/* ================= LOJA DE MOEDAS (conta, Pix, skins) ================= */
+var COSMETICS = {
+  skin_ouro:{ slot:"skin", color:0xffc400 }, skin_neon:{ slot:"skin", color:0xb45cff },
+  skin_gelo:{ slot:"skin", color:0x35c4ff },
+  arma_ouro:{ slot:"gun", color:0xffc400 }, arma_neon:{ slot:"gun", color:0x00e6b0 },
+  titulo_fogo:{ slot:"title", color:0xff6b1e, title:"🔥 EM CHAMAS" },
+  titulo_lenda:{ slot:"title", color:0xffd23e, title:"👑 LENDA" }
+};
+var account = { token:null, profile:null, catalog:null, maintenance:false, pollTimer:null };
+try{ account.token = localStorage.getItem("zf3d-session") || null; }catch(e){}
+var ownerToken = null;
+try{ ownerToken = sessionStorage.getItem("zf3d-owner") || null; }catch(e){}
+
+function escHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function brl(cents){ return "R$ " + (cents/100).toFixed(2).replace(".", ","); }
+function shopMsg(t){ $("shopMsg").textContent = t || ""; }
+function ownerMsg(t){ $("ownerMsg").textContent = t || ""; }
+function shopErr(j, fallback){
+  return (j && j.message) || fallback || "❌ Não consegui falar com a loja. Tenta de novo.";
+}
+function equippedCosmetics(){
+  return account.profile ? account.profile.equipped : { skin:null, gun:null, title:null };
+}
+function makeRing(color){
+  var ring = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.04, 8, 28),
+    new THREE.MeshBasicMaterial({ color:color, transparent:true, opacity:0.9, depthWrite:false }));
+  ring.rotation.x = Math.PI/2;
+  ring.position.y = 0.07;
+  ring.renderOrder = 5;
+  return ring;
+}
+function applyCosmetics(){
+  var eq = equippedCosmetics();
+  if (playerParts){
+    var skin = eq.skin && COSMETICS[eq.skin];
+    playerParts.shirtMat.color.setHex(skin ? skin.color : settings.color);
+    if (playerParts.ring) playerParts.group.remove(playerParts.ring);
+    playerParts.ring = null;
+    var title = eq.title && COSMETICS[eq.title];
+    if (title){
+      playerParts.ring = makeRing(title.color);
+      playerParts.group.add(playerParts.ring);
+    }
+  }
+  if (state) updateGunVisual();
+  updateCoinHud();
+}
+function updateCoinHud(){
+  var coins = account.profile ? account.profile.coins : 0;
+  var el = $("coinNum"); if (el) el.textContent = coins;
+  var mc = $("menuCoins");
+  if (mc) mc.textContent = account.profile
+    ? "👤 " + account.profile.name + " · 🪙 " + coins + " moedas" : "";
+  var sc = $("shopCoins"); if (sc) sc.textContent = coins;
+}
+function setAccount(token, profile, catalog){
+  account.token = token || null;
+  account.profile = profile || null;
+  if (catalog) account.catalog = catalog;
+  try{
+    if (token) localStorage.setItem("zf3d-session", token);
+    else localStorage.removeItem("zf3d-session");
+  }catch(e){}
+  if (profile){
+    $("playerNameInput").value = profile.name;
+    try{ localStorage.setItem("zf3d-name", profile.name); }catch(e){}
+  }
+  applyCosmetics();
+  renderShop();
+}
+function renderShop(){
+  var logged = !!account.profile;
+  $("shopAuthView").style.display = logged ? "none" : "block";
+  $("shopMainView").style.display = logged ? "block" : "none";
+  updateCoinHud();
+  if (!logged) return;
+  $("shopAccName").textContent = account.profile.name;
+  var cat = account.catalog || { packages:[], items:[], pixReady:false };
+  var pg = $("packGrid"); pg.innerHTML = "";
+  cat.packages.forEach(function(p){
+    var card = document.createElement("div"); card.className = "shopCard";
+    card.innerHTML = '<div class="ic">🪙</div><div class="nm">' + p.coins.toLocaleString("pt-BR") +
+      ' moedas</div><div class="ds">pagando no Pix</div>';
+    var b = document.createElement("button");
+    b.textContent = cat.pixReady ? brl(p.priceCents) : "Em breve";
+    b.disabled = !cat.pixReady || account.maintenance;
+    b.addEventListener("click", function(){ buyPackage(p.id, b); });
+    card.appendChild(b); pg.appendChild(card);
+  });
+  var ig = $("itemGrid"); ig.innerHTML = "";
+  cat.items.forEach(function(it){
+    var owned = account.profile.items.indexOf(it.id) >= 0;
+    var equipped = account.profile.equipped[it.slot] === it.id;
+    var card = document.createElement("div"); card.className = "shopCard";
+    card.innerHTML = '<div class="ic">' + escHtml(it.icon) + '</div><div class="nm">' +
+      escHtml(it.name) + '</div><div class="ds">' + escHtml(it.desc) + '</div>';
+    var b = document.createElement("button");
+    if (equipped){ b.textContent = "✅ EQUIPADO (tocar p/ tirar)"; b.className = "equipped"; }
+    else if (owned){ b.textContent = "EQUIPAR"; b.className = "owned"; }
+    else b.textContent = "🪙 " + it.price.toLocaleString("pt-BR");
+    b.addEventListener("click", function(){
+      if (owned) equipItem(it.slot, equipped ? null : it.id);
+      else buyItem(it.id, b);
+    });
+    card.appendChild(b); ig.appendChild(card);
+  });
+}
+function renderMyOrders(orders){
+  var wrap = $("myOrders"); wrap.innerHTML = "";
+  if (!orders || !orders.length){
+    wrap.innerHTML = '<p class="note">Nenhum pedido ainda.</p>'; return;
+  }
+  var labels = { aguardando:"⏳ Aguardando o dono confirmar", pago:"✅ Pago — moedas entregues",
+                 recusado:"❌ Recusado pelo dono", expirado:"⌛ Expirado" };
+  orders.forEach(function(o){
+    var d = document.createElement("div"); d.className = "orderRow";
+    d.innerHTML = "<b>" + escHtml(o.code) + "</b> · 🪙 " + o.coins.toLocaleString("pt-BR") +
+      " · " + brl(o.priceCents) + "<br>" + escHtml(labels[o.status] || o.status);
+    wrap.appendChild(d);
+  });
+}
+function refreshAccount(showMsg){
+  if (!account.token) return Promise.resolve();
+  return apiPost("/api/loja/me", { token:account.token }).then(function(j){
+    if (!j.ok){ setAccount(null, null, account.catalog); if (showMsg) shopMsg(shopErr(j)); return; }
+    account.profile = j.profile; account.catalog = j.catalog;
+    applyCosmetics(); renderShop();
+    return apiPost("/api/loja/pedidos", { token:account.token }).then(function(j2){
+      if (j2.ok){ account.profile = j2.profile; renderShop(); renderMyOrders(j2.orders); }
+    });
+  }).catch(function(){ if (showMsg) shopMsg("❌ Sem conexão com a loja."); });
+}
+function openShop(){
+  audio();
+  if (location.protocol !== "http:" && location.protocol !== "https:"){
+    $("loadMsg").textContent = "🛒 A loja só funciona pelo link do servidor (não no arquivo baixado).";
+    return;
+  }
+  $("shopOverlay").style.display = "flex";
+  shopMsg("Carregando a loja…");
+  apiPost("/api/loja/status", {}).then(function(j){
+    account.maintenance = !!j.maintenance;
+    if (j.packages) account.catalog = j;
+    if (account.maintenance){
+      shopMsg("🛠️ Loja em manutenção. Volta daqui a pouco!");
+      renderShop(); return;
+    }
+    shopMsg(account.profile ? "" : "Entra na tua conta ou cria uma nova.");
+    renderShop();
+    if (account.token) refreshAccount(false).then(function(){ shopMsg(""); });
+  }).catch(function(){ shopMsg("❌ Sem conexão com a loja. O servidor pode estar acordando, espera 1 min."); });
+  if (account.pollTimer) clearInterval(account.pollTimer);
+  account.pollTimer = setInterval(function(){
+    if ($("shopOverlay").style.display === "flex" && account.token) refreshAccount(false);
+  }, 9000);
+}
+function closeShop(){
+  $("shopOverlay").style.display = "none";
+  if (account.pollTimer){ clearInterval(account.pollTimer); account.pollTimer = null; }
+}
+function accAuth(pathName){
+  var name = $("accNameInput").value.trim();
+  var pin = $("accPinInput").value;
+  if (name.length < 3){ shopMsg("✏️ Nome precisa ter pelo menos 3 letras."); return; }
+  if (pin.length < 4){ shopMsg("✏️ PIN precisa ter pelo menos 4 caracteres."); return; }
+  shopMsg("Entrando…");
+  apiPost(pathName, { name:name, pin:pin }).then(function(j){
+    if (!j.ok){ shopMsg(shopErr(j)); return; }
+    $("accPinInput").value = "";
+    setAccount(j.token, j.profile, j.catalog);
+    shopMsg("✅ Bem-vindo, " + j.profile.name + "!");
+    refreshAccount(false);
+  }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); });
+}
+function buyPackage(packageId, btn){
+  btn.disabled = true;
+  shopMsg("Criando teu pedido…");
+  apiPost("/api/loja/pedido", { token:account.token, packageId:packageId }).then(function(j){
+    btn.disabled = false;
+    if (!j.ok){ shopMsg(shopErr(j)); return; }
+    var o = j.order;
+    var area = $("pixArea");
+    area.innerHTML =
+      '<div class="pixBox"><b>🧾 Pedido ' + escHtml(o.code) + '</b><br>' +
+      '🪙 ' + o.coins.toLocaleString("pt-BR") + ' moedas · <b>' + brl(o.priceCents) + '</b><br><br>' +
+      '1) Toca em <b>COPIAR PIX</b> e paga no app do teu banco.<br>' +
+      '2) Pagou? <b>Aguarda o dono confirmar</b> — as moedas entram sozinhas aqui depois da confirmação.<br>' +
+      '⏰ Paga em até 30 minutos.<br><br>' +
+      '<div class="pixCode" id="pixCodeText">' + escHtml(o.pixCode) + '</div>' +
+      '<div class="panelBtns"><button class="btnMain" id="btnCopyPix">📋 COPIAR PIX (copia e cola)</button>' +
+      '<button class="btnGhost" id="btnCheckOrder">🔄 JÁ PAGUEI — CONFERIR</button></div>' +
+      '<p class="note" style="margin-top:10px">Chave Pix: ' + escHtml(o.pixKey) + '</p></div>';
+    shopMsg("");
+    $("btnCopyPix").addEventListener("click", function(){
+      function done(){ shopMsg("📋 Pix copiado! Cola no app do banco."); }
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(o.pixCode).then(done).catch(function(){ shopMsg("Segura o dedo no código pra copiar."); });
+      else shopMsg("Segura o dedo no código pra copiar.");
+    });
+    $("btnCheckOrder").addEventListener("click", function(){
+      shopMsg("Conferindo…");
+      refreshAccount(true).then(function(){
+        shopMsg("Se o dono já confirmou, teu saldo aí em cima atualizou. 🪙");
+      });
+    });
+    area.scrollIntoView({ behavior:"smooth", block:"center" });
+    refreshAccount(false);
+  }).catch(function(){ btn.disabled = false; shopMsg("❌ Sem conexão com a loja."); });
+}
+function buyItem(itemId, btn){
+  btn.disabled = true;
+  apiPost("/api/loja/comprar-item", { token:account.token, itemId:itemId }).then(function(j){
+    if (!j.ok){ btn.disabled = false; shopMsg(shopErr(j)); return; }
+    account.profile = j.profile;
+    applyCosmetics(); renderShop();
+    shopMsg("🎉 Item comprado e equipado!");
+    SFX.pickup();
+  }).catch(function(){ btn.disabled = false; shopMsg("❌ Sem conexão com a loja."); });
+}
+function equipItem(slot, itemId){
+  apiPost("/api/loja/equipar", { token:account.token, slot:slot, itemId:itemId }).then(function(j){
+    if (!j.ok){ shopMsg(shopErr(j)); return; }
+    account.profile = j.profile;
+    applyCosmetics(); renderShop();
+    shopMsg(itemId ? "✅ Equipado!" : "Item guardado.");
+  }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); });
+}
+$("btnShop").addEventListener("click", openShop);
+$("btnShopBack").addEventListener("click", closeShop);
+$("btnAccLogin").addEventListener("click", function(){ accAuth("/api/loja/login"); });
+$("btnAccRegister").addEventListener("click", function(){ accAuth("/api/loja/registrar"); });
+$("btnAccRefresh").addEventListener("click", function(){ refreshAccount(true); });
+$("btnAccLogout").addEventListener("click", function(){
+  apiPost("/api/loja/logout", { token:account.token }).catch(function(){});
+  setAccount(null, null, account.catalog);
+  $("pixArea").innerHTML = ""; $("myOrders").innerHTML = "";
+  shopMsg("Você saiu da conta.");
+});
+
+/* ----- painel do dono ----- */
+function openOwner(){
+  $("shopOverlay").style.display = "none";
+  $("ownerOverlay").style.display = "flex";
+  ownerMsg("");
+  if (ownerToken) loadOwnerPanel();
+}
+function loadOwnerPanel(){
+  ownerMsg("Carregando painel…");
+  apiPost("/api/dono/painel", { ownerToken:ownerToken }).then(function(j){
+    if (!j.ok){
+      ownerToken = null;
+      try{ sessionStorage.removeItem("zf3d-owner"); }catch(e){}
+      $("ownerLoginView").style.display = "block";
+      $("ownerMainView").style.display = "none";
+      ownerMsg(shopErr(j)); return;
+    }
+    $("ownerLoginView").style.display = "none";
+    $("ownerMainView").style.display = "block";
+    ownerMsg("");
+    $("ownerSales").textContent = j.totals.sales + " vendas";
+    $("ownerRevenue").textContent = brl(j.totals.revenueCents);
+    $("cfgPixKey").value = j.config.pixKey || "";
+    $("cfgPixName").value = j.config.pixName || "";
+    $("cfgCity").value = j.config.city || "";
+    var cp = $("cfgPackages"); cp.innerHTML = "";
+    j.config.packages.forEach(function(p, i){
+      var row = document.createElement("div"); row.className = "cfgGrid";
+      row.innerHTML =
+        '<input class="cfgInput cfgPackCoins" type="number" min="1" value="' + p.coins + '" aria-label="Moedas pacote ' + (i+1) + '">' +
+        '<input class="cfgInput cfgPackPrice" type="number" min="0.01" step="0.01" value="' + (p.priceCents/100).toFixed(2) + '" aria-label="Preço pacote ' + (i+1) + '">';
+      cp.appendChild(row);
+    });
+    var ci = $("cfgItemPrices"); ci.innerHTML = "";
+    j.items.forEach(function(it){
+      var row = document.createElement("div"); row.className = "cfgGrid";
+      row.innerHTML = '<div style="align-self:center;font-weight:800">' + escHtml(it.icon) + ' ' + escHtml(it.name) + '</div>' +
+        '<input class="cfgInput cfgItemPrice" data-id="' + it.id + '" type="number" min="0" value="' +
+        (j.config.itemPrices[it.id] != null ? j.config.itemPrices[it.id] : 0) + '">';
+      ci.appendChild(row);
+    });
+    var pend = $("ownerPending"); pend.innerHTML = "";
+    if (!j.pending.length) pend.innerHTML = '<p class="note">Nenhum pedido esperando. 🎉</p>';
+    j.pending.forEach(function(o){
+      var d = document.createElement("div"); d.className = "orderRow";
+      d.innerHTML = "<b>" + escHtml(o.code) + "</b> · 👤 " + escHtml(o.playerName) +
+        "<br>🪙 " + o.coins.toLocaleString("pt-BR") + " moedas · <b>" + brl(o.priceCents) + "</b>" +
+        "<br>Confere se o Pix caiu na tua conta antes de confirmar!";
+      var btns = document.createElement("div"); btns.className = "rowBtns";
+      var ok = document.createElement("button"); ok.className = "btnOk"; ok.textContent = "✅ RECEBI — ENTREGAR MOEDAS";
+      ok.addEventListener("click", function(){ ownerDecide("/api/dono/confirmar", o.code, ok); });
+      var no = document.createElement("button"); no.className = "btnNo"; no.textContent = "❌ RECUSAR";
+      no.addEventListener("click", function(){ ownerDecide("/api/dono/recusar", o.code, no); });
+      btns.appendChild(ok); btns.appendChild(no); d.appendChild(btns);
+      pend.appendChild(d);
+    });
+    var pl = $("ownerPlayers"); pl.innerHTML = "";
+    if (!j.players.length) pl.innerHTML = '<p class="note">Nenhum jogador com conta ainda.</p>';
+    j.players.forEach(function(p){
+      var d = document.createElement("div"); d.className = "orderRow";
+      d.innerHTML = "👤 <b>" + escHtml(p.name) + "</b> · 🪙 " + p.coins.toLocaleString("pt-BR") +
+        " · " + p.items + " itens";
+      var row = document.createElement("div"); row.className = "cfgGrid"; row.style.marginTop = "8px";
+      var inp = document.createElement("input");
+      inp.className = "cfgInput"; inp.type = "number"; inp.placeholder = "+100 ou -50"; inp.style.margin = "0";
+      var b = document.createElement("button"); b.className = "btnOk"; b.textContent = "AJUSTAR";
+      b.style.minHeight = "52px"; b.style.border = "0"; b.style.borderRadius = "10px";
+      b.style.font = "inherit"; b.style.fontWeight = "900"; b.style.cursor = "pointer";
+      b.addEventListener("click", function(){
+        apiPost("/api/dono/saldo", { ownerToken:ownerToken, name:p.name, delta:parseInt(inp.value, 10) })
+          .then(function(r){
+            if (!r.ok){ ownerMsg(shopErr(r)); return; }
+            ownerMsg("✅ Saldo de " + r.name + ": 🪙 " + r.coins);
+            loadOwnerPanel();
+          }).catch(function(){ ownerMsg("❌ Sem conexão."); });
+      });
+      row.appendChild(inp); row.appendChild(b); d.appendChild(row);
+      pl.appendChild(d);
+    });
+    var hist = $("ownerHistory"); hist.innerHTML = "";
+    var labels = { aguardando:"⏳ aguardando", pago:"✅ pago", recusado:"❌ recusado", expirado:"⌛ expirado" };
+    j.history.forEach(function(o){
+      var d = document.createElement("div"); d.className = "orderRow";
+      d.textContent = o.code + " · " + o.playerName + " · 🪙 " + o.coins + " · " +
+        brl(o.priceCents) + " · " + (labels[o.status] || o.status);
+      hist.appendChild(d);
+    });
+  }).catch(function(){ ownerMsg("❌ Sem conexão com o servidor."); });
+}
+function ownerDecide(pathName, code, btn){
+  btn.disabled = true;
+  apiPost(pathName, { ownerToken:ownerToken, code:code }).then(function(j){
+    if (!j.ok){ btn.disabled = false; ownerMsg(shopErr(j)); return; }
+    ownerMsg(pathName.indexOf("confirmar") >= 0
+      ? "✅ Moedas entregues pro jogador!" : "Pedido recusado.");
+    loadOwnerPanel();
+  }).catch(function(){ btn.disabled = false; ownerMsg("❌ Sem conexão."); });
+}
+$("btnOwnerOpen").addEventListener("click", openOwner);
+$("btnOwnerBack").addEventListener("click", function(){
+  $("ownerOverlay").style.display = "none";
+  openShop();
+});
+$("btnOwnerLogin").addEventListener("click", function(){
+  ownerMsg("Entrando…");
+  apiPost("/api/dono/login", { password:$("ownerPassInput").value }).then(function(j){
+    if (!j.ok){ ownerMsg(shopErr(j)); return; }
+    ownerToken = j.ownerToken;
+    try{ sessionStorage.setItem("zf3d-owner", ownerToken); }catch(e){}
+    $("ownerPassInput").value = "";
+    loadOwnerPanel();
+  }).catch(function(){ ownerMsg("❌ Sem conexão com o servidor."); });
+});
+$("btnOwnerRefresh").addEventListener("click", loadOwnerPanel);
+$("btnOwnerSaveCfg").addEventListener("click", function(){
+  var coinsEls = document.querySelectorAll(".cfgPackCoins");
+  var priceEls = document.querySelectorAll(".cfgPackPrice");
+  var packages = [];
+  for (var i = 0; i < coinsEls.length; i++)
+    packages.push({ coins:parseInt(coinsEls[i].value, 10),
+                    priceCents:Math.round(parseFloat(String(priceEls[i].value).replace(",", ".")) * 100) });
+  var itemPrices = {};
+  document.querySelectorAll(".cfgItemPrice").forEach(function(el){
+    itemPrices[el.getAttribute("data-id")] = parseInt(el.value, 10);
+  });
+  ownerMsg("Salvando…");
+  apiPost("/api/dono/config", {
+    ownerToken:ownerToken,
+    pixKey:$("cfgPixKey").value.trim(),
+    pixName:$("cfgPixName").value.trim(),
+    city:$("cfgCity").value.trim(),
+    packages:packages, itemPrices:itemPrices
+  }).then(function(j){
+    if (!j.ok){ ownerMsg(shopErr(j)); return; }
+    ownerMsg("💾 Salvo! A loja já está usando o novo Pix e preços.");
+    loadOwnerPanel();
+  }).catch(function(){ ownerMsg("❌ Sem conexão."); });
+});
+/* saldo no menu ao abrir o jogo */
+if (account.token && location.protocol.indexOf("http") === 0) refreshAccount(false);
+updateCoinHud();
 
 
 /* ================= INICIAR ================= */

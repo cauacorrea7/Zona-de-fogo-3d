@@ -134,9 +134,14 @@ async function waitFor(label, fn, timeoutMs) {
     check("dano exagerado e limitado e mata", kill.json.targetHp === 0);
     const deathEv = await waitFor("evento de morte", () => sseB.events.find((e) => e.kind === "death"));
     check("aviso de morte com assassino", deathEv.victimName === "Amigo" && deathEv.killerName === "Vice");
-    const deadSnap = sseA.lastSnap().players.find((p) => p.id === b.id);
-    const killerSnap = sseA.lastSnap().players.find((p) => p.id === a.id);
-    check("B morto no snapshot, A com 1 eliminacao", deadSnap.alive === false && killerSnap.kills === 1);
+    const deadCheck = await waitFor("B morto no snapshot", () => {
+      const snap = sseA.lastSnap();
+      if (!snap) return null;
+      const dead = snap.players.find((p) => p.id === b.id);
+      const killer = snap.players.find((p) => p.id === a.id);
+      return dead && killer && dead.alive === false && killer.kills === 1 ? true : null;
+    });
+    check("B morto no snapshot, A com 1 eliminacao", !!deadCheck);
     console.log("  ... esperando o respawn (4 s)");
     const respawnEv = await waitFor("respawn do B", () => sseB.events.find((e) => e.kind === "respawn"), 6000);
     check("B volta (respawn) em outro ponto", typeof respawnEv.x === "number", "renasceu em (" + respawnEv.x + "," + respawnEv.z + ")");

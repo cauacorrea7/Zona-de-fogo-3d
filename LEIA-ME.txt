@@ -1,85 +1,146 @@
-ZONA DE FOGO 3D — ONLINE COM AMIGOS
-====================================
+ZONA DE FOGO 3D — LOJA DE MOEDAS (atualizacao)
+==============================================
 
-O que e: o mesmo jogo, agora com modo ONLINE. Um cria a sala, manda o
-codigo de 4 letras pros amigos, e ate 8 jogadores jogam juntos pelo link.
-O modo JOGAR sozinho contra bots continua igual.
+O jogo ganhou a LOJA DE MOEDAS dentro dele:
+- Jogador cria conta com nome + PIN e o saldo fica guardado no servidor.
+- Ele compra pacote de moedas pagando Pix copia e cola.
+- As moedas SO entram depois que VOCE confirmar no Painel do dono.
+- Com moedas ele compra skin do personagem, cor da arma e titulo
+  (so visual, sem vantagem no jogo). Os outros veem no online.
+- O modo solo e o online com amigos continuam iguais.
 
-Pra colocar no ar e gratis no Render (sem cartao). Precisa de 2 contas
-gratis: GitHub (guarda os arquivos) e Render (roda o jogo).
-Tudo pelo celular. Faz um passo de cada vez e manda print se travar.
+Ordem certa, um passo de cada vez, tudo pelo celular:
+1) criar o banco gratis  2) colocar as chaves no Render
+3) subir os arquivos novos no GitHub  4) abrir o painel e cadastrar teu Pix
+Se travar em algum passo, manda print (sem mostrar senha/token!).
 
 ANTES DE COMECAR
 ----------------
-1. Baixa o arquivo zona-de-fogo-online.zip no celular.
+1. Baixa o arquivo zona-de-fogo-online-loja.zip no celular.
 2. Abre o app Arquivos, toca no zip e descompacta (Extrair).
-   Dentro tem 6 arquivos: index.html, server.js, package.json,
-   render.yaml, test-online.js e este LEIA-ME.txt.
+3. Dentro tem 8 arquivos. Os que mudaram/novos sao:
+   index.html, server.js, shop.js (NOVO), package.json, render.yaml,
+   test-online.js, test-loja.js (NOVO) e este LEIA-ME.txt.
 
-PASSO 1 — CONTA NO GITHUB (gratis)
-----------------------------------
-1. Abre github.com no Chrome do celular.
-2. Toca em Sign up e cria a conta com teu e-mail.
-   Escolhe um nome de usuario (ex.: vicezk) e confirma o e-mail.
+PASSO 1 — CRIAR O BANCO GRATIS (Upstash)
+----------------------------------------
+E onde ficam guardados saldo, contas e pedidos. Sem ele a loja nao vende.
+Plano gratis, sem cartao: 250 MB e 500 mil comandos por mes (sobra).
 
-PASSO 2 — CRIAR O REPOSITORIO E SUBIR OS ARQUIVOS
--------------------------------------------------
-1. Logado no GitHub, toca no + (canto de cima) e depois em New repository.
-2. Em Repository name escreve: zona-de-fogo-3d
-3. Deixa Public marcado e toca em Create repository.
-4. Na pagina do repositorio, toca em "uploading an existing file"
-   (ou Add file > Upload files).
-5. Toca em "choose your files" e escolhe os 6 arquivos descompactados
-   (pode marcar todos de uma vez). Espera carregar.
-6. Toca em Commit changes (botao verde). Pronto, arquivos no GitHub.
+1. Abre console.upstash.com no Chrome do celular.
+2. Toca em Sign up / Log in e entra com a tua conta do GitHub
+   (a mesma do jogo: cauacorrea7). Autoriza o acesso.
+3. No painel, toca em Redis e depois em Create Database.
+4. Em Name escreve: zona-de-fogo-loja
+5. Em Region, escolhe a mais perto do Brasil que aparecer
+   (se tiver Sao Paulo / sa-east-1, escolhe essa).
+6. Deixa o plano Free marcado e toca em Create.
+7. Abre o banco que voce criou. Procura a parte Connect e toca
+   na aba REST. La tem 2 valores pra copiar:
+   - UPSTASH_REDIS_REST_URL   (comeca com https://)
+   - UPSTASH_REDIS_REST_TOKEN (codigo comprido)
+   Usa o botao de copiar de cada um.
+8. IMPORTANTE: o TOKEN e senha do banco. Nao manda pra ninguem,
+   nao coloca no GitHub e nao mostra em print.
 
-PASSO 3 — CONTA NO RENDER E LIGAR O JOGO (gratis, sem cartao)
--------------------------------------------------------------
-1. Abre render.com no Chrome.
-2. Toca em Get Started / Sign Up e escolhe entrar com o GitHub
-   (mesma conta do passo 1). Autoriza o acesso.
-3. No painel do Render, toca em New + e depois em Web Service.
-4. Escolhe o repositorio zona-de-fogo-3d e toca em Connect.
-5. Confere: Language = Node. Se pedir comandos:
-   Build Command: npm install
-   Start Command: npm start
-6. Em Instance Type / plano, escolhe Free (gratis).
-7. Toca em Create Web Service e espera ficar Live (uns 2 a 5 minutos).
-8. O link do teu jogo aparece no topo, tipo:
-   https://zona-de-fogo-3d.onrender.com
-   Esse e o link pra mandar pros amigos!
+PASSO 2 — COLOCAR AS CHAVES NO RENDER (Environment)
+---------------------------------------------------
+1. Abre render.com e entra na tua conta.
+2. Toca no servico do jogo: Zona-de-fogo-3d.
+3. No menu, toca em Environment.
+4. Toca em Edit (se aparecer) e depois em Add variable.
+   Adiciona estas 3, uma de cada vez (Key = nome, Value = valor):
+   a) Key: UPSTASH_REDIS_REST_URL
+      Value: cola o endereco que voce copiou no Upstash
+   b) Key: UPSTASH_REDIS_REST_TOKEN
+      Value: cola o token que voce copiou no Upstash
+   c) Key: OWNER_PASSWORD
+      Value: inventa a SENHA DO DONO da loja (forte, so tua).
+      E com ela que voce entra no painel pra confirmar pagamentos.
+      Guarda bem: nao manda pra ninguem.
+5. Toca em Save. O Render reinicia o jogo sozinho (espera uns 2 min).
+   Dica: pra colar, segura o dedo no campo e toca em Colar.
 
-COMO JOGAR ONLINE
------------------
-1. Abre o link do jogo no celular.
-2. Toca em ONLINE COM AMIGOS, escreve teu nome e toca em CRIAR SALA.
-3. Aparece o CODIGO da sala (4 letras). Toca em COPIAR LINK DA SALA
-   e manda no WhatsApp pros amigos (ou manda so o codigo).
-4. Teu amigo abre o link, toca em ONLINE, escreve o nome dele,
-   digita o codigo e toca em ENTRAR NA SALA.
-5. Todo mundo toca em JOGAR ONLINE. Pronto: voces se veem no mapa
-   com o nome em cima da cabeca. Quem morre volta em 4 segundos.
+PASSO 3 — SUBIR OS ARQUIVOS NOVOS NO GITHUB
+------------------------------------------
+1. Abre github.com, entra na tua conta e abre o repositorio
+   Zona-de-fogo-3d (github.com/cauacorrea7/Zona-de-fogo-3d).
+2. Toca em Add file e depois em Upload files.
+3. Toca em "choose your files" e escolhe os 8 arquivos descompactados
+   (pode marcar todos). Os de mesmo nome sao substituidos.
+4. Espera carregar e toca em Commit changes (botao verde).
+5. O Render percebe sozinho e atualiza o jogo em uns 2 a 5 minutos.
+   Se nao atualizar, abre o Render > teu servico > Manual Deploy >
+   Deploy latest commit.
+6. Abre o link do jogo: https://zona-de-fogo-3d.onrender.com
+   Tem que aparecer o botao novo: LOJA DE MOEDAS.
 
-AVISOS IMPORTANTES (plano gratis do Render)
+PASSO 4 — PRIMEIRO ACESSO: CADASTRAR TEU PIX
 -------------------------------------------
-- Se ninguem jogar por 15 minutos, o servidor DORME. Na proxima vez
-  que abrir o link, demora cerca de 1 minuto pra acordar (tela de
-  carregando). Depois disso fica normal. Avisa os amigos pra esperar.
-- Sao 750 horas gratis por mes e 5 GB de internet — sobra pra jogar
-  com os amigos. Nao pede cartao em nenhum momento.
-- A sala some quando todo mundo sai. Cada vez que for jogar, cria
-  uma sala nova e manda o codigo novo.
-- O loot (arma, kit, granada dentro das casas) e de cada jogador:
-  se voce pegou a arma de uma casa, pro teu amigo ela ainda esta la.
-- Nao usa a tua conta do PythonAnywhere pra isso: la ja esta a
-  ZK Shopping e o plano gratis so deixa 1 site.
+1. Abre o link do jogo e toca em LOJA DE MOEDAS.
+2. Desce a tela e toca em "Painel do dono".
+3. Digita a senha que voce criou no OWNER_PASSWORD e toca em ENTRAR.
+4. Preenche:
+   - Chave Pix: a tua chave (celular, e-mail, CPF ou aleatoria),
+     sem espacos. E pra ela que o dinheiro vai.
+   - Nome do recebedor: teu nome (como aparece no banco).
+   - Cidade: a tua cidade.
+5. Confere os pacotes (100 = R$ 2, 550 = R$ 10, 1.200 = R$ 20,
+   3.200 = R$ 50) e os precos dos itens. Pode mudar os valores.
+6. Toca em SALVAR PIX E PRECOS. Pronto: a loja esta vendendo!
+
+COMO A VENDA FUNCIONA (todo dia)
+--------------------------------
+1. Jogador toca em LOJA DE MOEDAS, cria conta (nome + PIN).
+2. Ele escolhe o pacote e aparece o Pix copia e cola com o valor
+   certo e o codigo do pedido. Ele paga no banco dele.
+3. O Pix NAO avisa o jogo sozinho! Voce precisa conferir no teu
+   banco se o dinheiro caiu.
+4. Caiu? Abre LOJA DE MOEDAS > Painel do dono. O pedido aparece em
+   "Pedidos aguardando". Toca em RECEBI — ENTREGAR MOEDAS.
+   As moedas entram na conta dele na hora.
+5. Nao caiu / era golpe? Toca em RECUSAR. Nao entrega nada.
+6. Pedido sem pagamento expira sozinho em 30 minutos.
+   Se a pessoa pagou atrasado e voce quiser entregar, ainda da pra
+   confirmar no painel.
+7. NUNCA confirma sem ver o dinheiro no teu banco. Print de
+   comprovante pode ser falso!
+
+NO PAINEL DO DONO VOCE TAMBEM PODE
+----------------------------------
+- Ver quanto ja vendeu e o historico de vendas.
+- Mudar preco dos pacotes e dos itens quando quiser.
+- Ver os jogadores e o saldo de cada um.
+- Ajustar saldo na mao (ex.: +100 pra dar, -50 pra tirar).
+
+ITENS QUE O JOGADOR COMPRA COM MOEDAS
+-------------------------------------
+- Personagem Dourado / Neon Roxo / Gelo (skin)
+- Arma Dourada / Arma Neon (cor da arma)
+- Titulo EM CHAMAS e Titulo LENDA (aparece no nome + anel no pe)
+Tudo so visual: nao da dano nem vida a mais. Os amigos veem no online.
+
+AVISOS IMPORTANTES
+------------------
+- O jogador precisa guardar o PIN dele: nao tem recuperacao de senha.
+  Se esquecer, voce pode ajustar o saldo dele numa conta nova pelo painel.
+- Senha do dono e token do banco: so no Environment do Render.
+  Nunca no GitHub, nunca em print, nunca pra outra pessoa.
+- Se o banco nao estiver ligado, a loja mostra "em manutencao"
+  e nao vende nada (pra nao perder pedido). O jogo continua normal.
+- Render gratis dorme apos 15 min sem uso: a primeira abertura
+  demora cerca de 1 minuto. O saldo NAO some, fica no banco.
+- A sala online some quando todo mundo sai (igual antes) e o loot
+  das casas continua sendo de cada jogador.
 
 SE DER PROBLEMA
 ---------------
-- Link nao abre / fica carregando: espera 1 minuto (servidor acordando)
-  e recarrega a pagina.
-- "Sala nao encontrada": o codigo esta errado ou a sala ja fechou
-  (todo mundo saiu). Cria outra sala.
-- Amigo nao aparece: confere se os dois tocaram em JOGAR ONLINE
-  (ficar so na tela do codigo nao entra no mapa).
-- Travou em algum passo: manda print pra gente que continuamos daí.
+- Loja "em manutencao": confere no Render > Environment se as 3
+  variaveis estao la com o nome certinho, e salva de novo.
+- Pacote mostra "Em breve": falta cadastrar a chave Pix no painel.
+- Senha do dono nao entra: e a senha do OWNER_PASSWORD no Render
+  (confere se nao tem espaco no comeco/fim).
+- Jogador pagou e nao recebeu: confere se voce tocou em RECEBI no
+  painel; ele toca em ATUALIZAR SALDO na loja dele.
+- Travou em algum passo: manda print (esconde senha/token) que
+  continuamos dai.
