@@ -156,6 +156,104 @@
     .wslot{width:62px;min-height:52px;}
     #btnRun{left:160px;bottom:calc(78px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
   }
+
+  /* ===== MOCHILA estilo inventario battle royale (visual proprio) =====
+     3 colunas EQUIPAMENTO | ARMAS | CAPACIDADE sobre o jogo, como o print
+     que o Vice mandou. Colunas rolam com o dedo; rodape e X sempre visiveis. */
+  #backpackOverlay{padding:0;background:rgba(4,8,14,.55);z-index:46;align-items:stretch;justify-content:stretch;}
+  .bpScreen{flex:1;display:flex;flex-direction:column;min-height:0;height:100%;height:100dvh;
+    background:linear-gradient(180deg,rgba(8,14,22,.88),rgba(8,14,22,.78) 55%,rgba(8,14,22,.92));
+    color:#eef3f8;}
+  .bpCols{flex:1;min-height:0;display:grid;grid-template-columns:23% 39% 38%;}
+  .bpCol{min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 7px 10px;}
+  .bpCol::-webkit-scrollbar{display:none;}
+  .bpCol + .bpCol{border-left:1px solid rgba(255,255,255,.28);}
+  .bpHead{font-size:clamp(11px,3.4vw,17px);font-weight:900;letter-spacing:.06em;text-align:center;
+    padding:2px 0 8px;text-shadow:0 2px 5px rgba(0,0,0,.8);white-space:nowrap;}
+  .bpHead .bpWeight{float:right;color:#ffd23e;font-size:.92em;letter-spacing:0;}
+  .bpEqSlot{position:relative;border:1px solid rgba(255,255,255,.35);background:rgba(20,30,42,.55);
+    margin-bottom:7px;padding:5px 4px 6px;text-align:center;min-height:74px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+  .bpEqSlot.empty{opacity:.5;background:rgba(10,16,24,.45);}
+  .bpEqSlot .num{position:absolute;top:3px;left:5px;font-size:12px;font-weight:900;color:#fff;
+    text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;}
+  .bpEqSlot .ic{font-size:30px;line-height:1.15;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));}
+  .bpEqSlot .ic svg{width:40px;height:34px;display:block;}
+  .bpEqSlot .nm{font-size:11px;font-weight:800;line-height:1.15;}
+  .bpEqSlot .sub{font-size:10px;font-weight:700;color:#ffd23e;line-height:1.1;}
+  .bpWpn{position:relative;border:1px solid rgba(255,255,255,.3);background:rgba(18,28,40,.5);
+    margin-bottom:7px;padding:5px 7px 6px;cursor:pointer;touch-action:pan-y;}
+  .bpWpn.on{border-color:#ffd23e;background:rgba(120,78,10,.45);
+    box-shadow:inset 0 0 0 1px rgba(255,210,62,.7),0 0 14px rgba(255,176,46,.25);}
+  .bpWpn.empty{opacity:.45;cursor:default;}
+  .bpWpn .ammoTxt{font-size:13px;font-weight:900;color:#dfe8f2;font-variant-numeric:tabular-nums;}
+  .bpWpn .ammoTxt b{color:#fff;font-size:15px;}
+  .bpWpn .wnm{position:absolute;top:5px;right:7px;font-size:11px;font-weight:900;color:#ffd23e;
+    letter-spacing:.03em;text-align:right;}
+  .bpWpn svg.gun{width:100%;height:44px;display:block;margin:1px 0;}
+  .bpAccs{display:flex;gap:5px;margin-top:2px;}
+  .bpAcc{width:34px;height:34px;flex:0 0 auto;transform:rotate(45deg);margin:5px 3px;
+    border:1.5px solid rgba(255,255,255,.4);background:rgba(12,20,30,.6);
+    display:flex;align-items:center;justify-content:center;}
+  .bpAcc span{transform:rotate(-45deg);font-size:15px;line-height:1;}
+  .bpAcc.full{border-color:#c77dff;background:rgba(122,47,208,.45);
+    box-shadow:0 0 8px rgba(180,92,255,.55);}
+  .bpAccLab{display:flex;gap:5px;}
+  .bpAccLab i{width:40px;flex:0 0 auto;text-align:center;font-size:8.5px;font-style:normal;
+    font-weight:800;color:#aebdd0;letter-spacing:.02em;}
+  .bpGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .bpItem{position:relative;border:1px solid rgba(255,255,255,.3);background:rgba(18,28,40,.55);
+    padding:5px 5px 6px;text-align:center;cursor:pointer;touch-action:pan-y;min-height:76px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+  .bpItem.sel{border-color:#ffd23e;box-shadow:inset 0 0 0 1px rgba(255,210,62,.8);}
+  .bpItem.zero{opacity:.42;}
+  .bpItem .ic{font-size:27px;line-height:1.15;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));}
+  .bpItem .ic svg{width:44px;height:32px;display:block;}
+  .bpItem .nm{font-size:10.5px;font-weight:800;line-height:1.15;}
+  .bpItem .qt{position:absolute;left:6px;bottom:4px;font-size:14px;font-weight:900;
+    font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000;}
+  .bpItem.dragging{opacity:.85;z-index:5;box-shadow:0 12px 26px rgba(0,0,0,.6);border-color:#ffd23e;}
+  #bpActionBar{display:none;align-items:center;gap:8px;padding:7px 10px;
+    background:rgba(10,18,28,.92);border-top:1px solid rgba(255,255,255,.3);}
+  #bpActionBar .who{flex:1;font-weight:900;font-size:14px;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #bpActionBar button{min-height:46px;border:0;border-radius:10px;font:inherit;font-weight:900;
+    font-size:14px;cursor:pointer;padding:6px 16px;touch-action:pan-y;}
+  #bpUseBtn{background:linear-gradient(180deg,#7dffb0,#25b85c);color:#06280f;}
+  #bpDropBtn{background:rgba(255,71,87,.3);color:#ffb3ba;border:2px solid rgba(255,71,87,.7);}
+  .bpFoot{flex:0 0 auto;display:flex;align-items:flex-end;gap:10px;
+    padding:6px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,rgba(8,14,22,0),rgba(8,14,22,.94) 35%);}
+  .bpBars{flex:1;min-width:0;}
+  .bpBarRow{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;
+    font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000;}
+  .bpBarRow .lab{width:24px;color:#ffd23e;}
+  .bpBar{flex:1;height:11px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.55);
+    transform:skewX(-14deg);overflow:hidden;}
+  .bpBar i{display:block;height:100%;background:linear-gradient(90deg,#f5a623,#ffd23e);transition:width .2s;}
+  .bpBar.ep i{background:linear-gradient(90deg,#2ea6ff,#7fdcff);}
+  .bpBar.hpLow i{background:linear-gradient(90deg,#d92b3a,#ff4757);}
+  #bpDiscard{flex:0 0 auto;max-width:34vw;text-align:center;font-size:12px;font-weight:800;
+    color:#cfe0ef;border:1.5px dashed rgba(255,255,255,.5);border-radius:12px;padding:9px 10px;
+    background:rgba(20,30,42,.5);line-height:1.3;}
+  #bpDiscard.over{border-color:#ff4757;background:rgba(160,20,30,.55);color:#fff;}
+  #btnBackpackClose{flex:0 0 auto;width:56px;height:56px;border:0;border-radius:10px;cursor:pointer;
+    background:linear-gradient(180deg,#ff5a4e,#d92b3a);color:#fff;font-size:28px;font-weight:900;
+    box-shadow:0 5px 0 #8c1220;touch-action:pan-y;}
+  #bpMsg{min-height:20px;text-align:center;font-size:13.5px;font-weight:800;color:#ffd23e;
+    padding:2px 10px 0;text-shadow:0 1px 4px #000;}
+  @media (orientation:landscape) and (max-height:560px){
+    .bpCols{grid-template-columns:20% 42% 38%;}
+    .bpEqSlot{min-height:58px;} .bpEqSlot .ic{font-size:23px;}
+    .bpWpn svg.gun{height:34px;} .bpItem{min-height:62px;}
+    .bpGrid{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (max-width:380px){
+    .bpAcc{width:28px;height:28px;} .bpAccLab i{width:34px;}
+    .bpEqSlot .ic{font-size:24px;} .bpItem .nm{font-size:9.5px;}
+  }
   .bpRow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;
     font-size:16px;font-weight:800;}
@@ -186,15 +284,25 @@
     color:rgba(255,255,255,.8);text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:right;max-width:150px;}
 
   .overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
-    background:rgba(5,10,18,.72);padding:18px;}
-  .panel{width:min(400px,94vw);max-height:92vh;overflow:auto;background:#101f33;border:2px solid var(--line);
+    background:rgba(5,10,18,.72);padding:18px;touch-action:pan-y;}
+  /* ROLAGEM DOS MENUS: painel rola com o dedo (pan-y) em retrato/paisagem.
+     O bug era o touchmove global com preventDefault + touch-action:none do
+     body matando a rolagem de TODAS as telas de opcoes. */
+  .panel{width:min(400px,94vw);max-height:92vh;max-height:92dvh;overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
+    scrollbar-width:thin;background:#101f33;border:2px solid var(--line);
     border-radius:18px;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  .overlay button,.overlay input,.overlay select,.overlay textarea{touch-action:pan-y;}
+  .overlay input[type=range]{touch-action:pan-y;}
+  .panel .stickyFoot{position:sticky;bottom:-22px;z-index:3;margin:18px -20px -22px;
+    padding:14px 20px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,rgba(16,31,51,0),#101f33 30%);}
   .panel h2{margin:0 0 4px;font-size:24px;font-weight:900;font-style:italic;}
   .panel .note{color:var(--dim);font-size:13.5px;margin:0 0 16px;line-height:1.45;}
   .setRow{margin:16px 0;}
   .setRow .lab{font-size:14px;font-weight:800;letter-spacing:.05em;margin-bottom:8px;display:flex;justify-content:space-between;}
   .setRow .lab output{color:var(--accent2);font-variant-numeric:tabular-nums;}
-  input[type=range]{width:100%;height:40px;accent-color:var(--accent);margin:0;}
+  input[type=range]{width:100%;height:40px;accent-color:var(--accent);margin:0;touch-action:pan-y;}
   .seg{display:flex;gap:8px;}
   .seg button{flex:1;min-height:48px;border-radius:11px;border:2px solid var(--line);background:rgba(255,255,255,.06);
     color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:6px 2px;}
@@ -233,7 +341,7 @@
   #btnAccount:active{transform:translateY(4px);box-shadow:0 2px 0 #0b6b32;}
   /* ===== COFRE estilo inventario battle royale (visual proprio) ===== */
   #vaultOverlay{padding:0;background:#05090f;z-index:45;}
-  .vaultScreen{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
+  .vaultScreen{width:100%;height:100%;height:100dvh;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     background:
       radial-gradient(90% 55% at 50% -5%, rgba(255,176,46,.35), rgba(255,176,46,0) 60%),
       radial-gradient(70% 50% at 85% 110%, rgba(180,92,255,.28), rgba(180,92,255,0) 60%),
@@ -379,7 +487,7 @@
   .shopMsg{min-height:24px;margin-top:12px;font-size:15px;font-weight:800;color:var(--accent2);text-align:center;line-height:1.45;}
   .pixBox{background:rgba(55,214,122,.12);border:2px solid rgba(55,214,122,.55);border-radius:14px;padding:14px;margin-top:12px;}
   .pixCode{word-break:break-all;background:rgba(0,0,0,.4);border-radius:10px;padding:10px;font-size:12px;
-    font-family:monospace;max-height:92px;overflow:auto;text-align:left;user-select:text;-webkit-user-select:text;}
+    font-family:monospace;max-height:92px;overflow:auto;text-align:left;user-select:text;-webkit-user-select:text;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
   .orderRow{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.5;}
   .orderRow .rowBtns{display:flex;gap:8px;margin-top:8px;}
   .orderRow .rowBtns button{flex:1;min-height:50px;border:0;border-radius:10px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;}
@@ -429,7 +537,7 @@
   <div id="hitmark"><i></i><i></i></div>
   <div id="reloadMsg">RECARREGANDO…</div>
   <div id="respawnMsg">💀 Você caiu!<br><span id="respawnCount" style="font-size:16px;color:var(--dim)">Voltando em 4…</span></div>
-  <div id="ammo"><div id="weaponName">Pistola</div><span class="mag" id="magNum">12</span> <span class="res">/ ∞</span></div>
+  <div id="ammo"><div id="weaponName">Pistola</div><span class="mag" id="magNum">12</span> <span class="res" id="ammoRes">/ 36</span></div>
   <button class="cbtn invbtn dim" id="btnKit" aria-label="Usar kit médico">💊<span class="cnt" id="kitNum">0</span></button>
   <button class="cbtn invbtn dim" id="btnGrenade" aria-label="Jogar granada">💣<span class="cnt" id="grenNum">0</span></button>
   <button class="cbtn posebtn" id="btnCrouch" aria-label="Agachar">🧎<span>AGACHAR</span></button>
@@ -752,16 +860,38 @@
 </div>
 
 <div class="overlay" id="backpackOverlay">
-  <div class="panel">
-    <h2>🎒 Mochila <span id="bpLevelLabel" style="color:#ffd23e"></span></h2>
-    <div id="bpVisual" style="font-size:17px;font-weight:900;text-align:center;
-      border:2px solid var(--line);border-radius:14px;padding:12px 10px;margin:8px 0"></div>
-    <p class="note" id="bpCapLabel">Teu loot fica aqui.</p>
-    <div id="bpRows"></div>
-    <div class="shopH">🔫 Armas na barra</div>
-    <div id="bpWeapons" style="font-size:15px;line-height:1.7;font-weight:700"></div>
-    <div class="panelBtns">
-      <button class="btnMain" id="btnBackpackClose">FECHAR</button>
+  <div class="bpScreen">
+    <div class="bpCols">
+      <div class="bpCol" id="bpColEq">
+        <div class="bpHead">EQUIPAMENTO</div>
+        <div id="bpEquip"></div>
+      </div>
+      <div class="bpCol" id="bpColWpn">
+        <div class="bpHead">ARMAS</div>
+        <div id="bpWeapons"></div>
+      </div>
+      <div class="bpCol" id="bpColCap">
+        <div class="bpHead">CAPACIDADE <span class="bpWeight" id="bpWeight">🎒 0 / 200</span></div>
+        <div class="bpGrid" id="bpGrid"></div>
+      </div>
+    </div>
+    <div id="bpMsg"></div>
+    <div id="bpActionBar">
+      <span class="who" id="bpActionWho"></span>
+      <button id="bpUseBtn">USAR</button>
+      <button id="bpDropBtn">SOLTAR</button>
+    </div>
+    <div class="bpFoot">
+      <div class="bpBars">
+        <div class="bpBarRow"><span class="lab">EP</span>
+          <div class="bpBar ep"><i id="bpEpFill" style="width:50%"></i></div>
+          <span id="bpEpTxt">50/100</span></div>
+        <div class="bpBarRow" style="margin-top:4px"><span class="lab">HP</span>
+          <div class="bpBar" id="bpHpBar"><i id="bpHpFill" style="width:100%"></i></div>
+          <span id="bpHpTxt">200/200</span></div>
+      </div>
+      <div id="bpDiscard">🗑️ Arraste até aqui<br>para descartar</div>
+      <button id="btnBackpackClose" aria-label="Fechar mochila">✕</button>
     </div>
   </div>
 </div>
@@ -839,7 +969,7 @@
     <div style="font-size:19px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.7)">🎛️ EDITAR HUD</div>
     <div style="font-size:13px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.8)">Arraste cada botão pra onde quiser. Toque num botão pra mudar tamanho e transparência.</div>
   </div>
-  <div id="hudEditBar" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(560px,96vw);background:rgba(8,16,26,.92);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5)">
+  <div id="hudEditBar" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(560px,96vw);max-height:52dvh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(8,16,26,.92);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5)">
     <div id="hudSelName" style="font-weight:900;font-size:15px;margin-bottom:6px">Toque num botão</div>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800">Tamanho
       <input type="range" id="hudSizeRange" min="60" max="160" step="5" value="100" style="flex:1">
@@ -934,6 +1064,29 @@ var WEAPONS = {
 };
 /* mochila: quanto de cada loot cabe por nivel (0 = sem mochila) */
 var BACKPACK_CAPS = [2, 4, 6, 9];
+/* Mochila estilo print: peso usado/capacidade por nivel + municao reserva
+   de verdade por tipo (AR = rifle/fuzil, HG = pistola, SG = escopeta). */
+var BACKPACK_WEIGHT_CAP = [200, 300, 400, 550];
+var AMMO_TYPES = {
+  ar:{ name:"munição de AR",       pack:30, color:"#ffb02e" },
+  hg:{ name:"munição de HG",       pack:24, color:"#7fdcff" },
+  sg:{ name:"munição de escopeta", pack:10, color:"#ff8a7a" }
+};
+var WEAPON_AMMO = { pistola:"hg", rifle:"ar", fuzil:"ar", escopeta:"sg" };
+var WEAPON_AMMO_BONUS = { pistola:24, rifle:60, fuzil:40, escopeta:12 };
+function startReserve(){ return { ar:60, hg:36, sg:12 }; }
+function ammoTypeOf(wk){ return WEAPON_AMMO[wk] || null; }
+function reserveOf(wk){
+  var t = ammoTypeOf(wk);
+  return (t && state && state.reserve) ? state.reserve[t] || 0 : 0;
+}
+function backpackWeight(){
+  if (!state) return 0;
+  var r = state.reserve || { ar:0, hg:0, sg:0 };
+  return state.kits*30 + state.grenades*15 + state.ice*20 +
+         (r.ar||0) + (r.hg||0) + (r.sg||0)*2;
+}
+function backpackWeightCap(){ return BACKPACK_WEIGHT_CAP[state ? state.backpack || 0 : 0]; }
 var BACKPACK_COLORS = [0, 0x5a7d3c, 0x2e6fb0, 0x23262b]; /* Nv.1 verde militar, Nv.2 azul, Nv.3 preto/dourado */
 function lootCap(){ return BACKPACK_CAPS[state ? state.backpack || 0 : 0]; }
 function weaponDamage(w, dist, head){
@@ -1995,6 +2148,10 @@ function makePickup(type, weaponKey, x, z, level){
     ringColor = BACKPACK_COLORS[level] === 0x23232b ? 0xffc400 : BACKPACK_COLORS[level];
   }
   else if (type === "bat"){ label = "Bastão"; css = "#ffb02e"; ringColor = 0xffb02e; }
+  else if (type === "ammo"){
+    label = AMMO_TYPES[weaponKey].name;
+    css = AMMO_TYPES[weaponKey].color; ringColor = 0xffd23e;
+  }
   else { label = "Granada"; css = "#ffd23e"; ringColor = 0xffd23e; }
   var g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -2051,6 +2208,18 @@ function makePickup(type, weaponKey, x, z, level){
     var bpAccent = iMat(level === 3 ? 0xffc400 : 0xd8b84a, 0.5);
     var bpModel = buildBackpack(model, level, bpC, bpTrim, bpAccent);
     bpModel.scale.set(1.45, 1.45, 1.45);   /* maior no chao pra reconhecer de longe */
+  } else if (type === "ammo"){
+    var ammoC = iMat(0x4a5a34, 0.7), ammoTrim = iMat(0x2c3620, 0.75);
+    boxM(0.85,0.42,0.6,ammoC,0,-0.08,0,model);                    /* caixa de municao */
+    boxM(0.9,0.12,0.65,ammoTrim,0,0.18,0,model);                  /* tampa */
+    boxM(0.5,0.2,0.05,iMat(0xffd23e,0.55),0,-0.08,0.31,model);    /* faixa */
+    [-0.24,0,0.24].forEach(function(bx){                          /* balas em cima */
+      var bullet = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.34,8),
+        iMat(0xd8a83a,0.4));
+      bullet.position.set(bx,0.42,0); model.add(bullet);
+      var tip = new THREE.Mesh(new THREE.ConeGeometry(0.055,0.16,8), iMat(0xb87333,0.4));
+      tip.position.set(bx,0.67,0); model.add(tip);
+    });
   } else if (type === "bat"){
     var batBody = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.12,1.15,10),
       iMat(0xb98a55,0.65));
@@ -2075,6 +2244,7 @@ function makePickup(type, weaponKey, x, z, level){
   scene.add(g);
   var pickupObj = { group:g, model:model, ring:ring, taken:false, type:type,
                  weapon:weaponKey || null, level:level, label:label,
+                 amount:(type === "ammo" ? AMMO_TYPES[weaponKey].pack : 0),
                  phase:Math.random()*6.28, graceUntil:0 };
   pickups.push(pickupObj);
   return pickupObj;
@@ -2634,6 +2804,9 @@ function buildWorld(){
       makePickup("backpack", null, bpp[0], bpp[1],
                  bpLevels[(idx/3|0) % bpLevels.length]);
     }
+    var ammoKinds = ["ar","hg","sg"];
+    var amp = houseLocal(h, 1.1, -0.3);       /* municao reserva da casa */
+    makePickup("ammo", ammoKinds[idx % 3], amp[0], amp[1]);
     if (idx % 4 === 2){                       /* bastao corpo a corpo */
       var btp = houseLocal(h, -0.2, -2.6);
       makePickup("bat", null, btp[0], btp[1]);
@@ -2652,6 +2825,9 @@ function buildWorld(){
   makePickup("ice", null, 7, -7);
   makePickup("ice", null, -7, 72);
   makePickup("backpack", null, -7, 7, 2);
+  makePickup("ammo", "ar", -7, 72);
+  makePickup("ammo", "hg", 72, -7);
+  makePickup("ammo", "sg", -72, -7);
   makePickup("bat", null, 7, -72);
   structureLoot.forEach(function(L){
     makePickup(L[0], L[1], L[2], L[3], L[4]);
@@ -3218,7 +3394,7 @@ function startMatch(){
     startAt:performance.now(), over:false, zoneDmgTick:0,
     dropPhase:"landed", dropVy:0,
     bloom:0, kickPitch:0, aim:0, swapT:0, reloadDur:0, bobPhase:0,
-    backpack:0, hasBat:false, swingT:0,
+    backpack:0, hasBat:false, swingT:0, reserve:startReserve(),
     bar:[null,null,null], currentSlot:3,
     ammo:{ pistola:WEAPONS.pistola.mag, rifle:WEAPONS.rifle.mag,
            escopeta:WEAPONS.escopeta.mag, fuzil:WEAPONS.fuzil.mag }
@@ -3350,6 +3526,7 @@ function updateHUD(){
   mag.className = "mag" + (state.mag === 0 ? " empty" : "");
   $("reloadMsg").style.display = state.reloading > 0 ? "block" : "none";
   $("weaponName").textContent = WEAPONS[state.weapon].name;
+  $("ammoRes").textContent = state.weapon === "bastao" ? "" : "/ " + reserveOf(state.weapon);
   $("kitNum").textContent = state.kits;
   $("grenNum").textContent = state.grenades;
   $("iceNum").textContent = state.ice;
@@ -3845,7 +4022,7 @@ function renderWeaponBar(){
       btn.setAttribute("aria-label", wk ? WEAPONS[wk].name : "Espaço vazio");
       var ammoTxt = !wk ? "vazio"
         : wk === "bastao" ? "∞"
-        : (state.currentSlot === slot ? state.mag : state.ammo[wk]) + "";
+        : (state.currentSlot === slot ? state.mag : state.ammo[wk]) + "/" + reserveOf(wk);
       btn.innerHTML = "<span class='wic'>" + (wk ? WEAPONS[wk].icon : slot === 4 ? "🏏" : "▢") +
         "</span><span class='wnm'>" + (wk ? WEAPONS[wk].name : slot === 4 ? "Bastão" : "—") +
         "</span><span class='wam'>" + ammoTxt + "</span>";
@@ -3883,88 +4060,279 @@ function switchSlot(slot){
   SFX.reload();
   feed(WEAPONS[wk].icon + " " + WEAPONS[wk].name);
 }
-function dropPickupAt(type, weaponKey, level){
+function dropPickupAt(type, weaponKey, level, amount){
   var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
   var x = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.x + fwd.x * 2.3));
   var z = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.z + fwd.z * 2.3));
   var p = makePickup(type, weaponKey, x, z, level);
+  if (p && amount) p.amount = amount;
   if (p) p.graceUntil = performance.now() + 1600;
   return p;
 }
-/* ===== Painel da mochila ===== */
+/* ===== Mochila estilo inventario battle royale (visual proprio) =====
+   3 colunas EQUIPAMENTO | ARMAS | CAPACIDADE, como o print do Vice.
+   Tocar numa arma equipa; tocar num item mostra USAR/SOLTAR; arrastar o
+   item ate a area de descartar solta no chao. Colunas rolam com o dedo. */
 var backpackWasPaused = false;
+var bpSelected = null;
+function bpGunSvg(kind){
+  var body = "#2b3038", dark = "#171b21", wood = "#8a5a33";
+  var accent = kind === "escopeta" ? "#e02b3a" : kind === "fuzil" ? "#b45cff" : "#ff8a1e";
+  if (kind === "pistola") return '<svg class="gun" viewBox="0 0 220 54">' +
+    '<rect x="52" y="14" width="96" height="15" rx="3" fill="' + body + '"/>' +
+    '<rect x="140" y="17" width="22" height="9" fill="' + dark + '"/>' +
+    '<rect x="58" y="8" width="7" height="8" fill="' + accent + '"/>' +
+    '<rect x="128" y="8" width="6" height="8" fill="' + dark + '"/>' +
+    '<path d="M66 29 L88 29 L82 50 L60 50 Z" fill="' + dark + '"/>' +
+    '<rect x="52" y="22" width="96" height="4" fill="' + accent + '"/></svg>';
+  if (kind === "bastao") return '<svg class="gun" viewBox="0 0 220 54">' +
+    '<path d="M58 44 L150 10 L162 18 L76 50 Z" fill="#b98a55"/>' +
+    '<path d="M44 50 L62 42 L70 50 L54 54 Z" fill="#6b4a2c"/>' +
+    '<rect x="132" y="12" width="20" height="9" transform="rotate(-24 142 16)" fill="#ff8a1e"/></svg>';
+  var scope = kind === "fuzil"
+    ? '<rect x="96" y="4" width="34" height="11" rx="5" fill="' + dark + '"/>' +
+      '<circle cx="126" cy="9" r="4" fill="#7fdcff"/>'
+    : '<rect x="104" y="6" width="7" height="10" fill="' + dark + '"/>';
+  var pump = kind === "escopeta"
+    ? '<rect x="128" y="25" width="34" height="11" rx="4" fill="' + wood + '"/>'
+    : '<path d="M104 30 L122 30 L116 50 L100 50 Z" fill="' + dark + '"/>';
+  var stock = kind === "escopeta"
+    ? '<path d="M8 34 L52 20 L56 32 L20 44 Z" fill="' + wood + '"/>'
+    : '<path d="M10 36 L54 19 L58 31 L24 45 Z" fill="' + dark + '"/>';
+  return '<svg class="gun" viewBox="0 0 220 54">' + stock +
+    '<rect x="50" y="17" width="104" height="14" rx="3" fill="' + body + '"/>' +
+    '<rect x="150" y="20" width="58" height="7" fill="' + dark + '"/>' +
+    '<rect x="202" y="17" width="10" height="13" fill="' + accent + '"/>' +
+    '<rect x="50" y="24" width="104" height="4" fill="' + accent + '"/>' +
+    scope + pump +
+    '<path d="M70 31 L86 31 L82 47 L68 47 Z" fill="' + dark + '"/></svg>';
+}
+function bpItemSvg(type){
+  if (type.indexOf("ammo:") === 0){
+    var col = AMMO_TYPES[type.slice(5)].color;
+    var bullets = "";
+    [8,22,36].forEach(function(x){
+      bullets += '<rect x="' + x + '" y="12" width="8" height="17" fill="#d8a83a"/>' +
+                 '<path d="M' + x + ' 12 L' + (x+4) + ' 2 L' + (x+8) + ' 12 Z" fill="#b87333"/>';
+    });
+    return '<svg viewBox="0 0 52 34">' + bullets +
+      '<rect x="2" y="26" width="48" height="6" fill="' + col + '"/></svg>';
+  }
+  if (type === "kit") return '<svg viewBox="0 0 52 34">' +
+    '<rect x="6" y="6" width="40" height="24" rx="4" fill="#e8edf2"/>' +
+    '<rect x="21" y="10" width="10" height="16" fill="#e02b3a"/>' +
+    '<rect x="15" y="13" width="22" height="10" fill="#e02b3a"/></svg>';
+  if (type === "grenade") return '<svg viewBox="0 0 52 34">' +
+    '<ellipse cx="26" cy="20" rx="13" ry="12" fill="#3d5a2a"/>' +
+    '<rect x="21" y="3" width="10" height="8" fill="#8a8f96"/>' +
+    '<path d="M31 5 Q42 2 40 12" stroke="#c9ced6" stroke-width="3" fill="none"/></svg>';
+  return '<svg viewBox="0 0 52 34">' +
+    '<path d="M10 30 L14 8 L30 3 L44 12 L42 30 Z" fill="#9fe4ff" opacity=".9"/>' +
+    '<path d="M14 8 L30 3 L44 12 L30 14 Z" fill="#ffffff"/>' +
+    '<path d="M20 28 L28 14" stroke="#e8fbff" stroke-width="3"/></svg>';
+}
+function bpAccessories(kind){
+  var all = [["🎯","mira"],["🪵","coronha"],["🧲","carreg."],["🔥","boca"]];
+  var full = { pistola:[1,0,1], rifle:[1,1,1,0], escopeta:[0,1,0,1],
+               fuzil:[1,1,1,1], bastao:[] }[kind] || [];
+  if (kind === "bastao")
+    return '<div class="bpAccs"><div class="bpAcc full"><span>✊</span></div></div>' +
+           '<div class="bpAccLab"><i>Melee</i></div>';
+  var accs = "", labs = "";
+  var n = kind === "pistola" ? 3 : 4;
+  for (var i=0;i<n;i++){
+    accs += '<div class="bpAcc' + (full[i] ? " full" : "") + '"><span>' +
+            (full[i] ? all[i][0] : "") + '</span></div>';
+    labs += '<i>' + all[i][1] + '</i>';
+  }
+  return '<div class="bpAccs">' + accs + '</div><div class="bpAccLab">' + labs + '</div>';
+}
+function bpCapItems(){
+  var r = state.reserve || { ar:0, hg:0, sg:0 };
+  return [
+    { type:"ammo:ar", name:AMMO_TYPES.ar.name, count:r.ar || 0 },
+    { type:"ammo:hg", name:AMMO_TYPES.hg.name, count:r.hg || 0 },
+    { type:"ammo:sg", name:AMMO_TYPES.sg.name, count:r.sg || 0 },
+    { type:"kit", name:"Kit de primeiros socorros", count:state.kits, use:true },
+    { type:"grenade", name:"Granada", count:state.grenades },
+    { type:"ice", name:"Cover · Gelo", count:state.ice }
+  ];
+}
 function renderBackpack(){
   if (!state) return;
   var cap = lootCap();
-  $("bpLevelLabel").textContent = state.backpack > 0
-    ? "Nv." + state.backpack : "(sem mochila)";
-  var bpLooks = ["🎒 Sem mochila — pega uma nas casas!",
-    "🟩🎒 Nv.1 · mochila verde pequena, com bolso e alças",
-    "🟦🎒 Nv.2 · mochila azul média, bolsos laterais e rolo em cima",
-    "⬛🎒 Nv.3 · mochila preta grande militar, detalhes dourados"];
-  var bpVisual = $("bpVisual");
-  bpVisual.textContent = bpLooks[state.backpack || 0];
-  bpVisual.style.background = ["rgba(255,255,255,.05)", "rgba(90,125,60,.35)",
-    "rgba(46,111,176,.35)", "rgba(35,38,43,.85)"][state.backpack || 0];
-  bpVisual.style.borderColor = ["", "#7fae52", "#4db2ff", "#ffc400"][state.backpack || 0] || "";
-  $("bpCapLabel").textContent = "Cabe até " + cap + " de cada loot" +
-    (state.backpack < 3 ? " — pega uma mochila melhor nas casas pra caber mais!" : " — mochila máxima!");
-  var rows = [
-    { icon:"💊", name:"Kit médico", count:state.kits, type:"kit", use:true },
-    { icon:"💣", name:"Granada", count:state.grenades, type:"grenade" },
-    { icon:"❄️", name:"Gelo", count:state.ice, type:"ice" },
-    { icon:"🦺", name:"Colete", count:state.vest ? "Nv." + state.vest : "—" },
-    { icon:"🪖", name:"Capacete", count:state.helm ? "Nv." + state.helm : "—" }
+  /* --- EQUIPAMENTO --- */
+  var eq = [
+    { num:state.vest ? Math.round(armorReduction(state.vest, 0) * 100) : "",
+      ic:"🦺", nm:state.vest ? "Colete à prova de bala" : "Sem colete",
+      sub:state.vest ? "Nv." + state.vest : "pega nas casas", empty:!state.vest },
+    { num:state.helm ? Math.round(armorReduction(0, state.helm) * 100) : "",
+      ic:"🪖", nm:state.helm ? "Capacete Nv." + state.helm : "Sem capacete",
+      sub:state.helm ? "proteção da cabeça" : "pega nas casas", empty:!state.helm },
+    { num:backpackWeightCap(), ic:"🎒",
+      nm:state.backpack ? "Mochila Lv" + state.backpack : "Sem mochila",
+      sub:"cabe " + cap + " de cada loot", empty:!state.backpack },
+    { num:state.ice, ic:"❄️", nm:"Cover",
+      sub:"gelo " + state.ice + " / " + cap, empty:!state.ice }
   ];
-  var wrap = $("bpRows");
-  wrap.innerHTML = "";
-  rows.forEach(function(r){
-    var div = document.createElement("div");
-    div.className = "bpRow";
-    div.innerHTML = "<span>" + r.icon + " " + r.name + "</span>" +
-      "<span class='cnt'>" + r.count + (r.type ? " / " + cap : "") + "</span>";
-    if (r.use){
-      var useBtn = document.createElement("button");
-      useBtn.textContent = "USAR";
-      useBtn.disabled = !(r.count > 0);
-      useBtn.addEventListener("click", function(){
-        closeBackpack(); useKit();
-      });
-      div.appendChild(useBtn);
-    }
-    if (r.type){
-      var dropBtn = document.createElement("button");
-      dropBtn.textContent = "SOLTAR";
-      dropBtn.disabled = !(r.count > 0);
-      dropBtn.addEventListener("click", function(){ dropLootItem(r.type); });
-      div.appendChild(dropBtn);
-    }
-    wrap.appendChild(div);
-  });
-  var lines = [];
+  $("bpEquip").innerHTML = eq.map(function(e){
+    return '<div class="bpEqSlot' + (e.empty ? " empty" : "") + '">' +
+      '<span class="num">' + e.num + '</span><span class="ic">' + e.ic + '</span>' +
+      '<span class="nm">' + e.nm + '</span><span class="sub">' + e.sub + '</span></div>';
+  }).join("");
+  /* --- ARMAS --- */
+  var wpnWrap = $("bpWeapons");
+  wpnWrap.innerHTML = "";
   for (var slot=0; slot<5; slot++){
-    var wk = slotWeapon(slot);
-    lines.push((slot === state.currentSlot ? "▶ " : "　") +
-      (wk ? WEAPONS[wk].icon + " " + WEAPONS[wk].name + " — " +
-            (wk === "bastao" ? "sem munição" :
-             (state.currentSlot === slot ? state.mag : state.ammo[wk]) + " / ∞")
-          : "▢ espaço vazio"));
+    (function(slot){
+      var wk = slotWeapon(slot);
+      var div = document.createElement("div");
+      div.className = "bpWpn" + (wk ? "" : " empty") +
+                      (state.currentSlot === slot ? " on" : "");
+      if (!wk){
+        div.innerHTML = '<div class="ammoTxt">— / —</div>' +
+          '<span class="wnm">' + (slot === 4 ? "Melee" : "Espaço vazio") + '</span>' +
+          '<svg class="gun" viewBox="0 0 220 54"><rect x="30" y="18" width="160" height="16" ' +
+          'fill="none" stroke="rgba(255,255,255,.35)" stroke-dasharray="6 5"/></svg>' +
+          bpAccessories("rifle").replace(/ full/g, "");
+      } else if (wk === "bastao"){
+        div.innerHTML = '<div class="ammoTxt"><b>∞</b></div>' +
+          '<span class="wnm">Bastão</span>' + bpGunSvg(wk) + bpAccessories(wk);
+      } else {
+        var magNow = state.currentSlot === slot ? state.mag : state.ammo[wk];
+        div.innerHTML = '<div class="ammoTxt"><b>' + magNow + '</b> / ' + reserveOf(wk) + '</div>' +
+          '<span class="wnm">' + WEAPONS[wk].name + '</span>' +
+          bpGunSvg(wk) + bpAccessories(wk);
+      }
+      div.addEventListener("click", function(){
+        if (!wk){ $("bpMsg").textContent = slot === 4
+          ? "🏏 Sem bastão! Pega um dentro de uma casa 🏠"
+          : "▢ Espaço vazio — pega uma arma nas casas 🏠"; return; }
+        if (slot === state.currentSlot){
+          $("bpMsg").textContent = WEAPONS[wk].icon + " " + WEAPONS[wk].name + " já está na mão";
+          return;
+        }
+        equipWeapon(wk, slot);
+        SFX.reload();
+        $("bpMsg").textContent = WEAPONS[wk].icon + " Equipou " + WEAPONS[wk].name;
+        renderBackpack();
+      });
+      wpnWrap.appendChild(div);
+    })(slot);
   }
-  $("bpWeapons").innerHTML = lines.join("<br>");
+  /* --- CAPACIDADE --- */
+  var grid = $("bpGrid");
+  grid.innerHTML = "";
+  bpCapItems().forEach(function(item){
+    var div = document.createElement("div");
+    div.className = "bpItem" + (item.count > 0 ? "" : " zero") +
+                    (bpSelected === item.type ? " sel" : "");
+    div.setAttribute("data-type", item.type);
+    div.innerHTML = '<span class="ic">' + bpItemSvg(item.type) + '</span>' +
+      '<span class="nm">' + item.name + '</span>' +
+      '<span class="qt">' + item.count + '</span>';
+    bpItemPointer(div, item);
+    grid.appendChild(div);
+  });
+  var weight = backpackWeight(), wcap = backpackWeightCap();
+  var wEl = $("bpWeight");
+  wEl.textContent = "🎒 " + weight + " / " + wcap;
+  wEl.style.color = weight > wcap ? "#ff8a94" : "";
+  /* --- rodape HP/EP --- */
+  var hp = Math.max(0, Math.ceil(state.hp));
+  $("bpHpFill").style.width = hp + "%";
+  $("bpHpBar").className = "bpBar" + (hp <= 30 ? " hpLow" : "");
+  $("bpHpTxt").textContent = (hp * 2) + "/200";
+  var ep = cap > 0 ? Math.round(state.ice / cap * 100) : 0;
+  $("bpEpFill").style.width = ep + "%";
+  $("bpEpTxt").textContent = ep + "/100";
+  /* --- barra de acao do item selecionado --- */
+  var sel = null;
+  bpCapItems().forEach(function(i){ if (i.type === bpSelected) sel = i; });
+  var bar = $("bpActionBar");
+  if (sel && sel.count > 0){
+    bar.style.display = "flex";
+    $("bpActionWho").textContent = sel.name + " · " + sel.count;
+    $("bpUseBtn").style.display = sel.use ? "" : "none";
+  } else {
+    bar.style.display = "none";
+    if (sel) bpSelected = null;
+  }
+}
+function bpItemPointer(div, item){
+  var startX = 0, startY = 0, dragging = false, pid = null;
+  div.addEventListener("pointerdown", function(e){
+    pid = e.pointerId; startX = e.clientX; startY = e.clientY; dragging = false;
+  });
+  div.addEventListener("pointermove", function(e){
+    if (e.pointerId !== pid) return;
+    var dx = e.clientX - startX, dy = e.clientY - startY;
+    if (!dragging && Math.hypot(dx, dy) > 12 && Math.abs(dx) > Math.abs(dy) * 0.6){
+      dragging = true;
+      div.classList.add("dragging");
+      try{ div.setPointerCapture(pid); }catch(err){}
+    }
+    if (dragging){
+      div.style.transform = "translate(" + dx + "px," + dy + "px)";
+      var r = $("bpDiscard").getBoundingClientRect();
+      $("bpDiscard").classList.toggle("over",
+        e.clientX >= r.left && e.clientX <= r.right &&
+        e.clientY >= r.top && e.clientY <= r.bottom);
+    }
+  });
+  function end(e, cancelled){
+    if (e.pointerId !== pid) return;
+    var wasDragging = dragging;
+    dragging = false; pid = null;
+    div.classList.remove("dragging");
+    div.style.transform = "";
+    var over = $("bpDiscard").classList.contains("over");
+    $("bpDiscard").classList.remove("over");
+    if (cancelled) return;              /* rolou a coluna: nao clica sem querer */
+    if (wasDragging){
+      if (over && item.count > 0) dropLootItem(item.type);
+      return;
+    }
+    bpSelected = bpSelected === item.type ? null : item.type;
+    renderBackpack();
+  }
+  div.addEventListener("pointerup", function(e){ end(e, false); });
+  div.addEventListener("pointercancel", function(e){ end(e, true); });
 }
 function dropLootItem(type){
   if (!state) return;
-  if (type === "kit" && state.kits > 0) state.kits--;
-  else if (type === "grenade" && state.grenades > 0) state.grenades--;
-  else if (type === "ice" && state.ice > 0) state.ice--;
+  if (type === "kit" && state.kits > 0){ state.kits--; dropPickupAt("kit", null, 0); }
+  else if (type === "grenade" && state.grenades > 0){
+    state.grenades--; dropPickupAt("grenade", null, 0);
+  }
+  else if (type === "ice" && state.ice > 0){ state.ice--; dropPickupAt("ice", null, 0); }
+  else if (type.indexOf("ammo:") === 0){
+    var kind = type.slice(5);
+    var amt = Math.min(state.reserve[kind] || 0, AMMO_TYPES[kind].pack);
+    if (amt <= 0) return;
+    state.reserve[kind] -= amt;
+    dropPickupAt("ammo", kind, 0, amt);
+    renderWeaponBar();
+  }
   else return;
-  dropPickupAt(type, null, 0);
-  feed("🎒 Soltou 1 item no chão");
+  feed("🎒 Soltou no chão");
+  $("bpMsg").textContent = "🗑️ Soltou no chão — dá pra pegar de novo";
   updateHUD();
   renderBackpack();
 }
+function useKitFromBackpack(){
+  if (!state || state.kits <= 0) return;
+  if (state.hp >= 100){
+    $("bpMsg").textContent = "❤ Vida cheia! Guarda o kit.";
+    return;
+  }
+  closeBackpack();
+  useKit();
+}
 function openBackpack(){
   if (!state || state.over || isDropping()) return;
+  bpSelected = null;
+  $("bpMsg").textContent = "";
   renderBackpack();
   $("backpackOverlay").style.display = "flex";
   if (!online.active && inGame){ backpackWasPaused = paused; paused = true; }
@@ -4001,13 +4369,15 @@ function pickupItem(p){
       state.ammo[p.weapon] = w.mag;
       if (state.weapon === p.weapon) state.mag = w.mag;
       state.reloading = 0;
-      feed(w.icon + " " + w.name + ": munição cheia!");
+      state.reserve.hg += WEAPON_AMMO_BONUS.pistola;
+      feed(w.icon + " " + w.name + ": pente cheio + " + WEAPON_AMMO_BONUS.pistola + " de reserva!");
       renderWeaponBar();
     } else {
       var empty = state.bar.indexOf(null);
       if (empty >= 0){
         state.bar[empty] = p.weapon;
         state.ammo[p.weapon] = w.mag;
+        state.reserve[ammoTypeOf(p.weapon)] += WEAPON_AMMO_BONUS[p.weapon];
         equipWeapon(p.weapon, empty);
         feed(w.icon + " Pegou " + w.name + "!");
       } else {
@@ -4019,11 +4389,18 @@ function pickupItem(p){
         dropPickupAt("weapon", old, 0);
         state.bar[slot] = p.weapon;
         state.ammo[p.weapon] = w.mag;
+        state.reserve[ammoTypeOf(p.weapon)] += WEAPON_AMMO_BONUS[p.weapon];
         equipWeapon(p.weapon, slot);
         feed(w.icon + " Pegou " + w.name + "! A " + WEAPONS[old].name + " caiu no chão");
       }
     }
     SFX.pickup();
+  } else if (p.type === "ammo"){
+    var amt = p.amount || AMMO_TYPES[p.weapon].pack;
+    state.reserve[p.weapon] += amt;
+    feed("🔫 +" + amt + " " + AMMO_TYPES[p.weapon].name +
+         " (reserva " + state.reserve[p.weapon] + ")");
+    SFX.pickup(); renderWeaponBar();
   } else if (p.type === "bat"){
     if (state.hasBat){ feed("🏏 Tu já tem um bastão!"); return; }
     state.hasBat = true;
@@ -4360,7 +4737,13 @@ function updateGrenades(dt){
   });
 }
 function startReload(){
-  if (!state || isDropping() || state.reloading > 0 || state.mag >= WEAPONS[state.weapon].mag) return;
+  if (!state || isDropping() || state.reloading > 0 || state.weapon === "bastao" ||
+      state.mag >= WEAPONS[state.weapon].mag) return;
+  if (reserveOf(state.weapon) <= 0){
+    feed("🔫 Sem munição reserva de " + AMMO_TYPES[ammoTypeOf(state.weapon)].name +
+         "! Pega nas casas 🏠");
+    SFX.empty(); return;
+  }
   state.reloading = state.reloadDur = WEAPONS[state.weapon].reload;
   SFX.reload(); updateHUD();
 }
@@ -4843,7 +5226,10 @@ function updatePlayer(dt){
   if (state.reloading > 0){
     state.reloading -= dt;
     if (state.reloading <= 0){
-      state.mag = WEAPONS[state.weapon].mag;
+      var need = WEAPONS[state.weapon].mag - state.mag;
+      var take = Math.min(need, reserveOf(state.weapon));
+      state.mag += take;
+      if (state.reserve) state.reserve[ammoTypeOf(state.weapon)] -= take;
       state.ammo[state.weapon] = state.mag;
       renderWeaponBar(); updateHUD();
     }
@@ -4869,7 +5255,8 @@ function updatePlayer(dt){
     }
   });
   if (nearest && nearestD < 1.55 && nearest.type !== "weapon" &&
-      ((nearest.type === "kit" && state.kits < lootCap()) ||
+      (nearest.type === "ammo" ||
+       (nearest.type === "kit" && state.kits < lootCap()) ||
        (nearest.type === "ice" && state.ice < lootCap()) ||
        (nearest.type === "grenade" && state.grenades < lootCap()))){
     pickupItem(nearest);                          /* encostou: pegou kit/granada */
@@ -4886,7 +5273,8 @@ function updatePlayer(dt){
                : nearest.type === "helm" ? "🪖"
                : nearest.type === "backpack" ? "🎒"
                : nearest.type === "bat" ? "🏏"
-               : nearest.type === "ice" ? "❄️" : "💣";
+               : nearest.type === "ice" ? "❄️"
+               : nearest.type === "ammo" ? "🔫" : "💣";
       btn.textContent = "PEGAR " + icon + " " + nearest.label;
       btn.style.display = "block";
     } else {
@@ -5216,6 +5604,8 @@ holdButton("btnCamera", function(){ toggleCamMode(); }, null);
 holdButton("btnBackpack", function(){ openBackpack(); }, null);
 holdButton("btnRun", toggleRun, null);
 $("btnBackpackClose").addEventListener("click", closeBackpack);
+$("bpUseBtn").addEventListener("click", useKitFromBackpack);
+$("bpDropBtn").addEventListener("click", function(){ if (bpSelected) dropLootItem(bpSelected); });
 syncCameraSeg();
 holdButton("btnPickup", function(){ if (currentPickup) pickupItem(currentPickup); }, null);
 
@@ -5522,6 +5912,8 @@ function onSelfRespawn(x, z){
     state.ice = 2;   /* respawn volta com 2 gelos */
     if (playerParts.setArmor) playerParts.setArmor(0, 0);
     state.mag = WEAPONS[state.weapon].mag; state.reloading = 0;
+    state.reserve = startReserve(); state.kits = Math.max(state.kits, 1);
+    state.ammo[state.weapon] = state.mag; renderWeaponBar();
     state.dropPhase = "landed"; state.dropVy = 0;   /* respawn e no chao, sem aviao */
     resetDropPose(playerParts);
     player.visible = true;
@@ -6832,7 +7224,19 @@ $("btnAgain").addEventListener("click", function(){
   if (online.active) startOnlinePlay(); else beginPlay(false);
 });
 $("btnEndMenu").addEventListener("click", endToMenu);
-document.addEventListener("touchmove", function(e){ e.preventDefault(); }, { passive:false });
+/* Rolagem dos menus: so bloqueia o arrasto na partida/lobby (camera).
+   Dentro de .overlay/#hudEditBar o dedo rola o conteudo normalmente —
+   era este preventDefault global que travava AJUSTES/LOJA/COFRE etc. */
+document.addEventListener("touchmove", function(e){
+  var t = e.target;
+  if (t && t.closest && t.closest(".overlay, #hudEditBar, .vaultGridWrap, .pixCode")) return;
+  e.preventDefault();
+}, { passive:false });
+/* Botao voltar/fechar de cada painel sempre visivel (rodape grudado) */
+document.querySelectorAll(".panel").forEach(function(panel){
+  var btns = panel.querySelectorAll(":scope > .panelBtns");
+  if (btns.length) btns[btns.length - 1].classList.add("stickyFoot");
+});
 })();
 </script>
 </body>
