@@ -308,6 +308,7 @@
       <div class="chip">Vivos <b id="aliveNum">9</b></div>
       <div class="chip">Eliminações <b id="killNum">0</b></div>
       <div class="chip">🪙 <b id="coinNum">0</b></div>
+      <div class="chip" id="armorChip" style="display:none">🛡️ <b id="armorNum"></b></div>
       <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
     </div>
   </div>
@@ -339,7 +340,7 @@
 <div id="menu">
   <div class="tag">Tiro 3D · bots ou amigos online</div>
   <h1>ZONA DE<br><span>FOGO 3D</span></h1>
-  <p class="sub">Mapa grande! Entre nas casas abertas, pegue armas, kit médico e granadas, elimine os bots e seja o último vivo.</p>
+  <p class="sub">Mapa grande! Entre nas casas abertas, pegue armas, kit médico, granadas, colete e capacete, elimine os bots e seja o último vivo.</p>
   <button class="bigbtn" id="btnPlay">▶&nbsp; JOGAR</button>
   <button class="bigbtn" id="btnOnline">🌐&nbsp; ONLINE COM AMIGOS</button>
   <button class="bigbtn" id="btnShop">🛒&nbsp; LOJA DE MOEDAS</button>
@@ -350,7 +351,7 @@
   <div class="hint">
     <b>Joystick</b> anda · <b>arrastar</b> gira a câmera<br>
     <b>Botão vermelho</b> atira · <b>seta</b> pula<br>
-    Entre nas <b>casas</b> e pegue o loot: 💊 cura · 💣 granada
+    Entre nas <b>casas</b> e pegue o loot: 💊 cura · 💣 granada · 🦺 colete · 🪖 capacete (dão resistência 🛡️)
   </div>
 </div>
 
@@ -458,39 +459,79 @@
             <ellipse cx="110" cy="278" rx="76" ry="16" fill="#0a1420"/>
             <ellipse id="vcRing" cx="110" cy="278" rx="70" ry="14" fill="none" stroke="#ffb02e" stroke-width="5" opacity="0"/>
             <ellipse cx="110" cy="274" rx="58" ry="11" fill="#24374f"/>
-            <!-- pernas / calca / botas -->
-            <path id="vcPants" d="M84 176 L78 252 L100 252 L106 196 L114 196 L120 252 L142 252 L136 176 Z" fill="#33465e"/>
-            <path d="M74 252 L102 252 L102 266 L70 266 Q70 252 74 252 Z" fill="#1c2735"/>
-            <path d="M118 252 L146 252 Q150 252 150 266 L118 266 Z" fill="#1c2735"/>
-            <!-- bracos -->
-            <path id="vcArmL" d="M66 108 Q46 138 52 172 L70 176 Q70 142 80 120 Z" fill="#2ea6ff"/>
-            <path id="vcArmR" d="M154 108 Q176 128 182 152 L164 162 Q156 138 142 120 Z" fill="#2ea6ff"/>
-            <circle cx="60" cy="178" r="10" fill="#e8b08a"/>
-            <circle cx="172" cy="158" r="10" fill="#e8b08a"/>
-            <!-- tronco / roupa / colete -->
-            <path id="vcShirt" d="M72 96 Q110 82 148 96 L142 182 Q110 192 78 182 Z" fill="#2ea6ff"/>
-            <path id="vcVest" d="M84 100 L136 100 L132 168 Q110 176 88 168 Z" fill="#22344a" opacity="0.92"/>
-            <rect x="92" y="112" width="36" height="10" rx="3" fill="rgba(255,255,255,.22)"/>
-            <rect x="92" y="130" width="16" height="22" rx="3" fill="rgba(255,255,255,.16)"/>
-            <rect x="112" y="130" width="16" height="22" rx="3" fill="rgba(255,255,255,.16)"/>
-            <rect x="78" y="176" width="64" height="10" rx="3" fill="#141f2e"/>
-            <rect x="102" y="177" width="16" height="8" rx="2" fill="#ffd23e"/>
-            <!-- cabeca / bone -->
-            <circle cx="110" cy="62" r="27" fill="#e8b08a"/>
-            <circle cx="100" cy="64" r="3.4" fill="#26303c"/>
-            <circle cx="120" cy="64" r="3.4" fill="#26303c"/>
-            <path d="M100 78 Q110 84 120 78" stroke="#a96f47" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path id="vcCap" d="M82 58 Q84 30 110 30 Q136 30 138 58 Q110 48 82 58 Z" fill="#ff8a1e"/>
-            <path id="vcCapBrim" d="M80 58 Q110 46 146 56 Q148 64 138 64 Q108 56 84 64 Q76 64 80 58 Z" fill="#d96f0d"/>
-            <!-- arma -->
-            <g transform="rotate(-14 150 150)">
-              <rect id="vcGun" x="128" y="140" width="78" height="15" rx="4" fill="#3a4452"/>
-              <rect id="vcGunTop" x="150" y="130" width="30" height="10" rx="3" fill="#3a4452"/>
-              <rect x="196" y="144" width="16" height="7" rx="2" fill="#141c26"/>
-              <path id="vcGunGrip" d="M146 155 L158 155 L154 178 L142 178 Z" fill="#2a3442"/>
-              <path d="M172 155 L184 155 L180 176 L168 176 Z" fill="#141c26"/>
-              <rect x="134" y="144" width="58" height="4" rx="2" fill="rgba(255,255,255,.35)"/>
+            <!-- mochila atras -->
+            <rect id="vcPack" x="58" y="98" width="104" height="86" rx="16" fill="#1d5f86"/>
+            <rect x="58" y="98" width="104" height="24" rx="12" fill="rgba(0,0,0,.28)"/>
+            <rect x="86" y="88" width="48" height="14" rx="7" fill="#22262c"/>
+            <!-- pernas / calca / joelheiras / botas -->
+            <path id="vcPants" d="M82 174 L76 248 L99 248 L105 198 L115 198 L121 248 L144 248 L138 174 Z" fill="#173f5c"/>
+            <rect x="78" y="204" width="20" height="22" rx="5" fill="#22262c"/>
+            <rect x="122" y="204" width="20" height="22" rx="5" fill="#22262c"/>
+            <rect x="80" y="208" width="16" height="5" rx="2" fill="rgba(255,255,255,.25)"/>
+            <rect x="124" y="208" width="16" height="5" rx="2" fill="rgba(255,255,255,.25)"/>
+            <path id="vcBootL" d="M72 248 L101 248 L101 264 L66 264 Q66 248 72 248 Z" fill="#1c2735"/>
+            <path id="vcBootR" d="M119 248 L148 248 Q154 248 154 264 L119 264 Z" fill="#1c2735"/>
+            <rect x="66" y="262" width="35" height="6" rx="3" fill="#0d141f"/>
+            <rect x="119" y="262" width="35" height="6" rx="3" fill="#0d141f"/>
+            <g id="vcLegDesign" style="display:none">
+              <path d="M84 196 L98 204 L94 232 L82 222 Z" fill="#f2f2f2"/>
+              <path d="M128 196 L140 188 L142 246 L132 246 Z" fill="#1e9be0"/>
+              <path d="M122 210 L134 204 L132 228 L122 224 Z" fill="#f2f2f2"/>
             </g>
+            <!-- tronco / camisa / colete tatico -->
+            <path id="vcShirt" d="M70 94 Q110 80 150 94 L144 180 Q110 190 76 180 Z" fill="#2ea6ff"/>
+            <path id="vcVest" d="M82 98 L138 98 L134 166 Q110 174 86 166 Z" fill="#123a55"/>
+            <rect x="88" y="104" width="44" height="9" rx="3" fill="rgba(255,255,255,.28)"/>
+            <rect x="103" y="118" width="14" height="14" rx="3" fill="#ffd23e"/>
+            <rect x="88" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>
+            <rect x="104" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>
+            <rect x="120" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>
+            <rect x="76" y="174" width="68" height="11" rx="3" fill="#141f2e"/>
+            <rect x="101" y="175" width="18" height="9" rx="2" fill="#ffd23e"/>
+            <!-- bracos segurando a arma -->
+            <path id="vcArmL" d="M72 100 Q48 122 56 150 L84 164 L92 148 L74 132 Q74 112 84 104 Z" fill="#2688d6"/>
+            <path id="vcArmR" d="M148 100 Q172 116 176 140 L152 156 L142 140 L154 128 Q150 110 138 104 Z" fill="#2688d6"/>
+            <circle cx="74" cy="104" r="13" fill="rgba(0,0,0,.22)"/>
+            <circle cx="146" cy="104" r="13" fill="rgba(0,0,0,.22)"/>
+            <!-- cabeca / rosto / oculos / headset / bone -->
+            <rect x="100" y="78" width="20" height="16" rx="5" fill="#d99a6c"/>
+            <circle cx="110" cy="60" r="27" fill="#e8b08a"/>
+            <path id="vcHairL" d="M84 52 Q82 84 94 90 L94 58 Z" fill="#2a2019"/>
+            <path id="vcHairR" d="M136 52 Q138 84 126 90 L126 58 Z" fill="#2a2019"/>
+            <path d="M104 68 L110 76 L104 78 Z" fill="#d99a6c"/>
+            <path d="M100 82 Q110 87 120 82" stroke="#a96f47" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="86" y="54" width="48" height="13" rx="6" fill="#10161f"/>
+            <rect x="90" y="57" width="40" height="4" rx="2" fill="#9fd8ff" opacity="0.75"/>
+            <rect x="79" y="52" width="9" height="20" rx="4" fill="#22262c"/>
+            <rect x="132" y="52" width="9" height="20" rx="4" fill="#22262c"/>
+            <path d="M136 72 Q134 84 122 86" stroke="#22262c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path id="vcCap" d="M81 56 Q83 26 110 26 Q137 26 139 56 Q110 45 81 56 Z" fill="#35b6ff"/>
+            <path id="vcCapBrim" d="M79 56 Q110 44 148 54 Q150 63 139 63 Q108 54 83 63 Q75 63 79 56 Z" fill="#1d7ab8"/>
+            <rect id="vcCapPatch" x="103" y="34" width="14" height="10" rx="2" fill="#ffd23e"/>
+            <g id="vcSkull" style="display:none">
+              <ellipse cx="110" cy="60" rx="27" ry="30" fill="#f2ede2"/>
+              <rect x="96" y="78" width="28" height="14" rx="5" fill="#f2ede2"/>
+              <ellipse cx="99" cy="60" rx="7" ry="9" fill="#14100c"/>
+              <ellipse cx="121" cy="60" rx="7" ry="9" fill="#14100c"/>
+              <path d="M110 66 L104 78 L116 78 Z" fill="#14100c"/>
+              <path d="M98 84 L122 84" stroke="#14100c" stroke-width="3"/>
+              <path d="M103 80 L103 90 M110 80 L110 90 M117 80 L117 90" stroke="#14100c" stroke-width="2.5"/>
+            </g>
+            <!-- arma detalhada -->
+            <g transform="rotate(-13 140 148)">
+              <rect x="104" y="140" width="26" height="17" rx="4" fill="#141c26"/>
+              <rect id="vcGun" x="124" y="138" width="66" height="16" rx="4" fill="#3a4452"/>
+              <rect id="vcGunTop" x="140" y="128" width="34" height="10" rx="3" fill="#2e3745"/>
+              <rect x="152" y="118" width="14" height="11" rx="3" fill="#141c26"/>
+              <rect x="163" y="121" width="4" height="5" fill="#ff3b30"/>
+              <rect x="186" y="142" width="22" height="8" rx="2" fill="#141c26"/>
+              <rect x="204" y="140" width="8" height="12" rx="2" fill="#22262c"/>
+              <path id="vcGunGrip" d="M136 154 L149 154 L145 180 L132 180 Z" fill="#242e3c"/>
+              <path d="M162 154 L175 154 L171 182 L158 182 Z" fill="#141c26"/>
+              <rect x="128" y="142" width="58" height="4" rx="2" fill="rgba(255,255,255,.35)"/>
+            </g>
+            <circle cx="88" cy="158" r="10" fill="#2e333b"/>
+            <circle cx="150" cy="148" r="10" fill="#2e333b"/>
           </svg>
         </div>
       </div>
@@ -964,74 +1005,302 @@ function refreshTextures(){
   lastTexSize = texSize();
 }
 
-/* Personagem montado com pecas, olhando para +Z, roupa com textura */
+/* ===== Colete e capacete: resistencia (reduz dano de tiro/granada) =====
+   Colete Nv.1/2/3 = -20%/-35%/-50% · Capacete Nv.1/2/3 = -10%/-15%/-20%
+   Somam com teto de 60%. Dano da zona NAO e reduzido. */
+var ARMOR_VEST_RED = [0, 0.20, 0.35, 0.50];
+var ARMOR_HELM_RED = [0, 0.10, 0.15, 0.20];
+var ARMOR_COLORS = [0, 0x3fae4a, 0x2e7bff, 0x23232b];   /* Nv.1 verde, Nv.2 azul, Nv.3 preto/dourado */
+function armorLevel(v){ v = Math.floor(Number(v) || 0); return v < 0 ? 0 : v > 3 ? 3 : v; }
+function armorReduction(vest, helm){
+  return Math.min(0.60, ARMOR_VEST_RED[armorLevel(vest)] + ARMOR_HELM_RED[armorLevel(helm)]);
+}
+function armorDamage(amount, vest, helm){ return amount * (1 - armorReduction(vest, helm)); }
+
+/* Geometrias e materiais compartilhados do boneco (leve no celular) */
+var CHAR_GEO = {}, CHAR_MAT = {};
+function cGeo(key, make){ if (!CHAR_GEO[key]) CHAR_GEO[key] = make(); return CHAR_GEO[key]; }
+function cMat(color, rough, metal){
+  var k = color + "|" + (rough == null ? 0.85 : rough) + "|" + (metal || 0);
+  if (!CHAR_MAT[k]) CHAR_MAT[k] = new THREE.MeshStandardMaterial({
+    color:color, roughness:rough == null ? 0.85 : rough, metalness:metal || 0 });
+  return CHAR_MAT[k];
+}
+function cBox(parent, w, h, d, material, x, y, z, rx, ry, rz){
+  var m = new THREE.Mesh(unitBox(), material);
+  m.scale.set(w, h, d); m.position.set(x || 0, y || 0, z || 0);
+  m.rotation.set(rx || 0, ry || 0, rz || 0);
+  m.castShadow = w * h * d > 0.0035;
+  parent.add(m); return m;
+}
+function cCyl(parent, rt, rb, h, material, x, y, z, rx, ry, rz, seg){
+  var key = "c" + rt + "," + rb + "," + h + "," + (seg || 10);
+  var m = new THREE.Mesh(cGeo(key, function(){
+    return new THREE.CylinderGeometry(rt, rb, h, seg || 10); }), material);
+  m.position.set(x || 0, y || 0, z || 0);
+  m.rotation.set(rx || 0, ry || 0, rz || 0);
+  m.castShadow = true;
+  parent.add(m); return m;
+}
+function cSph(parent, r, material, x, y, z, sx, sy, sz){
+  var key = "s" + r;
+  var m = new THREE.Mesh(cGeo(key, function(){
+    return new THREE.SphereGeometry(r, 14, 11); }), material);
+  m.position.set(x || 0, y || 0, z || 0);
+  m.scale.set(sx || 1, sy || 1, sz || 1);
+  m.castShadow = true;
+  parent.add(m); return m;
+}
+
+/* Personagem: soldado battle royale detalhado (visual proprio, pecas simples
+   compartilhadas), olhando para +Z. A cor da roupa (skin da loja / cor do bot)
+   tinge camisa, bone, calca, mochila e ombreiras em tons derivados; colete e
+   capacete pegaveis aparecem por cima com a cor do nivel. */
 function makeCharacter(shirt, pants, skin){
   var g = new THREE.Group();
   g.rotation.order = "YXZ";
+  var body = new THREE.Group(); g.add(body);
   var shirtMat = texMat("fabric", shirt, 0.75, 1, 1, true);
-  var pantsMat = texMat("denim", pants, 0.85);
+  /* materiais derivados da cor da roupa (sincronizados no animateWalk) */
+  var capMat = mat(0x2c3e57, 0.8), pantsMat = mat(pants || 0x333a44, 0.88);
+  var packMat = mat(0x3a4a3a, 0.9), padMat = mat(0x2c3e57, 0.85);
+  var tintMats = [ { m:capMat, f:0.82 }, { m:pantsMat, f:0.42 },
+                   { m:packMat, f:0.55 }, { m:padMat, f:0.7 } ];
   var skinMat = mat(skin || 0xe8b48a, 0.6);
-  var torso = new THREE.Mesh(new THREE.BoxGeometry(0.62,0.78,0.36), shirtMat);
-  torso.position.y = 1.12; g.add(torso);
-  var vest = new THREE.Mesh(new THREE.BoxGeometry(0.52,0.52,0.46), texMat("vest", 0xffffff, 0.85));
-  vest.position.y = 1.1; g.add(vest);
-  box(0.64,0.13,0.38,0x22262c,0,0.74,0,g);                 /* cinto */
-  box(0.16,0.1,0.05,0xd8b84a,0,0.74,0.2,g);                /* fivela */
-  var head = new THREE.Mesh(new THREE.SphereGeometry(0.27,16,13), skinMat);
-  head.position.y = 1.82; g.add(head);
-  box(0.07,0.09,0.04,0x1c1c22,-0.1,1.86,0.25,g);           /* olhos */
-  box(0.07,0.09,0.04,0x1c1c22, 0.1,1.86,0.25,g);
-  var capMat = texMat("fabric", 0x2c3e57, 0.8);
-  var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.3,0.14,16), capMat);
-  cap.position.y = 2.0; g.add(cap);
-  boxM(0.42,0.05,0.32,capMat,0,1.95,0.34,g);               /* aba do bone */
-  function limb(x, y, len, r, material, endMat, endR){
-    var pivot = new THREE.Group(); pivot.position.set(x,y,0);
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(r,r*0.85,len,10), material);
-    m.position.y = -len/2; pivot.add(m);
-    if (endMat){
-      var end = new THREE.Mesh(new THREE.SphereGeometry(endR,10,8), endMat);
-      end.position.y = -len; pivot.add(end);
-    }
-    g.add(pivot);
-    return pivot;
-  }
-  var armL = limb(-0.42, 1.44, 0.66, 0.11, shirtMat, skinMat, 0.1);
-  var armR = limb( 0.42, 1.44, 0.66, 0.11, shirtMat, skinMat, 0.1);
-  var legL = limb(-0.18, 0.78, 0.74, 0.14, pantsMat, null, 0);
-  var legR = limb( 0.18, 0.78, 0.74, 0.14, pantsMat, null, 0);
-  [legL, legR].forEach(function(leg){                        /* tenis com sola */
-    box(0.24,0.1,0.38,0x1c1c22,0,-0.72,0.06,leg);
-    box(0.26,0.05,0.4,0xf2f2f2,0,-0.78,0.06,leg);
-    box(0.2,0.16,0.06,0x39424e,0,-0.4,0.13,leg);            /* joelheira */
+  var darkMat = cMat(0x22262c, 0.85), darkerMat = cMat(0x14181f, 0.8);
+  var hairMat = cMat(0x2a2019, 0.9), gloveMat = cMat(0x2e333b, 0.85);
+  var bootMat = mat(0x1d2126, 0.75), soleMat = mat(0x0f1216, 0.95);
+  var glassMat = cMat(0x10161f, 0.25, 0.4), metalMat = cMat(0x8a939e, 0.4, 0.6);
+  var armorMat = mat(0x3fae4a, 0.7), helmMat = mat(0x3fae4a, 0.55);
+  var armorTrimMat = mat(0x1c2735, 0.7);
+
+  /* ----- tronco: camisa, peito, barriga, gola, cinto tatico ----- */
+  cBox(body, 0.56, 0.7, 0.34, shirtMat, 0, 1.13, 0);
+  cBox(body, 0.6, 0.34, 0.37, shirtMat, 0, 1.32, 0);
+  cBox(body, 0.5, 0.3, 0.32, shirtMat, 0, 0.95, 0);
+  cCyl(body, 0.17, 0.2, 0.12, padMat, 0, 1.52, 0);                    /* gola */
+  cBox(body, 0.09, 0.52, 0.03, darkMat, -0.16, 1.24, 0.19);           /* alcas do arnes */
+  cBox(body, 0.09, 0.52, 0.03, darkMat, 0.16, 1.24, 0.19);
+  cBox(body, 0.58, 0.13, 0.38, darkMat, 0, 0.78, 0);                  /* cinto */
+  cBox(body, 0.16, 0.1, 0.05, cMat(0xd8b84a, 0.4, 0.5), 0, 0.78, 0.2); /* fivela */
+  cBox(body, 0.15, 0.17, 0.09, padMat, -0.24, 0.76, 0.18);            /* bolsinhos do cinto */
+  cBox(body, 0.15, 0.17, 0.09, padMat, 0.24, 0.76, 0.18);
+
+  /* ----- mochila nas costas ----- */
+  cBox(body, 0.46, 0.58, 0.24, packMat, 0, 1.16, -0.31);
+  cBox(body, 0.4, 0.2, 0.27, padMat, 0, 1.42, -0.31);                 /* tampa */
+  cBox(body, 0.3, 0.26, 0.06, padMat, 0, 1.08, -0.45);                /* bolso de tras */
+  cCyl(body, 0.09, 0.09, 0.42, darkMat, 0, 1.56, -0.31, 0, 0, Math.PI/2); /* saco de dormir */
+  cCyl(body, 0.055, 0.055, 0.24, cMat(0x2e9bff, 0.5), 0.29, 1.05, -0.31); /* garrafa */
+
+  /* ----- colete pegavel (aparece quando equipa; cor = nivel) ----- */
+  var armorVest = new THREE.Group(); armorVest.visible = false; body.add(armorVest);
+  cBox(armorVest, 0.54, 0.56, 0.13, armorMat, 0, 1.16, 0.2);          /* placa da frente */
+  cBox(armorVest, 0.54, 0.56, 0.1, armorMat, 0, 1.16, -0.2);          /* placa de tras */
+  cBox(armorVest, 0.1, 0.44, 0.34, armorMat, -0.3, 1.14, 0);          /* laterais */
+  cBox(armorVest, 0.1, 0.44, 0.34, armorMat, 0.3, 1.14, 0);
+  cBox(armorVest, 0.4, 0.12, 0.05, armorTrimMat, 0, 1.38, 0.27);       /* faixa do peito */
+  cBox(armorVest, 0.14, 0.14, 0.04, armorTrimMat, 0, 1.24, 0.28);      /* brasao */
+  [-0.17, 0, 0.17].forEach(function(px){                               /* bolsinhos */
+    cBox(armorVest, 0.14, 0.2, 0.09, armorTrimMat, px, 0.97, 0.27);
   });
+  cSph(armorVest, 0.14, armorMat, -0.38, 1.47, 0, 1, 0.8, 1);          /* ombreiras */
+  cSph(armorVest, 0.14, armorMat, 0.38, 1.47, 0, 1, 0.8, 1);
+  cBox(armorVest, 0.34, 0.1, 0.3, armorMat, 0, 1.48, 0.02);            /* protecao do pescoco */
+
+  /* ----- cabeca: rosto, oculos, headset, cabelo, bone / capacete ----- */
+  var head = new THREE.Group(); head.position.y = 1.78; body.add(head);
+  cCyl(body, 0.09, 0.1, 0.16, skinMat, 0, 1.58, 0);                   /* pescoco */
+  cSph(head, 0.245, skinMat, 0, 0, 0, 0.92, 1.05, 0.98);              /* cranio/rosto */
+  cBox(head, 0.26, 0.16, 0.2, skinMat, 0, -0.16, 0.05);               /* queixo/mandibula */
+  cBox(head, 0.07, 0.1, 0.06, skinMat, 0, -0.05, 0.24);               /* nariz */
+  cBox(head, 0.38, 0.1, 0.05, glassMat, 0, 0.04, 0.21);               /* oculos escuros */
+  cBox(head, 0.05, 0.04, 0.22, glassMat, -0.2, 0.06, 0.1);
+  cBox(head, 0.05, 0.04, 0.22, glassMat, 0.2, 0.06, 0.1);
+  var hairMesh = cSph(head, 0.25, hairMat, 0, 0.05, -0.05, 0.95, 0.95, 0.95); /* cabelo */
+  cBox(head, 0.09, 0.16, 0.14, darkMat, -0.26, 0, 0);                 /* fones do headset */
+  cBox(head, 0.09, 0.16, 0.14, darkMat, 0.26, 0, 0);
+  cBox(head, 0.03, 0.03, 0.24, darkMat, 0.26, -0.12, 0.12, 0.5, 0, 0); /* microfone */
+  cBox(head, 0.07, 0.05, 0.07, darkerMat, 0.24, -0.18, 0.2);
+  var cap = new THREE.Group(); head.add(cap);
+  cSph(cap, 0.26, capMat, 0, 0.12, -0.01, 1, 0.66, 1.02);             /* bone */
+  cBox(cap, 0.36, 0.035, 0.26, capMat, 0, 0.09, 0.3);                 /* aba */
+  cSph(cap, 0.045, padMat, 0, 0.29, -0.01);
+  cBox(cap, 0.13, 0.09, 0.03, cMat(0xffd23e, 0.6), 0, 0.16, 0.24);    /* emblema */
+  /* mascara de caveira da skin Caveira Azul (desenho proprio) */
+  var skull = new THREE.Group(); skull.visible = false; head.add(skull);
+  var boneMat = cMat(0xf2ede2, 0.55), socketMat = cMat(0x14100c, 0.9);
+  cSph(skull, 0.255, boneMat, 0, 0.01, 0.015, 0.94, 1.06, 1);
+  cBox(skull, 0.24, 0.15, 0.18, boneMat, 0, -0.18, 0.07);            /* mandibula */
+  cSph(skull, 0.062, socketMat, -0.095, 0.03, 0.22, 1, 1.25, 0.55);  /* olhos fundos */
+  cSph(skull, 0.062, socketMat, 0.095, 0.03, 0.22, 1, 1.25, 0.55);
+  cBox(skull, 0.055, 0.09, 0.04, socketMat, 0, -0.07, 0.25, 0, 0, Math.PI/4); /* nariz */
+  [-0.075, -0.025, 0.025, 0.075].forEach(function(tx){                /* dentes */
+    cBox(skull, 0.018, 0.09, 0.02, socketMat, tx, -0.18, 0.165);
+  });
+  cBox(skull, 0.2, 0.02, 0.02, socketMat, 0, -0.135, 0.165);
+  var helmet = new THREE.Group(); helmet.visible = false; head.add(helmet);
+  cSph(helmet, 0.29, helmMat, 0, 0.1, -0.01, 1.02, 0.8, 1.06);        /* capacete */
+  cCyl(helmet, 0.3, 0.315, 0.08, helmMat, 0, 0.01, -0.01, 0, 0, 0, 14); /* borda */
+  cBox(helmet, 0.3, 0.14, 0.05, helmMat, 0, 0.16, 0.26);              /* placa da frente */
+  cBox(helmet, 0.1, 0.07, 0.08, darkerMat, 0, 0.27, 0.24);            /* suporte de visao noturna */
+  cBox(helmet, 0.05, 0.06, 0.3, darkerMat, -0.29, 0.08, 0);           /* trilhos laterais */
+  cBox(helmet, 0.05, 0.06, 0.3, darkerMat, 0.29, 0.08, 0);
+  cBox(helmet, 0.34, 0.05, 0.05, armorTrimMat, 0, 0.2, 0.27);         /* faixa (dourada no Nv.3) */
+  cBox(helmet, 0.04, 0.2, 0.04, darkMat, -0.2, -0.14, 0.1, 0, 0, 0.25); /* tira do queixo */
+  cBox(helmet, 0.04, 0.2, 0.04, darkMat, 0.2, -0.14, 0.1, 0, 0, -0.25);
+
+  /* detalhes da skin Caveira Azul: gola alta, ziper, barra oliva, desenho nas pernas */
+  var skullOutfit = new THREE.Group(); skullOutfit.visible = false; body.add(skullOutfit);
+  var jacketDark = cMat(0x1d3554, 0.8), oliveMat = cMat(0x6b7048, 0.9);
+  cCyl(skullOutfit, 0.19, 0.22, 0.18, jacketDark, 0, 1.54, 0);       /* gola alta */
+  cBox(skullOutfit, 0.045, 0.58, 0.03, cMat(0xc9ced6, 0.4, 0.5), 0, 1.22, 0.2); /* ziper */
+  cBox(skullOutfit, 0.17, 0.13, 0.04, jacketDark, -0.17, 1.36, 0.19); /* bolso do peito */
+  cBox(skullOutfit, 0.09, 0.06, 0.045, cMat(0xffd23e, 0.6), 0.18, 1.4, 0.19); /* detalhe amarelo */
+  cBox(skullOutfit, 0.54, 0.12, 0.36, oliveMat, 0, 0.86, 0);          /* barra da camiseta */
+
+  /* ----- bracos articulados (ombro -> cotovelo -> luva) ----- */
+  function makeArm(side){
+    var shoulder = new THREE.Group(); shoulder.position.set(0.38 * side, 1.44, 0); body.add(shoulder);
+    cSph(shoulder, 0.13, padMat, 0.02 * side, 0.02, 0, 1, 0.85, 1);   /* ombreira de pano */
+    cCyl(shoulder, 0.1, 0.088, 0.34, shirtMat, 0, -0.17, 0);          /* braco */
+    var elbow = new THREE.Group(); elbow.position.y = -0.34; shoulder.add(elbow);
+    cSph(elbow, 0.085, darkMat, 0, 0, -0.03);                         /* cotoveleira */
+    cCyl(elbow, 0.082, 0.072, 0.3, shirtMat, 0, -0.15, 0);            /* antebraco */
+    cBox(elbow, 0.13, 0.15, 0.15, gloveMat, 0, -0.34, 0.01);          /* luva */
+    return { shoulder:shoulder, elbow:elbow };
+  }
+  var armLParts = makeArm(-1), armRParts = makeArm(1);
+
+  /* ----- pernas articuladas (quadril -> joelho -> bota) ----- */
+  var legDesigns = [];
+  function makeLeg(side){
+    var hip = new THREE.Group(); hip.position.set(0.17 * side, 0.84, 0); body.add(hip);
+    cCyl(hip, 0.14, 0.115, 0.42, pantsMat, 0, -0.21, 0);              /* coxa */
+    var knee = new THREE.Group(); knee.position.y = -0.42; hip.add(knee);
+    cBox(knee, 0.19, 0.2, 0.07, darkMat, 0, -0.02, 0.12);             /* joelheira */
+    var legDesign = new THREE.Group(); legDesign.visible = false; hip.add(legDesign);
+    cBox(legDesign, 0.13, 0.3, 0.04, cMat(0xf2f2f2, 0.8), 0.05 * side, -0.24, 0.12, 0, 0, 0.18 * side); /* desenho branco */
+    cBox(legDesign, 0.06, 0.62, 0.04, cMat(0x1e9be0, 0.7), 0.13 * side, -0.42, 0.09, 0, 0, 0.1 * side);  /* faixa azul */
+    legDesigns.push(legDesign);
+    cCyl(knee, 0.105, 0.088, 0.38, pantsMat, 0, -0.19, 0);            /* canela */
+    cBox(knee, 0.2, 0.14, 0.37, bootMat, 0, -0.34, 0.06);              /* bota */
+    cBox(knee, 0.22, 0.05, 0.4, soleMat, 0, -0.4, 0.06);            /* sola */
+    cBox(knee, 0.2, 0.1, 0.08, darkerMat, 0, -0.36, 0.23);            /* biqueira */
+    return { hip:hip, knee:knee };
+  }
+  var legLParts = makeLeg(-1), legRParts = makeLeg(1);
+  cBox(legRParts.hip, 0.09, 0.26, 0.16, darkMat, 0.17, -0.18, 0.04);  /* coldre na coxa */
+
+  /* ----- arma detalhada na mao direita (cor muda com a skin de arma) ----- */
   var gun = new THREE.Group();
   var gunMat = new THREE.MeshStandardMaterial({ color:0x2a2e35, roughness:0.42, metalness:0.55 });
-  var gunMat2 = new THREE.MeshStandardMaterial({ color:0x171a1f, roughness:0.5, metalness:0.4 });
-  boxM(0.09,0.16,0.72,gunMat,0,0,0.1,gun);
-  boxM(0.07,0.24,0.11,gunMat2,0,-0.17,0.02,gun);            /* carregador */
-  boxM(0.05,0.05,0.32,gunMat2,0,0.03,0.56,gun);             /* cano */
-  boxM(0.04,0.1,0.05,gunMat2,0,0.13,0.42,gun);              /* mira */
-  boxM(0.08,0.13,0.2,gunMat2,0,-0.03,-0.34,gun);            /* coronha */
-  gun.position.set(0,-0.66,0.1);
+  var gunMat2 = cMat(0x171a1f, 0.5, 0.4);
+  cBox(gun, 0.09, 0.16, 0.62, gunMat, 0, 0, 0.08);                    /* corpo */
+  cBox(gun, 0.11, 0.13, 0.34, gunMat, 0, -0.01, 0.42);                /* guarda-mao */
+  cCyl(gun, 0.028, 0.028, 0.3, gunMat2, 0, 0.02, 0.72, Math.PI/2, 0, 0, 8); /* cano */
+  cCyl(gun, 0.045, 0.045, 0.1, gunMat2, 0, 0.02, 0.86, Math.PI/2, 0, 0, 8); /* freio de boca */
+  cBox(gun, 0.1, 0.05, 0.5, gunMat, 0, 0.1, 0.18);                    /* trilho superior */
+  cBox(gun, 0.07, 0.11, 0.12, gunMat2, 0, 0.17, 0.05);                /* mira red dot */
+  cBox(gun, 0.04, 0.1, 0.04, gunMat2, 0, 0.15, 0.55);                 /* mira da frente */
+  var magTop = cBox(gun, 0.075, 0.24, 0.12, gunMat2, 0, -0.19, 0.14, 0.18, 0, 0); /* carregador */
+  cBox(gun, 0.075, 0.16, 0.11, gunMat2, 0, -0.34, 0.2, 0.42, 0, 0);
+  cBox(gun, 0.08, 0.22, 0.1, gunMat2, 0, -0.16, -0.12, 0.35, 0, 0);   /* cabo */
+  cBox(gun, 0.085, 0.14, 0.3, gunMat, 0, -0.01, -0.36);               /* coronha */
+  cBox(gun, 0.1, 0.2, 0.05, gunMat2, 0, -0.03, -0.52);
+  cBox(gun, 0.095, 0.045, 0.56, gunMat, 0, 0.045, 0.1);               /* faixa da skin */
+  gun.position.set(0, -0.36, 0.04);
   gun.rotation.x = 1.35;
-  armR.add(gun);
-  var muzzle = new THREE.Object3D(); muzzle.position.set(0,0.03,0.78); gun.add(muzzle);
-  g.traverse(function(o){ if (o.isMesh) o.castShadow = true; });
-  return { group:g, armL:armL, armR:armR, legL:legL, legR:legR,
-           shirtMat:shirtMat, muzzle:muzzle, gun:gun, gunMat:gunMat };
+  armRParts.elbow.add(gun);
+  var muzzle = new THREE.Object3D(); muzzle.position.set(0, 0.02, 0.94); gun.add(muzzle);
+
+  var parts = { group:g, body:body, head:head,
+    armL:armLParts.shoulder, armR:armRParts.shoulder,
+    foreL:armLParts.elbow, foreR:armRParts.elbow,
+    legL:legLParts.hip, legR:legRParts.hip,
+    shinL:legLParts.knee, shinR:legRParts.knee,
+    shirtMat:shirtMat, muzzle:muzzle, gun:gun, gunMat:gunMat,
+    armorVest:armorVest, helmet:helmet, cap:cap, skull:skull,
+    vestLevel:0, helmLevel:0, tintMats:tintMats, lastTint:-1, skinStyle:null };
+  /* equipa colete/capacete pegaveis: cor pelo nivel, bone some com capacete */
+  function updateHeadGear(){
+    helmet.visible = parts.helmLevel > 0;
+    cap.visible = parts.helmLevel === 0 && parts.skinStyle !== "caveira";
+    skull.visible = parts.skinStyle === "caveira";
+    hairMesh.visible = parts.skinStyle !== "caveira";
+  }
+  /* skin especial (Caveira Azul): mascara, jaqueta, calca preta desenhada, tenis branco */
+  parts.setSkinStyle = function(style){
+    parts.skinStyle = style || null;
+    var caveira = parts.skinStyle === "caveira";
+    skullOutfit.visible = caveira;
+    legDesigns.forEach(function(d){ d.visible = caveira; });
+    bootMat.color.setHex(caveira ? 0xf5f5f5 : 0x1d2126);
+    soleMat.color.setHex(caveira ? 0xd8dde3 : 0x0f1216);
+    tintMats[1].lock = caveira;                       /* calca preta fixa */
+    if (caveira) pantsMat.color.setHex(0x14161c);
+    parts.lastTint = -1;
+    syncCharacterTint(parts);
+    updateHeadGear();
+  };
+  parts.setArmor = function(vest, helm){
+    vest = armorLevel(vest); helm = armorLevel(helm);
+    parts.vestLevel = vest; parts.helmLevel = helm;
+    armorVest.visible = vest > 0;
+    updateHeadGear();
+    if (vest > 0) armorMat.color.setHex(ARMOR_COLORS[vest]);
+    if (helm > 0) helmMat.color.setHex(ARMOR_COLORS[helm]);
+    armorTrimMat.color.setHex(vest === 3 || helm === 3 ? 0xffc400 : 0x1c2735);
+  };
+  syncCharacterTint(parts);
+  return parts;
+}
+function syncCharacterTint(parts){
+  if (!parts.tintMats) return;
+  var hex = parts.shirtMat.color.getHex();
+  if (hex === parts.lastTint) return;
+  parts.lastTint = hex;
+  parts.tintMats.forEach(function(t){
+    if (t.lock) return;
+    t.m.color.copy(parts.shirtMat.color).multiplyScalar(t.f);
+  });
 }
 
-/* amount = amplitude conforme a velocidade real (parado ~0, correndo ~0.8) */
+/* Animacao leve: corre com balanco de bracos/pernas e do corpo, parado
+   respira, mirando segura a arma com as duas maos.
+   amount = amplitude conforme a velocidade (parado ~0, correndo ~0.8) */
 function animateWalk(parts, phase, amount, aiming){
+  syncCharacterTint(parts);
+  amount = Math.max(0, Math.min(0.9, amount || 0));
   var s = Math.sin(phase) * amount;
   var c = Math.cos(phase) * amount;
+  var t = (typeof performance !== "undefined" ? performance.now() : 0) / 1000;
+  var idle = amount < 0.08 ? Math.sin(t * 2.2) : 0;                  /* respiracao */
   parts.legL.rotation.x = s; parts.legR.rotation.x = -s;
   parts.legL.rotation.z = 0.03; parts.legR.rotation.z = -0.03;
-  parts.armL.rotation.x = aiming ? -1.18 + c * 0.06 : -s * 0.85;
-  parts.armR.rotation.x = aiming ? -1.45 + c * 0.05 : s * 0.85;
-  parts.armL.rotation.z = aiming ? 0.28 : 0.1;
-  parts.armR.rotation.z = aiming ? -0.06 : -0.1;
+  if (parts.shinL){
+    parts.shinL.rotation.x = Math.max(0, -Math.cos(phase)) * amount * 1.15 + 0.04;
+    parts.shinR.rotation.x = Math.max(0, Math.cos(phase)) * amount * 1.15 + 0.04;
+  }
+  if (aiming){
+    parts.armL.rotation.x = -1.04 + c * 0.06 + idle * 0.015;
+    parts.armR.rotation.x = -1.4 + c * 0.05 + idle * 0.012;
+    parts.armL.rotation.z = 0.42; parts.armR.rotation.z = -0.08;
+    if (parts.foreL) parts.foreL.rotation.x = -0.82 + c * 0.05;
+    if (parts.foreR) parts.foreR.rotation.x = -0.16;
+  } else {
+    parts.armL.rotation.x = -s * 0.85 + idle * 0.03;
+    parts.armR.rotation.x = s * 0.85 - idle * 0.03;
+    parts.armL.rotation.z = 0.12; parts.armR.rotation.z = -0.12;
+    if (parts.foreL) parts.foreL.rotation.x = -0.38 - s * 0.3;
+    if (parts.foreR) parts.foreR.rotation.x = -0.38 + s * 0.3;
+  }
+  if (parts.body){
+    parts.body.position.y = Math.abs(Math.cos(phase)) * 0.055 * amount + idle * 0.012;
+    parts.body.rotation.z = Math.sin(phase) * 0.045 * amount;
+    parts.body.rotation.x = amount * 0.07;
+  }
+  if (parts.head) parts.head.rotation.x = -amount * 0.05 + idle * 0.02;
 }
 
 /* ===== Loot no chao: arma / kit medico / granada, com nome e anel brilhando ===== */
@@ -1077,10 +1346,16 @@ function makeWeaponModel(kind){
   boxM(0.06,0.14,0.05,iMat(accent,0.5),len*0.34,0.16,0,g);               /* mira */
   return g;
 }
-function makePickup(type, weaponKey, x, z){
+function makePickup(type, weaponKey, x, z, level){
   var label, css, ringColor;
+  level = armorLevel(level);
   if (type === "weapon"){ label = WEAPONS[weaponKey].name; css = "#ffb02e"; ringColor = 0xffb02e; }
   else if (type === "kit"){ label = "Kit médico"; css = "#37d67a"; ringColor = 0x37d67a; }
+  else if (type === "vest" || type === "helm"){
+    label = (type === "vest" ? "Colete Nv." : "Capacete Nv.") + level;
+    css = ["", "#37d67a", "#4db2ff", "#ffd23e"][level];
+    ringColor = ARMOR_COLORS[level] === 0x23232b ? 0xffc400 : ARMOR_COLORS[level];
+  }
   else { label = "Granada"; css = "#ffd23e"; ringColor = 0xffd23e; }
   var g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -1100,6 +1375,29 @@ function makePickup(type, weaponKey, x, z){
     boxM(0.19,0.58,0.08,iMat(0xe02b3a,0.6),0,0,-0.46,model);
     boxM(0.58,0.08,0.19,iMat(0xe02b3a,0.6),0,0.31,0,model);
     boxM(0.19,0.08,0.58,iMat(0xe02b3a,0.6),0,0.31,0,model);
+  } else if (type === "vest"){
+    var vestC = iMat(ARMOR_COLORS[level], 0.65);
+    var trimC = iMat(level === 3 ? 0xffc400 : 0x1c2735, 0.65);
+    boxM(0.78,0.82,0.16,vestC,0,0,0.14,model);                 /* placa da frente */
+    boxM(0.78,0.82,0.16,vestC,0,0,-0.14,model);                /* placa de tras */
+    boxM(0.16,0.66,0.4,vestC,-0.42,0,0,model);
+    boxM(0.16,0.66,0.4,vestC,0.42,0,0,model);
+    boxM(0.6,0.14,0.06,trimC,0,0.26,0.24,model);
+    boxM(0.2,0.2,0.06,trimC,0,0.02,0.24,model);
+    [-0.24,0,0.24].forEach(function(px){ boxM(0.19,0.26,0.12,trimC,px,-0.26,0.24,model); });
+    boxM(0.2,0.3,0.34,vestC,-0.42,0.52,0,model);               /* ombreiras */
+    boxM(0.2,0.3,0.34,vestC,0.42,0.52,0,model);
+  } else if (type === "helm"){
+    var helmC = iMat(ARMOR_COLORS[level], 0.5);
+    var dome = new THREE.Mesh(new THREE.SphereGeometry(0.46,16,12), helmC);
+    dome.scale.set(1,0.82,1.05); dome.position.y = 0.08; model.add(dome);
+    var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.47,0.49,0.13,16), helmC);
+    rim.position.y = -0.12; model.add(rim);
+    boxM(0.44,0.2,0.08,helmC,0,0.18,0.42,model);               /* placa da frente */
+    boxM(0.5,0.07,0.06,iMat(level === 3 ? 0xffc400 : 0x1c2735,0.6),0,0.28,0.44,model);
+    boxM(0.16,0.12,0.12,iMat(0x14181f,0.6),0,0.42,0.36,model); /* suporte de visao */
+    boxM(0.08,0.1,0.44,iMat(0x14181f,0.6),-0.46,0.05,0,model);
+    boxM(0.08,0.1,0.44,iMat(0x14181f,0.6),0.46,0.05,0,model);
   } else {
     var body = new THREE.Mesh(new THREE.SphereGeometry(0.34,14,11), iMat(0x3d5a2a,0.55));
     body.scale.y = 1.12; model.add(body);
@@ -1114,7 +1412,7 @@ function makePickup(type, weaponKey, x, z){
   g.add(makeLabel(label, css));
   scene.add(g);
   pickups.push({ group:g, model:model, ring:ring, taken:false, type:type,
-                 weapon:weaponKey || null, label:label, phase:Math.random()*6.28 });
+                 weapon:weaponKey || null, level:level, label:label, phase:Math.random()*6.28 });
 }
 
 function houseLocal(h, lx, lz){
@@ -1393,6 +1691,11 @@ function buildWorld(){
       var tp = houseLocal(h, 2.7, 2.1);
       makePickup(second === "kit" ? "grenade" : "kit", null, tp[0], tp[1]);
     }
+    /* colete/capacete: alterna nas casas, Nv.1 comum, Nv.2 as vezes, Nv.3 raro */
+    var armorLevels = [1,1,1,2,1,1,2,1,1,1,2,1,1,2,1,3,1,2,3];
+    var ap = houseLocal(h, -2.7, 2.1);
+    makePickup(idx % 2 === 0 ? "vest" : "helm", null, ap[0], ap[1],
+               armorLevels[idx % armorLevels.length]);
   });
   makePickup("weapon", "escopeta", 7, 7);
   makePickup("kit", null, -7, -7);
@@ -1402,6 +1705,8 @@ function buildWorld(){
   makePickup("grenade", null, -8, -72);
   makePickup("kit", null, 0, 118);
   makePickup("weapon", "rifle", 118, 0);
+  makePickup("helm", null, 0, -118, 1);
+  makePickup("vest", null, -118, 0, 2);
 
 }
 
@@ -1546,7 +1851,7 @@ function startMatch(){
   $("btnPickup").style.display = "none";
 
   state = {
-    hp:100, weapon:"pistola", mag:WEAPONS.pistola.mag, kits:1, grenades:0,
+    hp:100, weapon:"pistola", mag:WEAPONS.pistola.mag, kits:1, grenades:0, vest:0, helm:0,
     reloading:0, fireCd:0, grenadeCd:0, shake:0, kills:0,
     vy:0, grounded:true, walkPhase:0, moving:false, speed:0,
     vel:new THREE.Vector3(), recoil:0, squash:0, landDip:0,
@@ -1557,6 +1862,7 @@ function startMatch(){
   else player.position.set(-24, 0, 65);          /* em frente a porta da primeira casa */
   player.rotation.set(0, Math.PI, 0);
   player.visible = true;
+  if (playerParts.setArmor) playerParts.setArmor(0, 0);
   player.scale.set(1,1,1);
   camYaw = 0; camPitch = -0.04; camInit = false;
   if (typeof applyCosmetics === "function") applyCosmetics();
@@ -1564,6 +1870,9 @@ function startMatch(){
 
   for (var i=0;i<(online.active ? 0 : d.bots);i++){   /* online: sem bots, so jogadores */
     var parts = makeCharacter(BOT_COLORS[i%BOT_COLORS.length], 0x333a44);
+    var botVest = Math.random() < 0.45 ? 0 : Math.random() < 0.64 ? 1 : 2;
+    var botHelm = Math.random() < 0.55 ? 0 : Math.random() < 0.67 ? 1 : 2;
+    parts.setArmor(botVest, botHelm);
     var bx = 0, bz = 0, spawnPath = [];
     if (i < 2 && housesInfo.length > 18){
       var home = housesInfo[i === 0 ? 8 : 18];       /* 2 bots comecam dentro de casas longe */
@@ -1600,7 +1909,7 @@ function startMatch(){
       hp:d.botHp, maxHp:d.botHp, alive:true,
       target:new THREE.Vector3(), retarget:0, shootCd:1+Math.random()*1.5,
       path:spawnPath, stuckT:0,
-      vel:new THREE.Vector3(), speed:0,
+      vel:new THREE.Vector3(), speed:0, vest:botVest, helm:botHelm, armorMsg:false,
       walkPhase:Math.random()*6, strafeDir:Math.random()<0.5?-1:1, strafeT:0,
       barBg:barBg, barFg:barFg, deadT:0
     };
@@ -1661,6 +1970,15 @@ function updateHUD(){
   $("weaponName").textContent = WEAPONS[state.weapon].name;
   $("kitNum").textContent = state.kits;
   $("grenNum").textContent = state.grenades;
+  var armorChip = $("armorChip");
+  if (armorChip){
+    if (state.vest > 0 || state.helm > 0){
+      armorChip.style.display = "";
+      $("armorNum").textContent = (state.vest > 0 ? "🦺" + state.vest + " " : "") +
+        (state.helm > 0 ? "🪖" + state.helm + " " : "") +
+        "· -" + Math.round(armorReduction(state.vest, state.helm) * 100) + "% dano";
+    } else armorChip.style.display = "none";
+  }
   $("btnKit").className = "cbtn invbtn" + (state.kits > 0 ? "" : " dim");
   $("btnGrenade").className = "cbtn invbtn" + (state.grenades > 0 ? "" : " dim");
 }
@@ -1772,9 +2090,10 @@ function cameraFreeT(from, to){
   return best;
 }
 
-function damagePlayer(amount, fromBot){
+function damagePlayer(amount, fromBot, cause){
   if (online.active) return;   /* online: quem decide a vida e o servidor */
   if (!state || state.over) return;
+  if (cause !== "zona") amount = armorDamage(amount, state.vest, state.helm);
   state.hp -= amount;
   flashDamage(); SFX.hurt();
   updateHUD();
@@ -1853,7 +2172,13 @@ function playerShoot(){
         normal.copy(hits[0].face.normal).transformDirection(hits[0].object.matrixWorld);
       if (bot && bot.alive){
         var headshot = hits[0].point.y - bot.parts.group.position.y > 1.55;
-        spawnParticles(endPoint, normal, 0xe02b3a, headshot ? 12 : 8, 3.2, 0.45, 1);
+        var botArmor = !bot.remote && (bot.vest > 0 || bot.helm > 0);
+        spawnParticles(endPoint, normal, botArmor ? 0x4db2ff : 0xe02b3a,
+                       headshot ? 12 : 8, 3.2, 0.45, 1);
+        if (botArmor && !bot.armorMsg){
+          bot.armorMsg = true;
+          feed("🛡️ O colete dele segurou parte do dano!");
+        }
         hitBot = true; if (headshot) headshotAny = true;
         if (bot.remote){
           /* online: soma o dano e manda pro servidor decidir */
@@ -1861,7 +2186,7 @@ function playerShoot(){
           remoteHits[bot.id].dmg += headshot ? w.head : w.dmg;
           if (headshot) remoteHits[bot.id].head = true;
         } else {
-          bot.hp -= headshot ? w.head : w.dmg;
+          bot.hp -= armorDamage(headshot ? w.head : w.dmg, bot.vest, bot.helm);
           if (bot.hp <= 0) killBot(bot);
           else updateBotBar(bot);
         }
@@ -1926,6 +2251,21 @@ function pickupItem(p){
     if (state.kits >= 5){ feed("💊 Mochila cheia de kits!"); return; }
     state.kits++;
     feed("💊 Kit médico +1 (total " + state.kits + ")");
+    SFX.pickup();
+  } else if (p.type === "vest" || p.type === "helm"){
+    var isVest = p.type === "vest";
+    var cur = isVest ? state.vest : state.helm;
+    var icon = isVest ? "🦺" : "🪖";
+    var nome = isVest ? "Colete" : "Capacete";
+    if (p.level <= cur){
+      feed(icon + " Tu já tem " + nome + " Nv." + cur +
+           (p.level === cur ? " (igual)" : " (melhor)") + " 🛡️");
+      return;   /* nao pega: item fica no chao */
+    }
+    if (isVest) state.vest = p.level; else state.helm = p.level;
+    if (playerParts.setArmor) playerParts.setArmor(state.vest, state.helm);
+    feed(icon + " " + nome + " Nv." + p.level + " equipado 🛡️ (-" +
+         Math.round(armorReduction(state.vest, state.helm) * 100) + "% dano)");
     SFX.pickup();
   } else {
     if (state.grenades >= 5){ feed("💣 Mochila cheia de granadas!"); return; }
@@ -2014,15 +2354,16 @@ function explodeGrenade(pos, visualOnly){
       var fromP = pos.clone(); fromP.y += 0.6;
       if (!hasLOS(fromP, eye)) return;      /* parede protege da explosao */
     }
-    bot.hp -= 15 + 85 * (1 - dist/8);
-    spawnParticles(bp.clone().setY(1.2), new THREE.Vector3(0,1,0), 0xe02b3a, 12, 3.6, 0.5, 1.1);
+    bot.hp -= armorDamage(15 + 85 * (1 - dist/8), bot.vest, bot.helm);
+    spawnParticles(bp.clone().setY(1.2), new THREE.Vector3(0,1,0),
+                   (bot.vest > 0 || bot.helm > 0) ? 0x4db2ff : 0xe02b3a, 12, 3.6, 0.5, 1.1);
     flashHit();
     if (bot.hp <= 0) killBot(bot);
     else updateBotBar(bot);
   });
   if (pd < 3.6 && !state.over){
     var selfDmg = 38 * (1 - pd/3.6);
-    if (selfDmg > 4) damagePlayer(selfDmg, { name:"__granada" });
+    if (selfDmg > 4) damagePlayer(selfDmg, { name:"__granada" }, "granada");
   }
 }
 function updateGrenades(dt){
@@ -2164,7 +2505,7 @@ function updateZone(dt){
     var pd = Math.hypot(player.position.x - zone.x, player.position.z - zone.z);
     if (pd > zone.r && !state.over){
       feed("⚠ Você está fora da zona!");
-      damagePlayer(dmg, null);
+      damagePlayer(dmg, null, "zona");
     }
     bots.forEach(function(b){
       if (!b.alive) return;
@@ -2368,11 +2709,14 @@ function updatePlayer(dt){
   animateWalk(playerParts, state.walkPhase, Math.min(0.82, state.speed / 8), true);
   if (!state.grounded){
     playerParts.legL.rotation.x = 0.55; playerParts.legR.rotation.x = -0.35;
+    if (playerParts.shinL){ playerParts.shinL.rotation.x = 0.95; playerParts.shinR.rotation.x = 0.55; }
   }
 
   state.recoil *= Math.exp(-9 * dt);
   playerParts.gun.rotation.x = 1.35 + state.recoil * 0.16;
   playerParts.armR.rotation.x += state.recoil * 0.1;
+  if (playerParts.foreR) playerParts.foreR.rotation.x += state.recoil * 0.14;
+  if (playerParts.foreL) playerParts.foreL.rotation.x += state.recoil * 0.08;
 
   state.fireCd -= dt;
   state.grenadeCd = Math.max(0, state.grenadeCd - dt);
@@ -2411,7 +2755,9 @@ function updatePlayer(dt){
     var btn = $("btnPickup");
     if (nearest){
       var icon = nearest.type === "weapon" ? WEAPONS[nearest.weapon].icon
-               : nearest.type === "kit" ? "💊" : "💣";
+               : nearest.type === "kit" ? "💊"
+               : nearest.type === "vest" ? "🦺"
+               : nearest.type === "helm" ? "🪖" : "💣";
       btn.textContent = "PEGAR " + icon + " " + nearest.label;
       btn.style.display = "block";
     } else {
@@ -2666,6 +3012,8 @@ function ensureRemote(p){
   var cos0 = p.cosmetics || {};
   var skin0 = cos0.skin && COSMETICS[cos0.skin];
   var parts = makeCharacter(skin0 ? skin0.color : p.color, 0x333a44);
+  if (parts.setSkinStyle) parts.setSkinStyle(skin0 && skin0.style);
+  parts.setArmor(p.vest || 0, p.helm || 0);
   parts.group.position.set(p.x, p.y || 0, p.z);
   parts.group.rotation.y = p.ry || 0;
   scene.add(parts.group);
@@ -2716,6 +3064,7 @@ function updateRemoteCosmetics(remote, p){
   remote.cosmetics = cos;
   var skin = cos.skin && COSMETICS[cos.skin];
   remote.parts.shirtMat.color.setHex(skin ? skin.color : p.color);
+  if (remote.parts.setSkinStyle) remote.parts.setSkinStyle(skin && skin.style);
   updateRemoteGun(remote);
   if (remote.label) remote.parts.group.remove(remote.label);
   var title = cos.title && COSMETICS[cos.title];
@@ -2754,6 +3103,7 @@ function updateRemote(bot, dt){
   animateWalk(bot.parts, bot.walkPhase, Math.min(0.82, bot.speed / 8), aiming);
   if (!bot.tgrounded){
     bot.parts.legL.rotation.x = 0.55; bot.parts.legR.rotation.x = -0.35;
+    if (bot.parts.shinL){ bot.parts.shinL.rotation.x = 0.95; bot.parts.shinR.rotation.x = 0.55; }
   }
   bot.barBg.lookAt(camera.position.x, pos.y + 2.5, camera.position.z);
 }
@@ -2782,6 +3132,8 @@ function onSelfRespawn(x, z){
   $("respawnMsg").style.display = "none";
   if (state && player){
     state.hp = 100; state.over = false;
+    state.vest = 0; state.helm = 0;   /* respawn perde colete/capacete */
+    if (playerParts.setArmor) playerParts.setArmor(0, 0);
     state.mag = WEAPONS[state.weapon].mag; state.reloading = 0;
     player.position.set(x, 0, z);
     player.rotation.set(0, Math.PI, 0);
@@ -2819,6 +3171,10 @@ function applySnapshot(snap){
     updateRemoteCosmetics(remote, p);
     remote.tx = p.x; remote.ty = p.y || 0; remote.tz = p.z; remote.try_ = p.ry || 0;
     remote.tspeed = p.speed || 0; remote.tgrounded = p.grounded !== false;
+    if (remote.vest !== (p.vest || 0) || remote.helm !== (p.helm || 0)){
+      remote.vest = p.vest || 0; remote.helm = p.helm || 0;
+      if (remote.parts.setArmor) remote.parts.setArmor(remote.vest, remote.helm);
+    }
     if (remote.weapon !== p.weapon){ remote.weapon = p.weapon; updateRemoteGun(remote); }
     if (remote.hp !== p.hp){ remote.hp = p.hp; updateBotBar(remote); }
     if (p.alive && !remote.alive){
@@ -2912,7 +3268,8 @@ function connectOnline(){
         w:state.weapon,
         sp:Math.round(state.speed*10)/10,
         g:state.grounded ? 1 : 0,
-        f:input.firing ? 1 : 0
+        f:input.firing ? 1 : 0,
+        cv:state.vest || 0, ch:state.helm || 0
       }
     }).catch(function(){});
   }, 90);   /* ~11 envios por segundo: leve no celular */
@@ -3016,6 +3373,7 @@ addEventListener("pagehide", function(){ if (online.active) leaveOnline(); });
 var COSMETICS = {
   skin_ouro:{ slot:"skin", color:0xffc400 }, skin_neon:{ slot:"skin", color:0xb45cff },
   skin_gelo:{ slot:"skin", color:0x35c4ff },
+  skin_caveira:{ slot:"skin", color:0x2b4a73, style:"caveira" },
   arma_ouro:{ slot:"gun", color:0xffc400 }, arma_neon:{ slot:"gun", color:0x00e6b0 },
   titulo_fogo:{ slot:"title", color:0xff6b1e, title:"🔥 EM CHAMAS" },
   titulo_lenda:{ slot:"title", color:0xffd23e, title:"👑 LENDA" }
@@ -3052,6 +3410,7 @@ function applyCosmetics(){
   if (playerParts){
     var skin = eq.skin && COSMETICS[eq.skin];
     playerParts.shirtMat.color.setHex(skin ? skin.color : settings.color);
+    if (playerParts.setSkinStyle) playerParts.setSkinStyle(skin && skin.style);
     if (playerParts.ring) playerParts.group.remove(playerParts.ring);
     playerParts.ring = null;
     var title = eq.title && COSMETICS[eq.title];
@@ -3293,8 +3652,18 @@ function renderVaultChar(){
   var gunC = gun ? vaultColorHex(gun.color, "#3a4452") : "#3a4452";
   function fill(id, c){ var el = $(id); if (el) el.setAttribute("fill", c); }
   fill("vcShirt", shirt); fill("vcArmL", vaultShade(shirt, .82)); fill("vcArmR", vaultShade(shirt, .82));
+  fill("vcVest", vaultShade(shirt, .38)); fill("vcPack", vaultShade(shirt, .55));
   fill("vcCap", vaultShade(shirt, 1.08)); fill("vcCapBrim", vaultShade(shirt, .72));
-  fill("vcPants", vaultShade(shirt, .45));
+  var caveira = !!(skin && skin.id === "skin_caveira");
+  fill("vcPants", caveira ? "#14161c" : vaultShade(shirt, .45));
+  fill("vcBootL", caveira ? "#f5f5f5" : "#1c2735");
+  fill("vcBootR", caveira ? "#f5f5f5" : "#1c2735");
+  ["vcSkull", "vcLegDesign"].forEach(function(id){
+    var el = $(id); if (el) el.style.display = caveira ? "" : "none";
+  });
+  ["vcCap", "vcCapBrim", "vcCapPatch", "vcHairL", "vcHairR"].forEach(function(id){
+    var el = $(id); if (el) el.style.display = caveira ? "none" : "";
+  });
   fill("vcGun", gunC); fill("vcGunTop", vaultShade(gunC, .8)); fill("vcGunGrip", vaultShade(gunC, .65));
   var ring = $("vcRing"), glow = $("vcGlow");
   if (title){

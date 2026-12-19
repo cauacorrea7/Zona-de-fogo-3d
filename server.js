@@ -21,6 +21,17 @@ const SPAWNS = [
   [72, -72], [-72, -72], [0, -95], [95, 0]
 ];
 const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil"];
+/* Colete/capacete pegaveis: resistencia contra tiro/granada (zona nao reduz).
+   Colete Nv.1/2/3 = -20%/-35%/-50% · Capacete Nv.1/2/3 = -10%/-15%/-20% · teto 60%. */
+const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.50];
+const ARMOR_HELM_RED = [0, 0.10, 0.15, 0.20];
+function cleanArmorLevel(v) {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= 3 ? n : 0; // nivel invalido = sem protecao
+}
+function armorReduction(p) {
+  return Math.min(0.60, ARMOR_VEST_RED[p.vest || 0] + ARMOR_HELM_RED[p.helm || 0]);
+}
 
 /* ---------- pagina do jogo (gzip uma vez, na memoria) ---------- */
 const indexPath = path.join(__dirname, "index.html");
@@ -112,6 +123,7 @@ function newPlayer(room, name, color) {
     x: spawn[0], y: 0, z: spawn[1], ry: Math.PI,
     hp: 100, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false,
+    vest: 0, helm: 0, armorResetUntil: 0,
     cosmetics: { skin: null, gun: null, title: null },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0,
@@ -124,6 +136,7 @@ function publicPlayer(p) {
     x: r2(p.x), y: r2(p.y), z: r2(p.z), ry: r2(p.ry),
     hp: Math.max(0, Math.ceil(p.hp)), alive: p.alive, started: p.started,
     weapon: p.weapon, speed: r2(p.speed), grounded: p.grounded, firing: p.firing,
+    vest: p.vest || 0, helm: p.helm || 0,
     kills: p.kills, deaths: p.deaths,
     cosmetics: p.cosmetics || { skin: null, gun: null, title: null }
   };
@@ -162,9 +175,11 @@ function killPlayer(room, victim, killer, cause, now) {
   });
 }
 function damage(room, victim, amount, killer, cause, now) {
-  if (!victim.alive || !victim.started) return;
+  if (!victim.alive || !victim.started) return 0;
+  if (cause !== "zona") amount *= 1 - armorReduction(victim); // colete/capacete seguram
   victim.hp -= amount;
   if (victim.hp <= 0) killPlayer(room, victim, killer, cause, now);
+  return amount;
 }
 
 /* ---------- relogio do servidor: snapshot 10x/s, zona, respawn, limpeza ---------- */
@@ -190,6 +205,8 @@ setInterval(() => {
         const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
         p.hp = 100; p.alive = true; p.respawnAt = 0;
+        p.vest = 0; p.helm = 0; // respawn perde colete/capacete
+        p.armorResetUntil = now + 2000; // ignora nivel velho ainda a caminho
         broadcastEvent(room, { kind: "respawn", id: p.id, name: p.name, x: p.x, z: p.z });
       }
     }
@@ -354,6 +371,10 @@ const server = http.createServer((req, res) => {
         p.ry = clamp(s.ry, -Math.PI * 2, Math.PI * 2);
       }
       if (WEAPONS.includes(s.w)) p.weapon = s.w;
+      if (p.alive && t >= (p.armorResetUntil || 0)) {
+        p.vest = cleanArmorLevel(s.cv);
+        p.helm = cleanArmorLevel(s.ch);
+      }
       p.speed = clamp(s.sp, 0, 15);
       p.grounded = !!s.g;
       p.firing = !!s.f;
@@ -395,8 +416,8 @@ const server = http.createServer((req, res) => {
         if (p.hitWindow.length >= 14) return sendJson(res, 200, { ok: true, throttled: true });
         p.hitWindow.push(t);
         const dmg = clamp(ev.dmg, 1, 120);
-        damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t);
-        broadcastEvent(room, { kind: "hit", id: p.id, target: target.id, dmg: Math.round(dmg), head: !!ev.head }, p.id);
+        const applied = damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t);
+        broadcastEvent(room, { kind: "hit", id: p.id, target: target.id, dmg: Math.round(applied), head: !!ev.head }, p.id);
         return sendJson(res, 200, { ok: true, targetHp: Math.max(0, Math.ceil(target.hp)) });
       }
 

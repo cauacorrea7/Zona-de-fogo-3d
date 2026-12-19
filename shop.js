@@ -18,6 +18,7 @@ const ITEMS = [
   { id: "skin_ouro",  slot: "skin",  name: "Personagem Dourado", icon: "👑", price: 300,  color: 0xffc400, desc: "Roupa dourada brilhante" },
   { id: "skin_neon",  slot: "skin",  name: "Personagem Neon Roxo", icon: "💜", price: 500, color: 0xb45cff, desc: "Roupa roxa neon" },
   { id: "skin_gelo",  slot: "skin",  name: "Personagem Gelo", icon: "🧊", price: 500,  color: 0x35c4ff, desc: "Roupa azul gelo" },
+  { id: "skin_caveira", slot: "skin", name: "Caveira Azul", icon: "💀", price: 800, color: 0x2b4a73, desc: "Máscara de caveira, jaqueta azul e tênis branco" },
   { id: "arma_ouro",  slot: "gun",   name: "Arma Dourada", icon: "🔫", price: 400,  color: 0xffc400, desc: "Todas as armas douradas" },
   { id: "arma_neon",  slot: "gun",   name: "Arma Neon", icon: "✨", price: 600,  color: 0x00e6b0, desc: "Armas verde neon" },
   { id: "titulo_fogo", slot: "title", name: "Título EM CHAMAS", icon: "🔥", price: 500, color: 0xff6b1e, title: "🔥 EM CHAMAS", desc: "Título + anel de fogo no pé" },
@@ -184,19 +185,35 @@ function createShop(env) {
     if (ipHits.size > 5000) ipHits.clear();
   }
 
+  /* Catalogo salvo no banco pode ser de antes de um item novo existir:
+     completa os precos que faltam com o padrao, sem apagar preco/pacote
+     que o dono ja editou e sem duplicar a cada reinicio. */
+  function ensureCatalogDefaults(state) {
+    if (!state.config) state.config = defaultState().config;
+    if (!state.config.itemPrices) state.config.itemPrices = {};
+    let changed = false;
+    for (const item of ITEMS) {
+      if (state.config.itemPrices[item.id] == null) {
+        state.config.itemPrices[item.id] = item.price;
+        changed = true;
+      }
+    }
+    return changed;
+  }
   async function mutate(fn) {
     if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
     for (let attempt = 0; attempt < 10; attempt++) {
       const loaded = await adapter.load().catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
       const state = loaded || defaultState();
       const draft = JSON.parse(JSON.stringify(state));
+      const merged = ensureCatalogDefaults(draft);
       const out = fn(draft); // pode lancar ShopError (sem gravar)
-      if (out && out.__noSave) return out.value;
+      if (out && out.__noSave && !merged) return out.value;
       draft.version = state.version + 1;
       prune(draft);
       const saved = await adapter.saveCas(state.version, draft)
         .catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
-      if (saved) return out;
+      if (saved) return out && out.__noSave ? out.value : out;
       // conflito de versao: alguem gravou junto; tenta de novo com dados novos
     }
     fail(409, "Muita gente na loja agora. Tenta de novo.");
@@ -204,7 +221,9 @@ function createShop(env) {
   async function read(fn) {
     if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
     const loaded = await adapter.load().catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
-    return fn(loaded || defaultState());
+    const state = loaded || defaultState();
+    ensureCatalogDefaults(state);
+    return fn(state);
   }
   function prune(state) {
     const now = Date.now();
