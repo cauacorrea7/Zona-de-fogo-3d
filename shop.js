@@ -42,7 +42,9 @@ function defaultState() {
       ],
       itemPrices
     },
-    players: {},   // nomeMinusculo -> jogador
+    players: {},   // nomeMinusculo -> jogador (cada um com id unico)
+    nextPlayerId: 100001, // proximo ID de jogador (estilo Free Fire)
+    donations: [], // doacoes do dono: { playerId, playerName, coins, createdAt }
     sessions: {},  // sha256(token) -> { player, exp }
     orders: {}     // codigo -> pedido
   };
@@ -200,13 +202,43 @@ function createShop(env) {
     }
     return changed;
   }
+  /* ID unico e permanente por conta: contas antigas (sem id) recebem o
+     proximo numero na primeira leitura/login; o contador fica salvo no
+     banco e a gravacao atomica (CAS) impede repetir ID em criacao
+     simultanea. ID ja dado nunca muda nem e reaproveitado. */
+  function ensurePlayerIds(state) {
+    let changed = false;
+    if (!Array.isArray(state.donations)) { state.donations = []; changed = true; }
+    const players = Object.values(state.players || {});
+    const used = new Set();
+    let maxId = 100000;
+    for (const p of players) {
+      const id = Math.floor(Number(p.id));
+      if (id >= 100001 && !used.has(id)) { used.add(id); if (id > maxId) maxId = id; }
+      else if (p.id != null) { p.id = null; changed = true; } // invalido/duplicado: realoca
+    }
+    let next = Math.floor(Number(state.nextPlayerId));
+    if (!(next > maxId)) { next = maxId + 1; changed = true; }
+    // ordem deterministica: conta mais antiga ganha o menor ID livre
+    players.filter((p) => !p.id)
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) ||
+                      String(a.name).localeCompare(String(b.name)))
+      .forEach((p) => { p.id = next++; changed = true; });
+    if (state.nextPlayerId !== next) { state.nextPlayerId = next; changed = true; }
+    return changed;
+  }
+  function ensureDefaults(state) {
+    const a = ensureCatalogDefaults(state);
+    const b = ensurePlayerIds(state);
+    return a || b;
+  }
   async function mutate(fn) {
     if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
     for (let attempt = 0; attempt < 10; attempt++) {
       const loaded = await adapter.load().catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
       const state = loaded || defaultState();
       const draft = JSON.parse(JSON.stringify(state));
-      const merged = ensureCatalogDefaults(draft);
+      const merged = ensureDefaults(draft);
       const out = fn(draft); // pode lancar ShopError (sem gravar)
       if (out && out.__noSave && !merged) return out.value;
       draft.version = state.version + 1;
@@ -222,7 +254,7 @@ function createShop(env) {
     if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
     const loaded = await adapter.load().catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
     const state = loaded || defaultState();
-    ensureCatalogDefaults(state);
+    ensureDefaults(state);
     return fn(state);
   }
   function prune(state) {
@@ -274,7 +306,7 @@ function createShop(env) {
   }
   function publicProfile(p) {
     return {
-      name: p.name, coins: p.coins,
+      id: p.id || null, name: p.name, coins: p.coins,
       items: p.items.slice(),
       equipped: Object.assign({}, p.equipped)
     };
@@ -306,7 +338,7 @@ function createShop(env) {
   }
   function orderPublic(o) {
     return {
-      code: o.code, playerName: o.playerName, coins: o.coins,
+      code: o.code, playerName: o.playerName, playerId: o.playerId || null, coins: o.coins,
       priceCents: o.priceCents, status: o.status,
       createdAt: o.createdAt, expiresAt: o.expiresAt, decidedAt: o.decidedAt || null
     };
@@ -331,7 +363,7 @@ function createShop(env) {
         const key = name.toLowerCase();
         if (state.players[key]) fail(409, "Esse nome já tem conta. Toca em ENTRAR.");
         const p = {
-          name, salt, pinHash, coins: 0, items: [],
+          id: state.nextPlayerId++, name, salt, pinHash, coins: 0, items: [],
           equipped: { skin: null, gun: null, title: null },
           createdAt: Date.now(), failCount: 0, lockUntil: 0
         };
@@ -369,9 +401,10 @@ function createShop(env) {
       });
     },
 
-    "/api/loja/me": async (body) => read((state) => {
+    "/api/loja/me": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
-      return { ok: true, profile: publicProfile(player), catalog: catalog(state) };
+      const out = { ok: true, profile: publicProfile(player), catalog: catalog(state) };
+      return { __noSave: true, value: out }; // grava so se a migracao deu ID novo
     }),
 
     "/api/loja/logout": async (body) => mutate((state) => {
@@ -401,7 +434,7 @@ function createShop(env) {
           for (let i = 0; i < 6; i++) code += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)];
         } while (state.orders[code]);
         const order = {
-          code, player: key, playerName: player.name,
+          code, player: key, playerName: player.name, playerId: player.id || null,
           coins: pkg.coins, priceCents: pkg.priceCents,
           status: "aguardando", createdAt: now, expiresAt: now + ORDER_TTL_MS,
           decidedAt: null
@@ -489,8 +522,10 @@ function createShop(env) {
           pending: all.filter((o) => o.status === "aguardando").map(orderPublic),
           history: all.slice(0, 60).map(orderPublic),
           players: Object.values(state.players)
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((p) => ({ name: p.name, coins: p.coins, items: p.items.length, createdAt: p.createdAt })),
+            .sort((a, b) => (a.id || 0) - (b.id || 0))
+            .map((p) => ({ id: p.id || null, name: p.name, coins: p.coins, items: p.items.length, createdAt: p.createdAt })),
+          donations: (state.donations || []).slice(-30).reverse()
+            .map((d) => ({ playerId: d.playerId, playerName: d.playerName, coins: d.coins, createdAt: d.createdAt })),
           totals: {
             sales: paid.length,
             revenueCents: paid.reduce((s, o) => s + o.priceCents, 0),
@@ -577,7 +612,33 @@ function createShop(env) {
           fail(400, "Valor inválido.");
         if (p.coins + delta < 0) fail(400, "Saldo ficaria negativo.");
         p.coins += delta;
-        return { ok: true, name: p.name, coins: p.coins };
+        return { ok: true, id: p.id || null, name: p.name, coins: p.coins };
+      });
+    },
+
+    /* doar moedas pra um jogador (busca por ID ou nome), credita 1 vez
+       na mesma gravacao atomica e fica registrado no historico */
+    "/api/dono/doar": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const amount = Math.round(Number(body.amount != null ? body.amount : body.coins));
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000)
+          fail(400, "Quantidade inválida: coloca um número maior que zero.");
+        const raw = String(body.query != null ? body.query
+          : (body.playerId != null ? body.playerId : (body.name || ""))).trim();
+        const digits = raw.replace(/[^0-9]/g, "");
+        let p = null;
+        if (digits && /^\D*\d+\D*$/.test(raw) && Number(digits) >= 100001)
+          p = Object.values(state.players).find((x) => x.id === Number(digits)) || null;
+        if (!p && raw) p = state.players[raw.toLowerCase()] || null;
+        if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
+        p.coins += amount;
+        const donation = { playerId: p.id || null, playerName: p.name,
+                           coins: amount, createdAt: Date.now() };
+        state.donations.push(donation);
+        if (state.donations.length > 200)
+          state.donations = state.donations.slice(-200);
+        return { ok: true, donation, id: p.id || null, name: p.name, coins: p.coins };
       });
     }
   };

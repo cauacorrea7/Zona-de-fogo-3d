@@ -404,14 +404,16 @@
         <div class="lab"><span>PIN / senha curta (4 a 12)</span></div>
         <input class="onlineInput" id="accPinInput" type="password" maxlength="12" placeholder="••••" autocomplete="current-password">
       </div>
+      <p class="note">Já tem conta? Toca em <b>ENTRAR</b>. Primeira vez? Toca em <b>CRIAR CONTA</b> — tu ganha teu <b>ID de jogador</b> único, igual no Free Fire.</p>
       <p class="note">⚠ Guarda teu PIN! Sem ele não dá pra recuperar a conta nem as moedas.</p>
       <div class="panelBtns">
-        <button class="btnMain" id="btnAccLogin">👤 ENTRAR</button>
-        <button class="btnGhost" id="btnAccRegister">✨ CRIAR CONTA NOVA</button>
+        <button class="btnMain" id="btnAccLogin">👤 ENTRAR NA MINHA CONTA</button>
+        <button class="btnGhost" id="btnAccRegister">✨ CRIAR CONTA (GANHA TEU ID)</button>
       </div>
     </div>
     <div id="shopMainView" style="display:none">
       <div class="shopBal"><span>👤 <span id="shopAccName"></span></span><span class="coins">🪙 <span id="shopCoins">0</span></span></div>
+      <div class="shopBal" style="margin-top:-6px"><span>🆔 ID: <b id="shopAccId">—</b></span><button class="btnGhost" id="btnCopyId" style="min-height:40px;padding:6px 14px;font-size:14px">📋 COPIAR ID</button></div>
       <div class="shopH">🪙 Comprar moedas (Pix)</div>
       <div class="shopGrid" id="packGrid"></div>
       <div id="pixArea"></div>
@@ -438,7 +440,7 @@
       <button id="btnVaultBack" aria-label="Voltar">←</button>
       <div class="vaultTitle">🔐 COFRE<small>ROUPAS E SKINS DE ARMA</small></div>
       <div class="vaultTopBal">
-        <div class="who">👤 <span id="vaultAccName">—</span></div>
+        <div class="who">👤 <span id="vaultAccName">—</span> · 🆔 <span id="vaultAccId">—</span></div>
         <div class="coins">🪙 <span id="vaultCoins">0</span></div>
       </div>
     </div>
@@ -498,19 +500,21 @@
             <circle cx="110" cy="60" r="27" fill="#e8b08a"/>
             <path id="vcHairL" d="M84 52 Q82 84 94 90 L94 58 Z" fill="#2a2019"/>
             <path id="vcHairR" d="M136 52 Q138 84 126 90 L126 58 Z" fill="#2a2019"/>
-            <path d="M104 68 L110 76 L104 78 Z" fill="#d99a6c"/>
-            <path d="M100 82 Q110 87 120 82" stroke="#a96f47" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <rect x="86" y="54" width="48" height="13" rx="6" fill="#10161f"/>
-            <rect x="90" y="57" width="40" height="4" rx="2" fill="#9fd8ff" opacity="0.75"/>
-            <rect x="79" y="52" width="9" height="20" rx="4" fill="#22262c"/>
-            <rect x="132" y="52" width="9" height="20" rx="4" fill="#22262c"/>
-            <path d="M136 72 Q134 84 122 86" stroke="#22262c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path id="vcNose" d="M104 68 L110 76 L104 78 Z" fill="#d99a6c"/>
+            <path id="vcMouth" d="M100 82 Q110 87 120 82" stroke="#a96f47" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <g id="vcGlasses">
+              <rect x="86" y="54" width="48" height="13" rx="6" fill="#10161f"/>
+              <rect x="90" y="57" width="40" height="4" rx="2" fill="#9fd8ff" opacity="0.75"/>
+            </g>
+            <rect id="vcHeadsetL" x="79" y="52" width="9" height="20" rx="4" fill="#22262c"/>
+            <rect id="vcHeadsetR" x="132" y="52" width="9" height="20" rx="4" fill="#22262c"/>
+            <path id="vcMic" d="M136 72 Q134 84 122 86" stroke="#22262c" stroke-width="4" fill="none" stroke-linecap="round"/>
             <path id="vcCap" d="M81 56 Q83 26 110 26 Q137 26 139 56 Q110 45 81 56 Z" fill="#35b6ff"/>
             <path id="vcCapBrim" d="M79 56 Q110 44 148 54 Q150 63 139 63 Q108 54 83 63 Q75 63 79 56 Z" fill="#1d7ab8"/>
             <rect id="vcCapPatch" x="103" y="34" width="14" height="10" rx="2" fill="#ffd23e"/>
             <g id="vcSkull" style="display:none">
-              <ellipse cx="110" cy="60" rx="27" ry="30" fill="#f2ede2"/>
-              <rect x="96" y="78" width="28" height="14" rx="5" fill="#f2ede2"/>
+              <ellipse cx="110" cy="60" rx="28.5" ry="31" fill="#f2ede2"/>
+              <rect x="95" y="78" width="30" height="15" rx="5" fill="#f2ede2"/>
               <ellipse cx="99" cy="60" rx="7" ry="9" fill="#14100c"/>
               <ellipse cx="121" cy="60" rx="7" ry="9" fill="#14100c"/>
               <path d="M110 66 L104 78 L116 78 Z" fill="#14100c"/>
@@ -583,8 +587,19 @@
       <div class="panelBtns">
         <button class="btnMain" id="btnOwnerSaveCfg">💾 SALVAR PIX E PREÇOS</button>
       </div>
+      <div class="shopH">🎁 Doar moedas pra um jogador</div>
+      <div class="cfgLab">ID ou nome do jogador</div>
+      <input class="cfgInput" id="donateQuery" placeholder="Ex.: 100001 ou caua" autocomplete="off">
+      <div class="cfgLab">Quantidade de moedas</div>
+      <input class="cfgInput" id="donateAmount" type="number" min="1" placeholder="Ex.: 500">
+      <p class="note" id="donatePreview">Digita o ID ou o nome pra ver quem vai receber.</p>
+      <div class="panelBtns">
+        <button class="btnMain" id="btnDonate">🎁 DOAR MOEDAS</button>
+      </div>
       <div class="shopH">👥 Jogadores (ajustar saldo)</div>
       <div id="ownerPlayers"></div>
+      <div class="shopH">🎁 Doações feitas</div>
+      <div id="ownerDonations"></div>
       <div class="shopH">🧾 Histórico de pedidos</div>
       <div id="ownerHistory"></div>
       <div class="panelBtns">
@@ -1112,16 +1127,19 @@ function makeCharacter(shirt, pants, skin){
   var head = new THREE.Group(); head.position.y = 1.78; body.add(head);
   cCyl(body, 0.09, 0.1, 0.16, skinMat, 0, 1.58, 0);                   /* pescoco */
   cSph(head, 0.245, skinMat, 0, 0, 0, 0.92, 1.05, 0.98);              /* cranio/rosto */
-  cBox(head, 0.26, 0.16, 0.2, skinMat, 0, -0.16, 0.05);               /* queixo/mandibula */
-  cBox(head, 0.07, 0.1, 0.06, skinMat, 0, -0.05, 0.24);               /* nariz */
-  cBox(head, 0.38, 0.1, 0.05, glassMat, 0, 0.04, 0.21);               /* oculos escuros */
-  cBox(head, 0.05, 0.04, 0.22, glassMat, -0.2, 0.06, 0.1);
-  cBox(head, 0.05, 0.04, 0.22, glassMat, 0.2, 0.06, 0.1);
+  /* pecas do rosto normal: somem quando a mascara de caveira entra,
+     senao nariz/oculos/headset vazam por cima da mascara (bug) */
+  var faceGear = new THREE.Group(); head.add(faceGear);
+  cBox(faceGear, 0.26, 0.16, 0.2, skinMat, 0, -0.16, 0.05);           /* queixo/mandibula */
+  cBox(faceGear, 0.07, 0.1, 0.06, skinMat, 0, -0.05, 0.24);           /* nariz */
+  cBox(faceGear, 0.38, 0.1, 0.05, glassMat, 0, 0.04, 0.21);           /* oculos escuros */
+  cBox(faceGear, 0.05, 0.04, 0.22, glassMat, -0.2, 0.06, 0.1);
+  cBox(faceGear, 0.05, 0.04, 0.22, glassMat, 0.2, 0.06, 0.1);
   var hairMesh = cSph(head, 0.25, hairMat, 0, 0.05, -0.05, 0.95, 0.95, 0.95); /* cabelo */
-  cBox(head, 0.09, 0.16, 0.14, darkMat, -0.26, 0, 0);                 /* fones do headset */
-  cBox(head, 0.09, 0.16, 0.14, darkMat, 0.26, 0, 0);
-  cBox(head, 0.03, 0.03, 0.24, darkMat, 0.26, -0.12, 0.12, 0.5, 0, 0); /* microfone */
-  cBox(head, 0.07, 0.05, 0.07, darkerMat, 0.24, -0.18, 0.2);
+  cBox(faceGear, 0.09, 0.16, 0.14, darkMat, -0.26, 0, 0);             /* fones do headset */
+  cBox(faceGear, 0.09, 0.16, 0.14, darkMat, 0.26, 0, 0);
+  cBox(faceGear, 0.03, 0.03, 0.24, darkMat, 0.26, -0.12, 0.12, 0.5, 0, 0); /* microfone */
+  cBox(faceGear, 0.07, 0.05, 0.07, darkerMat, 0.24, -0.18, 0.2);
   var cap = new THREE.Group(); head.add(cap);
   cSph(cap, 0.26, capMat, 0, 0.12, -0.01, 1, 0.66, 1.02);             /* bone */
   cBox(cap, 0.36, 0.035, 0.26, capMat, 0, 0.09, 0.3);                 /* aba */
@@ -1130,15 +1148,15 @@ function makeCharacter(shirt, pants, skin){
   /* mascara de caveira da skin Caveira Azul (desenho proprio) */
   var skull = new THREE.Group(); skull.visible = false; head.add(skull);
   var boneMat = cMat(0xf2ede2, 0.55), socketMat = cMat(0x14100c, 0.9);
-  cSph(skull, 0.255, boneMat, 0, 0.01, 0.015, 0.94, 1.06, 1);
-  cBox(skull, 0.24, 0.15, 0.18, boneMat, 0, -0.18, 0.07);            /* mandibula */
-  cSph(skull, 0.062, socketMat, -0.095, 0.03, 0.22, 1, 1.25, 0.55);  /* olhos fundos */
-  cSph(skull, 0.062, socketMat, 0.095, 0.03, 0.22, 1, 1.25, 0.55);
-  cBox(skull, 0.055, 0.09, 0.04, socketMat, 0, -0.07, 0.25, 0, 0, Math.PI/4); /* nariz */
+  cSph(skull, 0.26, boneMat, 0, 0.01, 0.02, 0.96, 1.08, 1.02);       /* cranio da mascara */
+  cBox(skull, 0.26, 0.16, 0.2, boneMat, 0, -0.19, 0.075);            /* mandibula */
+  cSph(skull, 0.062, socketMat, -0.095, 0.03, 0.235, 1, 1.25, 0.55); /* olhos fundos */
+  cSph(skull, 0.062, socketMat, 0.095, 0.03, 0.235, 1, 1.25, 0.55);
+  cBox(skull, 0.055, 0.09, 0.04, socketMat, 0, -0.07, 0.265, 0, 0, Math.PI/4); /* nariz */
   [-0.075, -0.025, 0.025, 0.075].forEach(function(tx){                /* dentes */
-    cBox(skull, 0.018, 0.09, 0.02, socketMat, tx, -0.18, 0.165);
+    cBox(skull, 0.018, 0.09, 0.02, socketMat, tx, -0.19, 0.18);
   });
-  cBox(skull, 0.2, 0.02, 0.02, socketMat, 0, -0.135, 0.165);
+  cBox(skull, 0.2, 0.02, 0.02, socketMat, 0, -0.145, 0.18);
   var helmet = new THREE.Group(); helmet.visible = false; head.add(helmet);
   cSph(helmet, 0.29, helmMat, 0, 0.1, -0.01, 1.02, 0.8, 1.06);        /* capacete */
   cCyl(helmet, 0.3, 0.315, 0.08, helmMat, 0, 0.01, -0.01, 0, 0, 0, 14); /* borda */
@@ -1220,7 +1238,7 @@ function makeCharacter(shirt, pants, skin){
     legL:legLParts.hip, legR:legRParts.hip,
     shinL:legLParts.knee, shinR:legRParts.knee,
     shirtMat:shirtMat, muzzle:muzzle, gun:gun, gunMat:gunMat,
-    armorVest:armorVest, helmet:helmet, cap:cap, skull:skull,
+    armorVest:armorVest, helmet:helmet, cap:cap, skull:skull, faceGear:faceGear,
     vestLevel:0, helmLevel:0, tintMats:tintMats, lastTint:-1, skinStyle:null };
   /* equipa colete/capacete pegaveis: cor pelo nivel, bone some com capacete */
   function updateHeadGear(){
@@ -1228,6 +1246,7 @@ function makeCharacter(shirt, pants, skin){
     cap.visible = parts.helmLevel === 0 && parts.skinStyle !== "caveira";
     skull.visible = parts.skinStyle === "caveira";
     hairMesh.visible = parts.skinStyle !== "caveira";
+    faceGear.visible = parts.skinStyle !== "caveira";
   }
   /* skin especial (Caveira Azul): mascara, jaqueta, calca preta desenhada, tenis branco */
   parts.setSkinStyle = function(style){
@@ -3427,7 +3446,9 @@ function updateCoinHud(){
   var el = $("coinNum"); if (el) el.textContent = coins;
   var mc = $("menuCoins");
   if (mc) mc.textContent = account.profile
-    ? "👤 " + account.profile.name + " · 🪙 " + coins + " moedas" : "";
+    ? "👤 " + account.profile.name +
+      (account.profile.id ? " · 🆔 ID: " + account.profile.id : "") +
+      " · 🪙 " + coins + " moedas" : "";
   var sc = $("shopCoins"); if (sc) sc.textContent = coins;
 }
 function setAccount(token, profile, catalog){
@@ -3453,6 +3474,7 @@ function renderShop(){
   renderVault();
   if (!logged) return;
   $("shopAccName").textContent = account.profile.name;
+  $("shopAccId").textContent = account.profile.id || "—";
   var cat = account.catalog || { packages:[], items:[], pixReady:false };
   var pg = $("packGrid"); pg.innerHTML = "";
   cat.packages.forEach(function(p){
@@ -3546,7 +3568,8 @@ function accAuth(pathName){
     if (!j.ok){ shopMsg(shopErr(j)); return; }
     $("accPinInput").value = "";
     setAccount(j.token, j.profile, j.catalog);
-    shopMsg("✅ Bem-vindo, " + j.profile.name + "!");
+    shopMsg("✅ Bem-vindo, " + j.profile.name + "!" +
+      (j.profile.id ? " Teu ID de jogador é 🆔 " + j.profile.id + " — guarda ele!" : ""));
     refreshAccount(false);
   }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); });
 }
@@ -3661,7 +3684,8 @@ function renderVaultChar(){
   ["vcSkull", "vcLegDesign"].forEach(function(id){
     var el = $(id); if (el) el.style.display = caveira ? "" : "none";
   });
-  ["vcCap", "vcCapBrim", "vcCapPatch", "vcHairL", "vcHairR"].forEach(function(id){
+  ["vcCap", "vcCapBrim", "vcCapPatch", "vcHairL", "vcHairR",
+   "vcGlasses", "vcHeadsetL", "vcHeadsetR", "vcMic", "vcNose", "vcMouth"].forEach(function(id){
     var el = $(id); if (el) el.style.display = caveira ? "none" : "";
   });
   fill("vcGun", gunC); fill("vcGunTop", vaultShade(gunC, .8)); fill("vcGunGrip", vaultShade(gunC, .65));
@@ -3686,6 +3710,8 @@ function renderVault(){
   main.style.display = logged ? "flex" : "none";
   var accName = $("vaultAccName"), coinsEl = $("vaultCoins");
   if (accName) accName.textContent = logged ? account.profile.name : "—";
+  var accId = $("vaultAccId");
+  if (accId) accId.textContent = logged && account.profile.id ? account.profile.id : "—";
   if (coinsEl) coinsEl.textContent = logged ? account.profile.coins.toLocaleString("pt-BR") : "0";
   if (!logged) return;
   if (!vaultSel) vaultSel = { skin:null, gun:null, title:null };
@@ -3786,6 +3812,14 @@ $("btnVaultAction").addEventListener("click", function(){
 });
 $("btnAccLogin").addEventListener("click", function(){ accAuth("/api/loja/login"); });
 $("btnAccRegister").addEventListener("click", function(){ accAuth("/api/loja/registrar"); });
+$("btnCopyId").addEventListener("click", function(){
+  var id = account.profile && account.profile.id;
+  if (!id){ shopMsg("Entra na conta pra ver teu ID."); return; }
+  function done(){ shopMsg("📋 ID " + id + " copiado!"); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(String(id)).then(done).catch(function(){ shopMsg("Teu ID é " + id); });
+  else shopMsg("Teu ID é " + id);
+});
 $("btnAccRefresh").addEventListener("click", function(){ refreshAccount(true); });
 $("btnAccLogout").addEventListener("click", function(){
   apiPost("/api/loja/logout", { token:account.token }).catch(function(){});
@@ -3795,6 +3829,33 @@ $("btnAccLogout").addEventListener("click", function(){
 });
 
 /* ----- painel do dono ----- */
+var ownerPlayersCache = [];
+var donateArmed = false;
+function findDonateTarget(){
+  var q = $("donateQuery").value.trim();
+  if (!q) return null;
+  var digits = q.replace(/[^0-9]/g, "");
+  if (digits && Number(digits) >= 100001){
+    for (var i = 0; i < ownerPlayersCache.length; i++)
+      if (ownerPlayersCache[i].id === Number(digits)) return ownerPlayersCache[i];
+  }
+  var low = q.toLowerCase();
+  for (var j = 0; j < ownerPlayersCache.length; j++)
+    if (ownerPlayersCache[j].name.toLowerCase() === low) return ownerPlayersCache[j];
+  return null;
+}
+function renderDonatePreview(){
+  donateArmed = false;
+  $("btnDonate").textContent = "🎁 DOAR MOEDAS";
+  var q = $("donateQuery").value.trim();
+  var amount = parseInt($("donateAmount").value, 10);
+  var t = findDonateTarget();
+  if (!q){ $("donatePreview").textContent = "Digita o ID ou o nome pra ver quem vai receber."; return; }
+  if (!t){ $("donatePreview").textContent = "❌ Jogador não encontrado. Confere o ID ou o nome."; return; }
+  $("donatePreview").innerHTML = "Vai receber: 👤 <b>" + escHtml(t.name) + "</b> · 🆔 ID: " + t.id +
+    " · saldo agora 🪙 " + t.coins.toLocaleString("pt-BR") +
+    (amount > 0 ? " → depois da doação 🪙 " + (t.coins + amount).toLocaleString("pt-BR") : "");
+}
 function openOwner(){
   $("shopOverlay").style.display = "none";
   $("ownerOverlay").style.display = "flex";
@@ -3803,7 +3864,7 @@ function openOwner(){
 }
 function loadOwnerPanel(){
   ownerMsg("Carregando painel…");
-  apiPost("/api/dono/painel", { ownerToken:ownerToken }).then(function(j){
+  return apiPost("/api/dono/painel", { ownerToken:ownerToken }).then(function(j){
     if (!j.ok){
       ownerToken = null;
       try{ sessionStorage.removeItem("zf3d-owner"); }catch(e){}
@@ -3840,6 +3901,7 @@ function loadOwnerPanel(){
     j.pending.forEach(function(o){
       var d = document.createElement("div"); d.className = "orderRow";
       d.innerHTML = "<b>" + escHtml(o.code) + "</b> · 👤 " + escHtml(o.playerName) +
+        (o.playerId ? " (ID " + o.playerId + ")" : "") +
         "<br>🪙 " + o.coins.toLocaleString("pt-BR") + " moedas · <b>" + brl(o.priceCents) + "</b>" +
         "<br>Confere se o Pix caiu na tua conta antes de confirmar!";
       var btns = document.createElement("div"); btns.className = "rowBtns";
@@ -3850,12 +3912,14 @@ function loadOwnerPanel(){
       btns.appendChild(ok); btns.appendChild(no); d.appendChild(btns);
       pend.appendChild(d);
     });
+    ownerPlayersCache = j.players || [];
+    renderDonatePreview();
     var pl = $("ownerPlayers"); pl.innerHTML = "";
     if (!j.players.length) pl.innerHTML = '<p class="note">Nenhum jogador com conta ainda.</p>';
     j.players.forEach(function(p){
       var d = document.createElement("div"); d.className = "orderRow";
-      d.innerHTML = "👤 <b>" + escHtml(p.name) + "</b> · 🪙 " + p.coins.toLocaleString("pt-BR") +
-        " · " + p.items + " itens";
+      d.innerHTML = "👤 <b>" + escHtml(p.name) + "</b> · 🆔 ID: " + (p.id || "—") +
+        " · 🪙 " + p.coins.toLocaleString("pt-BR") + " · " + p.items + " itens";
       var row = document.createElement("div"); row.className = "cfgGrid"; row.style.marginTop = "8px";
       var inp = document.createElement("input");
       inp.className = "cfgInput"; inp.type = "number"; inp.placeholder = "+100 ou -50"; inp.style.margin = "0";
@@ -3866,12 +3930,42 @@ function loadOwnerPanel(){
         apiPost("/api/dono/saldo", { ownerToken:ownerToken, name:p.name, delta:parseInt(inp.value, 10) })
           .then(function(r){
             if (!r.ok){ ownerMsg(shopErr(r)); return; }
-            ownerMsg("✅ Saldo de " + r.name + ": 🪙 " + r.coins);
-            loadOwnerPanel();
+            loadOwnerPanel().then(function(){
+              ownerMsg("✅ Saldo de " + r.name + " (ID " + r.id + "): 🪙 " + r.coins);
+            });
           }).catch(function(){ ownerMsg("❌ Sem conexão."); });
       });
       row.appendChild(inp); row.appendChild(b); d.appendChild(row);
+      var quick = document.createElement("div"); quick.className = "rowBtns"; quick.style.marginTop = "8px";
+      [100, -50].forEach(function(delta){
+        var qb = document.createElement("button");
+        qb.className = delta > 0 ? "btnOk" : "btnNo";
+        qb.textContent = delta > 0 ? "🎁 +100" : "−50";
+        qb.addEventListener("click", function(){
+          apiPost("/api/dono/saldo", { ownerToken:ownerToken, name:p.name, delta:delta })
+            .then(function(r){
+              if (!r.ok){ ownerMsg(shopErr(r)); return; }
+              loadOwnerPanel().then(function(){
+                ownerMsg("✅ Saldo de " + r.name + " (ID " + r.id + "): 🪙 " + r.coins);
+              });
+            }).catch(function(){ ownerMsg("❌ Sem conexão."); });
+        });
+        quick.appendChild(qb);
+      });
+      d.appendChild(quick);
       pl.appendChild(d);
+    });
+    var dons = $("ownerDonations"); dons.innerHTML = "";
+    if (!j.donations || !j.donations.length)
+      dons.innerHTML = '<p class="note">Nenhuma doação ainda.</p>';
+    (j.donations || []).forEach(function(dn){
+      var dd = document.createElement("div"); dd.className = "orderRow";
+      var when = new Date(dn.createdAt);
+      dd.textContent = "🎁 🪙 " + dn.coins.toLocaleString("pt-BR") + " pra " + dn.playerName +
+        " (ID " + dn.playerId + ") · " +
+        when.toLocaleDateString("pt-BR") + " " +
+        when.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+      dons.appendChild(dd);
     });
     var hist = $("ownerHistory"); hist.innerHTML = "";
     var labels = { aguardando:"⏳ aguardando", pago:"✅ pago", recusado:"❌ recusado", expirado:"⌛ expirado" };
@@ -3906,6 +4000,32 @@ $("btnOwnerLogin").addEventListener("click", function(){
     $("ownerPassInput").value = "";
     loadOwnerPanel();
   }).catch(function(){ ownerMsg("❌ Sem conexão com o servidor."); });
+});
+$("donateQuery").addEventListener("input", renderDonatePreview);
+$("donateAmount").addEventListener("input", renderDonatePreview);
+$("btnDonate").addEventListener("click", function(){
+  var t = findDonateTarget();
+  var amount = parseInt($("donateAmount").value, 10);
+  if (!t){ ownerMsg("❌ Jogador não encontrado. Confere o ID ou o nome."); renderDonatePreview(); return; }
+  if (!(amount > 0)){ ownerMsg("❌ Coloca uma quantidade maior que zero."); return; }
+  if (!donateArmed){
+    donateArmed = true;
+    $("btnDonate").textContent = "✅ CONFIRMAR: DOAR 🪙 " + amount.toLocaleString("pt-BR") +
+      " PRA " + t.name + " (ID " + t.id + ")";
+    ownerMsg("Confere aí em cima quem vai receber e toca de novo pra confirmar. 🎁");
+    return;
+  }
+  var btn = $("btnDonate"); btn.disabled = true;
+  apiPost("/api/dono/doar", { ownerToken:ownerToken, query:$("donateQuery").value.trim(), amount:amount })
+    .then(function(r){
+      btn.disabled = false;
+      if (!r.ok){ ownerMsg(shopErr(r)); renderDonatePreview(); return; }
+      $("donateAmount").value = "";
+      loadOwnerPanel().then(function(){
+        ownerMsg("🎁 Doação feita! 🪙 " + amount.toLocaleString("pt-BR") + " pra " + r.name +
+          " (ID " + r.id + "). Saldo dele agora: 🪙 " + r.coins.toLocaleString("pt-BR"));
+      });
+    }).catch(function(){ btn.disabled = false; ownerMsg("❌ Sem conexão."); });
 });
 $("btnOwnerRefresh").addEventListener("click", loadOwnerPanel);
 $("btnOwnerSaveCfg").addEventListener("click", function(){
