@@ -1,0 +1,415 @@
+"use strict";
+/* Zona de Fogo 3D — servidor online (salas com codigo, ate 8 jogadores)
+   Node puro, zero dependencias: HTTP + SSE (servidor -> jogador) + POST (jogador -> servidor).
+   Salas ficam na memoria; sem banco de dados. Porta pela variavel PORT. */
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const zlib = require("zlib");
+const crypto = require("crypto");
+
+const PORT = process.env.PORT || 3000;
+const MAX_PLAYERS = 8;
+const MAX_ROOMS = 300;
+const PLAYER_TIMEOUT_MS = parseInt(process.env.PLAYER_TIMEOUT_MS || "10000", 10);
+const MAP_HALF = 132;
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem letras/numeros confusos
+const SPAWNS = [
+  [-24, 65], [0, 95], [72, 72], [-72, 72],
+  [72, -72], [-72, -72], [0, -95], [95, 0]
+];
+const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil"];
+
+/* ---------- pagina do jogo (gzip uma vez, na memoria) ---------- */
+const indexPath = path.join(__dirname, "index.html");
+let indexHtml = null, indexGz = null, indexEtag = "";
+function loadIndex() {
+  indexHtml = fs.readFileSync(indexPath);
+  indexGz = zlib.gzipSync(indexHtml, { level: 9 });
+  indexEtag = '"' + crypto.createHash("sha1").update(indexHtml).digest("hex").slice(0, 16) + '"';
+}
+loadIndex();
+
+/* ---------- salas ---------- */
+const rooms = new Map(); // code -> room
+
+function randCode() {
+  let code = "";
+  do {
+    code = "";
+    for (let i = 0; i < 4; i++) code += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)];
+  } while (rooms.has(code));
+  return code;
+}
+function cleanName(name) {
+  const n = String(name || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 12);
+  return n || "Jogador";
+}
+function cleanColor(c) {
+  const n = parseInt(c, 10);
+  return Number.isFinite(n) && n >= 0 && n <= 0xffffff ? n : 0xff8a1e;
+}
+function clamp(v, a, b) { v = Number(v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a; }
+function r2(v) { return Math.round(v * 100) / 100; }
+
+/* Zona: linha do tempo igual pra todos, calculada do relogio do servidor.
+   Ciclo: espera -> fecha em 4 etapas -> espera -> recomeca. */
+const ZONE_STAGES = [90, 60, 36, 17];
+function seededRand(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function zoneAt(room, now) {
+  const WAIT1 = 34, SHRINK = 20, WAIT = 22, WAIT_END = 35;
+  const cycleDur = (WAIT1 + SHRINK + WAIT + SHRINK + WAIT + SHRINK + WAIT + SHRINK + WAIT_END) * 1000;
+  const elapsed = now - room.createdAt;
+  const cycle = Math.floor(elapsed / cycleDur);
+  let t = (elapsed % cycleDur) / 1000;
+  const rnd = seededRand(room.seed + cycle * 7919);
+  let x = 0, z = 0, r = MAP_HALF + 6;
+  const segments = [];
+  segments.push({ dur: WAIT1, phase: "wait", stage: 0, fromX: x, fromZ: z, fromR: r, toX: x, toZ: z, toR: r });
+  for (let s = 0; s < 4; s++) {
+    const toR = ZONE_STAGES[s];
+    const maxOff = Math.max(0, r - toR - 4);
+    const toX = x + (rnd() * 2 - 1) * maxOff * 0.6;
+    const toZ = z + (rnd() * 2 - 1) * maxOff * 0.6;
+    segments.push({ dur: SHRINK, phase: "shrink", stage: s + 1, fromX: x, fromZ: z, fromR: r, toX, toZ, toR });
+    x = toX; z = toZ; r = toR;
+    segments.push({ dur: s === 3 ? WAIT_END : WAIT, phase: "wait", stage: s + 1, fromX: x, fromZ: z, fromR: r, toX: x, toZ: z, toR: r });
+  }
+  for (const seg of segments) {
+    if (t < seg.dur) {
+      const k = seg.phase === "shrink" ? t / seg.dur : 0;
+      return {
+        x: r2(seg.fromX + (seg.toX - seg.fromX) * k),
+        z: r2(seg.fromZ + (seg.toZ - seg.fromZ) * k),
+        r: r2(seg.fromR + (seg.toR - seg.fromR) * k),
+        toX: r2(seg.toX), toZ: r2(seg.toZ), toR: seg.toR,
+        phase: seg.phase, stage: seg.stage, cycle
+      };
+    }
+    t -= seg.dur;
+  }
+  const last = segments[segments.length - 1];
+  return { x: last.toX, z: last.toZ, r: last.toR, toX: last.toX, toZ: last.toZ, toR: last.toR, phase: "wait", stage: 4, cycle };
+}
+
+function newPlayer(room, name, color) {
+  const slot = room.players.size % SPAWNS.length;
+  const spawn = SPAWNS[slot];
+  return {
+    id: crypto.randomBytes(6).toString("hex"),
+    token: crypto.randomBytes(12).toString("hex"),
+    name: cleanName(name), color: cleanColor(color), slot,
+    x: spawn[0], y: 0, z: spawn[1], ry: Math.PI,
+    hp: 100, alive: true, started: false,
+    weapon: "pistola", speed: 0, grounded: true, firing: false,
+    kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
+    lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0,
+    hitWindow: [], sse: null
+  };
+}
+function publicPlayer(p) {
+  return {
+    id: p.id, name: p.name, color: p.color,
+    x: r2(p.x), y: r2(p.y), z: r2(p.z), ry: r2(p.ry),
+    hp: Math.max(0, Math.ceil(p.hp)), alive: p.alive, started: p.started,
+    weapon: p.weapon, speed: r2(p.speed), grounded: p.grounded, firing: p.firing,
+    kills: p.kills, deaths: p.deaths
+  };
+}
+function snapshot(room, now) {
+  return {
+    type: "snap", t: now, code: room.code,
+    zone: zoneAt(room, now),
+    players: [...room.players.values()].map(publicPlayer)
+  };
+}
+function sseSend(p, obj) {
+  if (!p.sse) return;
+  try { p.sse.write("data: " + JSON.stringify(obj) + "\n\n"); } catch (e) { /* conexao caiu */ }
+}
+function broadcast(room, obj, exceptId) {
+  for (const p of room.players.values()) if (p.id !== exceptId) sseSend(p, obj);
+}
+function broadcastEvent(room, ev, exceptId) {
+  broadcast(room, { type: "event", ev }, exceptId);
+}
+
+function killPlayer(room, victim, killer, cause, now) {
+  if (!victim.alive) return;
+  victim.alive = false;
+  victim.hp = 0;
+  victim.deaths++;
+  victim.respawnAt = now + 4000;
+  if (killer && killer.id !== victim.id) killer.kills++;
+  broadcastEvent(room, {
+    kind: "death",
+    victimId: victim.id, victimName: victim.name,
+    killerId: killer ? killer.id : null,
+    killerName: killer ? killer.name : null,
+    cause: cause || "tiro"
+  });
+}
+function damage(room, victim, amount, killer, cause, now) {
+  if (!victim.alive || !victim.started) return;
+  victim.hp -= amount;
+  if (victim.hp <= 0) killPlayer(room, victim, killer, cause, now);
+}
+
+/* ---------- relogio do servidor: snapshot 10x/s, zona, respawn, limpeza ---------- */
+let lastZoneTick = 0;
+setInterval(() => {
+  const now = Date.now();
+  const zoneTick = now - lastZoneTick >= 500;
+  if (zoneTick) lastZoneTick = now;
+  for (const [code, room] of rooms) {
+    // timeout: jogador sumiu (fechou o jogo / perdeu conexao)
+    for (const p of [...room.players.values()]) {
+      if (now - p.lastSeen > PLAYER_TIMEOUT_MS) {
+        if (p.sse) { try { p.sse.end(); } catch (e) {} }
+        room.players.delete(p.id);
+        broadcastEvent(room, { kind: "leave", id: p.id, name: p.name });
+      }
+    }
+    if (room.players.size === 0) { rooms.delete(code); continue; }
+    // respawn
+    for (const p of room.players.values()) {
+      if (!p.alive && p.respawnAt && now >= p.respawnAt) {
+        p.spawnCount++;
+        const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
+        p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
+        p.hp = 100; p.alive = true; p.respawnAt = 0;
+        broadcastEvent(room, { kind: "respawn", id: p.id, name: p.name, x: p.x, z: p.z });
+      }
+    }
+    // dano da zona (igual pra todos, decidido no servidor)
+    if (zoneTick) {
+      const zone = zoneAt(room, now);
+      const dmg = 1 + zone.stage * 1.2;
+      for (const p of room.players.values()) {
+        if (!p.alive || !p.started) continue;
+        if (Math.hypot(p.x - zone.x, p.z - zone.z) > zone.r)
+          damage(room, p, dmg, null, "zona", now);
+      }
+    }
+    broadcast(room, snapshot(room, now));
+  }
+}, 100);
+
+/* ---------- HTTP ---------- */
+function sendJson(res, status, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": Buffer.byteLength(body),
+    "Cache-Control": "no-store"
+  });
+  res.end(body);
+}
+function readBody(req, cb) {
+  let size = 0; const chunks = [];
+  req.on("data", (c) => {
+    size += c.length;
+    if (size > 8192) { req.destroy(); return; }
+    chunks.push(c);
+  });
+  req.on("end", () => {
+    try { cb(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}")); }
+    catch (e) { cb(null); }
+  });
+  req.on("error", () => cb(null));
+}
+function authPlayer(room, body) {
+  if (!room || !body) return null;
+  const p = room.players.get(String(body.id || ""));
+  if (!p || p.token !== String(body.token || "")) return null;
+  return p;
+}
+function joinResponse(room, p) {
+  return {
+    ok: true, code: room.code, id: p.id, token: p.token,
+    spawn: [p.x, p.z], maxPlayers: MAX_PLAYERS,
+    zone: zoneAt(room, Date.now()),
+    players: [...room.players.values()].map(publicPlayer)
+  };
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  const now = Date.now();
+
+  if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+    if (req.headers["if-none-match"] === indexEtag) { res.writeHead(304); return res.end(); }
+    const gz = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+    res.writeHead(200, {
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Encoding": gz ? "gzip" : "identity",
+      "Content-Length": gz ? indexGz.length : indexHtml.length,
+      "Cache-Control": "no-cache",
+      "ETag": indexEtag
+    });
+    return res.end(gz ? indexGz : indexHtml);
+  }
+  if (req.method === "GET" && url.pathname === "/health") {
+    return sendJson(res, 200, { ok: true, rooms: rooms.size });
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/events") {
+    const room = rooms.get(String(url.searchParams.get("code") || "").toUpperCase());
+    const p = authPlayer(room, { id: url.searchParams.get("id"), token: url.searchParams.get("token") });
+    if (!room || !p) return sendJson(res, 404, { ok: false, error: "sala_ou_jogador_nao_encontrado" });
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      "Connection": "keep-alive",
+      "X-Accel-Buffering": "no"
+    });
+    res.write("retry: 2000\n\n");
+    if (p.sse) { try { p.sse.end(); } catch (e) {} }
+    p.sse = res;
+    p.lastSeen = now;
+    sseSend(p, snapshot(room, now));
+    const hb = setInterval(() => { try { res.write(": ping\n\n"); } catch (e) {} }, 15000);
+    req.on("close", () => {
+      clearInterval(hb);
+      if (p.sse === res) p.sse = null;
+    });
+    return;
+  }
+
+  if (req.method !== "POST") return sendJson(res, 404, { ok: false, error: "nao_encontrado" });
+
+  readBody(req, (body) => {
+    if (!body) return sendJson(res, 400, { ok: false, error: "pedido_invalido" });
+    const t = Date.now();
+
+    if (url.pathname === "/api/create") {
+      if (rooms.size >= MAX_ROOMS) return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
+      const code = randCode();
+      const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map() };
+      rooms.set(code, room);
+      const p = newPlayer(room, body.name, body.color);
+      room.players.set(p.id, p);
+      return sendJson(res, 200, joinResponse(room, p));
+    }
+
+    if (url.pathname === "/api/join") {
+      const code = String(body.code || "").toUpperCase().trim();
+      const room = rooms.get(code);
+      if (!room) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
+      if (room.players.size >= MAX_PLAYERS) return sendJson(res, 409, { ok: false, error: "sala_cheia" });
+      const p = newPlayer(room, body.name, body.color);
+      room.players.set(p.id, p);
+      broadcastEvent(room, { kind: "join", id: p.id, name: p.name }, p.id);
+      return sendJson(res, 200, joinResponse(room, p));
+    }
+
+    const room = rooms.get(String(body.code || "").toUpperCase());
+    const p = authPlayer(room, body);
+    if (!room || !p) return sendJson(res, 404, { ok: false, error: "sala_ou_jogador_nao_encontrado" });
+    p.lastSeen = t;
+
+    if (url.pathname === "/api/state") {
+      if (t - p.lastStateAt < 45) return sendJson(res, 200, { ok: true, throttled: true });
+      p.lastStateAt = t;
+      const s = body.s || {};
+      if (p.alive) { // morto nao anda: servidor manda na posicao ate o respawn
+        p.x = clamp(s.x, -MAP_HALF, MAP_HALF);
+        p.y = clamp(s.y, 0, 30);
+        p.z = clamp(s.z, -MAP_HALF, MAP_HALF);
+        p.ry = clamp(s.ry, -Math.PI * 2, Math.PI * 2);
+      }
+      if (WEAPONS.includes(s.w)) p.weapon = s.w;
+      p.speed = clamp(s.sp, 0, 15);
+      p.grounded = !!s.g;
+      p.firing = !!s.f;
+      p.started = true;
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (url.pathname === "/api/leave") {
+      if (p.sse) { try { p.sse.end(); } catch (e) {} }
+      room.players.delete(p.id);
+      broadcastEvent(room, { kind: "leave", id: p.id, name: p.name });
+      if (room.players.size === 0) rooms.delete(room.code);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (url.pathname === "/api/event") {
+      const ev = body.ev || {};
+      if (!p.alive || !p.started) return sendJson(res, 200, { ok: true, ignored: true });
+
+      if (ev.kind === "shot") {
+        if (t - p.lastShotAt < 70) return sendJson(res, 200, { ok: true, throttled: true });
+        p.lastShotAt = t;
+        const pts = Array.isArray(ev.to) ? ev.to.slice(0, 6) : [];
+        broadcastEvent(room, {
+          kind: "shot", id: p.id, weapon: WEAPONS.includes(ev.weapon) ? ev.weapon : p.weapon,
+          from: [clamp(ev.from && ev.from[0], -MAP_HALF, MAP_HALF), clamp(ev.from && ev.from[1], 0, 30), clamp(ev.from && ev.from[2], -MAP_HALF, MAP_HALF)],
+          to: pts.map((q) => [clamp(q && q[0], -MAP_HALF - 60, MAP_HALF + 60), clamp(q && q[1], 0, 40), clamp(q && q[2], -MAP_HALF - 60, MAP_HALF + 60)])
+        }, p.id);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (ev.kind === "hit") {
+        const target = room.players.get(String(ev.target || ""));
+        if (!target || target.id === p.id || !target.alive || !target.started)
+          return sendJson(res, 200, { ok: true, ignored: true });
+        const dist = Math.hypot(target.x - p.x, target.z - p.z);
+        if (dist > 245) return sendJson(res, 200, { ok: true, ignored: true });
+        p.hitWindow = p.hitWindow.filter((ts) => t - ts < 1000);
+        if (p.hitWindow.length >= 14) return sendJson(res, 200, { ok: true, throttled: true });
+        p.hitWindow.push(t);
+        const dmg = clamp(ev.dmg, 1, 120);
+        damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t);
+        broadcastEvent(room, { kind: "hit", id: p.id, target: target.id, dmg: Math.round(dmg), head: !!ev.head }, p.id);
+        return sendJson(res, 200, { ok: true, targetHp: Math.max(0, Math.ceil(target.hp)) });
+      }
+
+      if (ev.kind === "boom") {
+        if (t - p.lastBoomAt < 600) return sendJson(res, 200, { ok: true, throttled: true });
+        p.lastBoomAt = t;
+        const bx = clamp(ev.x, -MAP_HALF, MAP_HALF), by = clamp(ev.y, 0, 30), bz = clamp(ev.z, -MAP_HALF, MAP_HALF);
+        broadcastEvent(room, { kind: "boom", id: p.id, x: bx, y: by, z: bz }, p.id);
+        for (const other of room.players.values()) {
+          if (!other.alive || !other.started) continue;
+          const dist = Math.hypot(other.x - bx, other.z - bz);
+          if (other.id === p.id) {
+            if (dist < 3.6) {
+              const selfDmg = 38 * (1 - dist / 3.6);
+              if (selfDmg > 4) damage(room, other, selfDmg, p, "granada", t);
+            }
+          } else if (dist <= 8) {
+            damage(room, other, 15 + 85 * (1 - dist / 8), p, "granada", t);
+          }
+        }
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (ev.kind === "heal") {
+        if (t - p.lastHealAt < 1000) return sendJson(res, 200, { ok: true, throttled: true });
+        p.lastHealAt = t;
+        p.hp = Math.min(100, p.hp + 55);
+        broadcastEvent(room, { kind: "heal", id: p.id }, p.id);
+        return sendJson(res, 200, { ok: true, hp: Math.ceil(p.hp) });
+      }
+
+      return sendJson(res, 400, { ok: false, error: "evento_desconhecido" });
+    }
+
+    return sendJson(res, 404, { ok: false, error: "nao_encontrado" });
+  });
+});
+
+server.listen(PORT, () => {
+  console.log("Zona de Fogo 3D online na porta " + PORT +
+    " (pagina " + Math.round(indexHtml.length / 1024) + " KB, gzip " +
+    Math.round(indexGz.length / 1024) + " KB)");
+});

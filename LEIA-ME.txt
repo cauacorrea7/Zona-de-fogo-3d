@@ -1,0 +1,85 @@
+ZONA DE FOGO 3D — ONLINE COM AMIGOS
+====================================
+
+O que e: o mesmo jogo, agora com modo ONLINE. Um cria a sala, manda o
+codigo de 4 letras pros amigos, e ate 8 jogadores jogam juntos pelo link.
+O modo JOGAR sozinho contra bots continua igual.
+
+Pra colocar no ar e gratis no Render (sem cartao). Precisa de 2 contas
+gratis: GitHub (guarda os arquivos) e Render (roda o jogo).
+Tudo pelo celular. Faz um passo de cada vez e manda print se travar.
+
+ANTES DE COMECAR
+----------------
+1. Baixa o arquivo zona-de-fogo-online.zip no celular.
+2. Abre o app Arquivos, toca no zip e descompacta (Extrair).
+   Dentro tem 6 arquivos: index.html, server.js, package.json,
+   render.yaml, test-online.js e este LEIA-ME.txt.
+
+PASSO 1 — CONTA NO GITHUB (gratis)
+----------------------------------
+1. Abre github.com no Chrome do celular.
+2. Toca em Sign up e cria a conta com teu e-mail.
+   Escolhe um nome de usuario (ex.: vicezk) e confirma o e-mail.
+
+PASSO 2 — CRIAR O REPOSITORIO E SUBIR OS ARQUIVOS
+-------------------------------------------------
+1. Logado no GitHub, toca no + (canto de cima) e depois em New repository.
+2. Em Repository name escreve: zona-de-fogo-3d
+3. Deixa Public marcado e toca em Create repository.
+4. Na pagina do repositorio, toca em "uploading an existing file"
+   (ou Add file > Upload files).
+5. Toca em "choose your files" e escolhe os 6 arquivos descompactados
+   (pode marcar todos de uma vez). Espera carregar.
+6. Toca em Commit changes (botao verde). Pronto, arquivos no GitHub.
+
+PASSO 3 — CONTA NO RENDER E LIGAR O JOGO (gratis, sem cartao)
+-------------------------------------------------------------
+1. Abre render.com no Chrome.
+2. Toca em Get Started / Sign Up e escolhe entrar com o GitHub
+   (mesma conta do passo 1). Autoriza o acesso.
+3. No painel do Render, toca em New + e depois em Web Service.
+4. Escolhe o repositorio zona-de-fogo-3d e toca em Connect.
+5. Confere: Language = Node. Se pedir comandos:
+   Build Command: npm install
+   Start Command: npm start
+6. Em Instance Type / plano, escolhe Free (gratis).
+7. Toca em Create Web Service e espera ficar Live (uns 2 a 5 minutos).
+8. O link do teu jogo aparece no topo, tipo:
+   https://zona-de-fogo-3d.onrender.com
+   Esse e o link pra mandar pros amigos!
+
+COMO JOGAR ONLINE
+-----------------
+1. Abre o link do jogo no celular.
+2. Toca em ONLINE COM AMIGOS, escreve teu nome e toca em CRIAR SALA.
+3. Aparece o CODIGO da sala (4 letras). Toca em COPIAR LINK DA SALA
+   e manda no WhatsApp pros amigos (ou manda so o codigo).
+4. Teu amigo abre o link, toca em ONLINE, escreve o nome dele,
+   digita o codigo e toca em ENTRAR NA SALA.
+5. Todo mundo toca em JOGAR ONLINE. Pronto: voces se veem no mapa
+   com o nome em cima da cabeca. Quem morre volta em 4 segundos.
+
+AVISOS IMPORTANTES (plano gratis do Render)
+-------------------------------------------
+- Se ninguem jogar por 15 minutos, o servidor DORME. Na proxima vez
+  que abrir o link, demora cerca de 1 minuto pra acordar (tela de
+  carregando). Depois disso fica normal. Avisa os amigos pra esperar.
+- Sao 750 horas gratis por mes e 5 GB de internet — sobra pra jogar
+  com os amigos. Nao pede cartao em nenhum momento.
+- A sala some quando todo mundo sai. Cada vez que for jogar, cria
+  uma sala nova e manda o codigo novo.
+- O loot (arma, kit, granada dentro das casas) e de cada jogador:
+  se voce pegou a arma de uma casa, pro teu amigo ela ainda esta la.
+- Nao usa a tua conta do PythonAnywhere pra isso: la ja esta a
+  ZK Shopping e o plano gratis so deixa 1 site.
+
+SE DER PROBLEMA
+---------------
+- Link nao abre / fica carregando: espera 1 minuto (servidor acordando)
+  e recarrega a pagina.
+- "Sala nao encontrada": o codigo esta errado ou a sala ja fechou
+  (todo mundo saiu). Cria outra sala.
+- Amigo nao aparece: confere se os dois tocaram em JOGAR ONLINE
+  (ficar so na tela do codigo nao entra no mapa).
+- Travou em algum passo: manda print pra gente que continuamos daí.

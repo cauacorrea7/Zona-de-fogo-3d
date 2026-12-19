@@ -1,0 +1,1 @@
+{"description":"Zona de Fogo 3D — jogo de tiro 3D com modo online em salas de ate 8 amigos","engines":{"node":">=18"},"main":"server.js","name":"zona-de-fogo-3d-online","private":true,"scripts":{"start":"node server.js","test":"node test-online.js"},"version":"1.0.0"}
