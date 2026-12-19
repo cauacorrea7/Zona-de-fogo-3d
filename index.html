@@ -167,6 +167,14 @@
   #btnShop{background:linear-gradient(180deg,#ffd23e,#f5a623);color:#241300;font-size:22px;margin-top:16px;
     box-shadow:0 6px 0 #a86e00, 0 14px 28px rgba(0,0,0,.45);}
   #btnShop:active{transform:translateY(4px);box-shadow:0 2px 0 #a86e00;}
+  #btnVault{background:linear-gradient(180deg,#b45cff,#7a2fd0);color:#fff;font-size:22px;margin-top:16px;
+    box-shadow:0 6px 0 #4c1a8a, 0 14px 28px rgba(0,0,0,.45);}
+  #btnVault:active{transform:translateY(4px);box-shadow:0 2px 0 #4c1a8a;}
+  .vaultEmpty{grid-column:1/-1;text-align:center;color:var(--dim);font-size:14.5px;font-weight:700;
+    line-height:1.5;padding:10px 6px;}
+  .vaultEmpty button{display:block;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:11px;
+    cursor:pointer;font:inherit;font-weight:900;font-size:16px;
+    background:linear-gradient(180deg,#ffd23e,#f5a623);color:#241300;}
   #menuCoins{margin-top:14px;font-size:17px;font-weight:900;color:var(--accent2);min-height:22px;text-align:center;}
   .shopPanel{width:min(460px,96vw);}
   .shopBal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,210,62,.13);
@@ -199,7 +207,7 @@
     font-size:14px;font-weight:800;cursor:pointer;padding:10px;}
   @media (max-height:760px){
     #menu h1{font-size:42px;} #menu p.sub{font-size:14px;margin-bottom:12px;}
-    .bigbtn{min-height:52px;} #btnPlay{font-size:24px;} #btnOnline,#btnShop{font-size:20px;margin-top:10px;}
+    .bigbtn{min-height:52px;} #btnPlay{font-size:24px;} #btnOnline,#btnShop,#btnVault{font-size:20px;margin-top:10px;}
     #btnSettingsMenu{margin-top:10px;min-height:46px;} #menuCoins{margin-top:8px;}
     #menu .hint{display:none;} #loadMsg{margin-top:8px;}
   }
@@ -258,6 +266,7 @@
   <button class="bigbtn" id="btnPlay">▶&nbsp; JOGAR</button>
   <button class="bigbtn" id="btnOnline">🌐&nbsp; ONLINE COM AMIGOS</button>
   <button class="bigbtn" id="btnShop">🛒&nbsp; LOJA DE MOEDAS</button>
+  <button class="bigbtn" id="btnVault">🔐&nbsp; COFRE</button>
   <div id="menuCoins"></div>
   <button class="bigbtn" id="btnSettingsMenu">⚙&nbsp; AJUSTES</button>
   <div id="loadMsg"></div>
@@ -342,6 +351,32 @@
       <button class="btnGhost" id="btnShopBack">VOLTAR</button>
     </div>
     <button class="ownerLink" id="btnOwnerOpen">🔒 Painel do dono</button>
+  </div>
+</div>
+
+<div class="overlay" id="vaultOverlay">
+  <div class="panel shopPanel">
+    <h2>🔐 Meu Cofre</h2>
+    <p class="note">Aqui ficam guardadas tuas <b>roupas</b> e <b>skins de arma</b> já compradas. Toca em <b>EQUIPAR</b> pra usar e em <b>✅ EQUIPADO</b> pra tirar e guardar de volta.</p>
+    <div id="vaultAuthView">
+      <p class="note">🔐 Teus itens ficam guardados na tua <b>conta da loja</b>. Entra na conta pra ver teu cofre.</p>
+      <div class="panelBtns">
+        <button class="btnMain" id="btnVaultLogin">👤 ENTRAR NA CONTA</button>
+      </div>
+    </div>
+    <div id="vaultMainView" style="display:none">
+      <div class="shopBal"><span>👤 <span id="vaultAccName"></span></span><span class="coins">🪙 <span id="vaultCoins">0</span></span></div>
+      <div class="shopH">👕 Roupas</div>
+      <div class="shopGrid" id="vaultSkinGrid"></div>
+      <div class="shopH">🔫 Skins de arma</div>
+      <div class="shopGrid" id="vaultGunGrid"></div>
+      <div class="shopH">🏷️ Títulos</div>
+      <div class="shopGrid" id="vaultTitleGrid"></div>
+    </div>
+    <div class="shopMsg" id="vaultMsg"></div>
+    <div class="panelBtns">
+      <button class="btnGhost" id="btnVaultBack">VOLTAR</button>
+    </div>
   </div>
 </div>
 
@@ -2922,6 +2957,7 @@ function renderShop(){
   $("shopAuthView").style.display = logged ? "none" : "block";
   $("shopMainView").style.display = logged ? "block" : "none";
   updateCoinHud();
+  renderVault();
   if (!logged) return;
   $("shopAccName").textContent = account.profile.name;
   var cat = account.catalog || { packages:[], items:[], pixReady:false };
@@ -3061,21 +3097,82 @@ function buyItem(itemId, btn){
   apiPost("/api/loja/comprar-item", { token:account.token, itemId:itemId }).then(function(j){
     if (!j.ok){ btn.disabled = false; shopMsg(shopErr(j)); return; }
     account.profile = j.profile;
-    applyCosmetics(); renderShop();
-    shopMsg("🎉 Item comprado e equipado!");
+    applyCosmetics(); renderShop(); renderVault();
+    shopMsg("🎉 Item comprado e equipado! Ficou guardado no teu 🔐 Cofre.");
     SFX.pickup();
   }).catch(function(){ btn.disabled = false; shopMsg("❌ Sem conexão com a loja."); });
 }
 function equipItem(slot, itemId){
   apiPost("/api/loja/equipar", { token:account.token, slot:slot, itemId:itemId }).then(function(j){
-    if (!j.ok){ shopMsg(shopErr(j)); return; }
+    if (!j.ok){ shopMsg(shopErr(j)); vaultMsg(shopErr(j)); return; }
     account.profile = j.profile;
-    applyCosmetics(); renderShop();
-    shopMsg(itemId ? "✅ Equipado!" : "Item guardado.");
-  }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); });
+    applyCosmetics(); renderShop(); renderVault();
+    shopMsg(itemId ? "✅ Equipado!" : "Item guardado no cofre. 🔐");
+    vaultMsg(itemId ? "✅ Equipado!" : "Guardado no cofre. 🔐");
+  }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); vaultMsg("❌ Sem conexão com a loja."); });
 }
 $("btnShop").addEventListener("click", openShop);
 $("btnShopBack").addEventListener("click", closeShop);
+
+/* ----- cofre (roupas e skins de arma ja compradas) ----- */
+function vaultMsg(t){ var el = $("vaultMsg"); if (el) el.textContent = t || ""; }
+function renderVault(){
+  var auth = $("vaultAuthView"), main = $("vaultMainView");
+  if (!auth || !main) return;
+  var logged = !!account.profile;
+  auth.style.display = logged ? "none" : "block";
+  main.style.display = logged ? "block" : "none";
+  if (!logged) return;
+  $("vaultAccName").textContent = account.profile.name;
+  $("vaultCoins").textContent = account.profile.coins;
+  var items = (account.catalog && account.catalog.items) || [];
+  var sections = [
+    { slot:"skin",  grid:"vaultSkinGrid",  empty:"Nenhuma roupa ainda — compra na Loja de Moedas 🛒" },
+    { slot:"gun",   grid:"vaultGunGrid",   empty:"Nenhuma skin de arma ainda — compra na Loja de Moedas 🛒" },
+    { slot:"title", grid:"vaultTitleGrid", empty:"Nenhum título ainda — compra na Loja de Moedas 🛒" }
+  ];
+  sections.forEach(function(sec){
+    var grid = $(sec.grid); grid.innerHTML = "";
+    var mine = items.filter(function(it){
+      return it.slot === sec.slot && account.profile.items.indexOf(it.id) >= 0;
+    });
+    if (!mine.length){
+      var d = document.createElement("div"); d.className = "vaultEmpty";
+      d.textContent = sec.empty;
+      var sb = document.createElement("button");
+      sb.textContent = "🛒 ABRIR A LOJA";
+      sb.addEventListener("click", function(){ closeVault(); openShop(); });
+      d.appendChild(sb); grid.appendChild(d);
+      return;
+    }
+    mine.forEach(function(it){
+      var equipped = account.profile.equipped[it.slot] === it.id;
+      var card = document.createElement("div"); card.className = "shopCard";
+      card.innerHTML = '<div class="ic">' + escHtml(it.icon) + '</div><div class="nm">' +
+        escHtml(it.name) + '</div><div class="ds">' + escHtml(it.desc) + '</div>';
+      var b = document.createElement("button");
+      if (equipped){ b.textContent = "✅ EQUIPADO (tocar p/ guardar)"; b.className = "equipped"; }
+      else { b.textContent = "EQUIPAR"; b.className = "owned"; }
+      b.addEventListener("click", function(){ equipItem(it.slot, equipped ? null : it.id); });
+      card.appendChild(b); grid.appendChild(card);
+    });
+  });
+}
+function openVault(){
+  audio();
+  if (location.protocol !== "http:" && location.protocol !== "https:"){
+    $("loadMsg").textContent = "🔐 O cofre só funciona pelo link do servidor (não no arquivo baixado).";
+    return;
+  }
+  $("vaultOverlay").style.display = "flex";
+  vaultMsg(account.profile ? "" : "Entra na tua conta pra ver teus itens.");
+  renderVault();
+  if (account.token) refreshAccount(false).then(function(){ renderVault(); });
+}
+function closeVault(){ $("vaultOverlay").style.display = "none"; }
+$("btnVault").addEventListener("click", openVault);
+$("btnVaultBack").addEventListener("click", closeVault);
+$("btnVaultLogin").addEventListener("click", function(){ closeVault(); openShop(); });
 $("btnAccLogin").addEventListener("click", function(){ accAuth("/api/loja/login"); });
 $("btnAccRegister").addEventListener("click", function(){ accAuth("/api/loja/registrar"); });
 $("btnAccRefresh").addEventListener("click", function(){ refreshAccount(true); });
