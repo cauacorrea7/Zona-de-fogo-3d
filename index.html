@@ -502,7 +502,7 @@
       </div>
       <div class="setRow">
         <div class="lab"><span>Ou entre com o código do amigo</span></div>
-        <input class="onlineInput" id="roomCodeInput" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
+        <input class="onlineInput" id="roomCodeInput" maxlength="8" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
       </div>
       <div class="panelBtns">
         <button class="btnMain" id="btnJoinRoom">🚪 ENTRAR NA SALA</button>
@@ -513,8 +513,10 @@
       <div class="lab" style="text-align:center;font-size:14px;font-weight:800;letter-spacing:.08em">CÓDIGO DA SALA</div>
       <div id="lobbyCode">----</div>
       <div id="lobbyInfo">Manda esse código pros amigos entrarem.<br>Na sala: <b id="lobbyCount">1/8</b></div>
+      <p class="note" style="text-align:center">⚠️ Fica nessa tela enquanto o amigo entra.<br>Se sair pro WhatsApp, volta aqui que a sala te espera por 15 minutos.</p>
       <div class="panelBtns">
         <button class="btnMain" id="btnStartOnline">▶ JOGAR ONLINE</button>
+        <button class="btnGhost" id="btnCopyCode">📋 COPIAR CÓDIGO</button>
         <button class="btnGhost" id="btnCopyLink">📋 COPIAR LINK DA SALA</button>
         <button class="btnGhost" id="btnLeaveLobby">SAIR DA SALA</button>
       </div>
@@ -5246,8 +5248,25 @@ var online = {
   active:false, started:false, code:null, id:null, token:null, name:"",
   spawn:null, players:{}, es:null, sendTimer:null, respawnTimer:null,
   dead:false, lastHp:100, zoneSnap:null, zoneStage:-1, zoneCycle:-1, errCount:0,
-  planeRoute:null, serverOffset:0
+  planeRoute:null, serverOffset:0, pingTimer:null, reconnecting:false
 };
+/* Sessao da sala guardada no celular: trocar pro WhatsApp, recarregar a
+   pagina ou perder o sinal NAO perde a sala — volta com o mesmo id/token. */
+function saveRoomSession(){
+  try{
+    if (online.active && online.code)
+      localStorage.setItem("zf3d-room", JSON.stringify({
+        code:online.code, id:online.id, token:online.token,
+        name:online.name, started:!!online.started, ts:Date.now()
+      }));
+  }catch(e){}
+}
+function clearRoomSession(){
+  try{ localStorage.removeItem("zf3d-room"); }catch(e){}
+}
+function cleanRoomCode(v){
+  return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+}
 function onlineMsg(t){ $("onlineMsg").textContent = t || ""; }
 function apiPost(pathName, body){
   return fetch(pathName, {
@@ -5271,6 +5290,7 @@ function clearRemotes(){
   });
 }
 function leaveOnline(){
+  clearRoomSession();
   if (!online.active) return;
   var body = JSON.stringify({ code:online.code, id:online.id, token:online.token });
   try{
@@ -5281,6 +5301,7 @@ function leaveOnline(){
   }catch(e){}
   if (online.es){ try{ online.es.close(); }catch(e){} online.es = null; }
   if (online.sendTimer){ clearInterval(online.sendTimer); online.sendTimer = null; }
+  if (online.pingTimer){ clearInterval(online.pingTimer); online.pingTimer = null; }
   if (online.respawnTimer){ clearInterval(online.respawnTimer); online.respawnTimer = null; }
   online.active = false; online.started = false; online.dead = false;
   online.code = null; online.id = null; online.token = null; online.players = {};
@@ -5692,6 +5713,54 @@ function connectOnline(){
       }
     }).catch(function(){});
   }, 90);   /* ~11 envios por segundo: leve no celular */
+  /* no lobby/espera nao vai estado: ping a cada 15 s pro servidor saber
+     que o jogador continua na sala (sem isso ele caia por timeout) */
+  if (online.pingTimer) clearInterval(online.pingTimer);
+  online.pingTimer = setInterval(function(){
+    if (!online.active || online.started) return;
+    apiPost("/api/ping", { code:online.code, id:online.id, token:online.token })
+      .then(function(j){ if (j && !j.ok) reconnectRoom(); })
+      .catch(function(){});
+  }, 15000);
+}
+/* Reconecta na mesma sala com o mesmo id/token (voltou do WhatsApp,
+   recarregou, sinal voltou). Se o jogador ja caiu mas a sala vive, o
+   servidor recoloca ele na sala. Nao duplica jogador. */
+function reconnectRoom(){
+  if (!online.active || !online.code || online.reconnecting) return;
+  online.reconnecting = true;
+  var wasStarted = online.started, oldId = online.id;
+  apiPost("/api/reconnect", { code:online.code, id:online.id, token:online.token,
+    name:online.name, color:settings.color,
+    sessionToken:(typeof account !== "undefined" && account) ? account.token : null })
+    .then(function(j){
+      online.reconnecting = false;
+      if (!j || !j.ok){
+        if (j && j.error === "sala_nao_encontrada"){
+          clearRoomSession();
+          if (!wasStarted) onlineMsg("❌ A sala fechou (ficou vazia tempo demais). Cria uma nova!");
+        }
+        return;
+      }
+      online.code = j.code; online.id = j.id; online.token = j.token;
+      online.spawn = j.spawn; online.zoneSnap = j.zone;
+      online.planeRoute = j.plane || online.planeRoute;
+      online.serverOffset = (j.serverNow || Date.now()) - Date.now();
+      online.players = {};
+      (j.players || []).forEach(function(pl){ online.players[pl.id] = pl; });
+      $("lobbyCount").textContent = (j.players || []).length + "/8";
+      $("lobbyCode").textContent = online.code;
+      saveRoomSession();
+      connectOnline();
+      if (wasStarted && j.id !== oldId && player && state){
+        /* caiu da partida e voltou como jogador novo: renasce no spawn */
+        online.dead = false; online.lastHp = 100;
+        onSelfRespawn(j.spawn[0], j.spawn[1]);
+        feed("📶 Você reconectou na sala!");
+      } else if (wasStarted) feed("📶 Reconectado!");
+      else onlineMsg("📶 Você voltou pra sala " + online.code + "!");
+    })
+    .catch(function(){ online.reconnecting = false; });
 }
 function showLobby(){
   $("onlineJoinView").style.display = "none";
@@ -5708,6 +5777,7 @@ function enterRoom(data, name){
   online.players = {};
   (data.players || []).forEach(function(p){ online.players[p.id] = p; });
   $("lobbyCount").textContent = (data.players || []).length + "/8";
+  saveRoomSession();
   connectOnline();
   showLobby();
 }
@@ -5717,7 +5787,7 @@ function onlineName(){
   return name;
 }
 function roomError(j){
-  if (j && j.error === "sala_nao_encontrada") return "❌ Sala não encontrada. Confere o código com teu amigo.";
+  if (j && j.error === "sala_nao_encontrada") return "❌ Sala não encontrada — confere o código ou pede pro amigo criar de novo e ficar na tela da sala.";
   if (j && j.error === "sala_cheia") return "❌ Essa sala já está cheia (8 jogadores).";
   return "❌ Não consegui conectar. Espera um pouquinho e tenta de novo.";
 }
@@ -5752,7 +5822,8 @@ $("btnCreateRoom").addEventListener("click", function(){
 });
 $("btnJoinRoom").addEventListener("click", function(){
   var name = onlineName();
-  var code = $("roomCodeInput").value.toUpperCase().trim();
+  var code = cleanRoomCode($("roomCodeInput").value);
+  $("roomCodeInput").value = code;
   if (code.length !== 4){ onlineMsg("✏️ Digita o código de 4 letras/números da sala."); return; }
   onlineMsg("Entrando na sala " + code + "…");
   apiPost("/api/join", { code:code, name:name, color:settings.color, sessionToken:account.token })
@@ -5777,6 +5848,7 @@ function startOnlinePlay(){
 }
 $("btnStartOnline").addEventListener("click", function(){
   $("onlineOverlay").style.display = "none";
+  setTimeout(saveRoomSession, 600);
   if (online.active)
     apiPost("/api/room-cosmetics", { code:online.code, id:online.id,
       token:online.token, sessionToken:account.token }).catch(function(){});
@@ -5788,6 +5860,18 @@ $("btnLeaveLobby").addEventListener("click", function(){
   $("onlineJoinView").style.display = "block";
   onlineMsg("Você saiu da sala.");
 });
+$("btnCopyCode").addEventListener("click", function(){
+  function done(){ onlineMsg("📋 Código " + online.code + " copiado! Cola no WhatsApp pros amigos."); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(online.code).then(done).catch(function(){ onlineMsg("Código da sala: " + online.code); });
+  else onlineMsg("Código da sala: " + online.code);
+});
+$("roomCodeInput").addEventListener("input", function(){
+  this.value = cleanRoomCode(this.value);
+});
+$("roomCodeInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter") $("btnJoinRoom").click();
+});
 $("btnCopyLink").addEventListener("click", function(){
   var link = location.origin + location.pathname + "?sala=" + online.code;
   function done(){ onlineMsg("📋 Link copiado! Cola no WhatsApp pros amigos."); }
@@ -5797,9 +5881,42 @@ $("btnCopyLink").addEventListener("click", function(){
 });
 try{
   var salaParam = new URLSearchParams(location.search).get("sala");
-  if (salaParam) $("roomCodeInput").value = salaParam.toUpperCase().slice(0, 4);
+  if (salaParam) $("roomCodeInput").value = cleanRoomCode(salaParam);
 }catch(e){}
-addEventListener("pagehide", function(){ if (online.active) leaveOnline(); });
+/* Trocar de app / fechar a aba NAO sai da sala: a sessao fica guardada e
+   a sala espera 15 min. So o botao SAIR DA SALA sai de verdade. */
+addEventListener("pagehide", function(){ saveRoomSession(); });
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden && online.active) reconnectRoom();
+});
+addEventListener("online", function(){ if (online.active) reconnectRoom(); });
+/* Recarregou a pagina no meio da sala? Volta pra mesma sala sozinho. */
+(function restoreRoomSession(){
+  var saved = null;
+  try{ saved = JSON.parse(localStorage.getItem("zf3d-room") || "null"); }catch(e){}
+  if (!saved || !saved.code || !saved.id || !saved.token) return;
+  if (Date.now() - (saved.ts || 0) > 15 * 60 * 1000){ clearRoomSession(); return; }
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  online.active = true; online.started = false;
+  online.code = cleanRoomCode(saved.code); online.id = saved.id;
+  online.token = saved.token; online.name = saved.name || "Jogador";
+  try{ $("playerNameInput").value = online.name; }catch(e){}
+  reconnectRoom();
+  /* mostra a sala restaurada quando abrir o ONLINE (lobby com o codigo) */
+  var tries = 0;
+  var iv = setInterval(function(){
+    tries++;
+    if (!online.active || tries > 20){ clearInterval(iv); return; }
+    if (online.players && Object.keys(online.players).length){
+      clearInterval(iv);
+      $("onlineJoinView").style.display = "none";
+      $("onlineLobbyView").style.display = "block";
+      $("lobbyCode").textContent = online.code;
+      onlineMsg("📶 Você voltou pra sala " + online.code + "! Manda o código pros amigos.");
+      $("onlineOverlay").style.display = "flex";
+    }
+  }, 400);
+})();
 
 
 
@@ -6686,6 +6803,7 @@ setTimeout(initLobby, 300);
 function beginPlay(onlineMode){
   if (!onlineMode && online.active) leaveOnline();
   online.started = !!onlineMode;
+  if (onlineMode) saveRoomSession();
   audio();
   $("loadMsg").textContent = "Carregando o mapa…";
   setTimeout(function(){

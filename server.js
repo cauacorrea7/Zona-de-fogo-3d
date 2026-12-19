@@ -13,7 +13,13 @@ const shop = createShop(process.env);
 const PORT = process.env.PORT || 3000;
 const MAX_PLAYERS = 8;
 const MAX_ROOMS = 300;
-const PLAYER_TIMEOUT_MS = parseInt(process.env.PLAYER_TIMEOUT_MS || "10000", 10);
+/* Carencias: quem cria a sala troca pro WhatsApp pra mandar o codigo e o
+   navegador do celular suspende a pagina. No lobby/espera o jogador so cai
+   depois de 5 min sem sinal; na partida, 90 s (com reconexao pelo token).
+   Sala vazia fica viva 15 min esperando o amigo digitar o codigo. */
+const PLAYER_TIMEOUT_MS = parseInt(process.env.PLAYER_TIMEOUT_MS || "90000", 10);
+const LOBBY_TIMEOUT_MS = parseInt(process.env.LOBBY_TIMEOUT_MS || "300000", 10);
+const EMPTY_ROOM_TTL_MS = parseInt(process.env.EMPTY_ROOM_TTL_MS || "900000", 10);
 const MAP_HALF = 132;
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem letras/numeros confusos
 const SPAWNS = [
@@ -110,6 +116,9 @@ function randCode() {
   } while (rooms.has(code));
   return code;
 }
+function cleanCode(code) {
+  return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+}
 function cleanName(name) {
   const n = String(name || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 12);
   return n || "Jogador";
@@ -169,6 +178,16 @@ function zoneAt(room, now) {
   return { x: last.toX, z: last.toZ, r: last.toR, toX: last.toX, toZ: last.toZ, toR: last.toR, phase: "wait", stage: 4, cycle };
 }
 
+/* Sala que ficou vazia esperando recomeca limpa quando alguem entra:
+   zona volta pro inicio e o aviao ganha rota nova (ninguem nasce no meio
+   da zona fechada nem perde o voo). */
+function resetRoomFresh(room, now) {
+  room.createdAt = now;
+  room.seed = crypto.randomInt(1e9);
+  room.plane = makePlaneRoute();
+  if (room.walls) room.walls.clear();
+  room.emptySince = 0;
+}
 function newPlayer(room, name, color) {
   const slot = room.players.size % SPAWNS.length;
   const spawn = SPAWNS[slot];
@@ -250,15 +269,24 @@ setInterval(() => {
   const zoneTick = now - lastZoneTick >= 500;
   if (zoneTick) lastZoneTick = now;
   for (const [code, room] of rooms) {
-    // timeout: jogador sumiu (fechou o jogo / perdeu conexao)
+    // timeout: jogador sumiu (trocou de app / perdeu conexao). No lobby a
+    // carencia e bem maior; na partida, menor mas com reconexao.
     for (const p of [...room.players.values()]) {
-      if (now - p.lastSeen > PLAYER_TIMEOUT_MS) {
+      const limit = p.started ? PLAYER_TIMEOUT_MS : LOBBY_TIMEOUT_MS;
+      if (now - p.lastSeen > limit) {
         if (p.sse) { try { p.sse.end(); } catch (e) {} }
         room.players.delete(p.id);
         broadcastEvent(room, { kind: "leave", id: p.id, name: p.name });
       }
     }
-    if (room.players.size === 0) { rooms.delete(code); continue; }
+    if (room.players.size === 0) {
+      // sala vazia NAO morre na hora: fica esperando (amigo digitando o
+      // codigo / dono voltando do WhatsApp) e so expira depois do limite
+      if (!room.emptySince) room.emptySince = now;
+      if (now - room.emptySince > EMPTY_ROOM_TTL_MS) rooms.delete(code);
+      continue;
+    }
+    room.emptySince = 0;
     // paredes de gelo derretem depois de 30 s
     if (room.walls) for (const w of [...room.walls.values()])
       if (now >= w.expiresAt) room.walls.delete(w.id);
@@ -317,9 +345,9 @@ function authPlayer(room, body) {
   if (!p || p.token !== String(body.token || "")) return null;
   return p;
 }
-function joinResponse(room, p) {
+function joinResponse(room, p, extra) {
   return {
-    ok: true, code: room.code, id: p.id, token: p.token,
+    ok: true, code: room.code, id: p.id, token: p.token, ...(extra || {}),
     spawn: [p.x, p.z], maxPlayers: MAX_PLAYERS,
     zone: zoneAt(room, Date.now()),
     plane: publicPlane(room), serverNow: Date.now(),
@@ -349,7 +377,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === "GET" && url.pathname === "/api/events") {
-    const room = rooms.get(String(url.searchParams.get("code") || "").toUpperCase());
+    const room = rooms.get(cleanCode(url.searchParams.get("code")));
     const p = authPlayer(room, { id: url.searchParams.get("id"), token: url.searchParams.get("token") });
     if (!room || !p) return sendJson(res, 404, { ok: false, error: "sala_ou_jogador_nao_encontrado" });
     res.writeHead(200, {
@@ -390,10 +418,17 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === "/api/create") {
-      if (rooms.size >= MAX_ROOMS) return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
+      if (rooms.size >= MAX_ROOMS) {
+        // cheio de salas vazias esperando? libera a vazia mais antiga
+        let oldest = null;
+        for (const r of rooms.values())
+          if (r.players.size === 0 && (!oldest || (r.emptySince || 0) < (oldest.emptySince || 0))) oldest = r;
+        if (oldest) rooms.delete(oldest.code);
+        else return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
+      }
       const code = randCode();
       const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map(),
-                     walls: new Map(), plane: makePlaneRoute() };
+                     walls: new Map(), plane: makePlaneRoute(), emptySince: 0 };
       rooms.set(code, room);
       const p = newPlayer(room, body.name, body.color);
       const cos = await shop.cosmeticsForSession(body.sessionToken);
@@ -403,10 +438,11 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === "/api/join") {
-      const code = String(body.code || "").toUpperCase().trim();
+      const code = cleanCode(body.code);
       const room = rooms.get(code);
       if (!room) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
       if (room.players.size >= MAX_PLAYERS) return sendJson(res, 409, { ok: false, error: "sala_cheia" });
+      if (room.players.size === 0) resetRoomFresh(room, t); // sala estava esperando vazia
       const p = newPlayer(room, body.name, body.color);
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       if (cos) p.cosmetics = cos;
@@ -415,10 +451,38 @@ const server = http.createServer((req, res) => {
       return sendJson(res, 200, joinResponse(room, p));
     }
 
-    const room = rooms.get(String(body.code || "").toUpperCase());
+    if (url.pathname === "/api/reconnect") {
+      // voltou do WhatsApp / recarregou a pagina: mesmo id+token = mesmo
+      // jogador, sem duplicar. Se ja caiu por timeout mas a sala vive,
+      // entra de novo na mesma sala (codigo continua valendo).
+      const room = rooms.get(cleanCode(body.code));
+      if (!room) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
+      const existing = authPlayer(room, body);
+      if (existing) {
+        existing.lastSeen = t;
+        room.emptySince = 0;
+        return sendJson(res, 200, joinResponse(room, existing, { reconnected: true }));
+      }
+      if (room.players.size >= MAX_PLAYERS)
+        return sendJson(res, 409, { ok: false, error: "sala_cheia" });
+      if (room.players.size === 0) resetRoomFresh(room, t);
+      const p = newPlayer(room, body.name, body.color);
+      const cos = await shop.cosmeticsForSession(body.sessionToken);
+      if (cos) p.cosmetics = cos;
+      room.players.set(p.id, p);
+      broadcastEvent(room, { kind: "join", id: p.id, name: p.name }, p.id);
+      return sendJson(res, 200, joinResponse(room, p, { reconnected: true, rejoined: true }));
+    }
+
+    const room = rooms.get(cleanCode(body.code));
     const p = authPlayer(room, body);
     if (!room || !p) return sendJson(res, 404, { ok: false, error: "sala_ou_jogador_nao_encontrado" });
     p.lastSeen = t;
+
+    if (url.pathname === "/api/ping") {
+      // sinal de vida do lobby/espera (lastSeen ja atualizado acima)
+      return sendJson(res, 200, { ok: true, players: room.players.size, serverNow: t });
+    }
 
     if (url.pathname === "/api/room-cosmetics") {
       const cos = await shop.cosmeticsForSession(body.sessionToken);
@@ -464,7 +528,9 @@ const server = http.createServer((req, res) => {
       if (p.sse) { try { p.sse.end(); } catch (e) {} }
       room.players.delete(p.id);
       broadcastEvent(room, { kind: "leave", id: p.id, name: p.name });
-      if (room.players.size === 0) rooms.delete(room.code);
+      // sala vazia fica viva por EMPTY_ROOM_TTL_MS (amigo ainda pode entrar
+      // com o codigo / dono pode reconectar); a limpeza expira depois
+      if (room.players.size === 0 && !room.emptySince) room.emptySince = t;
       return sendJson(res, 200, { ok: true });
     }
 
