@@ -977,7 +977,10 @@
   @keyframes dropPulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.06)}}
   #dropPin{position:fixed;z-index:13;display:none;transform:translate(-50%,-100%);
     pointer-events:none;text-align:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));}
-  #dropPin .pin{font-size:30px;line-height:1;}
+  #dropPin .pin{line-height:0;}
+  .dropIcon{display:inline-block;vertical-align:-4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));}
+  #dropBanner .dropIcon{vertical-align:-6px;margin-right:4px;}
+  #btnPickup .dropIcon{vertical-align:-5px;}
   #dropPin .dist{display:inline-block;background:rgba(163,18,31,.88);color:#fff;border-radius:999px;
     padding:1px 9px;font-size:12.5px;font-weight:900;}
   .bpAcc.scopeBtn{cursor:pointer;}
@@ -1601,7 +1604,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div id="dmgNums"></div>
   <div id="capaFx"><div class="skull">💀</div><div class="txt">CAPA!</div></div>
   <div id="markPin"><div class="pin">📍</div><span class="dist" id="markDist">0m</span></div>
-  <div id="dropPin"><div class="pin">📦</div><span class="dist" id="dropDist">0m</span></div>
+  <div id="dropPin"><div class="pin"><svg class="dropIcon" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20a18 13 0 0 1 36 0l-6-1.6a12 8 0 0 0-24 0z" fill="#d92b3a" stroke="#fff" stroke-width="2"/><path d="M10 20 19 31M38 20 29 31M24 15v16" stroke="#fff" stroke-width="2" fill="none"/><rect x="15" y="31" width="18" height="13" rx="2" fill="#8a2a1e" stroke="#ffb02e" stroke-width="2.4"/><path d="M15 35.5h18M24 31v13" stroke="#ffb02e" stroke-width="2.2"/><path d="M20 40.5l4-3 4 3-4 2.4z" fill="#ffd23e"/></svg></div><span class="dist" id="dropDist">0m</span></div>
   <div id="reloadMsg">RECARREGANDO…</div>
   <div id="lootPanel" style="display:none">
     <div class="lootHead"><h3 id="lootTitle">📦 Caixa de loot</h3>
@@ -1928,7 +1931,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v18:20 · gráfico Suave/Médio/Ultra</div>
+  <div id="buildTag">v18:25 · dano, velocidade e som FF</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2759,7 +2762,7 @@ setTimeout(function(){
         <button data-v="on" class="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Mapa pequeno no canto igual Free Fire: tua setinha, zona, gás fora do círculo, marcação 📍 e drop 📦. Toca nele pra abrir o mapa grande.</p>
+      <p class="note">Mapa pequeno no canto igual Free Fire: tua setinha, zona, gás fora do círculo, marcação 📍 e o drop de paraquedas. Toca nele pra abrir o mapa grande.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Cor do personagem</span></div>
@@ -7691,37 +7694,42 @@ function qualityKnobs(){
   return k;
 }
 var COLORS = [0xff8a1e, 0x2e9bff, 0x37d67a, 0xff4757, 0xb45cff, 0xffd23e, 0x17c3c3, 0xf2f2f2];
-/* Fisica das armas: kick = camera sobe ao atirar · bloom = dispersao que
-   cresce na rajada · vel = velocidade da bala (m/s) · drop = queda da bala
-   em distancia longa · fall = [perto, longe, dano minimo] · zoom = FOV mirando */
+/* ===== TABELA DE ARMAS ESTILO FREE FIRE (vida 200) =====
+   dmg/head = dano corpo/capa de perto · rate = segundos entre tiros
+   (cadencia) · reload = recarga · mag = pente · spread/bloom =
+   dispersao · recoil/kick = recuo · vel/drop = bala · fall =
+   [perto, longe, dano minimo] · zoom = FOV mirando.
+   TTK de perto (corpo, sem colete): MP40/Uzi ~0,58s, SCAR 0,50s,
+   Rifle 0,63s, Fuzil 0,62s, UMP 0,64s, Pistola 1,4s, Escopeta
+   120 se acertar os 8 bagos, AWM corpo deixa 35 de vida e capa mata. */
 var WEAPONS = {
-  pistola:  { name:"Pistola",       icon:"🔫", dmg:36, head:72, mag:12, rate:0.30, reload:0.9,  pellets:1,
-              spread:0.006, recoil:0.4,  kick:0.011, bloom:0.004, vel:95,  drop:0.5,
-              fall:[18,55,0.45],  zoom:52, gunScale:[0.8,0.85,0.55], gunColor:0x3a4150 },
-  rifle:    { name:"Rifle Rápido",  icon:"🔫", dmg:42, head:88, mag:30, rate:0.11, reload:1.2,  pellets:1,
-              spread:0.005, recoil:0.5,  kick:0.009, bloom:0.0035, vel:135, drop:0.35,
-              fall:[30,90,0.55],  zoom:50, gunScale:[1,1,1],         gunColor:0x2a2e35 },
-  escopeta: { name:"Escopeta",      icon:"💥", dmg:20, head:32, mag:6,  rate:0.85, reload:1.8,  pellets:6,
-              spread:0.045, recoil:1.0,  kick:0.045, bloom:0.010, vel:75,  drop:0.6,
-              fall:[8,28,0.18],   zoom:54, gunScale:[1.18,1.18,1.18],gunColor:0x4a3421 },
-  fuzil:    { name:"Fuzil Pesado",  icon:"🔫", dmg:75, head:150, mag:20, rate:0.30, reload:1.5,  pellets:1,
-              spread:0.003, recoil:0.85, kick:0.027, bloom:0.006, vel:165, drop:0.25,
-              fall:[45,130,0.7],  zoom:46, gunScale:[1.1,1.22,1.08], gunColor:0x33283f },
-  mp40:     { name:"MP40",          icon:"🔫", dmg:26, head:48, mag:32, rate:0.075, reload:1.3, pellets:1,
-              spread:0.009, recoil:0.32, kick:0.006, bloom:0.0045, vel:105, drop:0.45,
-              fall:[14,48,0.35],  zoom:53, gunScale:[0.9,0.95,0.8], gunColor:0x2e333b },
-  ump:      { name:"UMP",           icon:"🔫", dmg:32, head:64, mag:30, rate:0.10, reload:1.4,  pellets:1,
-              spread:0.0065, recoil:0.42, kick:0.008, bloom:0.0038, vel:115, drop:0.4,
-              fall:[22,70,0.45],  zoom:51, gunScale:[0.95,1,0.88],  gunColor:0x232830 },
-  awm:      { name:"AWM",           icon:"🎯", dmg:165, head:280, mag:5, rate:1.55, reload:2.6,  pellets:1,
+  pistola:  { name:"Pistola",       icon:"🔫", dmg:27, head:54, mag:15, rate:0.20, reload:1.0,  pellets:1,
+              spread:0.007, recoil:0.38, kick:0.010, bloom:0.004, vel:100, drop:0.5,
+              fall:[16,50,0.40],  zoom:52, gunScale:[0.8,0.85,0.55], gunColor:0x3a4150 },
+  rifle:    { name:"Rifle Rápido",  icon:"🔫", dmg:33, head:66, mag:30, rate:0.105, reload:1.35, pellets:1,
+              spread:0.0052, recoil:0.48, kick:0.009, bloom:0.0035, vel:140, drop:0.35,
+              fall:[32,95,0.55],  zoom:50, gunScale:[1,1,1],         gunColor:0x2a2e35 },
+  escopeta: { name:"Escopeta",      icon:"💥", dmg:15, head:22, mag:6,  rate:0.95, reload:2.1,  pellets:8,
+              spread:0.050, recoil:1.05, kick:0.048, bloom:0.010, vel:80,  drop:0.6,
+              fall:[7,26,0.15],   zoom:54, gunScale:[1.18,1.18,1.18],gunColor:0x4a3421 },
+  fuzil:    { name:"Fuzil Pesado",  icon:"🔫", dmg:46, head:92, mag:25, rate:0.155, reload:1.7, pellets:1,
+              spread:0.0038, recoil:0.82, kick:0.024, bloom:0.006, vel:165, drop:0.25,
+              fall:[42,125,0.65], zoom:46, gunScale:[1.1,1.22,1.08], gunColor:0x33283f },
+  mp40:     { name:"MP40",          icon:"🔫", dmg:24, head:43, mag:35, rate:0.072, reload:1.25, pellets:1,
+              spread:0.010, recoil:0.30, kick:0.006, bloom:0.0048, vel:105, drop:0.45,
+              fall:[13,45,0.32],  zoom:53, gunScale:[0.9,0.95,0.8], gunColor:0x2e333b },
+  ump:      { name:"UMP",           icon:"🔫", dmg:27, head:54, mag:30, rate:0.092, reload:1.35, pellets:1,
+              spread:0.0068, recoil:0.40, kick:0.008, bloom:0.0038, vel:118, drop:0.4,
+              fall:[24,72,0.45],  zoom:51, gunScale:[0.95,1,0.88],  gunColor:0x232830 },
+  awm:      { name:"AWM",           icon:"🎯", dmg:165, head:280, mag:5, rate:1.60, reload:2.8,  pellets:1,
               spread:0.0012, recoil:1.15, kick:0.055, bloom:0.012, vel:240, drop:0.12,
               fall:[80,220,0.85], zoom:34, gunScale:[1.05,1.25,1.25], gunColor:0x3a4038 },
-  scar:     { name:"SCAR",          icon:"🔫", dmg:47, head:94, mag:30, rate:0.13, reload:1.45, pellets:1,
-              spread:0.0042, recoil:0.58, kick:0.011, bloom:0.0032, vel:150, drop:0.3,
-              fall:[38,110,0.6],  zoom:48, gunScale:[1,1.05,1.02],  gunColor:0xb09a6a },
-  uzi:      { name:"Mini Uzi",      icon:"🔫", dmg:19, head:34, mag:32, rate:0.055, reload:1.15, pellets:1,
-              spread:0.013, recoil:0.28, kick:0.005, bloom:0.0055, vel:95,  drop:0.5,
-              fall:[10,38,0.28],  zoom:54, gunScale:[0.85,0.9,0.62], gunColor:0x1f242c },
+  scar:     { name:"SCAR",          icon:"🔫", dmg:40, head:80, mag:30, rate:0.125, reload:1.5,  pellets:1,
+              spread:0.0040, recoil:0.56, kick:0.011, bloom:0.0032, vel:152, drop:0.3,
+              fall:[40,115,0.60], zoom:48, gunScale:[1,1.05,1.02],  gunColor:0xb09a6a },
+  uzi:      { name:"Mini Uzi",      icon:"🔫", dmg:17, head:31, mag:35, rate:0.052, reload:1.1,  pellets:1,
+              spread:0.014, recoil:0.26, kick:0.005, bloom:0.0058, vel:98,  drop:0.5,
+              fall:[9,36,0.25],   zoom:54, gunScale:[0.85,0.9,0.62], gunColor:0x1f242c },
   bastao:   { name:"Bastão",        icon:"🏏", dmg:70, head:70, mag:0,  rate:0.55, reload:0,    pellets:0,
               spread:0,     recoil:0.6,  kick:0.02, bloom:0, vel:0, drop:0,
               fall:[2.3,2.3,1],   zoom:54, gunScale:[1,1,1],         gunColor:0xb98a55 }
@@ -7846,14 +7854,28 @@ function weaponDamage(w, dist, head){
   var k = (dist - f[0]) / (f[1] - f[0]);
   return base * (1 - (1 - f[2]) * k);
 }
-/* bot com cada arma: ritmo/dano/alcance proprios (dificuldade continua
-   mandando na base; AWM lenta e forte, Uzi rapida e fraca) */
+/* Bot usa a MESMA tabela da arma dele (dano/cadencia/alcance do
+   WEAPONS), so com escala de dificuldade pra nao derreter o jogador:
+   dano por acerto = dmg da arma x escala, intervalo entre tiros
+   proporcional a cadencia da arma (MP40/Uzi rajada curta e seguida,
+   AWM tiro raro e pesado, escopeta so de perto). */
 function botWeaponProfile(wk){
-  return { pistola:{rate:1,dmg:0.8,range:40}, rifle:{rate:1,dmg:1,range:46},
-    escopeta:{rate:1.6,dmg:1.5,range:30}, fuzil:{rate:1.2,dmg:1.4,range:56},
-    mp40:{rate:0.55,dmg:0.75,range:38}, ump:{rate:0.7,dmg:0.9,range:44},
-    awm:{rate:2.6,dmg:3.2,range:68}, scar:{rate:0.85,dmg:1.15,range:52},
-    uzi:{rate:0.45,dmg:0.6,range:34} }[wk] || { rate:1, dmg:1, range:46 };
+  var w = WEAPONS[wk] || WEAPONS.rifle;
+  var pellets = Math.max(1, w.pellets || 1);
+  return {
+    rate: Math.max(0.30, 0.22 + w.rate * 3.4),       /* s entre tiros do bot */
+    dmg: w.dmg * pellets,                            /* dano cheio da arma */
+    range: Math.min(72, Math.max(26, w.fall[1] * 0.68)),
+    fall: w.fall
+  };
+}
+function botShotDamage(wk, dist, diffScale){
+  var w = WEAPONS[wk] || WEAPONS.rifle;
+  var base = w.dmg * Math.max(1, w.pellets || 1);
+  var f = w.fall || [999, 1000, 1], k = 1;
+  if (dist >= f[1]) k = f[2];
+  else if (dist > f[0]) k = 1 - (1 - f[2]) * (dist - f[0]) / (f[1] - f[0]);
+  return base * k * (diffScale || 0.2);
 }
 /* poses: 0 em pe, 1 agachado, 2 deitado — velocidade, altura dos olhos,
    altura do alvo pros bots e chance de acerto dos bots */
@@ -7864,9 +7886,9 @@ var POSE_HIT = [1, 0.68, 0.45];
 var POSE_SPREAD = [1, 0.75, 0.55];
 var DIFFS = {
   /* maximo 14 no mapa (tu + 13 bots); dificuldade muda hp/dano/mira */
-  facil:   { bots:13, botHp:200, botDmg:7,  botAim:0.30, botRate:1.5 },
-  normal:  { bots:13, botHp:200, botDmg:12, botAim:0.45, botRate:1.15 },
-  dificil: { bots:13, botHp:200, botDmg:19, botAim:0.62, botRate:0.85 }
+  facil:   { bots:13, botHp:200, botDmg:0.11, botAim:0.30, botRate:1.35 },
+  normal:  { bots:13, botHp:200, botDmg:0.17, botAim:0.45, botRate:1.12 },
+  dificil: { bots:13, botHp:200, botDmg:0.27, botAim:0.62, botRate:0.88 }
 };
 
 var swWrap = $("colorSwatches");
@@ -8368,75 +8390,163 @@ window.addEventListener("orientationchange", function(){
 });
 applyHudLayout();
 
-/* ================= SOM ================= */
-var AC = null;
+/* ================= SOM =================
+   Sintetizado (sem audio copiado): cada arma tem o barulho dela.
+   Buffer de ruido UNICO reusado + compressor no master (nao estoura
+   com muita rajada) + teto de vozes simultaneas (nao pesa no FPS).
+   Tiro de longe fica mais baixo e abafado (distancia em metros). */
+var AC = null, AC_MASTER = null, NOISE_BUF = null, AUDIO_VOICES = 0;
 function audio(){
   if (!settings.sound) return null;
   try{
-    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (!AC){
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      AC_MASTER = AC.createGain(); AC_MASTER.gain.value = 0.9;
+      var comp = AC.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 24;
+      comp.ratio.value = 8; comp.attack.value = 0.002;
+      comp.release.value = 0.18;
+      AC_MASTER.connect(comp); comp.connect(AC.destination);
+      var n = AC.sampleRate;                 /* 1s de ruido, reusado */
+      NOISE_BUF = AC.createBuffer(1, n, AC.sampleRate);
+      var d = NOISE_BUF.getChannelData(0), last = 0;
+      for (var i = 0; i < n; i++){
+        var white = Math.random() * 2 - 1;
+        last = last * 0.72 + white * 0.28;   /* um pouco de corpo */
+        d[i] = white * 0.72 + last * 0.55;
+      }
+    }
     if (AC.state === "suspended") AC.resume();
     return AC;
   }catch(e){ return null; }
 }
-function beep(freq, dur, type, vol, slideTo){
-  var ac = audio(); if (!ac) return;
-  var o = ac.createOscillator(), g = ac.createGain();
-  o.type = type || "square"; o.frequency.value = freq;
-  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + dur);
-  g.gain.setValueAtTime(vol || 0.12, ac.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
-  o.connect(g); g.connect(ac.destination);
-  o.start(); o.stop(ac.currentTime + dur);
+function audioDest(){ return AC_MASTER || AC.destination; }
+function voiceStart(src){
+  if (AUDIO_VOICES >= 26) return false;
+  AUDIO_VOICES++;
+  src.onended = function(){ AUDIO_VOICES = Math.max(0, AUDIO_VOICES - 1); };
+  return true;
 }
-function noiseBurst(dur, vol, freq){
+function beep(freq, dur, type, vol, slideTo, delay){
   var ac = audio(); if (!ac) return;
-  var n = Math.floor(ac.sampleRate * dur);
-  var buf = ac.createBuffer(1, n, ac.sampleRate);
-  var d = buf.getChannelData(0);
-  for (var i = 0; i < n; i++) d[i] = (Math.random()*2-1) * (1 - i/n);
-  var src = ac.createBufferSource(); src.buffer = buf;
-  var f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 1800;
-  var g = ac.createGain(); g.gain.value = vol;
-  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+  var t0 = ac.currentTime + (delay || 0);
+  var o = ac.createOscillator(), g = ac.createGain();
+  if (!voiceStart(o)) return;
+  o.type = type || "square"; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(
+    Math.max(20, slideTo), t0 + dur);
+  g.gain.setValueAtTime(vol || 0.12, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g); g.connect(audioDest());
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noiseBurst(dur, vol, freq, type, delay){
+  var ac = audio(); if (!ac || !NOISE_BUF) return;
+  var t0 = ac.currentTime + (delay || 0);
+  var src = ac.createBufferSource(); src.buffer = NOISE_BUF;
+  src.loop = true;
+  src.playbackRate.value = 0.85 + Math.random() * 0.3;
+  if (!voiceStart(src)) return;
+  var f = ac.createBiquadFilter();
+  f.type = type || "lowpass"; f.frequency.value = freq || 1800;
+  if (f.type === "bandpass") f.Q.value = 0.8;
+  var g = ac.createGain();
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  src.connect(f); f.connect(g); g.connect(audioDest());
+  src.start(t0, Math.random() * 0.7); src.stop(t0 + dur + 0.02);
+}
+/* barulho de cada arma: duracao, volume, filtro (grave/agudo),
+   estalo (bandpass) e corpo (oscilador grave que cai) */
+var SHOT_SOUND = {
+  pistola:  { dur:0.09, vol:0.20, lp:3400, crack:2600, body:210, bodyTo:85,  bodyVol:0.07 },
+  rifle:    { dur:0.11, vol:0.24, lp:3000, crack:2100, body:165, bodyTo:60,  bodyVol:0.09 },
+  escopeta: { dur:0.30, vol:0.42, lp:1150, crack:900,  body:105, bodyTo:40,  bodyVol:0.20 },
+  fuzil:    { dur:0.16, vol:0.32, lp:1900, crack:1400, body:130, bodyTo:46,  bodyVol:0.15 },
+  mp40:     { dur:0.06, vol:0.16, lp:4200, crack:3400, body:250, bodyTo:120, bodyVol:0.05 },
+  ump:      { dur:0.08, vol:0.18, lp:2400, crack:1900, body:190, bodyTo:80,  bodyVol:0.06 },
+  awm:      { dur:0.45, vol:0.50, lp:800,  crack:700,  body:82,  bodyTo:32,  bodyVol:0.26, echo:true },
+  scar:     { dur:0.12, vol:0.26, lp:2600, crack:1800, body:148, bodyTo:54,  bodyVol:0.11 },
+  uzi:      { dur:0.05, vol:0.15, lp:4800, crack:3900, body:275, bodyTo:140, bodyVol:0.045 }
+};
+function shotVolumeAt(dist){
+  var d = Math.max(0, dist || 0);
+  return 1 / (1 + d / 16);            /* longe = bem mais baixo */
+}
+function shotMuffleAt(dist){
+  return Math.max(0.22, Math.exp(-Math.max(0, dist || 0) / 85));
 }
 var SFX = {
-  shoot: function(kind){
-    if (kind === "escopeta"){ noiseBurst(0.18, 0.32, 1100); beep(110, 0.13, "square", 0.12, 45); }
-    else if (kind === "fuzil"){ noiseBurst(0.12, 0.26, 1700); beep(130, 0.1, "square", 0.1, 50); }
-    else if (kind === "pistola"){ noiseBurst(0.07, 0.16, 2800); beep(200, 0.06, "square", 0.07, 80); }
-    else if (kind === "awm"){ noiseBurst(0.34, 0.42, 650); beep(82, 0.3, "square", 0.18, 36);
-      setTimeout(function(){ noiseBurst(0.05, 0.1, 2400); beep(900, 0.05, "square", 0.06, 500); }, 520); }
-    else if (kind === "uzi" || kind === "mp40"){ noiseBurst(0.05, 0.13, 3400); beep(240, 0.045, "square", 0.055, 110); }
-    else if (kind === "scar"){ noiseBurst(0.1, 0.22, 2000); beep(145, 0.08, "square", 0.09, 55); }
-    else if (kind === "ump"){ noiseBurst(0.08, 0.17, 2600); beep(185, 0.06, "square", 0.07, 75); }
-    else { noiseBurst(0.09, 0.20, 2400); beep(160, 0.07, "square", 0.08, 60); }
+  shoot: function(kind, dist){
+    var p = SHOT_SOUND[kind] || SHOT_SOUND.rifle;
+    var v = shotVolumeAt(dist), m = shotMuffleAt(dist);
+    if (v < 0.02) return;
+    noiseBurst(p.dur, p.vol * v, p.lp * m);                       /* estrondo */
+    noiseBurst(Math.min(0.05, p.dur), p.vol * 0.55 * v,
+               p.crack * m, "bandpass");                          /* estalo */
+    beep(p.body, Math.min(0.22, p.dur + 0.04), "square",
+         p.bodyVol * v, p.bodyTo);                                /* corpo grave */
+    if (p.echo){                                                  /* eco da AWM */
+      noiseBurst(0.5, 0.10 * v, 520 * m, "lowpass", 0.16);
+      beep(900, 0.05, "square", 0.05 * v, 480, 0.55);             /* ferrolho */
+      beep(620, 0.05, "square", 0.06 * v, 380, 0.68);
+    }
+    if (kind === "escopeta")                                      /* pump */
+      noiseBurst(0.05, 0.08 * v, 1600 * m, "bandpass", 0.34);
   },
   boom: function(){ noiseBurst(0.55, 0.5, 420); beep(70, 0.5, "sine", 0.3, 32); },
-  heal: function(){ beep(620,0.12,"sine",0.12); setTimeout(function(){beep(830,0.12,"sine",0.12);},110);
-    setTimeout(function(){beep(1100,0.18,"sine",0.12);},220); },
+  heal: function(){ beep(620,0.12,"sine",0.12); beep(830,0.12,"sine",0.12,null,0.11);
+    beep(1100,0.18,"sine",0.12,null,0.22); },
   throwG: function(){ beep(500, 0.16, "sine", 0.07, 900); },
-  ice: function(){ beep(1400,0.14,"sine",0.1,2100); setTimeout(function(){beep(1900,0.12,"sine",0.08,2600);},70); },
-  botShoot: function(){ noiseBurst(0.08, 0.07, 1400); },
+  ice: function(){ beep(1400,0.14,"sine",0.1,2100);
+    beep(1900,0.12,"sine",0.08,2600,0.07); },
+  botShoot: function(kind, dist){ SFX.shoot(kind || "rifle",
+    dist == null ? 30 : dist); },
   hit: function(){ beep(880, 0.06, "square", 0.10); },
-  kill: function(){ beep(660,0.1,"square",0.12); setTimeout(function(){beep(990,0.16,"square",0.12);},90); },
+  kill: function(){ beep(660,0.1,"square",0.12);
+    beep(990,0.16,"square",0.12,null,0.09); },
   hurt: function(){ beep(140, 0.12, "sawtooth", 0.12, 90); },
   jump: function(){ beep(300, 0.12, "sine", 0.08, 520); },
-  reload: function(){ beep(420,0.07,"square",0.09); setTimeout(function(){beep(620,0.07,"square",0.09);},180); },
-  pickup: function(){ beep(720,0.09,"sine",0.12); setTimeout(function(){beep(1080,0.13,"sine",0.12);},80); },
-  empty: function(){ beep(1200, 0.04, "square", 0.06); },
-  win: function(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){beep(f,0.22,"square",0.12);}, i*150); }); },
-  lose: function(){ [392,330,262].forEach(function(f,i){ setTimeout(function(){beep(f,0.28,"triangle",0.14);}, i*200); }); },
+  reload: function(kind){
+    /* recarga de cada arma: pente sai/entra + ferrolho/pump */
+    if (kind === "escopeta"){
+      noiseBurst(0.05,0.10,1500,"bandpass",0.05);
+      noiseBurst(0.05,0.11,1200,"bandpass",0.55);
+      noiseBurst(0.05,0.10,1500,"bandpass",1.05);
+      noiseBurst(0.06,0.13,1000,"bandpass",1.55); return;
+    }
+    if (kind === "awm"){
+      beep(700,0.06,"square",0.08,420,0.1);
+      noiseBurst(0.06,0.10,1800,"bandpass",0.9);
+      beep(520,0.07,"square",0.09,300,1.7);
+      beep(860,0.06,"square",0.08,500,2.2); return;
+    }
+    var gap = kind === "pistola" || kind === "uzi" ? 0.32 : 0.5;
+    noiseBurst(0.045,0.09,2200,"bandpass",0.03);          /* pente sai */
+    beep(430,0.06,"square",0.07,300,0.05);
+    noiseBurst(0.05,0.11,1700,"bandpass",gap);            /* pente entra */
+    beep(640,0.06,"square",0.08,420,gap + 0.28);          /* ferrolho */
+  },
+  pickup: function(){ beep(720,0.09,"sine",0.12);
+    beep(1080,0.13,"sine",0.12,null,0.08); },
+  empty: function(){ noiseBurst(0.03,0.07,3200,"bandpass");
+    beep(1350, 0.035, "square", 0.05, 900); },
+  win: function(){ [523,659,784,1046].forEach(function(f,i){
+    beep(f,0.22,"square",0.12,null,i*0.15); }); },
+  lose: function(){ [392,330,262].forEach(function(f,i){
+    beep(f,0.28,"triangle",0.14,null,i*0.2); }); },
   plane: function(){ noiseBurst(0.9, 0.10, 520); beep(90, 0.9, "sawtooth", 0.05, 70); },
   wind: function(){ noiseBurst(0.8, 0.16, 2400); },
   chute: function(){ noiseBurst(0.25, 0.2, 900); beep(520, 0.16, "sine", 0.1, 780); },
-  capa: function(){ beep(1320,0.09,"square",0.13); setTimeout(function(){beep(1760,0.14,"square",0.13);},70);
+  capa: function(){ beep(1320,0.09,"square",0.13);
+    beep(1760,0.14,"square",0.13,null,0.07);
     noiseBurst(0.12, 0.16, 3200); },
   emote: function(id){
     var seqs = { acenar:[784,988], passinho:[523,659,784,659], comemorar:[659,784,1046],
       rir:[880,740,880,740], forte:[392,523], coracao:[659,880,1046],
       danca_fogo:[440,554,659,880,659], sentar:[523,440,349] };
     (seqs[id] || seqs.acenar).forEach(function(f, i){
-      setTimeout(function(){ beep(f, 0.13, "triangle", 0.11); }, i * 130);
+      beep(f, 0.13, "triangle", 0.11, null, i * 0.13);
     });
   }
 };
@@ -12961,7 +13071,7 @@ function toggleHolster(){
   if (!state || state.over || paused || isDropping()) return;
   cancelMyEmote();
   setHolstered(!state.holstered);
-  SFX.reload();
+  SFX.reload(state.weapon);
   feed(state.holstered ? "✋ Mãos vazias — tiro vira soco 👊"
                        : WEAPONS[state.weapon].icon + " " + WEAPONS[state.weapon].name + " na mão!");
 }
@@ -13032,7 +13142,7 @@ function switchSlot(slot){
     return;
   }
   equipWeapon(wk, slot);
-  SFX.reload();
+  SFX.reload(state.weapon);
   feed(WEAPONS[wk].icon + " " + WEAPONS[wk].name);
 }
 function dropPickupAt(type, weaponKey, level, amount){
@@ -13535,7 +13645,7 @@ function renderBackpack(){
           $("bpMsg").textContent = "🔭 Sem mira guardada — pega uma nas casas ou no drop ✈️";
           return;
         }
-        SFX.reload(); renderBackpack();
+        SFX.reload(state.weapon); renderBackpack();
       });
       div.addEventListener("click", function(){
         if (!wk){ $("bpMsg").textContent = slot === 4
@@ -13546,7 +13656,7 @@ function renderBackpack(){
           return;
         }
         equipWeapon(wk, slot);
-        SFX.reload();
+        SFX.reload(state.weapon);
         $("bpMsg").textContent = "Equipou " + WEAPONS[wk].name;
         renderBackpack();
       });
@@ -13680,7 +13790,7 @@ function useKitFromBackpack(){
     updateGunVisual();
     $("bpMsg").textContent = "🔭 Mira " + lv + "x equipada na " +
       WEAPONS[state.weapon].name + "!";
-    SFX.reload(); renderBackpack();
+    SFX.reload(state.weapon); renderBackpack();
     return;
   }
   if (!state || state.kits <= 0) return;
@@ -14075,8 +14185,10 @@ function renderLootPanel(){
   for (var i = 0; i < lootBoxes.length; i++)
     if (lootBoxes[i].id === openLootBoxId) box = lootBoxes[i];
   if (!box || !box.items.length){ panel.style.display = "none"; return; }
-  $("lootTitle").textContent = box.drop ? "✈️ DROP — loot forte!"
-    : "📦 Loot" + (box.from ? " de " + box.from : "");
+  if (box.drop) $("lootTitle").innerHTML =
+    dropIconHtml(26) + " DROP — loot forte!";
+  else $("lootTitle").textContent =
+    "📦 Loot" + (box.from ? " de " + box.from : "");
   var wrap = $("lootItems"); wrap.innerHTML = "";
   box.items.forEach(function(it){
     var b = document.createElement("button");
@@ -14195,15 +14307,66 @@ function updateLootBoxes(dt){
   /* botao PEGAR vira PEGAR LOOT perto da caixa (sem item do chao mais perto) */
   if (nearLootBox && !currentPickup){
     var btn = $("btnPickup");
-    if (shownPickup !== "lootbox"){
-      shownPickup = "lootbox";
-      btn.innerHTML = "<span>📦 PEGAR LOOT</span>";
+    var pickKey = nearLootBox.drop ? "dropbox" : "lootbox";
+    if (shownPickup !== pickKey){
+      shownPickup = pickKey;
+      btn.innerHTML = nearLootBox.drop
+        ? "<span>" + dropIconHtml(24) + " ABRIR O DROP</span>"
+        : "<span>📦 PEGAR LOOT</span>";
       btn.style.display = "flex";
     }
-  } else if (shownPickup === "lootbox"){
+  } else if (shownPickup === "lootbox" || shownPickup === "dropbox"){
     shownPickup = null;
     $("btnPickup").style.display = "none";
   }
+}
+/* Icone DESENHADO do drop (caixa de suprimentos de paraquedas,
+   desenho proprio estilo FF, sem emoji): usado no pino da tela,
+   banner, botao de abrir, painel e no minimapa/mapa grande. */
+function dropIconHtml(size){
+  var n = size || 26;
+  return '<svg class="dropIcon" width="' + n + '" height="' + n +
+    '" viewBox="0 0 48 48" aria-hidden="true">' +
+    '<path d="M6 20a18 13 0 0 1 36 0l-6-1.6a12 8 0 0 0-24 0z" fill="#d92b3a" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M10 20 19 31M38 20 29 31M24 15v16" stroke="#fff" stroke-width="2" fill="none"/>' +
+    '<rect x="15" y="31" width="18" height="13" rx="2" fill="#8a2a1e" stroke="#ffb02e" stroke-width="2.4"/>' +
+    '<path d="M15 35.5h18M24 31v13" stroke="#ffb02e" stroke-width="2.2"/>' +
+    '<path d="M20 40.5l4-3 4 3-4 2.4z" fill="#ffd23e"/></svg>';
+}
+function drawDropIcon(c, x, y, size, landed){
+  var u = size / 48;
+  c.save(); c.translate(x - 24 * u, y - 24 * u); c.scale(u, u);
+  c.lineJoin = "round";
+  if (!landed){                                  /* paraquedas aberto */
+    c.beginPath();
+    c.moveTo(6, 20); c.arc(24, 20, 18, Math.PI, 0);
+    c.lineTo(36, 18.4); c.arc(24, 20, 12, 0, Math.PI, true);
+    c.closePath();
+    c.fillStyle = "#d92b3a"; c.fill();
+    c.lineWidth = 2; c.strokeStyle = "#fff"; c.stroke();
+    c.beginPath();
+    c.moveTo(10, 20); c.lineTo(19, 31);
+    c.moveTo(38, 20); c.lineTo(29, 31);
+    c.moveTo(24, 15); c.lineTo(24, 31);
+    c.stroke();
+  }
+  c.beginPath();                                 /* caixa de suprimentos */
+  var bx = landed ? 9 : 15, by = landed ? 16 : 31;
+  var bw = landed ? 30 : 18, bh = landed ? 24 : 13;
+  c.rect(bx, by, bw, bh);
+  c.fillStyle = "#8a2a1e"; c.fill();
+  c.lineWidth = 2.6; c.strokeStyle = "#ffb02e"; c.stroke();
+  c.beginPath();
+  c.moveTo(bx, by + bh * 0.36); c.lineTo(bx + bw, by + bh * 0.36);
+  c.moveTo(24, by); c.lineTo(24, by + bh);
+  c.lineWidth = 2.2; c.stroke();
+  c.beginPath();                                 /* selo dourado */
+  c.moveTo(24, by + bh * 0.52);
+  c.lineTo(24 + bw * 0.16, by + bh * 0.72);
+  c.lineTo(24, by + bh * 0.9);
+  c.lineTo(24 - bw * 0.16, by + bh * 0.72);
+  c.closePath(); c.fillStyle = "#ffd23e"; c.fill();
+  c.restore();
 }
 /* ===== DROP DE AVIAO (airdrop igual Free Fire) =====
    Solo: relogio local (primeiro ~75s, depois a cada ~90s, max 4).
@@ -14250,6 +14413,22 @@ function ensureDropCrate(){
   boxM(1.78, 0.2, 0.3, trimM, 0, 0.75, 0.82, g);
   boxM(0.3, 0.2, 1.78, trimM, 0.82, 0.75, 0, g);
   boxM(0.5, 0.5, 0.08, iMat(0xff3b30, 0.4), 0, 0.75, 0.88, g);
+  /* faixas de suprimento nos 4 lados + cantos reforcados + selo */
+  var strapM = iMat(0x2b2f36, 0.6), sealM = iMat(0xffd23e, 0.35);
+  boxM(0.26, 1.3, 0.06, strapM, -0.5, 0.65, 0.87, g);
+  boxM(0.26, 1.3, 0.06, strapM,  0.5, 0.65, 0.87, g);
+  boxM(0.26, 1.3, 0.06, strapM, -0.5, 0.65, -0.87, g);
+  boxM(0.26, 1.3, 0.06, strapM,  0.5, 0.65, -0.87, g);
+  boxM(0.06, 1.3, 0.26, strapM, 0.87, 0.65, -0.5, g);
+  boxM(0.06, 1.3, 0.26, strapM, 0.87, 0.65,  0.5, g);
+  boxM(0.06, 1.3, 0.26, strapM, -0.87, 0.65, -0.5, g);
+  boxM(0.06, 1.3, 0.26, strapM, -0.87, 0.65,  0.5, g);
+  [[-0.82,-0.82],[0.82,-0.82],[-0.82,0.82],[0.82,0.82]].forEach(function(cn){
+    boxM(0.16, 1.34, 0.16, trimM, cn[0], 0.66, cn[1], g);
+  });
+  boxM(0.44, 0.44, 0.07, sealM, 0, 0.75, -0.88, g);
+  boxM(0.07, 0.44, 0.44, sealM, 0.88, 0.75, 0, g);
+  boxM(0.07, 0.44, 0.44, sealM, -0.88, 0.75, 0, g);
   var chute = makeParachute(0xd92b3a);
   chute.scale.set(1.5, 1.5, 1.5);
   chute.position.y = 1.1;
@@ -14286,7 +14465,7 @@ function startAirdrop(a){
   airdrop.crate.visible = false;
   var banner = $("dropBanner");
   if (banner){
-    banner.textContent = "✈️ DROP A CAMINHO!";
+    banner.innerHTML = dropIconHtml(26) + " DROP A CAMINHO!";
     banner.className = "on";
     airdrop.bannerUntil = performance.now() + 4200;
   }
@@ -14453,7 +14632,7 @@ function updateAirdrop(dt){
     crate.position.set(a.tx, 0, a.tz);
     crate.rotation.set(0, crate.rotation.y, 0);
     if (airdrop.chute) airdrop.chute.visible = false;
-    feed("📦 O DROP pousou! Corre pra pegar o loot forte 🔥");
+    feed("DROP pousou! Corre pra pegar o loot forte 🔥");
     SFX.kill();
     if (!online.active){
       var box = spawnLootBox(a.tx, a.tz,
@@ -14806,7 +14985,7 @@ function startReload(){
     SFX.empty(); return;
   }
   state.reloading = state.reloadDur = WEAPONS[state.weapon].reload * gunReloadMult();
-  SFX.reload(); updateHUD();
+  SFX.reload(state.weapon); updateHUD();
 }
 /* ----- agachar / deitar ----- */
 function updatePoseButtons(){
@@ -14949,9 +15128,7 @@ function drawWorldMap(c, S, big, view){
     if (c.setLineDash) c.setLineDash([9,7]);
     c.stroke();
     c.restore();
-    c.font = "900 " + (big ? 38 : 19) + "px system-ui, sans-serif";
-    c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(aa.landed ? "📦" : "✈️", px(aa.tx), pz(aa.tz));
+    drawDropIcon(c, px(aa.tx), pz(aa.tz), big ? 46 : 26, !!aa.landed);
   }
   bots.forEach(function(b){
     if (!b.alive) return;
@@ -15354,8 +15531,8 @@ function updateBot(bot, dt){
     else if (combat.dist < 9) move.add(toTargetC.clone().normalize().multiplyScalar(-0.7));
     bot.shootCd -= dt;
     if (bot.shootCd <= 0){
-      bot.shootCd = d.botRate * bp.rate * (0.8 + Math.random()*0.5);
-      if (distP < 55) SFX.botShoot();
+      bot.shootCd = d.botRate * bp.rate * (0.85 + Math.random()*0.4);
+      if (distP < 110) SFX.shoot(bot.weapon, distP);
       var from = new THREE.Vector3();
       bot.parts.muzzle.getWorldPosition(from);
       var target = combat.eye.clone();
@@ -15363,7 +15540,7 @@ function updateBot(bot, dt){
         /* gelo na frente: bot atira na parede ate quebrar */
         addTracer(from, iceBlock.point, bulletColorOf(bot.gunSkin, 0xff6b4a));
         spawnParticles(iceBlock.point, new THREE.Vector3(0,1,0), 0x9fe4ff, 7, 3.2, 0.45, 1);
-        damageIceWall(iceBlock.wall, d.botDmg * 2.2 * bp.dmg);
+        damageIceWall(iceBlock.wall, botShotDamage(bot.weapon, combat.dist, d.botDmg) * 2.2);
       } else {
         var hitChance = combat.isPlayer
           ? d.botAim * (distP < 14 ? 1.15 : distP > 30 ? 0.55 : 0.85)
@@ -15376,10 +15553,10 @@ function updateBot(bot, dt){
         if (Math.random() < hitChance){
           addTracer(from, target, bulletColorOf(bot.gunSkin, 0xff6b4a));
           if (combat.isPlayer)
-            damagePlayer(d.botDmg * bp.dmg * (0.75 + Math.random()*0.5), bot);
+            damagePlayer(botShotDamage(bot.weapon, combat.dist, d.botDmg) * (0.8 + Math.random()*0.4), bot);
           else
             /* dano moderado: briga de bot demora, partida nao acaba sozinha */
-            damageBotByBot(combat.bot, d.botDmg * 1.6 * bp.dmg * (0.75 + Math.random()*0.5), bot);
+            damageBotByBot(combat.bot, botShotDamage(bot.weapon, combat.dist, d.botDmg * 2.4) * (0.8 + Math.random()*0.4), bot);
         } else {
           target.x += (Math.random()*2-1) * 2.2;
           target.y += (Math.random()*2-1) * 1.1;
@@ -15426,7 +15603,7 @@ function updateBot(bot, dt){
             }
           }
           if (openLootBoxId === dbox.id) renderLootPanel();
-          feed("📦 " + bot.name + " pegou loot do DROP!");
+          feed(bot.name + " pegou loot do DROP!");
         }
       }
     } else if (dz > zone.r - 4){
@@ -16878,7 +17055,8 @@ function applyOnlineEvent(ev){
         bulletColorOf(ev.gun || (remote && remote.cosmetics &&
                                  remote.cosmetics.gun), 0xff6b4a));
     });
-    if (player && from.distanceTo(player.position) < 48) SFX.botShoot();
+    if (player) SFX.shoot(ev.weapon || (remote && remote.weapon) || "rifle",
+      from.distanceTo(player.position));
     return;
   }
   if (ev.kind === "boom"){
@@ -17255,15 +17433,30 @@ function gunPhotoHtml(id, cls){
   return src ? '<img class="' + (cls || "gunPhoto") + '" src="' + src +
     '" alt="" loading="lazy" decoding="async">' : "";
 }
-/* ===== ATRIBUTOS estilo Free Fire (generico, pronto pra dano/alcance/
-   recarga/precisao no futuro). Velocidade +2 = cadencia +10%. ===== */
+/* ===== ATRIBUTOS estilo Free Fire: a barrinha nasce da TABELA da
+   arma escolhida (dano/velocidade/alcance/recarga/precisao reais)
+   e o atributo da skin soma por cima (+5% dano/cadencia por ponto,
+   recarga 8% mais rapida, mira 8% mais fechada). ===== */
 var ATTR_DEFS = [
-  { key:"dano", label:"Dano", base:6 },
-  { key:"velocidade", label:"Velocidade", base:6 },
-  { key:"alcance", label:"Alcance", base:6 },
-  { key:"recarga", label:"Recarga", base:6 },
-  { key:"precisao", label:"Precisão", base:6 }
+  { key:"dano", label:"Dano" },
+  { key:"velocidade", label:"Velocidade" },
+  { key:"alcance", label:"Alcance" },
+  { key:"recarga", label:"Recarga" },
+  { key:"precisao", label:"Precisão" }
 ];
+function weaponAttrBase(weapon){
+  var w = WEAPONS[weapon] || WEAPONS.rifle;
+  var perShot = w.dmg * Math.max(1, w.pellets || 1);
+  return {
+    dano: Math.max(1, Math.min(10, Math.round(perShot / 14))),
+    velocidade: Math.max(1, Math.min(10,
+      Math.round(10 - Math.log(w.rate / 0.052) / Math.log(1.55)))),
+    alcance: Math.max(1, Math.min(10, Math.round(w.fall[1] / 20))),
+    recarga: Math.max(1, Math.min(10, Math.round(11 - w.reload * 2.6))),
+    precisao: Math.max(1, Math.min(10,
+      Math.round(10 - Math.log(w.spread / 0.0012) / Math.log(1.75))))
+  };
+}
 function gunAttrsOf(id){
   var d = gunSkinDef(id);
   return (d && d.attrs) || null;
@@ -17279,12 +17472,14 @@ function attrText(attrs){
   });
   return out.join(" · ");
 }
-function attrPanelHtml(id){
-  var attrs = gunAttrsOf(id);
-  if (!attrs) return '<div class="attrPanel"><div class="attrNone">Sem atributo — só visual</div></div>';
+function attrPanelHtml(id, weapon){
+  var attrs = gunAttrsOf(id) || {};
+  var wk = weapon || gunPickWeapon || "rifle";
+  var base = weaponAttrBase(wk);
+  var w = WEAPONS[wk] || WEAPONS.rifle;
   var rows = ATTR_DEFS.map(function(a){
     var v = attrs[a.key] || 0;
-    var pct = Math.max(4, Math.min(100, (a.base + v) * 10));
+    var pct = Math.max(4, Math.min(100, (base[a.key] + v) * 10));
     var arrows = v > 0 ? " " + new Array(v + 1).join("▲") : v < 0 ? " ▼" : "";
     return '<div class="attrRow' + (v ? " up" : "") + '"><span class="attrLb">' +
       ({ velocidade:"⚡ ", dano:"💥 ", recarga:"🔄 ", precisao:"🎯 " }[a.key] || "") +
@@ -17292,8 +17487,14 @@ function attrPanelHtml(id){
       '<span class="attrBar"><i style="width:' + pct + '%"></i></span>' +
       '<span class="attrVal">' + (v > 0 ? "+" + v : v < 0 ? v : "—") + arrows + '</span></div>';
   }).join("");
-  return '<div class="attrPanel"><div class="attrTitle">ATRIBUTOS</div>' + rows +
-    '<div class="attrNote">⚡ Velocidade +5%/ponto · 💥 Dano +5%/ponto · ' +
+  var rpm = Math.round(60 / w.rate);
+  var perShot = w.dmg * Math.max(1, w.pellets || 1);
+  return '<div class="attrPanel"><div class="attrTitle">ATRIBUTOS · ' +
+    escHtml(w.name) + '</div>' + rows +
+    '<div class="attrNote">💥 ' + perShot + ' de dano por tiro · ⚡ ' + rpm +
+    ' tiros/min · pente ' + w.mag + ' · recarga ' +
+    String(w.reload).replace(".", ",") + 's<br>' +
+    '⚡ Velocidade +5%/ponto · 💥 Dano +5%/ponto · ' +
     '🔄 Recarga 8% mais rápida/ponto · 🎯 Precisão mira 8% mais fechada/ponto</div></div>';
 }
 function myGunAttrs(){ return gunAttrsOf(myGunSkinId()) || {}; }
@@ -18351,7 +18552,7 @@ function renderShopDetail(){
       'border-radius:50%;background:' + hexCss(gdef.bullet) +
       ';box-shadow:0 0 7px ' + hexCss(gdef.bullet) +
       ';vertical-align:-1px"></span> Bala ' + escHtml(gdef.bulletName) + "." : "") +
-    (it.slot === "gun" ? attrPanelHtml(it.id)
+    (it.slot === "gun" ? attrPanelHtml(it.id, gunPickWeapon)
       : " Item só visual, sem vantagem.");
   $("ffDetPrice").textContent = owned ? "✅ Já é teu"
     : "💎 " + price.toLocaleString("pt-BR") + " diamantes";
@@ -19429,7 +19630,7 @@ function renderVault(){
     var equipped2 = vaultEquipped(sel);
     $("vaultSelName").innerHTML = itemIconSvg(sel, sel.slot === "gun" ? gunPickWeapon : null) + " " + escHtml(sel.slot === "gun" ? gunDisplayName(sel, gunPickWeapon) : sel.name);
     $("vaultSelDesc").innerHTML = escHtml(sel.desc) +
-      (sel.slot === "gun" ? attrPanelHtml(sel.id) : "") +
+      (sel.slot === "gun" ? attrPanelHtml(sel.id, gunPickWeapon) : "") +
       (sel.free ? " · grátis pra todo mundo"
        : owned2 ? (sel.slot === "emote" ? " · já é tua, usa no botão 💃 EMOTE"
                   : equipped2 ? " · equipado agora" : " · já é teu")

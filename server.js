@@ -37,8 +37,9 @@ const GUN_SKIN_IDS = ["arma_ouro", "arma_neon", "arma_chamas", "arma_gelo",
    cosmeticos da conta; teto continua (tolerancia de rede de 12ms). */
 const GUN_ATTRS = { arma_dragao_fogo: { velocidade: 2 }, arma_caveira_neon: { velocidade: 2 },
   arma_samurai_gelo: { velocidade: 2 }, arma_rei_galaxia: { velocidade: 2 } };
-const WEAPON_RATE_MS = { pistola: 300, rifle: 110, escopeta: 850, fuzil: 300,
-  mp40: 75, ump: 100, awm: 1550, scar: 130, uzi: 55 };
+/* mesma tabela do cliente (estilo FF): cadencia de cada arma */
+const WEAPON_RATE_MS = { pistola: 200, rifle: 105, escopeta: 950, fuzil: 155,
+  mp40: 72, ump: 92, awm: 1600, scar: 125, uzi: 52 };
 /* skin equipada NAQUELA arma (mapa da conta; conta antiga cai no gun unico) */
 function gunSkinFor(p, weapon) {
   const cos = (p && p.cosmetics) || {};
@@ -89,11 +90,11 @@ const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "mp40", "ump",
   "awm", "scar", "uzi", "bastao", "maos"]; // maos = arma guardada (maos vazias)
 /* teto de dano por tiro de cada arma (headshot de perto): cliente nao
    consegue mandar dano maior que o da arma que ele diz estar usando */
-const WEAPON_MAX_DMG = { pistola: 72, rifle: 88, escopeta: 32, fuzil: 150,
-  mp40: 48, ump: 64, awm: 280, scar: 94, uzi: 34, bastao: 75, maos: 18 };
+const WEAPON_MAX_DMG = { pistola: 54, rifle: 66, escopeta: 22, fuzil: 92,
+  mp40: 43, ump: 54, awm: 280, scar: 80, uzi: 31, bastao: 75, maos: 18 };
 /* alcance maximo aceito por arma (hit alem disso e ignorado) */
-const WEAPON_MAX_RANGE = { pistola: 95, rifle: 150, escopeta: 60, fuzil: 200,
-  mp40: 85, ump: 115, awm: 245, scar: 175, uzi: 70 };
+const WEAPON_MAX_RANGE = { pistola: 80, rifle: 140, escopeta: 45, fuzil: 185,
+  mp40: 70, ump: 105, awm: 245, scar: 165, uzi: 55 };
 const MELEE_DMG = 70, MELEE_RANGE = 3.2, MELEE_RATE_MS = 450;
 const PUNCH_DMG = 18, PUNCH_RANGE = 2.8; // soco de maos vazias: dano baixo, so de perto
 const MARK_RATE_MS = 700; // anti-spam da marcacao no mapa (1 por jogador)
@@ -946,7 +947,7 @@ const server = http.createServer((req, res) => {
         if (dist > (WEAPON_MAX_RANGE[ev.weapon] || 245))
           return sendJson(res, 200, { ok: true, ignored: true });
         p.hitWindow = p.hitWindow.filter((ts) => t - ts < 1000);
-        if (p.hitWindow.length >= 22) // Uzi/MP40 atiram rapido de verdade
+        if (p.hitWindow.length >= 30) // Uzi/MP40 rajada + bagos da escopeta
           return sendJson(res, 200, { ok: true, throttled: true });
         p.hitWindow.push(t);
         const maxDmg = (WEAPON_MAX_DMG[ev.weapon] || 88) *
