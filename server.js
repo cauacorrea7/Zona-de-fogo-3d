@@ -37,12 +37,13 @@ const GUN_SKIN_IDS = ["arma_ouro", "arma_neon", "arma_chamas", "arma_gelo",
    cosmeticos da conta; teto continua (tolerancia de rede de 12ms). */
 const GUN_ATTRS = { arma_dragao_fogo: { velocidade: 2 }, arma_caveira_neon: { velocidade: 2 },
   arma_samurai_gelo: { velocidade: 2 }, arma_rei_galaxia: { velocidade: 2 } };
-const WEAPON_RATE_MS = { pistola: 300, rifle: 110, escopeta: 850, fuzil: 300 };
+const WEAPON_RATE_MS = { pistola: 300, rifle: 110, escopeta: 850, fuzil: 300,
+  mp40: 75, ump: 100, awm: 1550, scar: 130, uzi: 55 };
 function shotMinIntervalMs(p, weapon) {
   const base = WEAPON_RATE_MS[weapon] || 110;
   const attrs = GUN_ATTRS[p.cosmetics && p.cosmetics.gun] || {};
   const mult = 1 + 0.05 * (attrs.velocidade || 0);
-  return Math.max(60, base / mult - 12); // -12ms de tolerancia de rede
+  return Math.max(35, base / mult - 12); // -12ms de tolerancia de rede
 }
 /* Caixa de loot do morto (online): servidor guarda posicao + itens
    resumidos, quem pegar primeiro leva (validado aqui, sem duplicar). */
@@ -56,14 +57,19 @@ function cleanInv(inv) {
   inv = inv && typeof inv === "object" ? inv : {};
   return { kits: n(inv.kits, 9), grenades: n(inv.grenades, 9),
     ice: n(inv.ice, 9), ammo: n(inv.ammo, 400),
-    ammoType: ["hg", "ar", "sg", "sr"].includes(inv.ammoType) ? inv.ammoType : "ar" };
+    ammoType: ["hg", "ar", "sg", "smg", "sr"].includes(inv.ammoType) ? inv.ammoType : "ar" };
 }
-const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "bastao", "maos"]; // maos = arma guardada (maos vazias)
+const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "mp40", "ump",
+  "awm", "scar", "uzi", "bastao", "maos"]; // maos = arma guardada (maos vazias)
 /* teto de dano por tiro de cada arma (headshot de perto): cliente nao
    consegue mandar dano maior que o da arma que ele diz estar usando */
-const WEAPON_MAX_DMG = { pistola: 44, rifle: 50, escopeta: 20, fuzil: 85, bastao: 45, maos: 10 };
-const MELEE_DMG = 40, MELEE_RANGE = 3.2, MELEE_RATE_MS = 450;
-const PUNCH_DMG = 10, PUNCH_RANGE = 2.8; // soco de maos vazias: dano baixo, so de perto
+const WEAPON_MAX_DMG = { pistola: 72, rifle: 88, escopeta: 32, fuzil: 150,
+  mp40: 48, ump: 64, awm: 280, scar: 94, uzi: 34, bastao: 75, maos: 18 };
+/* alcance maximo aceito por arma (hit alem disso e ignorado) */
+const WEAPON_MAX_RANGE = { pistola: 95, rifle: 150, escopeta: 60, fuzil: 200,
+  mp40: 85, ump: 115, awm: 245, scar: 175, uzi: 70 };
+const MELEE_DMG = 70, MELEE_RANGE = 3.2, MELEE_RATE_MS = 450;
+const PUNCH_DMG = 18, PUNCH_RANGE = 2.8; // soco de maos vazias: dano baixo, so de perto
 const MARK_RATE_MS = 700; // anti-spam da marcacao no mapa (1 por jogador)
 /* Animacoes (emotes) do boneco: servidor valida o id, a duracao e o ritmo,
    guarda o emote ativo pro snapshot (quem entra depois ve) e cancela ao
@@ -71,13 +77,20 @@ const MARK_RATE_MS = 700; // anti-spam da marcacao no mapa (1 por jogador)
 const EMOTES = { acenar: 2600, passinho: 3200, comemorar: 2800, rir: 3000,
                  forte: 3000, coracao: 3200, danca_fogo: 3600, sentar: 4000 };
 const EMOTE_RATE_MS = 900; // anti-spam: no maximo 1 emote a cada 0,9 s
-/* Colete/capacete pegaveis: resistencia contra tiro/granada (zona nao reduz).
-   Colete Nv.1/2/3 = -20%/-35%/-50% · Capacete Nv.1/2/3 = -10%/-15%/-20% · teto 60%. */
-const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.50];
-const ARMOR_HELM_RED = [0, 0.10, 0.15, 0.20];
+/* Vida maxima 200. Colete/capacete com DURABILIDADE (estilo FF):
+   colete segura tiro no corpo, capacete segura capa; a parte segurada
+   sai da durabilidade e, zerando, o equipamento quebra e some. */
+const MAX_HP = 200;
+const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.45, 0.55];
+const ARMOR_HELM_RED = [0, 0.10, 0.15, 0.20, 0.25];
+const ARMOR_VEST_DUR = [0, 80, 130, 190, 260];
+const ARMOR_HELM_DUR = [0, 50, 80, 120, 170];
 function cleanArmorLevel(v) {
   const n = Number(v);
-  return Number.isInteger(n) && n >= 0 && n <= 3 ? n : 0; // nivel invalido = sem protecao
+  return Number.isInteger(n) && n >= 0 && n <= 4 ? n : 0; // nivel invalido = sem protecao
+}
+function armorMaxDur(kind, level) {
+  return (kind === "helm" ? ARMOR_HELM_DUR : ARMOR_VEST_DUR)[level] || 0;
 }
 function cleanPose(v) {
   const n = Number(v);
@@ -131,8 +144,25 @@ function damageWall(room, wall, amount) {
   wall.hp -= amount;
   if (wall.hp <= 0) room.walls.delete(wall.id);
 }
-function armorReduction(p) {
-  return Math.min(0.60, ARMOR_VEST_RED[p.vest || 0] + ARMOR_HELM_RED[p.helm || 0]);
+function armorReduction(p, head) {
+  return head ? ARMOR_HELM_RED[p.helm || 0] : ARMOR_VEST_RED[p.vest || 0];
+}
+/* desconta a durabilidade do equipamento certo; devolve dano na vida
+   e qual equipamento quebrou (se quebrou). Servidor e dono disso. */
+function applyArmor(p, amount, head, now) {
+  const kind = head ? "helm" : "vest";
+  const level = p[kind] || 0;
+  if (!level || amount <= 0) return { dmg: amount, broken: null };
+  const absorbed = amount * armorReduction(p, head);
+  const durKey = kind + "Dur";
+  if (p[durKey] == null) p[durKey] = armorMaxDur(kind, level);
+  p[durKey] -= absorbed;
+  let broken = null;
+  if (p[durKey] <= 0) {
+    p[durKey] = 0; p[kind] = 0; broken = kind;
+    p.armorResetUntil = (now || Date.now()) + 1200; // ignora nivel velho a caminho
+  }
+  return { dmg: amount - absorbed, broken };
 }
 
 /* ---------- pagina do jogo (gzip uma vez, na memoria) ---------- */
@@ -242,9 +272,9 @@ function newPlayer(room, name, color) {
     token: crypto.randomBytes(12).toString("hex"),
     name: cleanName(name), color: cleanColor(color), slot,
     x: spawn[0], y: 0, z: spawn[1], ry: Math.PI,
-    hp: 100, alive: true, started: false,
+    hp: MAX_HP, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
-    vest: 0, helm: 0, backpack: 0, armorResetUntil: 0, inv: cleanInv(null),
+    vest: 0, helm: 0, vestDur: 0, helmDur: 0, backpack: 0, armorResetUntil: 0, inv: cleanInv(null),
     cosmetics: { skin: null, gun: null, title: null, level: 1, influencer: false, nameColor: null },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
@@ -262,6 +292,7 @@ function publicPlayer(p, now) {
     hp: Math.max(0, Math.ceil(p.hp)), alive: p.alive, started: p.started,
     weapon: p.weapon, speed: r2(p.speed), grounded: p.grounded, firing: p.firing,
     pose: p.pose || 0, ds: p.drop || 0, vest: p.vest || 0, helm: p.helm || 0,
+    vd: Math.ceil(p.vestDur || 0), hd: Math.ceil(p.helmDur || 0),
     bp: p.backpack || 0,
     em: emoteLeft > 0 ? { id: p.emote, left: emoteLeft } : null,
     kills: p.kills, deaths: p.deaths,
@@ -302,15 +333,15 @@ function spawnLootBox(room, victim, now) {
   const items = [];
   let seq = 0;
   const add = (it) => items.push(Object.assign({ iid: "i" + (++seq) }, it));
-  if (["rifle", "escopeta", "fuzil", "pistola"].includes(victim.weapon))
+  if (WEAPONS.includes(victim.weapon) && victim.weapon !== "bastao" && victim.weapon !== "maos")
     add({ type: "weapon", weapon: victim.weapon });
   const inv = victim.inv || cleanInv(null);
   if (inv.ammo > 0) add({ type: "ammo", weapon: inv.ammoType, amount: Math.min(inv.ammo, 120) });
   for (let i = 0; i < inv.kits; i++) add({ type: "kit" });
   for (let i = 0; i < inv.grenades; i++) add({ type: "grenade" });
   for (let i = 0; i < inv.ice; i++) add({ type: "ice" });
-  if (victim.vest > 0) add({ type: "vest", level: victim.vest });
-  if (victim.helm > 0) add({ type: "helm", level: victim.helm });
+  if (victim.vest > 0) add({ type: "vest", level: victim.vest, dur: Math.ceil(victim.vestDur || 0) });
+  if (victim.helm > 0) add({ type: "helm", level: victim.helm, dur: Math.ceil(victim.helmDur || 0) });
   if (victim.backpack > 0) add({ type: "backpack", level: victim.backpack });
   if (!items.length) add({ type: "kit" }); // caixa nunca vazia
   const box = { id: crypto.randomBytes(5).toString("hex"),
@@ -342,7 +373,11 @@ function killPlayer(room, victim, killer, cause, now, head) {
 }
 function damage(room, victim, amount, killer, cause, now, opts) {
   if (!victim.alive || !victim.started) return 0;
-  if (cause !== "zona") amount *= 1 - armorReduction(victim); // colete/capacete seguram
+  let broken = null;
+  if (cause !== "zona") { // colete (corpo) / capacete (capa) seguram e gastam
+    const ap = applyArmor(victim, amount, !!(opts && opts.head), now);
+    amount = ap.dmg; broken = ap.broken;
+  }
   if (amount > 0) clearEmote(room, victim, true); // apanhou: animacao cancela
   victim.hp -= amount;
   // indicador de dano: a vitima recebe de onde veio (origem) pra seta na tela.
@@ -351,7 +386,9 @@ function damage(room, victim, amount, killer, cause, now, opts) {
     : (killer && cause !== "zona" ? [r2(killer.x), r2(killer.z)] : null);
   sseSend(victim, { type: "event", ev: {
     kind: "hurt", dmg: Math.round(amount), cause: cause || "tiro",
-    head: !!(opts && opts.head), from: from,
+    head: !!(opts && opts.head), from: from, broken: broken,
+    vest: victim.vest || 0, helm: victim.helm || 0,
+    vd: Math.ceil(victim.vestDur || 0), hd: Math.ceil(victim.helmDur || 0),
     killerName: killer && killer.id !== victim.id ? killer.name : null
   }});
   if (victim.hp <= 0) killPlayer(room, victim, killer, cause, now, opts && opts.head);
@@ -395,8 +432,8 @@ setInterval(() => {
         p.spawnCount++;
         const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
-        p.hp = 100; p.alive = true; p.respawnAt = 0;
-        p.vest = 0; p.helm = 0; p.pose = 0; p.drop = 0; p.backpack = 0; p.emote = null; p.emoteUntil = 0; // respawn no chao, sem aviao/mochila
+        p.hp = MAX_HP; p.alive = true; p.respawnAt = 0;
+        p.vest = 0; p.helm = 0; p.vestDur = 0; p.helmDur = 0; p.pose = 0; p.drop = 0; p.backpack = 0; p.emote = null; p.emoteUntil = 0; // respawn no chao, sem aviao/mochila
         p.armorResetUntil = now + 2000; // ignora nivel velho ainda a caminho
         broadcastEvent(room, { kind: "respawn", id: p.id, name: p.name, x: p.x, z: p.z });
       }
@@ -404,7 +441,7 @@ setInterval(() => {
     // dano da zona (igual pra todos, decidido no servidor)
     if (zoneTick) {
       const zone = zoneAt(room, now);
-      const dmg = 1 + zone.stage * 1.2;
+      const dmg = 1.8 + zone.stage * 2.2;
       for (const p of room.players.values()) {
         if (!p.alive || !p.started || p.drop) continue; // no aviao/caindo: sem dano da zona
         if (Math.hypot(p.x - zone.x, p.z - zone.z) > zone.r)
@@ -614,9 +651,24 @@ const server = http.createServer((req, res) => {
       }
       if (WEAPONS.includes(s.w)) p.weapon = s.w;
       if (p.alive && t >= (p.armorResetUntil || 0)) {
-        p.vest = cleanArmorLevel(s.cv);
-        p.helm = cleanArmorLevel(s.ch);
+        for (const [kind, lvRaw, durRaw] of
+             [["vest", s.cv, s.cvd], ["helm", s.ch, s.chd]]) {
+          const lv = cleanArmorLevel(lvRaw);
+          const durKey = kind + "Dur";
+          if (lv !== (p[kind] || 0)) {
+            p[kind] = lv;
+            p[durKey] = armorMaxDur(kind, lv); // pegou outro: vem inteiro
+          } else if (lv > 0) {
+            const claimed = clamp(durRaw, 0, armorMaxDur(kind, lv));
+            /* mesmo nivel: so aceita durabilidade maior se o atual ja
+               estava gasto (<35%) = trocou por um novo do mesmo nivel */
+            if (claimed > (p[durKey] || 0) &&
+                (p[durKey] || 0) < armorMaxDur(kind, lv) * 0.35)
+              p[durKey] = claimed;
+          }
+        }
         p.backpack = cleanArmorLevel(s.bp);
+        if (p.backpack > 3) p.backpack = 3;
       }
       if (p.alive && s.inv) p.inv = cleanInv(s.inv);
       p.speed = clamp(s.sp, 0, 40);
@@ -756,11 +808,13 @@ const server = http.createServer((req, res) => {
         if (!target || target.id === p.id || !target.alive || !target.started || target.drop)
           return sendJson(res, 200, { ok: true, ignored: true });
         const dist = Math.hypot(target.x - p.x, target.z - p.z);
-        if (dist > 245) return sendJson(res, 200, { ok: true, ignored: true });
+        if (dist > (WEAPON_MAX_RANGE[ev.weapon] || 245))
+          return sendJson(res, 200, { ok: true, ignored: true });
         p.hitWindow = p.hitWindow.filter((ts) => t - ts < 1000);
-        if (p.hitWindow.length >= 14) return sendJson(res, 200, { ok: true, throttled: true });
+        if (p.hitWindow.length >= 22) // Uzi/MP40 atiram rapido de verdade
+          return sendJson(res, 200, { ok: true, throttled: true });
         p.hitWindow.push(t);
-        const maxDmg = WEAPON_MAX_DMG[ev.weapon] || 85;
+        const maxDmg = WEAPON_MAX_DMG[ev.weapon] || 88;
         const dmg = clamp(ev.dmg, 1, maxDmg);
         const applied = damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t,
                                { head: !!ev.head });
@@ -793,7 +847,7 @@ const server = http.createServer((req, res) => {
         if (!wall) return sendJson(res, 200, { ok: true, ignored: true });
         if (Math.hypot(wall.x - p.x, wall.z - p.z) > 245)
           return sendJson(res, 200, { ok: true, ignored: true });
-        damageWall(room, wall, clamp(ev.dmg, 1, 120));
+        damageWall(room, wall, clamp(ev.dmg, 1, 200));
         return sendJson(res, 200, { ok: true, wallHp: Math.max(0, Math.ceil(wall.hp)) });
       }
 
@@ -806,7 +860,7 @@ const server = http.createServer((req, res) => {
         const wallsBefore = room.walls ? [...room.walls.values()] : [];
         for (const w of wallsBefore) {
           const wd = Math.hypot(w.x - bx, w.z - bz);
-          if (wd <= 8) damageWall(room, w, (15 + 85 * (1 - wd / 8)) * 1.6);
+          if (wd <= 8) damageWall(room, w, (25 + 145 * (1 - wd / 8)) * 1.6);
         }
         for (const other of room.players.values()) {
           if (!other.alive || !other.started || other.drop) continue;
@@ -817,11 +871,11 @@ const server = http.createServer((req, res) => {
             continue;
           if (other.id === p.id) {
             if (dist < 3.6) {
-              const selfDmg = 38 * (1 - dist / 3.6);
+              const selfDmg = 65 * (1 - dist / 3.6);
               if (selfDmg > 4) damage(room, other, selfDmg, p, "granada", t, { from: [bx, bz] });
             }
           } else if (dist <= 8) {
-            damage(room, other, 15 + 85 * (1 - dist / 8), p, "granada", t, { from: [bx, bz] });
+            damage(room, other, 25 + 145 * (1 - dist / 8), p, "granada", t, { from: [bx, bz] });
           }
         }
         return sendJson(res, 200, { ok: true });
@@ -830,7 +884,7 @@ const server = http.createServer((req, res) => {
       if (ev.kind === "heal") {
         if (t - p.lastHealAt < 1000) return sendJson(res, 200, { ok: true, throttled: true });
         p.lastHealAt = t;
-        p.hp = Math.min(100, p.hp + 55);
+        p.hp = Math.min(MAX_HP, p.hp + 100);
         broadcastEvent(room, { kind: "heal", id: p.id }, p.id);
         return sendJson(res, 200, { ok: true, hp: Math.ceil(p.hp) });
       }
