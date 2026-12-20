@@ -67,6 +67,25 @@
   #stats{margin-top:7px;display:flex;gap:8px;font-size:14px;font-weight:800;}
   #stats .chip{background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:5px 10px;}
   #stats .chip b{color:var(--accent2);font-variant-numeric:tabular-nums;}
+  /* contador de vivos/kills estilo Free Fire: topo, compacto, icone+numero */
+  #ffCounter{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;
+    transform:translateX(-50%);display:flex;align-items:center;gap:14px;
+    background:rgba(8,14,22,.62);border:1.5px solid rgba(255,255,255,.38);
+    border-radius:999px;padding:5px 16px;z-index:14;pointer-events:none;
+    box-shadow:0 4px 14px rgba(0,0,0,.45);}
+  .ffCount{display:flex;align-items:center;gap:6px;}
+  .ffCount svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:3.4;
+    stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));}
+  .ffCount.kill svg{stroke:#ffd23e;}
+  .ffCount b{font-size:21px;font-weight:900;font-style:italic;line-height:1;color:#fff;
+    font-variant-numeric:tabular-nums;text-shadow:0 2px 4px rgba(0,0,0,.85);display:inline-block;}
+  .ffCount.kill b{color:#ffd23e;}
+  .ffCount b.pop{animation:ffPop .38s ease-out;}
+  @keyframes ffPop{0%{transform:scale(1)}35%{transform:scale(1.55)}100%{transform:scale(1)}}
+  @media (orientation:landscape) and (max-height:560px){
+    #ffCounter{gap:11px;padding:4px 13px;top:calc(8px + env(safe-area-inset-top,0px));}
+    .ffCount svg{width:18px;height:18px;} .ffCount b{font-size:18px;}
+  }
   #btnPause{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
     pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
@@ -630,6 +649,17 @@
     background:radial-gradient(ellipse at center,#3d4a5e 0 55%,#ffb02e 56% 62%,#2c3542 63% 100%);
     box-shadow:0 14px 26px rgba(0,0,0,.5);}
   #lobbyFallbackChar{display:inline-block;transform-origin:50% 92%;}
+  /* boneco desenhado vivo: respira e balanca o peso (so transform, leve) */
+  #lobbyFallbackChar>svg,#lobbyFallbackChar>img{transform-origin:50% 96%;
+    animation:fbBreathe 2.9s ease-in-out infinite;}
+  @keyframes fbBreathe{0%,100%{transform:translateY(0) rotate(-.7deg) scaleY(1)}
+    50%{transform:translateY(-4px) rotate(.7deg) scaleY(1.012)}}
+  #lobbyFallback .podium{animation:fbShadow 2.9s ease-in-out infinite;}
+  @keyframes fbShadow{0%,100%{transform:scaleX(1);opacity:1}
+    50%{transform:scaleX(.94);opacity:.88}}
+  #lobbyStage.animPaused #lobbyFallbackChar>svg,
+  #lobbyStage.animPaused #lobbyFallbackChar>img,
+  #lobbyStage.animPaused #lobbyFallback .podium{animation-play-state:paused;}
   #lobbyFallbackChar svg,#lobbyFallbackChar img.skinPhotoBig{height:min(38vh,270px);width:auto;}
   #lobbyFallbackChar.emo-acenar{animation:vcAcenar .55s ease-in-out infinite alternate;}
   #lobbyFallbackChar.emo-passinho{animation:vcPassinho .34s ease-in-out infinite alternate;}
@@ -1339,17 +1369,19 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
       <div id="hpBar"><div id="hpFill"></div></div>
     </div>
     <div id="stats">
-      <div class="chip">Vivos <b id="aliveNum">20</b></div>
-      <div class="chip">Eliminações <b id="killNum">0</b></div>
       <div class="chip" id="armorChip" style="display:none"><b id="armorNum"></b></div>
       <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
     </div>
+  </div>
+  <div id="ffCounter" aria-label="Jogadores vivos e eliminações">
+    <span class="ffCount alive" title="Vivos"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">20</b></span>
+    <span class="ffCount kill" title="Eliminações"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><path d="M21 38v-5M27 38v-5"/></svg><b id="killNum">0</b></span>
   </div>
   <button id="btnMap" data-icon="map" aria-label="Abrir o mapa"></button>
   <button id="btnFullscreen" data-icon="fullscreen" aria-label="Colocar em tela cheia" title="Tela cheia"></button>
   <button id="btnPause" data-icon="gear" aria-label="Pausar e ajustes"></button>
   <div id="zoneMsg">⚠ A zona está fechando! Fique no círculo</div>
-  <div id="fpsChip" style="display:none;position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(10,18,28,.65);color:#7fdcff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;pointer-events:none;z-index:30">FPS --</div>
+  <div id="fpsChip" style="display:none;position:absolute;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(10,18,28,.65);color:#7fdcff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;pointer-events:none;z-index:30">FPS --</div>
   <div id="killFeed"></div>
   <div id="crosshair"><i></i><i></i><i></i><i></i></div>
   <div id="hitmark"><i></i><i></i></div>
@@ -1681,7 +1713,7 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v01:00 · armas sem mão</div>
+  <div id="buildTag">v08:20 · boneco vivo + contador FF</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -7202,7 +7234,9 @@ var HUD_ICONS = {
   vest:'<path d="M17 8h14l4 8v24H13V16Z"/><path d="M17 8a7 6 0 0 0 14 0M13 24h22M13 32h22"/>',
   helm:'<path d="M9 31a15 14 0 0 1 30 0"/><path d="M6 31h36v5H6Z"/><path d="M24 17v14"/>',
   ammo:'<path d="M14 38V20l3-7 3 7v18Z M27 38V20l3-7 3 7v18Z" fill="#fff" stroke="none"/><path d="M9 42h30"/>',
-  hand:'<path d="M15 26V13a3 3 0 0 1 6 0v-2a3 3 0 0 1 6 0v2a3 3 0 0 1 6 0v9a14 14 0 0 1-14 14h-1A13 13 0 0 1 8 25l-1.6-5A3.2 3.2 0 0 1 12 18l3 4Z"/><path d="M21 20v6M27 18v7M33 20v6"/>'
+  hand:'<path d="M15 26V13a3 3 0 0 1 6 0v-2a3 3 0 0 1 6 0v2a3 3 0 0 1 6 0v9a14 14 0 0 1-14 14h-1A13 13 0 0 1 8 25l-1.6-5A3.2 3.2 0 0 1 12 18l3 4Z"/><path d="M21 20v6M27 18v7M33 20v6"/>',
+  person:'<circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/>',
+  skull:'<path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#fff" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#fff" stroke="none"/><path d="M21 38v-5M27 38v-5"/>'
 };
 function hudIcon(name){
   return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
@@ -7594,7 +7628,8 @@ var HUD_ITEMS = [
   { id:"btnPickup",label:"Pegar",       icon:"pickup", w:170, h:60 },
   { id:"btnMap",   label:"Mapa",        icon:"map", w:48,  h:48 },
   { id:"btnFullscreen", label:"Tela cheia", icon:"fullscreen", w:48,  h:48 },
-  { id:"btnPause", label:"Pausa",       icon:"gear", w:48,  h:48 }
+  { id:"btnPause", label:"Pausa",       icon:"gear", w:48,  h:48 },
+  { id:"ffCounter",label:"Vivos/Kills", icon:"person", w:150, h:42 }
 ];
 var hudLayout = {};
 try{
@@ -7701,7 +7736,8 @@ function openHudEditor(){
       "</span><span style='font-size:11px;font-weight:900'>" + item.label + "</span>" +
       "<style></style>";
     proxy.style.cssText = "position:absolute;display:flex;flex-direction:column;align-items:center;" +
-      "justify-content:center;gap:2px;border-radius:" + (item.id === "btnPickup" ? "16px" : "50%") +
+      "justify-content:center;gap:2px;border-radius:" + ((item.id === "btnPickup" || item.id === "ffCounter" ||
+      item.id === "weaponBar") ? "16px" : "50%") +
       ";border:2px solid rgba(255,255,255,.75);background:rgba(10,22,36,.62);color:#fff;" +
       "font:inherit;cursor:grab;touch-action:none;padding:0";
     stage.appendChild(proxy);
@@ -8639,6 +8675,7 @@ function makeCharacter(shirt, pants, skin){
       foreL:G(armLParts.elbow), foreR:G(armRParts.elbow),
       legL:G(legLParts.hip), legR:G(legRParts.hip),
       shinL:G(legLParts.knee), shinR:G(legRParts.knee) };
+    gr.sway = [];   /* capa/katana: balancam com mola no lobby */
     skinGroups[style] = gr;
     var gold = eMat(0xd8a83a, 0x664400, 0.35, 0.32, 0.75);
     var goldBright = eMat(0xffc400, 0x996600, 0.5, 0.28, 0.8);
@@ -8648,16 +8685,20 @@ function makeCharacter(shirt, pants, skin){
     function cape(material, trim, len, width, torn){
       [-1, 0, 1].forEach(function(i){
         var l = torn ? len * [0.78, 1, 0.66][i + 1] : len;
-        var panel = cBox(gr.body, width, l, 0.035, material,
-          i * width * 0.92, 1.48 - l / 2, -0.44 - Math.abs(i) * 0.03,
-          0.1, i * 0.16, i * 0.05);
+        /* pivo na costura dos ombros: a mola do lobby gira daqui */
+        var pivot = new THREE.Group();
+        pivot.position.set(i * width * 0.92, 1.48, 0);
+        pivot.rotation.y = i * 0.16; pivot.rotation.z = i * 0.05;
+        gr.body.add(pivot);
+        var panel = cBox(pivot, width, l, 0.035, material,
+          0, -l / 2, -0.44 - Math.abs(i) * 0.03, 0.1, 0, 0);
         panel.castShadow = false;
-        if (trim) cBox(gr.body, width, 0.045, 0.04, trim,
-          i * width * 0.92, 1.48 - l + 0.03, -0.44 - Math.abs(i) * 0.03 - l * 0.05,
-          0.1, i * 0.16, i * 0.05);
-        if (torn) spike(gr.body, width * 0.32, 0.16, material,
-          i * width * 0.92, 1.48 - l - 0.06, -0.46 - Math.abs(i) * 0.03,
-          Math.PI, 0, 0);
+        if (trim) cBox(pivot, width, 0.045, 0.04, trim,
+          0, -l + 0.03, -0.44 - Math.abs(i) * 0.03 - l * 0.05, 0.1, 0, 0);
+        if (torn) spike(pivot, width * 0.32, 0.16, material,
+          0, -l - 0.06, -0.46 - Math.abs(i) * 0.03, Math.PI, 0, 0);
+        gr.sway.push({ o:pivot, bx:0, bz:i * 0.05,
+                       k:1 - Math.abs(i) * 0.18, ph:i * 0.7 });
       });
     }
     function armBands(material, material2){
@@ -8793,6 +8834,7 @@ function makeCharacter(shirt, pants, skin){
       /* katana de gelo nas costas (diagonal, sobre a capa) */
       var kat = new THREE.Group(); kat.position.set(0.05, 1.22, -0.54);
       kat.rotation.z = 0.72; gr.body.add(kat);
+      gr.sway.push({ o:kat, bx:0, bz:0.72, k:0.45, ph:0.4 });
       cCyl(kat, 0.026, 0.03, 0.82, ice, 0, 0.32, 0, 0, 0, 0, 8);     /* lamina */
       spike(kat, 0.026, 0.14, ice, 0, 0.8, 0, 0, 0, 0);
       cCyl(kat, 0.075, 0.075, 0.035, gold, 0, -0.11, 0, 0, 0, 0, 12); /* guarda */
@@ -8873,7 +8915,8 @@ function makeCharacter(shirt, pants, skin){
     gunModels:{}, gunModel:null, gunKind:null, _gunNear:null,
     backpackMesh:backpackMesh, backpackLevel:0, defaultPack:defaultPack,
     armorVest:armorVest, helmet:helmet, cap:cap, skull:skull, faceGear:faceGear,
-    vestLevel:0, helmLevel:0, tintMats:tintMats, lastTint:-1, skinStyle:null };
+    vestLevel:0, helmLevel:0, tintMats:tintMats, lastTint:-1, skinStyle:null,
+    swayParts:[] };
   /* troca o modelo da arma na mao (monta 1x por tipo e guarda) */
   parts.setWeapon = function(kind){
     if (kind === "maos"){          /* maos vazias: nada na mao */
@@ -8934,8 +8977,10 @@ function makeCharacter(shirt, pants, skin){
     if (cfg) buildSkinStyle(st);                      /* lazy, 1x */
     for (var k in skinGroups){
       var on = k === st;
-      for (var part in skinGroups[k]) skinGroups[k][part].visible = on;
+      for (var part in skinGroups[k])
+        if (part !== "sway") skinGroups[k][part].visible = on;
     }
+    parts.swayParts = (st && skinGroups[st] && skinGroups[st].sway) || [];
     skullOutfit.visible = caveira;
     legDesigns.forEach(function(d){ d.visible = caveira; });
     if (cfg){
@@ -10933,6 +10978,16 @@ function aliveCount(){
   return n;
 }
 
+/* contador FF: numero pulsa quando muda (vivo cai / kill sobe) */
+function setFfCounter(el, val){
+  if (!el) return;
+  val = String(val);
+  if (el.textContent === val) return;
+  el.textContent = val;
+  el.classList.remove("pop");
+  void el.offsetWidth;              /* reinicia a animacao */
+  el.classList.add("pop");
+}
 var _hudSig = "";
 function updateHUD(){
   if (!state) return;
@@ -10949,8 +11004,8 @@ function updateHUD(){
   var fill = $("hpFill");
   fill.style.width = hp + "%";
   fill.className = hp <= 30 ? "low" : "";
-  $("aliveNum").textContent = aliveCount();
-  $("killNum").textContent = state.kills;
+  setFfCounter($("aliveNum"), aliveCount());
+  setFfCounter($("killNum"), state.kills);
   var mag = $("magNum");
   mag.textContent = state.holstered ? "✋"
     : state.weapon === "bastao" ? "∞" : state.mag;
@@ -18048,7 +18103,26 @@ updateCoinHud();
    com skin/arma/titulo/mochila equipados. Reaproveita o renderer do jogo;
    os botoes aparecem antes e o 3D entra logo depois, sem travar a abertura. */
 var lobby = { ready:false, scene:null, cam:null, parts:null, yaw:0.45,
-              dragId:null, lastX:0, idleT:0, ring:null, t:0 };
+              dragId:null, lastX:0, idleT:0, ring:null, t:0,
+              /* fisica leve do boneco (senoides + molas baratas) */
+              yawVel:0, dragT:0, dragMoved:0, tapT:0,
+              headYaw:{ x:0, v:0 }, headPitch:{ x:0, v:0 },
+              lookYaw:0, lookPitch:0, lookTimer:1.2,
+              gunLag:{ x:0, v:0 }, capeX:{ x:0, v:0 }, capeZ:{ x:0, v:0 },
+              prevYawVel:0, prevBodyY:0, blob:null };
+/* mola simples (posicao/velocidade): barata, sem fisica pesada */
+function springStep(sp, target, stiff, damp, dt){
+  var acc = (target - sp.x) * stiff - sp.v * damp;
+  sp.v += acc * dt;
+  sp.x += sp.v * dt;
+  return sp.x;
+}
+/* inercia do giro: solta e continua girando, freando suave */
+function inertiaStep(vel, dt){
+  vel *= Math.exp(-2.4 * dt);
+  return Math.abs(vel) < 0.02 ? 0 : vel;
+}
+function clampYawVel(v){ return Math.max(-6, Math.min(6, v)); }
 function buildLobby(){
   if (lobby.ready || typeof THREE === "undefined") return;
   /* ULTRA-LEVE: so personagem + podio/anel, sem cenario 3D — o fundo
@@ -18076,6 +18150,7 @@ function buildLobby(){
     new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:0.32,
       depthWrite:false }));
   blob.rotation.x = -Math.PI/2; blob.position.y = 0.315; sc.add(blob);
+  lobby.blob = blob;
   lobby.parts = makeCharacter(settings.color, 0x2c3e57);
   lobby.parts.group.position.y = 0.3;
   lobby.parts.group.rotation.y = lobby.yaw;
@@ -18128,17 +18203,113 @@ function applyLobbyCosmetics(){
 }
 function updateLobby(dt){
   if (!lobby.ready) return;
+  dt = Math.min(dt, 0.05);
   lobby.t += dt;
+  var t = lobby.t, parts = lobby.parts;
+  /* giro: arrastando manda; soltou, a inercia continua e freia suave;
+     parado ha um tempo, gira devagar sozinho (como antes) */
   if (lobby.dragId === null){
     lobby.idleT += dt;
-    if (lobby.idleT > 3.5) lobby.yaw += dt * 0.35;   /* gira devagar sozinho */
+    if (lobby.yawVel !== 0){
+      lobby.yaw += lobby.yawVel * dt;
+      lobby.yawVel = inertiaStep(lobby.yawVel, dt);
+    } else if (lobby.idleT > 3.5) lobby.yaw += dt * 0.35;
   }
-  lobby.parts.group.rotation.y = lobby.yaw;
-  animateWalk(lobby.parts, lobby.t * 0.9, 0, true, 0);   /* idle/respiracao */
-  if (lobby.parts.emoteId && !updateEmotePose(lobby.parts) && lobby.parts.gun)
-    lobby.parts.gun.visible = true;
+  parts.group.rotation.y = lobby.yaw;
+  animateWalk(parts, t * 0.9, 0, true, 0);   /* pose base segurando a arma */
+  var emoting = !!(parts.emoteId && updateEmotePose(parts));
+  if (!emoting && parts.gun) parts.gun.visible = true;
+
+  /* ===== fisica leve por cima da pose (so transform + molas) ===== */
+  var calm = emoting ? 0.35 : 1;             /* dancando, o idle recua */
+  var breath = Math.sin(t * 2.2);            /* respiracao */
+  var weight = Math.sin(t * 0.55);           /* peso de um pe pro outro */
+  var hop = 0, wave = 0;
+  if (lobby.tapT > 0){                       /* toque no boneco: pula e acena */
+    lobby.tapT = Math.max(0, lobby.tapT - dt);
+    var pr = 1 - lobby.tapT / 0.9;
+    hop = Math.sin(pr * Math.PI);
+    wave = hop;
+  }
+  if (parts.body){
+    parts.body.position.y += breath * 0.008 * calm + hop * 0.07;
+    parts.body.position.x = weight * 0.03 * calm;
+    parts.body.rotation.z += weight * 0.035 * calm;
+    parts.body.scale.set(1 + breath * 0.006 * calm,
+                         1 + breath * 0.009 * calm,
+                         1 + breath * 0.006 * calm);
+  }
+  /* pes firmes: perna compensa o balanco do peso */
+  parts.legL.rotation.z = 0.03 - weight * 0.02 * calm;
+  parts.legR.rotation.z = -0.03 - weight * 0.02 * calm;
+
+  /* cabeca olha em volta de vez em quando (mola suave); no toque, olha
+     pra camera */
+  lobby.lookTimer -= dt;
+  if (lobby.lookTimer <= 0){
+    lobby.lookTimer = 2.4 + Math.random() * 2.6;
+    lobby.lookYaw = (Math.random() * 2 - 1) * 0.5;
+    lobby.lookPitch = (Math.random() * 2 - 1) * 0.1;
+  }
+  var wantYaw = lobby.lookYaw, wantPitch = lobby.lookPitch;
+  if (wave > 0){
+    var toCam = Math.atan2(Math.sin(-lobby.yaw), Math.cos(-lobby.yaw));
+    wantYaw = Math.max(-0.9, Math.min(0.9, toCam));
+    wantPitch = -0.05;
+  }
+  springStep(lobby.headYaw, wantYaw, 26, 7.5, dt);
+  springStep(lobby.headPitch, wantPitch, 26, 7.5, dt);
+  if (parts.head){
+    parts.head.rotation.y = lobby.headYaw.x;
+    parts.head.rotation.x += lobby.headPitch.x + breath * 0.012 * calm;
+    parts.head.rotation.z += weight * 0.02 * calm;
+  }
+
+  /* bracos/arma atrasam no giro (secondary motion) + bob da respiracao */
+  var lagTarget = Math.max(-0.22, Math.min(0.22, -lobby.yawVel * 0.05));
+  springStep(lobby.gunLag, lagTarget, 60, 8, dt);
+  var lag = lobby.gunLag.x;
+  if (!emoting){
+    parts.armR.rotation.x += lag + breath * 0.014 * calm;
+    parts.armL.rotation.x += lag * 0.7 + breath * 0.011 * calm;
+    if (parts.foreR) parts.foreR.rotation.x += lag * 1.5;
+    if (parts.foreL) parts.foreL.rotation.x += lag * 1.1;
+    if (parts.gun) parts.gun.rotation.x = 1.35 + lag * 0.9;
+    if (wave > 0){                           /* aceno com o braco livre */
+      parts.armL.rotation.x -= wave * 2.1;
+      parts.armL.rotation.z += wave * 0.5;
+      if (parts.foreL)
+        parts.foreL.rotation.z += Math.sin(t * 16) * 0.45 * wave;
+    }
+  }
+
+  /* capa/capuz/katana com mola: reage a mudanca do giro, ao peso, ao
+     pulo do toque e ao balanco do emote */
+  var bodyY = parts.body ? parts.body.position.y : 0;
+  var bodyVelY = dt > 0 ? (bodyY - lobby.prevBodyY) / dt : 0;
+  lobby.prevBodyY = bodyY;
+  var yawAcc = dt > 0 ? (lobby.yawVel - lobby.prevYawVel) / dt : 0;
+  lobby.prevYawVel = lobby.yawVel;
+  lobby.capeX.v += (Math.max(-3, Math.min(3, bodyVelY)) * 0.55 +
+                    Math.sin(t * 1.7) * 0.25) * dt * 3;
+  lobby.capeZ.v += (Math.max(-8, Math.min(8, yawAcc)) * -0.012 +
+                    weight * 0.12 * calm) * dt * 3;
+  springStep(lobby.capeX, Math.sin(t * 1.7) * 0.03, 34, 4.6, dt);
+  springStep(lobby.capeZ, 0, 34, 4.6, dt);
+  (parts.swayParts || []).forEach(function(sw){
+    sw.o.rotation.x = sw.bx + (lobby.capeX.x +
+      Math.sin(t * 2.3 + sw.ph) * 0.018) * sw.k;
+    sw.o.rotation.z = sw.bz + lobby.capeZ.x * sw.k;
+  });
+
+  /* sombra falsa acompanha o pulo/respiracao */
+  if (lobby.blob){
+    var bs = 1 - hop * 0.22 + breath * 0.015;
+    lobby.blob.scale.set(bs, bs, 1);
+    lobby.blob.material.opacity = 0.32 - hop * 0.1;
+  }
   if (lobby.ringGlow)
-    lobby.ringGlow.material.color.setHSL(0.09, 1, 0.55 + Math.sin(lobby.t * 2.4) * 0.1);
+    lobby.ringGlow.material.color.setHSL(0.09, 1, 0.55 + Math.sin(t * 2.4) * 0.1);
   if (lobby.cam){
     var ls2 = lobbyCanvasSize(), asp = ls2.w/ls2.h;
     if (Math.abs(lobby.cam.aspect - asp) > 0.01) onResize();
@@ -18226,25 +18397,65 @@ function lobbyFail(force){
     if (lm) lm.textContent = "⚙️ Boneco desenhado ligado (o 3D não entrou neste aparelho).";
   }
 }
-/* arrastar no lobby gira o personagem (nao mexe na camera da partida) */
+/* arrastar no lobby gira o personagem com inercia (solta e continua
+   girando freando suave); toque rapidinho faz ele olhar e acenar.
+   Nao mexe na camera da partida. */
+function lobbyFallbackTransform(){
+  var fc = $("lobbyFallbackChar");
+  if (fc) fc.style.transform = "perspective(600px) rotateY(" +
+    Math.round(Math.sin(lobby.yaw) * 38) + "deg)";
+}
+function lobbyFallbackInertia(){
+  /* boneco desenhado: mesma inercia do 3D, so com transform */
+  if (lobby.ready || lobby.dragId !== null || lobby.yawVel === 0) return;
+  if (document.hidden || $("menu").style.display === "none") return;
+  var last = performance.now();
+  function step(now){
+    if (lobby.ready || lobby.dragId !== null || lobby.yawVel === 0) return;
+    if (document.hidden || $("menu").style.display === "none") return;
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    lobby.yaw += lobby.yawVel * dt;
+    lobby.yawVel = inertiaStep(lobby.yawVel, dt);
+    lobbyFallbackTransform();
+    if (lobby.yawVel !== 0) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
 (function(){
   var stage = $("lobbyStage");
+  var downX = 0, downT = 0;
   stage.addEventListener("pointerdown", function(e){
     lobby.dragId = e.pointerId; lobby.lastX = e.clientX; lobby.idleT = 0;
+    lobby.yawVel = 0; lobby.dragT = e.timeStamp; lobby.dragMoved = 0;
+    downX = e.clientX; downT = e.timeStamp;
     try{ stage.setPointerCapture(e.pointerId); }catch(err){}
   });
   stage.addEventListener("pointermove", function(e){
     if (e.pointerId !== lobby.dragId) return;
-    lobby.yaw += (e.clientX - lobby.lastX) * 0.012;
+    var dx = e.clientX - lobby.lastX;
+    var dyaw = dx * 0.012;
+    lobby.yaw += dyaw;
+    lobby.dragMoved += Math.abs(dx);
+    var dt = Math.max(1, e.timeStamp - lobby.dragT) / 1000;
+    lobby.yawVel = clampYawVel(lobby.yawVel * 0.65 + (dyaw / dt) * 0.35);
+    lobby.dragT = e.timeStamp;
     lobby.lastX = e.clientX; lobby.idleT = 0;
-    var fc = $("lobbyFallbackChar");
-    if (fc && !lobby.ready)
-      fc.style.transform = "perspective(600px) rotateY(" +
-        Math.round(Math.sin(lobby.yaw) * 38) + "deg)";
+    if (!lobby.ready) lobbyFallbackTransform();
   });
-  function endDrag(e){ if (e.pointerId === lobby.dragId) lobby.dragId = null; }
+  function endDrag(e){
+    if (e.pointerId !== lobby.dragId) return;
+    lobby.dragId = null; lobby.idleT = 0;
+    var isTap = lobby.dragMoved < 8 && (e.timeStamp - downT) < 320;
+    if (isTap){ lobby.yawVel = 0; lobby.tapT = 0.9; }
+    else if (!lobby.ready) lobbyFallbackInertia();
+    /* no 3D, o updateLobby consome a inercia frame a frame */
+  }
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
+  /* aba oculta: pausa a animacao do desenho (o 3D ja pausa no loop) */
+  document.addEventListener("visibilitychange", function(){
+    stage.classList.toggle("animPaused", document.hidden);
+  });
   $("lobbyProfile").addEventListener("click", openAccount);
   $("lobbyCoins").addEventListener("click", openRecharge);
   $("lobbyGold").addEventListener("click", openRecharge);
