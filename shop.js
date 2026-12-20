@@ -326,10 +326,12 @@ function goldForMatch(st, rewardsCfg) {
 
 
 /* ================= MODO RANQUEADA estilo Free Fire =================
-   Pontuacao no espirito do FF: comeca Bronze I com 1000 pontos.
-   Bronze 1000/1100/1200 (I/II/III), Prata 1300/1400/1500,
-   Ouro 1600/1770/1940, Platina 2100/2270/2440,
-   Diamante 2600/2800/3000, Heroico 3200, Mestre 3600+.
+   Pontuacao classica do FF: comeca Bronze 1 com 1000 pontos.
+   Bronze 1/2/3: 1000/1100/1200; Prata 1/2/3: 1300/1400/1500;
+   Ouro 1/2/3/4: 1600/1725/1850/1975;
+   Platina 1/2/3/4: 2100/2225/2350/2475;
+   Diamante 1/2/3/4: 2600/2725/2850/2975;
+   Heroico 3200, Mestre 3600+. Rotulo com numero arabico.
    Ganho/perda: colocacao manda (BOOYAH rende bem), kill soma,
    capa soma um pouco; morrer cedo nas patentes altas perde ponto;
    Bronze/Prata tem protecao (nao perde). Pontos da partida online
@@ -338,9 +340,9 @@ function goldForMatch(st, rewardsCfg) {
 const RANK_TIERS = [
   { key:"bronze",   name:"Bronze",   color:"#c47b4a", divs:[1000,1100,1200] },
   { key:"prata",    name:"Prata",    color:"#cfd8e3", divs:[1300,1400,1500] },
-  { key:"ouro",     name:"Ouro",     color:"#ffd23e", divs:[1600,1770,1940] },
-  { key:"platina",  name:"Platina",  color:"#4de3c2", divs:[2100,2270,2440] },
-  { key:"diamante", name:"Diamante", color:"#53c8ff", divs:[2600,2800,3000] },
+  { key:"ouro",     name:"Ouro",     color:"#ffd23e", divs:[1600,1725,1850,1975] },
+  { key:"platina",  name:"Platina",  color:"#4de3c2", divs:[2100,2225,2350,2475] },
+  { key:"diamante", name:"Diamante", color:"#53c8ff", divs:[2600,2725,2850,2975] },
   { key:"heroico",  name:"Heroico",  color:"#ff5a5a", divs:[3200] },
   { key:"mestre",   name:"Mestre",   color:"#c77dff", divs:[3600] }
 ];
@@ -349,7 +351,7 @@ const RANK_PLACE_POINTS = { 1:38, 2:30, 3:25, 4:20, 5:16, 6:12, 7:9,
                             8:6, 9:3, 10:0, 11:-3, 12:-6, 13:-9, 14:-12 };
 const RANK_REWARDS_DEFAULT = { bronze:200, prata:400, ouro:700, platina:1200,
                                diamante:2000, heroico:3500, mestre:6000 };
-const RANK_IMPORT_CAP = 2600; // pontos locais importados: teto Diamante I
+const RANK_IMPORT_CAP = 2600; // pontos locais importados: teto Diamante 1
 function rankFromPoints(points) {
   const pts = Math.max(RANK_START_POINTS, Math.floor(Number(points) || RANK_START_POINTS));
   let cur = null, nextAt = null;
@@ -364,10 +366,9 @@ function rankFromPoints(points) {
   }
   if (!cur) cur = { key:"bronze", name:"Bronze", color:RANK_TIERS[0].color,
                     tier:0, div:1, floor:1000 };
-  const roman = ["I","II","III"][cur.div - 1] || "";
   const hasDiv = RANK_TIERS[cur.tier].divs.length > 1;
   return { key:cur.key, name:cur.name, color:cur.color, tier:cur.tier,
-           div:cur.div, label:cur.name + (hasDiv ? " " + roman : ""),
+           div:cur.div, label:cur.name + (hasDiv ? " " + cur.div : ""),
            points:pts, floor:cur.floor, nextAt:nextAt,
            into:pts - cur.floor,
            span:nextAt ? nextAt - cur.floor : 0 };
@@ -635,7 +636,7 @@ function createShop(env) {
 
   /* Temporada da ranqueada: config no banco (numero, data de fim,
      recompensas em ouro por patente). Venceu a data = recompensa da
-     patente de cada um cai em ouro, pontos voltam pra 1000 (Bronze I)
+     patente de cada um cai em ouro, pontos voltam pra 1000 (Bronze 1)
      e comeca a proxima temporada. Dono tambem reinicia na mao. */
   function cleanRankedConfig(state) {
     if (!state.config.ranked || typeof state.config.ranked !== "object")
