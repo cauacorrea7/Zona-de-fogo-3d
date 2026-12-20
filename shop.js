@@ -22,7 +22,16 @@ const ITEMS = [
   { id: "arma_ouro",  slot: "gun",   name: "Arma Dourada", icon: "🔫", price: 400,  color: 0xffc400, desc: "Todas as armas douradas" },
   { id: "arma_neon",  slot: "gun",   name: "Arma Neon", icon: "✨", price: 600,  color: 0x00e6b0, desc: "Armas verde neon" },
   { id: "titulo_fogo", slot: "title", name: "Título EM CHAMAS", icon: "🔥", price: 500, color: 0xff6b1e, title: "🔥 EM CHAMAS", desc: "Título + anel de fogo no pé" },
-  { id: "titulo_lenda", slot: "title", name: "Título LENDA", icon: "👑", price: 1000, color: 0xffd23e, title: "👑 LENDA", desc: "Título + anel dourado no pé" }
+  { id: "titulo_lenda", slot: "title", name: "Título LENDA", icon: "👑", price: 1000, color: 0xffd23e, title: "👑 LENDA", desc: "Título + anel dourado no pé" },
+  /* Animacoes (emotes) do boneco: compra 1x, fica na conta pra sempre,
+     so visual (sem vantagem). O 👋 Acenar e gratis e nao passa pela loja. */
+  { id: "emote_passinho", slot: "emote", name: "Passinho", icon: "🕺", price: 300, color: 0x37d67a, desc: "Animação: passinho dançando no lugar" },
+  { id: "emote_comemorar", slot: "emote", name: "Comemorar", icon: "🙌", price: 350, color: 0xffd23e, desc: "Animação: braços pra cima comemorando" },
+  { id: "emote_rir", slot: "emote", name: "Rir / Zoar", icon: "😂", price: 400, color: 0xffb02e, desc: "Animação: rindo e zoando o adversário" },
+  { id: "emote_forte", slot: "emote", name: "Pose de Forte", icon: "💪", price: 450, color: 0xff6b1e, desc: "Animação: pose de forte mostrando o braço" },
+  { id: "emote_coracao", slot: "emote", name: "Coração", icon: "❤️", price: 500, color: 0xff4d6d, desc: "Animação: coração com os braços pra cima" },
+  { id: "emote_danca_fogo", slot: "emote", name: "Dança do Fogo", icon: "💃", price: 650, color: 0xff3b30, desc: "Animação: dança do fogo com giro e balanço" },
+  { id: "emote_sentar", slot: "emote", name: "Sentar", icon: "🪑", price: 800, color: 0xb45cff, desc: "Animação: senta no chão relaxando" }
 ];
 const ITEM_BY_ID = {};
 ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
@@ -364,7 +373,7 @@ function createShop(env) {
         if (state.players[key]) fail(409, "Esse nome já tem conta. Toca em ENTRAR.");
         const p = {
           id: state.nextPlayerId++, name, salt, pinHash, coins: 0, items: [],
-          equipped: { skin: null, gun: null, title: null },
+          equipped: { skin: null, gun: null, title: null, emote: null },
           createdAt: Date.now(), failCount: 0, lockUntil: 0
         };
         state.players[key] = p;
@@ -487,7 +496,7 @@ function createShop(env) {
     "/api/loja/equipar": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
       const slot = String(body.slot || "");
-      if (!["skin", "gun", "title"].includes(slot)) fail(400, "Item inválido.");
+      if (!["skin", "gun", "title", "emote"].includes(slot)) fail(400, "Item inválido.");
       const itemId = body.itemId ? String(body.itemId) : null;
       if (itemId) {
         const item = ITEM_BY_ID[itemId];

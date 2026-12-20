@@ -32,6 +32,12 @@ const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "bastao"];
 const WEAPON_MAX_DMG = { pistola: 44, rifle: 50, escopeta: 20, fuzil: 85, bastao: 45 };
 const MELEE_DMG = 40, MELEE_RANGE = 3.2, MELEE_RATE_MS = 450;
 const MARK_RATE_MS = 700; // anti-spam da marcacao no mapa (1 por jogador)
+/* Animacoes (emotes) do boneco: servidor valida o id, a duracao e o ritmo,
+   guarda o emote ativo pro snapshot (quem entra depois ve) e cancela ao
+   andar/atirar/apanhar/morrer. Posse na conta e conferida no cliente/loja. */
+const EMOTES = { acenar: 2600, passinho: 3200, comemorar: 2800, rir: 3000,
+                 forte: 3000, coracao: 3200, danca_fogo: 3600, sentar: 4000 };
+const EMOTE_RATE_MS = 900; // anti-spam: no maximo 1 emote a cada 0,9 s
 /* Colete/capacete pegaveis: resistencia contra tiro/granada (zona nao reduz).
    Colete Nv.1/2/3 = -20%/-35%/-50% · Capacete Nv.1/2/3 = -10%/-15%/-20% · teto 60%. */
 const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.50];
@@ -207,12 +213,15 @@ function newPlayer(room, name, color) {
     vest: 0, helm: 0, backpack: 0, armorResetUntil: 0,
     cosmetics: { skin: null, gun: null, title: null },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
+    emote: null, emoteUntil: 0, lastEmoteAt: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
     lastMeleeAt: 0, lastMarkAt: 0,
     hitWindow: [], sse: null
   };
 }
-function publicPlayer(p) {
+function publicPlayer(p, now) {
+  const emoteLeft = p.emote && p.emoteUntil > (now || Date.now())
+    ? p.emoteUntil - (now || Date.now()) : 0;
   return {
     id: p.id, name: p.name, color: p.color,
     x: r2(p.x), y: r2(p.y), z: r2(p.z), ry: r2(p.ry),
@@ -220,6 +229,7 @@ function publicPlayer(p) {
     weapon: p.weapon, speed: r2(p.speed), grounded: p.grounded, firing: p.firing,
     pose: p.pose || 0, ds: p.drop || 0, vest: p.vest || 0, helm: p.helm || 0,
     bp: p.backpack || 0,
+    em: emoteLeft > 0 ? { id: p.emote, left: emoteLeft } : null,
     kills: p.kills, deaths: p.deaths,
     cosmetics: p.cosmetics || { skin: null, gun: null, title: null }
   };
@@ -229,7 +239,7 @@ function snapshot(room, now) {
     type: "snap", t: now, code: room.code,
     zone: zoneAt(room, now),
     plane: publicPlane(room),
-    players: [...room.players.values()].map(publicPlayer),
+    players: [...room.players.values()].map((p) => publicPlayer(p, now)),
     walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now)),
     marks: [...(room.marks || new Map()).values()]
   };
@@ -245,8 +255,15 @@ function broadcastEvent(room, ev, exceptId) {
   broadcast(room, { type: "event", ev }, exceptId);
 }
 
+function clearEmote(room, p, notify) {
+  if (!p.emote) return false;
+  p.emote = null; p.emoteUntil = 0;
+  if (notify) broadcastEvent(room, { kind: "emote", id: p.id, emote: null }, p.id);
+  return true;
+}
 function killPlayer(room, victim, killer, cause, now, head) {
   if (!victim.alive) return;
+  clearEmote(room, victim, true); // morto nao danca
   victim.alive = false;
   victim.hp = 0;
   victim.drop = 0;
@@ -265,6 +282,7 @@ function killPlayer(room, victim, killer, cause, now, head) {
 function damage(room, victim, amount, killer, cause, now, opts) {
   if (!victim.alive || !victim.started) return 0;
   if (cause !== "zona") amount *= 1 - armorReduction(victim); // colete/capacete seguram
+  if (amount > 0) clearEmote(room, victim, true); // apanhou: animacao cancela
   victim.hp -= amount;
   // indicador de dano: a vitima recebe de onde veio (origem) pra seta na tela.
   // Zona nao tem direcao (from null = borda toda acende).
@@ -315,7 +333,7 @@ setInterval(() => {
         const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
         p.hp = 100; p.alive = true; p.respawnAt = 0;
-        p.vest = 0; p.helm = 0; p.pose = 0; p.drop = 0; p.backpack = 0; // respawn no chao, sem aviao/mochila
+        p.vest = 0; p.helm = 0; p.pose = 0; p.drop = 0; p.backpack = 0; p.emote = null; p.emoteUntil = 0; // respawn no chao, sem aviao/mochila
         p.armorResetUntil = now + 2000; // ignora nivel velho ainda a caminho
         broadcastEvent(room, { kind: "respawn", id: p.id, name: p.name, x: p.x, z: p.z });
       }
@@ -369,7 +387,7 @@ function joinResponse(room, p, extra) {
     spawn: [p.x, p.z], maxPlayers: MAX_PLAYERS,
     zone: zoneAt(room, Date.now()),
     plane: publicPlane(room), serverNow: Date.now(),
-    players: [...room.players.values()].map(publicPlayer)
+    players: [...room.players.values()].map((p) => publicPlayer(p, Date.now()))
   };
 }
 
@@ -538,6 +556,9 @@ const server = http.createServer((req, res) => {
       p.pose = p.alive ? cleanPose(s.ps) : 0;
       p.grounded = !!s.g;
       p.firing = !!s.f;
+      // andou/atirar/agachou/deitou/pulou/caiu do aviao: animacao cancela
+      if (p.emote && (p.speed > 1.2 || p.firing || p.pose !== 0 || p.drop || !p.grounded))
+        clearEmote(room, p, true);
       p.started = true;
       return sendJson(res, 200, { ok: true });
     }
@@ -578,9 +599,33 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, { ok: true, mark });
       }
 
+      if (ev.kind === "emote") {
+        if (!ev.emote) { // cancelar: sempre vale (andar/atirar/dano no cliente)
+          clearEmote(room, p, true);
+          return sendJson(res, 200, { ok: true, emote: null });
+        }
+        const dur = EMOTES[String(ev.emote)];
+        if (!dur) return sendJson(res, 400, { ok: false, error: "emote_invalido" });
+        // nao danca morto, no aviao/caindo, agachado/deitado nem andando
+        if (!p.alive || !p.started || p.drop || p.pose !== 0 || p.speed > 1.6)
+          return sendJson(res, 200, { ok: true, ignored: true });
+        if (t - p.lastEmoteAt < EMOTE_RATE_MS)
+          return sendJson(res, 200, { ok: true, throttled: true });
+        p.lastEmoteAt = t;
+        p.emote = String(ev.emote);
+        p.emoteUntil = t + dur;
+        broadcastEvent(room, { kind: "emote", id: p.id, name: p.name,
+                               emote: p.emote, dur }, p.id);
+        return sendJson(res, 200, { ok: true, emote: p.emote, dur });
+      }
+
       if (!p.alive || !p.started) return sendJson(res, 200, { ok: true, ignored: true });
 
       if (p.drop) return sendJson(res, 200, { ok: true, ignored: true }); // no aviao/caindo nao atira nem usa item
+
+      // atirar/bater/granada/curar cancela a propria animacao na hora
+      if (ev.kind === "shot" || ev.kind === "melee" || ev.kind === "boom" || ev.kind === "heal")
+        clearEmote(room, p, true);
 
       if (ev.kind === "melee") {
         if (t - p.lastMeleeAt < MELEE_RATE_MS)

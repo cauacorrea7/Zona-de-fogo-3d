@@ -195,6 +195,41 @@
     background:rgba(90,60,20,.55);border-color:rgba(255,210,140,.9);}
   #btnRun{left:168px;bottom:calc(40px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;
     background:rgba(20,90,50,.55);border-color:rgba(140,255,190,.9);}
+  #btnEmote{right:16px;bottom:calc(412px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;
+    background:rgba(150,40,120,.55);border-color:rgba(255,170,235,.9);}
+  #btnEmote.on{background:rgba(255,77,109,.8);border-color:#ffd23e;
+    box-shadow:0 0 0 3px rgba(255,210,62,.5);}
+  /* rodinha/grade rapida de animacoes (partida e lobby) */
+  #emoteWheel{position:fixed;left:50%;bottom:calc(16% + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%);z-index:62;width:min(540px,95vw);display:none;
+    background:rgba(8,14,24,.94);border:2px solid rgba(255,170,235,.65);border-radius:18px;
+    padding:12px;box-shadow:0 18px 44px rgba(0,0,0,.65);color:#eef3f8;}
+  #emoteWheel .ewHead{display:flex;align-items:center;gap:8px;font-weight:900;font-style:italic;
+    font-size:18px;margin-bottom:10px;}
+  #emoteWheel .ewHead span{flex:1;}
+  #btnEmoteClose{width:44px;height:44px;border:0;border-radius:11px;background:#d92b3a;
+    color:#fff;font-size:20px;font-weight:900;cursor:pointer;flex:none;}
+  #emoteGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .emoteCell{position:relative;border:2px solid rgba(255,255,255,.28);border-radius:13px;
+    background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.3));color:#fff;
+    font:inherit;cursor:pointer;padding:9px 3px 7px;display:flex;flex-direction:column;
+    align-items:center;gap:2px;min-height:92px;touch-action:manipulation;}
+  .emoteCell .ic{font-size:33px;line-height:1.15;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));}
+  .emoteCell .nm{font-size:11.5px;font-weight:900;line-height:1.15;text-align:center;}
+  .emoteCell .pr{font-size:12px;font-weight:900;color:#ffd23e;}
+  .emoteCell .free{font-size:12px;font-weight:900;color:#37d67a;}
+  .emoteCell.locked{color:#8fa2b8;}
+  .emoteCell.locked .ic{filter:grayscale(1);opacity:.45;}
+  .emoteCell .lock{position:absolute;top:4px;right:6px;font-size:15px;}
+  .emoteCell:active{border-color:#ffd23e;background:rgba(255,138,30,.35);}
+  #emoteFx{position:fixed;left:50%;top:16%;transform:translate(-50%,-50%) scale(.6);
+    z-index:61;font-size:64px;line-height:1;pointer-events:none;opacity:0;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.7));}
+  #emoteFx.show{animation:emotePop 1.3s ease-out forwards;}
+  @keyframes emotePop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}
+    18%{opacity:1;transform:translate(-50%,-60%) scale(1.15) rotate(3deg)}
+    35%{transform:translate(-50%,-66%) scale(1) rotate(0deg)}
+    75%{opacity:1}100%{opacity:0;transform:translate(-50%,-95%) scale(1.05)}}
   #weaponBar{position:absolute;left:50%;transform:translateX(-50%);
     bottom:calc(146px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     display:flex;gap:6px;pointer-events:auto;z-index:12;}
@@ -213,6 +248,7 @@
     #weaponBar{bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
     .wslot{width:62px;min-height:52px;}
     #btnRun{left:160px;bottom:calc(78px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    #btnEmote{right:16px;bottom:auto;top:calc(66px + env(safe-area-inset-top,0px));}
   }
 
   /* ===== MOCHILA estilo inventario battle royale (visual proprio) =====
@@ -338,7 +374,7 @@
     transform:translateX(-50%);background:rgba(10,24,42,.85);border:2px solid #ffb02e;
     border-radius:12px;padding:9px 16px;font-size:16px;font-weight:900;text-align:center;
     white-space:nowrap;max-width:94vw;display:none;z-index:16;pointer-events:none;}
-  #lookHint{position:absolute;right:16px;bottom:calc(418px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));font-size:12px;
+  #lookHint{position:absolute;right:16px;bottom:calc(486px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));font-size:12px;
     color:rgba(255,255,255,.8);text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:right;max-width:150px;}
 
   .overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
@@ -397,6 +433,8 @@
     font-size:clamp(18px,5.4vw,22px);margin-top:16px;white-space:nowrap;
     box-shadow:0 6px 0 #0b6b32, 0 14px 28px rgba(0,0,0,.45);}
   #btnAccount:active{transform:translateY(4px);box-shadow:0 2px 0 #0b6b32;}
+  #btnEmoteLobby{background:linear-gradient(180deg,#ff4d6d,#c21847);color:#fff;
+    border:2px solid rgba(255,190,215,.85);box-shadow:0 5px 0 #7d0f2e,0 12px 24px rgba(0,0,0,.42);}
   /* ===== COFRE estilo inventario battle royale (visual proprio) ===== */
   #vaultOverlay{padding:0;background:#05090f;z-index:45;}
   .vaultScreen{width:100%;height:100%;height:100dvh;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
@@ -425,11 +463,27 @@
     text-shadow:0 2px 6px rgba(0,0,0,.8);z-index:2;}
   .vaultCharTitle{text-align:center;font-weight:900;font-size:14px;color:#ffd23e;min-height:19px;
     text-shadow:0 2px 6px rgba(0,0,0,.8);z-index:2;}
-  .vaultCharWrap{position:relative;line-height:0;}
+  .vaultCharWrap{position:relative;line-height:0;transform-origin:50% 92%;}
+  /* previa da animacao no cofre: o boneco SVG danca com CSS */
+  .vaultCharWrap.emo-acenar{animation:vcAcenar .55s ease-in-out infinite alternate;}
+  .vaultCharWrap.emo-passinho{animation:vcPassinho .34s ease-in-out infinite alternate;}
+  .vaultCharWrap.emo-comemorar{animation:vcPula .38s ease-in-out infinite alternate;}
+  .vaultCharWrap.emo-rir{animation:vcRir .16s ease-in-out infinite alternate;}
+  .vaultCharWrap.emo-forte{animation:vcForte .7s ease-in-out infinite alternate;}
+  .vaultCharWrap.emo-coracao{animation:vcCoracao .8s ease-in-out infinite alternate;}
+  .vaultCharWrap.emo-danca_fogo{animation:vcFogo .42s ease-in-out infinite alternate;}
+  .vaultCharWrap.emo-sentar{transform:translateY(16px) scaleY(.86);}
+  @keyframes vcAcenar{from{transform:rotate(-3deg)}to{transform:rotate(4deg) translateY(-5px)}}
+  @keyframes vcPassinho{from{transform:translate(-9px,0) rotate(-3deg)}to{transform:translate(9px,-9px) rotate(3deg)}}
+  @keyframes vcPula{from{transform:translateY(0) scaleY(.96)}to{transform:translateY(-20px) scaleY(1.03)}}
+  @keyframes vcRir{from{transform:rotate(-2.5deg) translateY(2px)}to{transform:rotate(2.5deg) translateY(-2px)}}
+  @keyframes vcForte{from{transform:scale(1)}to{transform:scale(1.07)}}
+  @keyframes vcCoracao{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-12px) rotate(2deg)}}
+  @keyframes vcFogo{from{transform:rotate(-6deg) translate(-7px,0)}to{transform:rotate(6deg) translate(7px,-11px)}}
   .vaultCharWrap svg{height:min(34vh,300px);width:auto;max-width:72vw;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));}
   .vaultSide{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
   .vaultTabs{display:flex;gap:8px;}
-  .vaultTabs button{flex:1;min-height:54px;border:2px solid rgba(255,255,255,.25);border-radius:12px;cursor:pointer;
+  .vaultTabs button{flex:1;min-height:54px;padding:4px 1px;border:2px solid rgba(255,255,255,.25);border-radius:12px;cursor:pointer;
     background:rgba(255,255,255,.07);color:var(--dim);font:inherit;font-weight:900;font-size:16px;font-style:italic;
     transform:skewX(-6deg);}
   .vaultTabs button.on{background:linear-gradient(180deg,#ffd23e,#ff8a1e);border-color:#ffd23e;color:#241300;
@@ -615,6 +669,7 @@
   <button class="cbtn posebtn" id="btnCamera" aria-label="Trocar câmera 1ª ou 3ª pessoa">📷<span id="camModeLabel">3ª PESSOA</span></button>
   <button class="cbtn posebtn" id="btnBackpack" aria-label="Abrir mochila">🎒<span>MOCHILA</span></button>
   <button class="cbtn posebtn" id="btnRun" aria-label="Correr">🏃<span>CORRER</span></button>
+  <button class="cbtn posebtn" id="btnEmote" aria-label="Fazer animação">💃<span>EMOTE</span></button>
   <div id="weaponBar" aria-label="Barra de armas"></div>
   <button id="btnPickup">PEGAR</button>
   <div id="planeMsg">✈️ Você está no avião!</div>
@@ -630,6 +685,12 @@
   <button class="cbtn" id="btnReload" aria-label="Recarregar">
     <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>
   </button>
+</div>
+
+<div id="emoteFx" aria-hidden="true"></div>
+<div id="emoteWheel" role="dialog" aria-label="Animações do boneco">
+  <div class="ewHead"><span>💃 Animações</span><button id="btnEmoteClose" aria-label="Fechar animações">✕</button></div>
+  <div id="emoteGrid"></div>
 </div>
 
 <div id="menu">
@@ -650,6 +711,7 @@
   <div class="lobbySide" id="lobbySideL">
     <button class="bigbtn" id="btnShop">🛒<br>LOJA</button>
     <button class="bigbtn" id="btnVault">🔐<br>COFRE</button>
+    <button class="bigbtn" id="btnEmoteLobby">💃<br>EMOTE</button>
   </div>
   <div class="lobbySide" id="lobbySideR">
     <button class="bigbtn" id="btnAccount">👤<br>CRIAR CONTA</button>
@@ -661,7 +723,7 @@
     <button class="bigbtn" id="btnOnline">🌐&nbsp; ONLINE COM AMIGOS</button>
     <button class="bigbtn" id="btnPlay">▶&nbsp; JOGAR</button>
     <div id="menuCoins"></div>
-    <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 🏏 bastão nas casas</div>
+    <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
 </div>
 
@@ -753,7 +815,7 @@
   <div class="vaultScreen">
     <div class="vaultTop">
       <button id="btnVaultBack" aria-label="Voltar">←</button>
-      <div class="vaultTitle">🔐 COFRE<small>ROUPAS E SKINS DE ARMA</small></div>
+      <div class="vaultTitle">🔐 COFRE<small>ROUPAS, ARMAS, TÍTULOS E ANIMAÇÕES</small></div>
       <div class="vaultTopBal">
         <div class="who">👤 <span id="vaultAccName">—</span> · 🆔 <span id="vaultAccId">—</span></div>
         <div class="coins">🪙 <span id="vaultCoins">0</span></div>
@@ -770,7 +832,7 @@
       <div class="vaultStage">
         <div class="vaultCharTitle" id="vaultCharTitle"></div>
         <div class="vaultCharName" id="vaultCharName"></div>
-        <div class="vaultCharWrap">
+        <div class="vaultCharWrap" id="vaultCharWrap">
           <svg viewBox="0 0 220 300" role="img" aria-label="Teu personagem">
             <ellipse id="vcGlow" cx="110" cy="150" rx="88" ry="128" fill="#ffb02e" opacity="0.14"/>
             <ellipse cx="110" cy="278" rx="76" ry="16" fill="#0a1420"/>
@@ -859,6 +921,7 @@
           <button type="button" data-slot="skin">👕 Roupas</button>
           <button type="button" data-slot="gun">🔫 Armas</button>
           <button type="button" data-slot="title">🏷️ Títulos</button>
+          <button type="button" data-slot="emote">💃 Animações</button>
         </div>
         <div class="vaultGridWrap"><div class="vaultGrid" id="vaultGrid"></div></div>
         <div class="vaultSelBar">
@@ -1425,6 +1488,7 @@ var HUD_ITEMS = [
   { id:"btnCamera",label:"Câmera",      icon:"📷", w:60,  h:60 },
   { id:"btnBackpack",label:"Mochila",   icon:"🎒", w:66,  h:66 },
   { id:"btnRun",     label:"Correr",     icon:"🏃", w:66,  h:66 },
+  { id:"btnEmote",   label:"Emote",      icon:"💃", w:66,  h:66 },
   { id:"weaponBar",label:"Barra de armas", icon:"🔫", w:304, h:58 },
   { id:"btnPickup",label:"Pegar",       icon:"🖐️", w:170, h:60 },
   { id:"btnMap",   label:"Mapa",        icon:"🗺️", w:48,  h:48 },
@@ -1657,7 +1721,15 @@ var SFX = {
   wind: function(){ noiseBurst(0.8, 0.16, 2400); },
   chute: function(){ noiseBurst(0.25, 0.2, 900); beep(520, 0.16, "sine", 0.1, 780); },
   capa: function(){ beep(1320,0.09,"square",0.13); setTimeout(function(){beep(1760,0.14,"square",0.13);},70);
-    noiseBurst(0.12, 0.16, 3200); }
+    noiseBurst(0.12, 0.16, 3200); },
+  emote: function(id){
+    var seqs = { acenar:[784,988], passinho:[523,659,784,659], comemorar:[659,784,1046],
+      rir:[880,740,880,740], forte:[392,523], coracao:[659,880,1046],
+      danca_fogo:[440,554,659,880,659], sentar:[523,440,349] };
+    (seqs[id] || seqs.acenar).forEach(function(f, i){
+      setTimeout(function(){ beep(f, 0.13, "triangle", 0.11); }, i * 130);
+    });
+  }
 };
 
 /* ================= 3D ================= */
@@ -2254,8 +2326,12 @@ function animateWalk(parts, phase, amount, aiming, pose){
     parts.body.position.z = 0;
     parts.body.rotation.z = Math.sin(phase) * 0.045 * amount;
     parts.body.rotation.x = amount * 0.07;
+    parts.body.rotation.y = 0;
   }
-  if (parts.head) parts.head.rotation.x = -amount * 0.05 + idle * 0.02;
+  if (parts.foreL) parts.foreL.rotation.z = 0;
+  if (parts.foreR) parts.foreR.rotation.z = 0;
+  if (parts.head){ parts.head.rotation.x = -amount * 0.05 + idle * 0.02;
+                   parts.head.rotation.z = 0; }
   /* ----- agachar / deitar: pose de verdade no boneco ----- */
   pose = pose === 1 || pose === 2 ? pose : 0;
   if (parts.poseCur == null) parts.poseCur = pose;
@@ -2295,6 +2371,141 @@ function animateWalk(parts, phase, amount, aiming, pose){
       if (parts.head) parts.head.rotation.x = mix(parts.head.rotation.x, -0.55, prone);
     }
   }
+}
+
+
+/* ===== ANIMACOES DO BONECO (emotes/dancas, visual proprio) =====
+   👋 Acenar e gratis pra todo mundo; as outras compram na loja de moedas
+   (item emote_* no catalogo) e ficam na conta pra sempre. A animacao so
+   mexe nas articulacoes que ja existem (ombro/cotovelo/quadril/joelho/
+   tronco/cabeca), sem criar objeto por frame. Durante a animacao o boneco
+   fica parado e a arma some da mao; andar/atirar/pular/agachar/apanhar
+   cancela na hora (quem chama cancela; aqui so a pose e o relogio). */
+var EMOTES = [
+  { id:"acenar",     item:null,               icon:"👋", name:"Acenar",        price:0,   dur:2.6, desc:"Animação grátis: acena pros amigos" },
+  { id:"passinho",   item:"emote_passinho",   icon:"🕺", name:"Passinho",      price:300, dur:3.2, desc:"Animação: passinho dançando no lugar" },
+  { id:"comemorar",  item:"emote_comemorar",  icon:"🙌", name:"Comemorar",     price:350, dur:2.8, desc:"Animação: braços pra cima comemorando" },
+  { id:"rir",        item:"emote_rir",        icon:"😂", name:"Rir / Zoar",    price:400, dur:3.0, desc:"Animação: rindo e zoando o adversário" },
+  { id:"forte",      item:"emote_forte",      icon:"💪", name:"Pose de Forte", price:450, dur:3.0, desc:"Animação: pose de forte mostrando o braço" },
+  { id:"coracao",    item:"emote_coracao",    icon:"❤️", name:"Coração",       price:500, dur:3.2, desc:"Animação: coração com os braços pra cima" },
+  { id:"danca_fogo", item:"emote_danca_fogo", icon:"💃", name:"Dança do Fogo", price:650, dur:3.6, desc:"Animação: dança do fogo com giro e balanço" },
+  { id:"sentar",     item:"emote_sentar",     icon:"🪑", name:"Sentar",        price:800, dur:4.0, desc:"Animação: senta no chão relaxando" }
+];
+var EMOTE_BY_ID = {}, EMOTE_BY_ITEM = {};
+EMOTES.forEach(function(e){ EMOTE_BY_ID[e.id] = e; if (e.item) EMOTE_BY_ITEM[e.item] = e; });
+
+function startEmoteOn(parts, id, nowMs, elapsedMs){
+  var e = EMOTE_BY_ID[id];
+  if (!parts || !e) return false;
+  parts.emoteId = id;
+  parts.emoteStart = (nowMs || performance.now()) - (elapsedMs || 0);
+  parts.emoteDur = e.dur * 1000;
+  if (parts.gun) parts.gun.visible = false;   /* danca de maos livres */
+  if (parts.bat) parts.bat.visible = false;
+  return true;
+}
+function stopEmoteOn(parts){
+  if (!parts || !parts.emoteId) return false;
+  parts.emoteId = null;
+  return true;
+}
+function emoteLeftMs(parts, nowMs){
+  if (!parts || !parts.emoteId) return 0;
+  return Math.max(0, parts.emoteStart + parts.emoteDur - (nowMs || performance.now()));
+}
+/* Chamar DEPOIS do animateWalk: mistura a pose da animacao por cima da
+   pose normal (entrada/saida suaves). Retorna true se esta dancando. */
+function updateEmotePose(parts, nowMs){
+  if (!parts || !parts.emoteId) return false;
+  var now = nowMs || performance.now();
+  var t = (now - parts.emoteStart) / 1000;
+  var dur = parts.emoteDur / 1000;
+  if (t >= dur){ stopEmoteOn(parts); return false; }
+  var edge = Math.min(1, Math.min(t, dur - t) / 0.22);      /* entra/sai suave */
+  var k = edge * edge * (3 - 2 * edge);
+  var id = parts.emoteId;
+  /* alvo da pose: comeca da pose neutra em pe */
+  var P = { aLx:0.05, aLz:0.14, fLx:-0.25, fLz:0, aRx:0.05, aRz:-0.14, fRx:-0.25, fRz:0,
+            lLx:0, lLz:0.04, sLx:0.05, lRx:0, lRz:-0.04, sRx:0.05,
+            by:0, bx:0, bz:0, byaw:0, hx:0, hz:0 };
+  var sn = Math.sin, ab = Math.abs;
+  if (id === "acenar"){
+    P.aRx = -2.75; P.aRz = 0.45; P.fRx = -0.25; P.fRz = sn(t * 11) * 0.6;
+    P.aLx = 0.1; P.bz = sn(t * 5.5) * 0.05; P.hz = 0.14; P.by = ab(sn(t * 5.5)) * 0.03;
+  } else if (id === "passinho"){
+    var st = sn(t * 7.2);
+    P.lLx = st * 0.6; P.lRx = -st * 0.6;
+    P.sLx = Math.max(0, -st) * 0.9 + 0.1; P.sRx = Math.max(0, st) * 0.9 + 0.1;
+    P.aLx = -st * 0.9 - 0.2; P.aRx = st * 0.9 - 0.2;
+    P.aLz = 0.35; P.aRz = -0.35; P.fLx = -0.7; P.fRx = -0.7;
+    P.by = ab(sn(t * 7.2)) * 0.09; P.byaw = st * 0.22; P.bz = st * 0.08;
+  } else if (id === "comemorar"){
+    var pu = ab(sn(t * 6.4));
+    P.aLx = -2.85; P.aRx = -2.85; P.aLz = -0.55; P.aRz = 0.55;
+    P.fLx = -0.15; P.fRx = -0.15;
+    P.by = pu * 0.16; P.bx = -0.08; P.hx = -0.22;
+    P.lLz = 0.14; P.lRz = -0.14; P.sLx = 0.12; P.sRx = 0.12;
+  } else if (id === "rir"){
+    var sh = sn(t * 13);
+    P.bx = 0.42 + sh * 0.07; P.hx = 0.3 + sh * 0.1; P.hz = sh * 0.08;
+    P.aLx = -0.75; P.aRx = -0.75; P.aLz = 0.3; P.aRz = -0.3;
+    P.fLx = -1.7; P.fRx = -1.7;                       /* maos na barriga */
+    P.by = -0.05 + ab(sh) * 0.03; P.sLx = 0.22; P.sRx = 0.22;
+  } else if (id === "forte"){
+    var fl = 1 + sn(t * 4.2) * 0.06;
+    P.aLz = -1.3 * fl; P.aRz = 1.3 * fl;              /* bracos abertos */
+    P.aLx = -0.15; P.aRx = -0.15;
+    P.fLx = -2.25; P.fRx = -2.25;                     /* antebraco pra cima: muque */
+    P.lLz = 0.2; P.lRz = -0.2; P.bx = -0.1; P.hx = -0.12;
+    P.by = sn(t * 4.2) * 0.02;
+  } else if (id === "coracao"){
+    P.aLx = -2.95; P.aRx = -2.95; P.aLz = 0.62; P.aRz = -0.62;  /* maos se encontram em cima */
+    P.fLx = -0.75; P.fRx = -0.75; P.fLz = 0.35; P.fRz = -0.35;
+    P.bz = sn(t * 3.6) * 0.09; P.hz = sn(t * 3.6) * 0.16;
+    P.by = ab(sn(t * 3.6)) * 0.05;
+  } else if (id === "danca_fogo"){
+    var w1 = sn(t * 8.4), w2 = sn(t * 8.4 + Math.PI);
+    P.aLx = -2.5 + w1 * 0.55; P.aRx = -2.5 + w2 * 0.55;
+    P.aLz = -0.7 + w2 * 0.3; P.aRz = 0.7 + w1 * 0.3;
+    P.fLx = -0.5 + w2 * 0.4; P.fRx = -0.5 + w1 * 0.4;
+    P.byaw = sn(t * 4.2) * 0.55;                      /* giro do tronco */
+    P.bz = sn(t * 8.4) * 0.13; P.by = ab(sn(t * 8.4)) * 0.11;
+    P.lLx = w1 * 0.35; P.lRx = w2 * 0.35;
+    P.sLx = Math.max(0, w2) * 0.7 + 0.1; P.sRx = Math.max(0, w1) * 0.7 + 0.1;
+    P.hz = sn(t * 4.2) * 0.18;
+  } else if (id === "sentar"){
+    P.by = -0.46; P.bx = -0.1;                        /* senta no chao */
+    P.lLx = -1.5; P.lRx = -1.5; P.lLz = 0.16; P.lRz = -0.16;
+    P.sLx = 1.45; P.sRx = 1.45;                       /* canela pra baixo */
+    P.aLx = 0.55; P.aRx = 0.55; P.aLz = -0.35; P.aRz = 0.35;  /* maos apoiadas atras */
+    P.fLx = -0.1; P.fRx = -0.1; P.hx = -0.08; P.hz = sn(t * 2.2) * 0.07;
+  }
+  function mix(cur, target){ return cur + (target - cur) * k; }
+  parts.armL.rotation.x = mix(parts.armL.rotation.x, P.aLx);
+  parts.armL.rotation.z = mix(parts.armL.rotation.z, P.aLz);
+  parts.armR.rotation.x = mix(parts.armR.rotation.x, P.aRx);
+  parts.armR.rotation.z = mix(parts.armR.rotation.z, P.aRz);
+  if (parts.foreL){ parts.foreL.rotation.x = mix(parts.foreL.rotation.x, P.fLx);
+                    parts.foreL.rotation.z = mix(parts.foreL.rotation.z, P.fLz); }
+  if (parts.foreR){ parts.foreR.rotation.x = mix(parts.foreR.rotation.x, P.fRx);
+                    parts.foreR.rotation.z = mix(parts.foreR.rotation.z, P.fRz); }
+  parts.legL.rotation.x = mix(parts.legL.rotation.x, P.lLx);
+  parts.legL.rotation.z = mix(parts.legL.rotation.z, P.lLz);
+  parts.legR.rotation.x = mix(parts.legR.rotation.x, P.lRx);
+  parts.legR.rotation.z = mix(parts.legR.rotation.z, P.lRz);
+  if (parts.shinL) parts.shinL.rotation.x = mix(parts.shinL.rotation.x, P.sLx);
+  if (parts.shinR) parts.shinR.rotation.x = mix(parts.shinR.rotation.x, P.sRx);
+  if (parts.body){
+    parts.body.position.y = mix(parts.body.position.y, P.by);
+    parts.body.rotation.x = mix(parts.body.rotation.x, P.bx);
+    parts.body.rotation.z = mix(parts.body.rotation.z, P.bz);
+    parts.body.rotation.y = mix(parts.body.rotation.y, P.byaw);
+  }
+  if (parts.head){
+    parts.head.rotation.x = mix(parts.head.rotation.x, P.hx);
+    parts.head.rotation.z = mix(parts.head.rotation.z, P.hz);
+  }
+  return true;
 }
 
 /* ===== Loot no chao: arma / kit medico / granada, com nome e anel brilhando ===== */
@@ -3732,6 +3943,9 @@ function startMatch(){
   if (playerParts.setArmor) playerParts.setArmor(0, 0);
   if (playerParts.setBackpack) playerParts.setBackpack(0);
   playerParts.poseCur = 0;
+  stopEmoteOn(playerParts);
+  closeEmoteWheel();
+  syncEmoteBtn();
   updatePoseButtons();
   player.scale.set(1,1,1);
   camYaw = 0; camPitch = -0.04; camInit = false;
@@ -4020,6 +4234,7 @@ function damagePlayer(amount, fromBot, cause, fromPos){
   if (online.active) return;   /* online: quem decide a vida e o servidor */
   if (!state || state.over || isDropping()) return;
   if (cause !== "zona") amount = armorDamage(amount, state.vest, state.helm);
+  if (amount > 0) cancelMyEmote();   /* apanhou: para de dancar */
   state.hp -= amount;
   var src = fromPos || (fromBot && fromBot.parts ? fromBot.parts.group.position : null);
   showDamageFrom(src ? src.x : null, src ? src.z : null, amount, cause);
@@ -4034,7 +4249,13 @@ function damagePlayer(amount, fromBot, cause, fromPos){
 function killBot(bot, killerBot, capa){
   if (bot.remote) return;      /* online: morte vem do servidor */
   if (!bot.alive) return;
+  stopEmoteOn(bot.parts);
   bot.alive = false; bot.deadT = 0;
+  if (killerBot && killerBot.alive && !online.active && Math.random() < 0.35 &&
+      (!killerBot.dropPhase || killerBot.dropPhase === "landed")){
+    var botEmotes = ["comemorar", "passinho", "rir", "forte"];
+    startEmoteOn(killerBot.parts, botEmotes[(Math.random() * botEmotes.length) | 0]);
+  }
   bot.barBg.visible = false;
   if (killerBot){
     feed("💥 " + killerBot.name + " eliminou " + bot.name);
@@ -4050,6 +4271,7 @@ function killBot(bot, killerBot, capa){
 /* bot apanhando de outro bot: revida mirando em quem atirou */
 function damageBotByBot(victim, amount, attacker){
   if (!victim.alive || victim.remote) return;
+  stopEmoteOn(victim.parts);   /* apanhou: para de dancar */
   victim.hp -= armorDamage(amount, victim.vest, victim.helm);
   victim.foe = attacker;
   victim.foeScanT = Math.max(victim.foeScanT || 0, 0.6);
@@ -4061,6 +4283,7 @@ function endMatch(won, killerName){
   if (online.active) return;   /* online tem respawn, nao acaba a partida */
   if (state.over) return;
   state.over = true;
+  cancelMyEmote();
   input.firing = false;
   var secs = Math.floor((performance.now() - state.startAt)/1000);
   var mm = Math.floor(secs/60), ss = ("0"+(secs%60)).slice(-2);
@@ -4077,6 +4300,8 @@ function endMatch(won, killerName){
 }
 
 function endToMenu(){
+  cancelMyEmote();
+  closeEmoteWheel();
   if (online.active) leaveOnline();
   input.aiming = false; input.firing = false;
   setRunToggle(false);
@@ -4209,6 +4434,7 @@ function bulletImpact(b, point, object, faceNormal){
         });
     } else {
       var applied = armorDamage(dmg, bot.vest, bot.helm);
+      stopEmoteOn(bot.parts);
       bot.hp -= applied;
       showDamageNumber(point, applied, headshot);
       if (bot.hp <= 0){
@@ -4291,6 +4517,7 @@ function meleeSwing(){
     feed("🏏 Bastãozada em " + best.name + "!");
   } else {
     var meleeApplied = armorDamage(w.dmg, best.vest, best.helm);
+    stopEmoteOn(best.parts);
     best.hp -= meleeApplied;
     showDamageNumber(bp2.clone().setY(1.4), meleeApplied, false);
     /* empurraozinho pra tras */
@@ -4306,6 +4533,7 @@ function meleeSwing(){
 }
 function playerShoot(){
   if (isDropping() || state.reloading > 0 || state.swapT > 0) return;
+  cancelMyEmote();   /* atirar cancela a animacao */
   if (state.weapon === "bastao"){ meleeSwing(); return; }
   var w = WEAPONS[state.weapon];
   if (state.mag <= 0){ SFX.empty(); startReload(); state.fireCd = 0.3; return; }
@@ -5030,6 +5258,7 @@ function explodeGrenade(pos, visualOnly){
       if (!hasLOS(fromP, eye)) return;      /* parede protege da explosao */
     }
     var boomApplied = armorDamage(15 + 85 * (1 - dist/8), bot.vest, bot.helm);
+    stopEmoteOn(bot.parts);
     bot.hp -= boomApplied;
     showDamageNumber(bp.clone().setY(1.5), boomApplied, false);
     spawnParticles(bp.clone().setY(1.2), new THREE.Vector3(0,1,0),
@@ -5101,6 +5330,7 @@ function updatePoseButtons(){
 function setPose(p){
   if (!state || state.over || paused || isDropping()) return;
   if (p > 0 && !state.grounded) return;      /* no ar nao agacha/deita */
+  if (p > 0) cancelMyEmote();                /* agachar/deitar cancela */
   state.pose = p;
   if (p > 0) setRunToggle(false);            /* agachado/deitado nao corre */
   updatePoseButtons();
@@ -5115,6 +5345,7 @@ function setRunToggle(on){
 function toggleRun(){
   if (!state || state.over || paused || isDropping()) return;
   if (!input.runToggle){
+    cancelMyEmote();
     if (state.pose) setPose(0);              /* correr levanta */
     if (input.aiming){                       /* correr sai da mira */
       input.aiming = false;
@@ -5131,6 +5362,7 @@ function doJump(){
   if (state.dropPhase === "plane"){ jumpFromPlane(false); return; }
   if (isDropping()) return;
   if (state.grounded || state.coyote > 0){
+    cancelMyEmote();                         /* pular cancela */
     if (state.pose) setPose(0);              /* pular levanta */
     state.vy = 8.4; state.grounded = false; state.coyote = 0; state.jumpBuffer = 0;
     state.squash = -0.1;
@@ -5506,9 +5738,18 @@ function updateBot(bot, dt){
   }
   var pos = bot.parts.group.position;
   if (!bot.alive){
+    stopEmoteOn(bot.parts);
     bot.deadT += dt;
     bot.parts.group.rotation.x = Math.max(-Math.PI/2, bot.parts.group.rotation.x - dt*5);
     if (bot.deadT > 2.2) pos.y = Math.max(-2.4, pos.y - dt*0.8);
+    return;
+  }
+  if (bot.parts.emoteId){
+    bot.vel.multiplyScalar(Math.exp(-8 * dt));
+    bot.speed = bot.vel.length();
+    animateWalk(bot.parts, bot.walkPhase, 0, false);
+    if (!updateEmotePose(bot.parts) && bot.parts.gun) bot.parts.gun.visible = true;
+    bot.barBg.lookAt(camera.position.x, pos.y + 2.5, camera.position.z);
     return;
   }
   var d = DIFFS[settings.diff];
@@ -5678,6 +5919,8 @@ function updatePlayer(dt){
   if (input.keys["KeyA"] || input.keys["ArrowLeft"]) mx -= 1;
   var len = Math.hypot(mx, mz);
   var hasInput = len > 0.12 && !state.over;
+  if (playerParts.emoteId && (hasInput || input.firing || state.pose || !state.grounded))
+    cancelMyEmote();   /* andar/atirar/agachar/pular cancela na hora */
   if (input.firing && input.runToggle) setRunToggle(false); /* atirar cancela */
   var sprint = (input.runToggle || input.keys["ShiftLeft"] || len > 0.92) &&
                !input.firing && !state.pose && !input.aiming;
@@ -5794,6 +6037,9 @@ function updatePlayer(dt){
     playerParts.armL.position.y = 1.44 + 0.1 * fpAim;
   }
 
+  if (playerParts.emoteId){
+    if (!updateEmotePose(playerParts)){ updateGunVisual(); syncEmoteBtn(); }
+  }
   state.fireCd -= dt;
   updateBullets(dt);
   updateCasings(dt);
@@ -6205,7 +6451,7 @@ function toggleAim(){
     feed("🏏 Bastão não tem mira — chega perto e bate!"); return;
   }
   input.aiming = !input.aiming;
-  if (input.aiming) setRunToggle(false);     /* mirando nao corre */
+  if (input.aiming){ cancelMyEmote(); setRunToggle(false); } /* mirando nao corre/danca */
   $("btnAim").classList.toggle("on", input.aiming);
 }
 holdButton("btnAim", toggleAim, null);
@@ -6233,6 +6479,7 @@ addEventListener("keydown", function(e){
   if (!e.repeat && ["Digit1","Digit2","Digit3","Digit4","Digit5"].indexOf(e.code) >= 0)
     switchSlot(Number(e.code.slice(-1)) - 1);
   if (e.code === "KeyZ" && !e.repeat) toggleProne();
+  if (e.code === "KeyT" && !e.repeat && inGame) toggleEmoteWheel("game");
 });
 addEventListener("keyup", function(e){ input.keys[e.code] = false; });
 document.addEventListener("visibilitychange", function(){
@@ -6289,6 +6536,8 @@ function clearRemotes(){
   });
 }
 function leaveOnline(){
+  stopEmoteOn(playerParts);
+  syncEmoteBtn();
   clearRoomSession();
   if (!online.active) return;
   var body = JSON.stringify({ code:online.code, id:online.id, token:online.token });
@@ -6477,6 +6726,14 @@ function updateRemote(bot, dt){
     bot.parts.bat.rotation.x = 0.5 - rSwing * 2.1;
     bot.parts.armR.rotation.x -= rSwing * 1.15;
   }
+  if (bot.parts.emoteId){
+    if (bot.tspeed > 1.6 || bot.pose) stopEmoteOn(bot.parts);
+    else if (updateEmotePose(bot.parts)){
+      bot.parts.gun.visible = false;
+      if (bot.parts.bat) bot.parts.bat.visible = false;
+    }
+    if (!bot.parts.emoteId) updateRemoteGun(bot);   /* acabou: arma volta */
+  }
   /* alvo menor agachado/deitado: hitbox, barra de vida e nome descem junto */
   var poseY = bot.pose === 2 ? 0.35 : bot.pose === 1 ? 0.62 : 1;
   bot.hitbox.scale.set(1, poseY, bot.pose === 2 ? 2.2 : 1);
@@ -6488,6 +6745,8 @@ function updateRemote(bot, dt){
 function onSelfDeath(killerName){
   if (online.dead) return;
   online.dead = true;
+  cancelMyEmote(false);
+  closeEmoteWheel();
   input.firing = false; input.aiming = false;
   $("btnAim").classList.remove("on");
   if (state && isDropping()){
@@ -6520,7 +6779,8 @@ function onSelfRespawn(x, z){
     state.vest = 0; state.helm = 0;   /* respawn perde colete/capacete */
     state.backpack = 0;               /* e a mochila (comeca sem, igual ao pouso) */
     if (playerParts.setBackpack) playerParts.setBackpack(0);
-    state.pose = 0; playerParts.poseCur = 0; updatePoseButtons();
+    state.pose = 0; playerParts.poseCur = 0; stopEmoteOn(playerParts);
+    syncEmoteBtn(); updatePoseButtons();
     state.ice = 2;   /* respawn volta com 2 gelos */
     if (playerParts.setArmor) playerParts.setArmor(0, 0);
     state.mag = WEAPONS[state.weapon].mag; state.reloading = 0;
@@ -6571,7 +6831,7 @@ function applySnapshot(snap){
         if (p.alive && online.dead) onSelfRespawn(p.x, p.z);
         else if (!p.alive && !online.dead) onSelfDeath(null);
         if (p.alive && !online.dead){
-          if (p.hp < online.lastHp - 0.5){ flashDamage(); SFX.hurt(); }
+          if (p.hp < online.lastHp - 0.5){ flashDamage(); SFX.hurt(); cancelMyEmote(false); }
           online.lastHp = p.hp;
           if (state.hp !== p.hp){ state.hp = p.hp; updateHUD(); }
         }
@@ -6600,6 +6860,14 @@ function applySnapshot(snap){
       if (remote.parts.setBackpack) remote.parts.setBackpack(remote.backpack);
     }
     if (remote.hp !== p.hp){ remote.hp = p.hp; updateBotBar(remote); }
+    if (p.em && EMOTE_BY_ID[p.em.id] && p.alive && !newDrop){
+      if (remote.parts.emoteId !== p.em.id)
+        startEmoteOn(remote.parts, p.em.id, performance.now(),
+                     EMOTE_BY_ID[p.em.id].dur * 1000 - (p.em.left || 0));
+    } else if (remote.parts.emoteId){
+      stopEmoteOn(remote.parts);
+      updateRemoteGun(remote);
+    }
     if (p.alive && !remote.alive){
       remote.alive = true; remote.deadT = 0;
       remote.parts.group.rotation.x = 0;
@@ -6671,7 +6939,23 @@ function applyOnlineEvent(ev){
     if (mapOpen) drawBigMap();
     return;
   }
+  if (ev.kind === "emote"){
+    var rEmote = null;
+    for (var ei=0;i<bots.length;i++) if (bots[i].remote && bots[i].id === ev.id) rEmote = bots[i];
+    if (rEmote){
+      if (ev.emote && EMOTE_BY_ID[ev.emote]){
+        startEmoteOn(rEmote.parts, ev.emote);
+        if (player && rEmote.parts.group.position.distanceTo(player.position) < 32)
+          SFX.emote(ev.emote);
+      } else {
+        stopEmoteOn(rEmote.parts);
+        updateRemoteGun(rEmote);
+      }
+    }
+    return;
+  }
   if (ev.kind === "hurt"){
+    cancelMyEmote(false);   /* apanhou: servidor ja cancelou, cancela aqui tambem */
     /* servidor confirmou o dano em mim: seta aponta de onde veio */
     showDamageFrom(ev.from ? ev.from[0] : null, ev.from ? ev.from[1] : null,
                    ev.dmg, ev.cause);
@@ -7072,11 +7356,13 @@ function renderShop(){
     card.innerHTML = '<div class="ic">' + escHtml(it.icon) + '</div><div class="nm">' +
       escHtml(it.name) + '</div><div class="ds">' + escHtml(it.desc) + '</div>';
     var b = document.createElement("button");
-    if (equipped){ b.textContent = "✅ EQUIPADO (tocar p/ tirar)"; b.className = "equipped"; }
+    if (it.slot === "emote" && owned){ b.textContent = "💃 JÁ É TUA — VER NO COFRE"; b.className = "owned"; }
+    else if (equipped){ b.textContent = "✅ EQUIPADO (tocar p/ tirar)"; b.className = "equipped"; }
     else if (owned){ b.textContent = "EQUIPAR"; b.className = "owned"; }
     else b.textContent = "🪙 " + it.price.toLocaleString("pt-BR");
     b.addEventListener("click", function(){
-      if (owned) equipItem(it.slot, equipped ? null : it.id);
+      if (it.slot === "emote" && owned){ closeShop(); openVault("emote"); }
+      else if (owned) equipItem(it.slot, equipped ? null : it.id);
       else buyItem(it.id, b);
     });
     card.appendChild(b); ig.appendChild(card);
@@ -7191,8 +7477,11 @@ function buyItem(itemId, btn){
     if (!j.ok){ btn.disabled = false; shopMsg(shopErr(j)); return; }
     account.profile = j.profile;
     if (COSMETICS[itemId]) vaultSel[COSMETICS[itemId].slot] = itemId;
+    if (EMOTE_BY_ITEM[itemId]) vaultSel.emote = itemId;
     applyCosmetics(); renderShop(); renderVault();
-    shopMsg("🎉 Item comprado e equipado! Ficou guardado no teu 🔐 Cofre.");
+    shopMsg(EMOTE_BY_ITEM[itemId]
+      ? "🎉 Animação comprada! Usa no botão 💃 EMOTE da partida/lobby ou vê no 🔐 Cofre."
+      : "🎉 Item comprado e equipado! Ficou guardado no teu 🔐 Cofre.");
     SFX.pickup();
   }).catch(function(){ btn.disabled = false; shopMsg("❌ Sem conexão com a loja."); });
 }
@@ -7220,14 +7509,43 @@ $("btnShopBack").addEventListener("click", closeShop);
 
 /* ----- cofre estilo inventario (roupas, skins de arma e titulos) ----- */
 var vaultTab = "skin";
-var vaultSel = { skin:null, gun:null, title:null };
-var vaultGuarded = { skin:null, gun:null, title:null };
+var vaultSel = { skin:null, gun:null, title:null, emote:null };
+var vaultGuarded = { skin:null, gun:null, title:null, emote:null };
 function vaultMsg(t){ var el = $("vaultMsg"); if (el) el.textContent = t || ""; }
 function vaultItems(slot){
+  if (slot === "emote"){
+    /* todas as animacoes: a gratis + as pagas com preco do catalogo */
+    return EMOTES.map(function(e){
+      return { id:e.item || "emote_acenar", slot:"emote", emoteId:e.id,
+               name:e.name, icon:e.icon, desc:e.desc, free:!e.item,
+               price:emotePrice(e) };
+    });
+  }
   var items = (account.catalog && account.catalog.items) || [];
   return items.filter(function(it){ return it.slot === slot; });
 }
+function vaultOwned(it){
+  return !!(it && (it.free ||
+    (account.profile && account.profile.items.indexOf(it.id) >= 0)));
+}
+function vaultDemoEmote(it){
+  var wrap = $("vaultCharWrap");
+  if (!wrap || !it || !it.emoteId) return;
+  wrap.className = "vaultCharWrap";
+  void wrap.offsetWidth;                 /* reinicia a animacao CSS */
+  wrap.className = "vaultCharWrap emo-" + it.emoteId;
+  vaultMsg(it.icon + " " + it.name + " — assim que fica no jogo!");
+  SFX.emote(it.emoteId);
+}
+function vaultStopDemo(){
+  var wrap = $("vaultCharWrap");
+  if (wrap) wrap.className = "vaultCharWrap";
+}
 function vaultItemById(id){
+  if (id && String(id).indexOf("emote_") === 0){
+    var list = vaultItems("emote");
+    for (var k = 0; k < list.length; k++) if (list[k].id === id) return list[k];
+  }
   var items = (account.catalog && account.catalog.items) || [];
   for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
   return null;
@@ -7301,7 +7619,7 @@ function renderVault(){
   if (accId) accId.textContent = logged && account.profile.id ? account.profile.id : "—";
   if (coinsEl) coinsEl.textContent = logged ? account.profile.coins.toLocaleString("pt-BR") : "0";
   if (!logged) return;
-  if (!vaultSel) vaultSel = { skin:null, gun:null, title:null };
+  if (!vaultSel) vaultSel = { skin:null, gun:null, title:null, emote:null };
   if (!vaultTab) vaultTab = "skin";
   // abas
   var tabs = $("vaultTabs");
@@ -7313,15 +7631,14 @@ function renderVault(){
   var selOk = list.some(function(it){ return it.id === vaultSel[vaultTab]; });
   if (!selOk){
     var eqId = account.profile.equipped[vaultTab];
-    var firstOwned = list.filter(function(it){
-      return account.profile.items.indexOf(it.id) >= 0; })[0];
+    var firstOwned = list.filter(function(it){ return vaultOwned(it); })[0];
     vaultSel[vaultTab] = eqId || (firstOwned && firstOwned.id) || (list[0] && list[0].id) || null;
   }
   // grade de slots (todos os itens + vazios pra completar)
   var grid = $("vaultGrid"); grid.innerHTML = "";
   list.forEach(function(it){
-    var owned = account.profile.items.indexOf(it.id) >= 0;
-    var equipped = account.profile.equipped[it.slot] === it.id;
+    var owned = vaultOwned(it);
+    var equipped = it.slot !== "emote" && account.profile.equipped[it.slot] === it.id;
     var b = document.createElement("button");
     b.type = "button";
     b.className = "vaultSlot" + (owned ? " owned" : " locked") +
@@ -7330,13 +7647,18 @@ function renderVault(){
     b.innerHTML = (owned ? "" : '<span class="lock">🔒</span>') +
       '<span class="ic">' + escHtml(it.icon) + '</span>' +
       '<span class="nm">' + escHtml(it.name) + '</span>' +
-      (owned ? "" : '<span class="pr">🪙 ' + it.price.toLocaleString("pt-BR") + '</span>') +
+      (it.free ? '<span class="pr" style="color:#37d67a">GRÁTIS</span>'
+       : owned ? "" : '<span class="pr">🪙 ' + it.price.toLocaleString("pt-BR") + '</span>') +
       (equipped ? '<span class="seal">✅ EQUIPADO</span>' : "");
     b.addEventListener("click", function(){
       vaultSel[vaultTab] = it.id;
       vaultGuarded[vaultTab] = null;
       vaultMsg("");
       renderVault();
+      if (it.slot === "emote"){
+        if (vaultOwned(it)) vaultDemoEmote(it);   /* toca e o boneco demonstra */
+        else vaultStopDemo();
+      }
     });
     grid.appendChild(b);
   });
@@ -7350,12 +7672,16 @@ function renderVault(){
   var sel = vaultItemById(vaultSel[vaultTab]);
   var act = $("btnVaultAction");
   if (sel){
-    var owned2 = account.profile.items.indexOf(sel.id) >= 0;
-    var equipped2 = account.profile.equipped[sel.slot] === sel.id;
+    var owned2 = vaultOwned(sel);
+    var equipped2 = sel.slot !== "emote" && account.profile.equipped[sel.slot] === sel.id;
     $("vaultSelName").textContent = sel.icon + " " + sel.name;
     $("vaultSelDesc").textContent = sel.desc +
-      (owned2 ? (equipped2 ? " · equipado agora" : " · já é teu") : " · ainda não é teu");
-    if (!owned2){ act.textContent = "🛒 COMPRAR NA LOJA · 🪙 " + sel.price.toLocaleString("pt-BR"); act.className = "buy"; }
+      (sel.free ? " · grátis pra todo mundo"
+       : owned2 ? (sel.slot === "emote" ? " · já é tua, usa no botão 💃 EMOTE"
+                  : equipped2 ? " · equipado agora" : " · já é teu")
+       : " · ainda não é teu");
+    if (sel.slot === "emote" && owned2){ act.textContent = "💃 DEMONSTRAR"; act.className = ""; }
+    else if (!owned2){ act.textContent = "🛒 COMPRAR NA LOJA · 🪙 " + sel.price.toLocaleString("pt-BR"); act.className = "buy"; }
     else if (equipped2){ act.textContent = "📦 GUARDAR"; act.className = "guard"; }
     else { act.textContent = "✅ EQUIPAR"; act.className = ""; }
     act.style.display = "";
@@ -7366,8 +7692,9 @@ function renderVault(){
   }
   renderVaultChar();
 }
-function openVault(){
+function openVault(tab){
   audio();
+  if (typeof tab === "string" && tab) vaultTab = tab;
   if (location.protocol !== "http:" && location.protocol !== "https:"){
     $("loadMsg").textContent = "🔐 O cofre só funciona pelo link do servidor (não no arquivo baixado).";
     return;
@@ -7377,8 +7704,8 @@ function openVault(){
   renderVault();
   if (account.token) refreshAccount(false).then(function(){ renderVault(); });
 }
-function closeVault(){ $("vaultOverlay").style.display = "none"; }
-$("btnVault").addEventListener("click", openVault);
+function closeVault(){ vaultStopDemo(); $("vaultOverlay").style.display = "none"; }
+$("btnVault").addEventListener("click", function(){ openVault(); });
 $("btnVaultBack").addEventListener("click", closeVault);
 $("btnVaultLogin").addEventListener("click", function(){ closeVault(); openShop(); });
 $("vaultTabs").addEventListener("click", function(ev){
@@ -7386,17 +7713,165 @@ $("vaultTabs").addEventListener("click", function(ev){
   if (!slot) return;
   vaultTab = slot;
   vaultMsg("");
+  if (slot !== "emote") vaultStopDemo();
   renderVault();
 });
 $("btnVaultAction").addEventListener("click", function(){
   var sel = vaultItemById(vaultSel[vaultTab]);
   if (!sel || !account.profile) return;
-  var owned = account.profile.items.indexOf(sel.id) >= 0;
+  var owned = vaultOwned(sel);
+  if (sel.slot === "emote" && owned){ vaultDemoEmote(sel); return; }
   var equipped = account.profile.equipped[sel.slot] === sel.id;
   if (!owned){ closeVault(); openShop(); return; }
   vaultGuarded[sel.slot] = equipped ? sel.id : null;
   equipItem(sel.slot, equipped ? null : sel.id);
 });
+/* ----- animacoes: posse, rodinha rapida, tocar na partida/lobby ----- */
+function emotePrice(e){
+  var items = (account.catalog && account.catalog.items) || [];
+  for (var i = 0; i < items.length; i++)
+    if (items[i].id === e.item) return items[i].price;
+  return e.price;
+}
+function emoteOwned(e){
+  return !e.item || !!(account.profile &&
+    account.profile.items.indexOf(e.item) >= 0);
+}
+var emoteWheelCtx = "game";
+var emoteFxTimer = null;
+function showEmoteFx(icon){
+  var el = $("emoteFx");
+  if (!el) return;
+  el.textContent = icon;
+  el.className = "";
+  void el.offsetWidth;
+  el.className = "show";
+  clearTimeout(emoteFxTimer);
+  emoteFxTimer = setTimeout(function(){ el.className = ""; }, 1350);
+}
+function syncEmoteBtn(){
+  var b = $("btnEmote");
+  if (b) b.classList.toggle("on", !!(playerParts && playerParts.emoteId));
+}
+function cancelMyEmote(notify){
+  if (!playerParts || !playerParts.emoteId) return false;
+  stopEmoteOn(playerParts);
+  updateGunVisual();
+  syncEmoteBtn();
+  if (notify !== false && typeof online !== "undefined" && online.active)
+    sendOnlineEvent({ kind:"emote", emote:null });
+  return true;
+}
+function renderEmoteWheel(){
+  var grid = $("emoteGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  EMOTES.forEach(function(e){
+    var owned = emoteOwned(e);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "emoteCell" + (owned ? "" : " locked");
+    b.setAttribute("data-emote", e.id);
+    b.innerHTML = (owned ? "" : '<span class="lock">🔒</span>') +
+      '<span class="ic">' + e.icon + '</span>' +
+      '<span class="nm">' + escHtml(e.name) + '</span>' +
+      (!e.item ? '<span class="free">GRÁTIS</span>'
+       : owned ? '<span class="free">✅ TUA</span>'
+       : '<span class="pr">🪙 ' + emotePrice(e).toLocaleString("pt-BR") + '</span>');
+    b.addEventListener("click", function(){ pickEmote(e.id); });
+    grid.appendChild(b);
+  });
+}
+function openEmoteWheel(ctx){
+  emoteWheelCtx = ctx === "lobby" ? "lobby" : "game";
+  audio();
+  renderEmoteWheel();
+  $("emoteWheel").style.display = "block";
+  /* precos/posse atualizados se der (sem travar a abertura) */
+  if (location.protocol === "http:" || location.protocol === "https:"){
+    if (account.token) refreshAccount(false).then(function(){
+      if ($("emoteWheel").style.display === "block") renderEmoteWheel();
+    });
+    else apiPost("/api/loja/status", {}).then(function(j){
+      if (j && j.items){ account.catalog = j; renderEmoteWheel(); }
+    }).catch(function(){});
+  }
+}
+function closeEmoteWheel(){
+  var el = $("emoteWheel");
+  if (el) el.style.display = "none";
+}
+function toggleEmoteWheel(ctx){
+  if ($("emoteWheel").style.display === "block" && emoteWheelCtx === ctx)
+    closeEmoteWheel();
+  else openEmoteWheel(ctx);
+}
+function pickEmote(id){
+  var e = EMOTE_BY_ID[id];
+  if (!e) return;
+  if (!emoteOwned(e)){
+    closeEmoteWheel();
+    if (emoteWheelCtx === "lobby"){
+      openShop();
+      shopMsg("🔒 " + e.icon + " " + e.name + " custa 🪙 " +
+        emotePrice(e).toLocaleString("pt-BR") + " — compra aqui na loja!");
+    } else {
+      feed("🔒 " + e.icon + " " + e.name + " custa 🪙 " +
+        emotePrice(e).toLocaleString("pt-BR") + " — compra na loja pelo lobby/cofre");
+      SFX.empty();
+    }
+    return;
+  }
+  if (emoteWheelCtx === "lobby") playLobbyEmote(id);
+  else playMyEmote(id);
+}
+function playMyEmote(id){
+  var e = EMOTE_BY_ID[id];
+  if (!e || !emoteOwned(e)) return false;
+  if (!state || state.over || paused){ feed("💃 Agora não dá pra dançar"); return false; }
+  if (isDropping()){ feed("✈️ No avião/caindo não dá — pousa primeiro!"); return false; }
+  if (state.pose){ feed("🧎 Levanta primeiro pra fazer a animação"); return false; }
+  if (!state.grounded){ feed("💃 No ar não dá — espera pousar"); return false; }
+  if (state.speed > 1.2){ feed("💃 Para de andar pra fazer a animação"); return false; }
+  if (input.aiming){ input.aiming = false; $("btnAim").classList.remove("on"); }
+  setRunToggle(false);
+  closeEmoteWheel();
+  startEmoteOn(playerParts, id);
+  syncEmoteBtn();
+  showEmoteFx(e.icon);
+  SFX.emote(id);
+  feed(e.icon + " " + e.name + "!");
+  if (online.active) sendOnlineEvent({ kind:"emote", emote:id });
+  return true;
+}
+function playLobbyEmote(id){
+  var e = EMOTE_BY_ID[id];
+  if (!e || !emoteOwned(e)) return false;
+  if (!lobby.ready || !lobby.parts){
+    initLobby();
+    if (!lobby.ready || !lobby.parts){
+      $("loadMsg").textContent = "💃 Espera o personagem carregar e toca de novo.";
+      return false;
+    }
+  }
+  closeEmoteWheel();
+  lobby.idleT = 0;
+  startEmoteOn(lobby.parts, id);
+  showEmoteFx(e.icon);
+  SFX.emote(id);
+  return true;
+}
+holdButton("btnEmote", function(){ toggleEmoteWheel("game"); }, null);
+$("btnEmoteLobby").addEventListener("click", function(){ toggleEmoteWheel("lobby"); });
+$("btnEmoteClose").addEventListener("click", closeEmoteWheel);
+document.addEventListener("pointerdown", function(ev){
+  var wheel = $("emoteWheel");
+  if (!wheel || wheel.style.display !== "block") return;
+  var t = ev.target;
+  if (t && t.closest && t.closest("#emoteWheel, #btnEmote, #btnEmoteLobby")) return;
+  closeEmoteWheel();
+}, true);
+
 $("btnAccLogin").addEventListener("click", function(){ accAuth("/api/loja/login"); });
 $("btnAccRegister").addEventListener("click", function(){ accAuth("/api/loja/registrar"); });
 $("btnCopyId").addEventListener("click", function(){
@@ -7795,6 +8270,8 @@ function updateLobby(dt){
   }
   lobby.parts.group.rotation.y = lobby.yaw;
   animateWalk(lobby.parts, lobby.t * 0.9, 0, true, 0);   /* idle/respiracao */
+  if (lobby.parts.emoteId && !updateEmotePose(lobby.parts) && lobby.parts.gun)
+    lobby.parts.gun.visible = true;
   if (lobby.ringGlow)
     lobby.ringGlow.material.color.setHSL(0.09, 1, 0.55 + Math.sin(lobby.t * 2.4) * 0.1);
   if (lobby.cam && Math.abs(lobby.cam.aspect - innerWidth/innerHeight) > 0.01){
@@ -7837,6 +8314,8 @@ setTimeout(initLobby, 300);
 
 /* ================= INICIAR ================= */
 function beginPlay(onlineMode){
+  closeEmoteWheel();
+  if (typeof lobby !== "undefined" && lobby.parts) stopEmoteOn(lobby.parts);
   if (!onlineMode && online.active) leaveOnline();
   online.started = !!onlineMode;
   if (onlineMode) saveRoomSession();
