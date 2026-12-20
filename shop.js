@@ -458,11 +458,34 @@ function createShop(env) {
              xp: after.xp, xpInto: after.into, xpNext: after.next,
              maxed: after.maxed };
   }
-  async function mutate(fn) {
+  /* Cache do documento no processo + fila de gravacao.
+     Antes, TODA operacao (comprar, equipar, /me, pedidos, status) fazia
+     GET do documento inteiro no Upstash e quem gravava fazia GET+EVAL
+     (2 idas ao banco por compra), e o poll da loja disputava o CAS com
+     a compra, forcando retry com releitura. Agora: o documento fica em
+     memoria (toda escrita passa por mutate, entao o cache esta sempre
+     certo), as gravacoes entram numa fila (sem conflito entre si) e
+     comprar/equipar fazem 1 ida so ao banco (o EVAL que grava, ainda
+     com CAS: se outro processo gravou, o CAS falha, o cache cai e a
+     operacao relê e tenta de novo). Leitura nao vai ao banco. */
+  let cachedDoc = null;
+  let mutateQueue = Promise.resolve();
+  async function loadDoc(force) {
+    if (cachedDoc && !force) return cachedDoc;
+    const loaded = await adapter.load()
+      .catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
+    cachedDoc = loaded || defaultState();
+    return cachedDoc;
+  }
+  function mutate(fn) {
+    const job = mutateQueue.then(() => mutateNow(fn));
+    mutateQueue = job.catch(() => {});
+    return job;
+  }
+  async function mutateNow(fn) {
     if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
-    for (let attempt = 0; attempt < 10; attempt++) {
-      const loaded = await adapter.load().catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
-      const state = loaded || defaultState();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const state = await loadDoc(attempt > 0);
       const draft = JSON.parse(JSON.stringify(state));
       const merged = ensureDefaults(draft);
       const out = fn(draft); // pode lancar ShopError (sem gravar)
@@ -470,23 +493,30 @@ function createShop(env) {
       draft.version = state.version + 1;
       prune(draft);
       const saved = await adapter.saveCas(state.version, draft)
-        .catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
-      if (saved) return out && out.__noSave ? out.value : out;
-      // conflito de versao: alguem gravou junto; tenta de novo com dados novos
+        .catch(() => { cachedDoc = null;
+                        fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"); });
+      if (saved) {
+        cachedDoc = draft;
+        return out && out.__noSave ? out.value : out;
+      }
+      cachedDoc = null; // outro processo gravou: relê e tenta de novo
     }
     fail(409, "Muita gente na loja agora. Tenta de novo.");
   }
   async function read(fn) {
     if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
-    const loaded = await adapter.load().catch(() => fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!"));
-    const state = loaded || defaultState();
-    ensureDefaults(state);
-    return fn(state);
+    const state = await loadDoc(false);
+    const draft = JSON.parse(JSON.stringify(state));
+    ensureDefaults(draft);
+    return fn(draft);
   }
   function prune(state) {
     const now = Date.now();
     for (const [h, s] of Object.entries(state.sessions))
       if (!s || s.exp < now) delete state.sessions[h];
+    for (const k of ["donations", "balanceChanges", "levelChanges"])
+      if (Array.isArray(state[k]) && state[k].length > 200)
+        state[k] = state[k].slice(-200); // historico nao infla o documento
     const orders = Object.values(state.orders);
     if (orders.length > 600) {
       orders.sort((a, b) => a.createdAt - b.createdAt);

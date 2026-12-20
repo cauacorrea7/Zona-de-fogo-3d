@@ -1533,7 +1533,7 @@
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v23:14 · fundo novo do lobby</div>
+  <div id="buildTag">v23:20 · compra rápida</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -1586,12 +1586,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v23:14.", false);
+      "Confere se no canto do lobby aparece v23:20.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v23:14.", true);
+      "e confere se no canto do lobby aparece v23:20.", true);
   }
 }, 7000);
 </script>
@@ -2171,7 +2171,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v23:14.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v23:20.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS</span></div>
@@ -9490,7 +9490,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v23:14";
+var BUILD_TAG = "v23:20";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -14390,7 +14390,8 @@ function pulseGunGlow(t){
         Math.sin(t * 3.2 + (m.userData.glowPhase || 0)));
   }
 }
-var account = { token:null, profile:null, catalog:null, maintenance:false, pollTimer:null };
+var account = { token:null, profile:null, catalog:null, maintenance:false, pollTimer:null,
+                busy:false, orders:null };
 try{ account.token = localStorage.getItem("zf3d-session") || null; }catch(e){}
 
 /* ================= LEVEL DO JOGADOR (maximo 100) =================
@@ -14805,7 +14806,6 @@ function renderShop(){
   $("shopAuthView").style.display = logged ? "none" : "block";
   $("shopMainView").style.display = logged ? "block" : "none";
   updateCoinHud();
-  renderVault();
   if (logged){
     $("shopAccName").textContent = account.profile.name;
     $("shopAccId").textContent = account.profile.id || "—";
@@ -14933,11 +14933,7 @@ function renderShopDetail(){
     : "Teu saldo: 💎 " + bal.toLocaleString("pt-BR") +
       " → depois da compra: 💎 " + Math.max(0, bal - price).toLocaleString("pt-BR");
   var act = $("btnDetAction"), sec = $("btnDetSecond"), conf = $("ffDetConfirm");
-  conf.className = "ffConfirm" + (shopConfirming && !owned && logged ? " open" : "");
-  if (shopConfirming && !owned && logged)
-    $("ffDetConfirmTxt").innerHTML = "Comprar <b>" + escHtml(it.name) + "</b> por 💎 " +
-      price.toLocaleString("pt-BR") + "?<br>Saldo: 💎 " + bal.toLocaleString("pt-BR") +
-      " → 💎 " + (bal - price).toLocaleString("pt-BR");
+  conf.className = "ffConfirm"; /* compra em 1 toque, sem etapa extra */
   sec.style.display = "none";
   act.disabled = false;
   if (!logged){
@@ -14948,29 +14944,23 @@ function renderShopDetail(){
     act.onclick = function(){ closeShopDetail(); closeShop(); openVault("emote"); };
   } else if (equipped){
     act.textContent = "📦 GUARDAR NO COFRE"; act.className = "ffGuardB";
-    act.onclick = function(){ equipItem(it.slot, null); };
+    act.onclick = function(){ equipItem(it.slot, null, act); };
   } else if (owned){
     act.textContent = "✅ EQUIPAR"; act.className = "ffEquipB";
-    act.onclick = function(){ equipItem(it.slot, it.id); };
+    act.onclick = function(){ equipItem(it.slot, it.id, act); };
   } else if (bal < price){
     act.textContent = "💎 FALTAM " + (price - bal).toLocaleString("pt-BR") + " DIAMANTES";
     act.className = "ffBuy"; act.disabled = true; act.onclick = null;
     sec.textContent = "💎 RECARREGAR DIAMANTES"; sec.className = "ffGuardB";
     sec.style.display = "";
     sec.onclick = function(){ closeShopDetail(); openRecharge(); };
-  } else if (shopConfirming){
-    act.textContent = "CONFIRMA AÍ EM CIMA 👆"; act.className = "ffBuy";
-    act.disabled = true; act.onclick = null;
   } else {
-    act.textContent = "🛒 COMPRAR · 💎 " + price.toLocaleString("pt-BR");
+    act.textContent = account.busy ? "⏳ COMPRANDO…"
+      : "🛒 COMPRAR · 💎 " + price.toLocaleString("pt-BR");
     act.className = "ffBuy";
-    act.onclick = function(){ shopConfirming = true; renderShopDetail(); };
+    act.disabled = !!account.busy;
+    act.onclick = function(){ buyItem(it.id, act, "diamonds"); };
   }
-  $("btnDetConfirm").onclick = function(){
-    shopConfirming = false;
-    buyItem(it.id, $("btnDetConfirm"), "diamonds");
-  };
-  $("btnDetCancel").onclick = function(){ shopConfirming = false; renderShopDetail(); };
 }
 function openAuthSheet(){
   renderShop();
@@ -14998,7 +14988,14 @@ function renderMyOrders(orders){
     wrap.appendChild(d);
   });
 }
-function refreshAccount(showMsg){
+function renderAccountViews(){
+  updateCoinHud();
+  if ($("shopOverlay").style.display === "flex") renderShop();
+  if ($("rechargeOverlay").style.display === "flex") renderRecharge();
+  if ($("vaultOverlay").style.display === "flex") renderVault();
+  if ($("profileOverlay").style.display === "flex") renderProfile();
+}
+function refreshAccount(showMsg, withOrders){
   if (!account.token) return Promise.resolve();
   return apiPost("/api/loja/me", { token:account.token }).then(function(j){
     if (!j.ok){
@@ -15010,10 +15007,13 @@ function refreshAccount(showMsg){
       return;
     }
     account.profile = j.profile; account.catalog = j.catalog;
-    applyCosmetics(); renderShop(); renderRecharge();
-    return apiPost("/api/loja/pedidos", { token:account.token }).then(function(j2){
-      if (j2.ok){ account.profile = j2.profile; renderShop(); renderRecharge(); renderMyOrders(j2.orders); }
-    });
+    account.maintenance = false;
+    applyCosmetics(); renderAccountViews();
+    if (withOrders || $("rechargeOverlay").style.display === "flex")
+      return apiPost("/api/loja/pedidos", { token:account.token }).then(function(j2){
+        if (j2.ok){ account.profile = j2.profile; account.orders = j2.orders;
+                    updateCoinHud(); renderMyOrders(j2.orders); }
+      });
   }).catch(function(){ if (showMsg) shopMsg("❌ Sem conexão com a loja."); });
 }
 function clearNovelty(){
@@ -15040,21 +15040,28 @@ function openShop(tab, itemId){
   $("profileOverlay").style.display = "none";
   $("shopOverlay").style.display = "flex";
   closeAuthSheet();
-  renderShop();
+  renderShop(); /* desenha na hora com o que ja tem em cache */
   if (itemId && shopItemById(itemId)) openShopDetail(itemId);
-  apiPost("/api/loja/status", {}).then(function(j){
-    account.maintenance = !!j.maintenance;
-    if (j.packages) account.catalog = j;
-    if (account.maintenance) shopMsg("🛠️ Loja em manutenção. Volta daqui a pouco!");
-    renderShop();
-    if (itemId && shopItemById(itemId) && shopDetailId !== itemId)
-      openShopDetail(itemId);
-    if (account.token) refreshAccount(false);
-  }).catch(function(){ shopMsg("❌ Sem conexão com a loja. O servidor pode estar acordando, espera 1 min."); });
+  if (account.token){
+    refreshAccount(false).then(function(){
+      if (itemId && shopItemById(itemId) && shopDetailId !== itemId)
+        openShopDetail(itemId);
+    });
+  } else {
+    apiPost("/api/loja/status", {}).then(function(j){
+      account.maintenance = !!j.maintenance;
+      if (j.packages) account.catalog = j;
+      if (account.maintenance) shopMsg("🛠️ Loja em manutenção. Volta daqui a pouco!");
+      renderShop();
+      if (itemId && shopItemById(itemId) && shopDetailId !== itemId)
+        openShopDetail(itemId);
+    }).catch(function(){ shopMsg("❌ Sem conexão com a loja. O servidor pode estar acordando, espera 1 min."); });
+  }
   if (account.pollTimer) clearInterval(account.pollTimer);
   account.pollTimer = setInterval(function(){
-    if ($("shopOverlay").style.display === "flex" && account.token) refreshAccount(false);
-  }, 9000);
+    if ($("shopOverlay").style.display === "flex" && account.token &&
+        !account.busy && !document.hidden) refreshAccount(false);
+  }, 15000);
 }
 function closeShop(){
   closeShopDetail(); closeAuthSheet();
@@ -15079,15 +15086,10 @@ function openRecharge(){
   $("profileOverlay").style.display = "none";
   $("rechargeOverlay").style.display = "flex";
   renderShop(); renderRecharge();
-  rechargeMsg("Carregando…");
-  apiPost("/api/loja/status", {}).then(function(j){
-    account.maintenance = !!j.maintenance;
-    if (j.packages) account.catalog = j;
-    renderShop(); renderRecharge();
-    if (account.token) refreshAccount(false).then(function(){
-      renderRecharge(); rechargeMsg("");
-    }); else rechargeMsg("");
-  }).catch(function(){ rechargeMsg("❌ Sem conexão. O servidor pode estar acordando, espera 1 min."); });
+  if (account.orders) renderMyOrders(account.orders);
+  rechargeMsg("Atualizando saldo…");
+  refreshAccount(false, true).then(function(){ rechargeMsg(""); })
+    .catch(function(){ rechargeMsg("❌ Sem conexão. O servidor pode estar acordando, espera 1 min."); });
 }
 function closeRecharge(){ $("rechargeOverlay").style.display = "none"; }
 function accAuth(pathName){
@@ -15104,14 +15106,16 @@ function accAuth(pathName){
     importLocalXp();
     shopMsg("✅ Bem-vindo, " + j.profile.name + "!" +
       (j.profile.id ? " Teu ID de jogador é 🆔 " + j.profile.id + " — guarda ele!" : ""));
-    refreshAccount(false);
   }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); });
 }
 function rechargeMsg(t){ var el = $("rechargeMsg"); if (el) el.textContent = t || ""; shopMsg(t); }
 function buyPackage(packageId, btn){
+  if (account.busy) return;
+  account.busy = true;
   btn.disabled = true;
   rechargeMsg("Criando teu pedido…");
   apiPost("/api/loja/pedido", { token:account.token, packageId:packageId }).then(function(j){
+    account.busy = false;
     btn.disabled = false;
     if (!j.ok){ rechargeMsg(shopErr(j)); return; }
     var o = j.order;
@@ -15135,42 +15139,107 @@ function buyPackage(packageId, btn){
     });
     $("btnCheckOrder").addEventListener("click", function(){
       rechargeMsg("Conferindo…");
-      refreshAccount(true).then(function(){
+      refreshAccount(true, true).then(function(){
         rechargeMsg("Se o dono já confirmou, teus diamantes aí em cima atualizaram. 💎");
       });
     });
     area.scrollIntoView({ behavior:"smooth", block:"center" });
-    refreshAccount(false);
-  }).catch(function(){ btn.disabled = false; rechargeMsg("❌ Sem conexão com a loja."); });
+    account.orders = [o].concat(account.orders || []);
+    renderMyOrders(account.orders);
+  }).catch(function(){ account.busy = false; btn.disabled = false; rechargeMsg("❌ Sem conexão com a loja."); });
+}
+/* Atualiza so o card do item na grade (+ banner se for o destaque),
+   sem redesenhar loja/cofre inteiros depois de comprar/equipar. */
+function updateShopCard(itemId){
+  var it = shopItemById(itemId);
+  if (!it || !account.profile) return;
+  var owned = account.profile.items.indexOf(it.id) >= 0;
+  var equipped = it.slot !== "emote" && account.profile.equipped[it.slot] === it.id;
+  var price = itemPrice(it);
+  var card = document.querySelector('#itemGrid .ffCard[data-item="' + it.id + '"]');
+  if (card){
+    var foot = card.querySelector(".ffPrice");
+    if (foot){
+      if (equipped){ foot.className = "ffPrice equipped"; foot.textContent = "✅ EQUIPADO"; }
+      else if (owned && it.slot === "emote"){ foot.className = "ffPrice equip"; foot.textContent = "💃 JÁ É TUA"; }
+      else if (owned){ foot.className = "ffPrice equip"; foot.textContent = "EQUIPAR"; }
+      else { foot.className = "ffPrice" + (myDiamonds() < price ? " poor" : "");
+             foot.textContent = "💎 " + price.toLocaleString("pt-BR"); }
+    }
+    if (owned && !card.querySelector(".ownMark")){
+      var mark = document.createElement("span");
+      mark.className = "ownMark"; mark.textContent = "✓";
+      card.appendChild(mark);
+    }
+  }
+  if (SHOP_FEATURED[shopTab] === it.id){
+    var bp = document.querySelector("#ffBanner .bPrice");
+    if (bp) bp.textContent = owned ? "✅ Já é teu — toca pra ver"
+      : "💎 " + price.toLocaleString("pt-BR") + " diamantes";
+  }
 }
 function buyItem(itemId, btn, currency){
-  btn.disabled = true;
+  if (account.busy) return; /* clique duplo nao compra 2x */
+  account.busy = true;
+  if (btn){ btn.disabled = true; btn.textContent = "⏳ COMPRANDO…"; }
+  if (shopDetailId === itemId) $("ffDetMsg").textContent = "⏳ Comprando…";
   apiPost("/api/loja/comprar-item", { token:account.token, itemId:itemId,
     currency:currency || "diamonds" }).then(function(j){
-    if (!j.ok){ btn.disabled = false; shopMsg(shopErr(j));
-      if (shopDetailId === itemId) $("ffDetMsg").textContent = shopErr(j);
-      renderShop(); return; }
+    account.busy = false;
+    if (!j.ok){
+      shopMsg(shopErr(j));
+      if (shopDetailId === itemId){ renderShopDetail(); $("ffDetMsg").textContent = shopErr(j); }
+      else if (btn) btn.disabled = false;
+      return;
+    }
     account.profile = j.profile;
-    shopConfirming = false;
     if (COSMETICS[itemId]) vaultSel[COSMETICS[itemId].slot] = itemId;
     if (EMOTE_BY_ITEM[itemId]) vaultSel.emote = itemId;
-    applyCosmetics(); renderShop(); renderVault();
-    var okMsg = EMOTE_BY_ITEM[itemId]
+    applyCosmetics(); updateCoinHud(); updateShopCard(itemId);
+    var okMsg = j.already ? "✅ Esse item já era teu!"
+      : EMOTE_BY_ITEM[itemId]
       ? "🎉 Animação comprada! Usa no botão 💃 EMOTE da partida/lobby ou vê no 🔐 Cofre."
       : "🎉 Item comprado e equipado! Ficou guardado no teu 🔐 Cofre.";
     shopMsg(okMsg);
-    if (shopDetailId === itemId) $("ffDetMsg").textContent = okMsg;
+    if (shopDetailId === itemId){ renderShopDetail(); $("ffDetMsg").textContent = okMsg; }
+    if ($("vaultOverlay").style.display === "flex") renderVault();
+    if ($("profileOverlay").style.display === "flex") renderProfile();
     SFX.pickup();
-  }).catch(function(){ btn.disabled = false; shopMsg("❌ Sem conexão com a loja."); });
+  }).catch(function(){
+    account.busy = false;
+    shopMsg("❌ Sem conexão com a loja.");
+    if (shopDetailId === itemId){ renderShopDetail(); $("ffDetMsg").textContent = "❌ Sem conexão. Tenta de novo."; }
+    else if (btn) btn.disabled = false;
+  });
 }
-function equipItem(slot, itemId){
+function equipItem(slot, itemId, btn){
+  if (account.busy) return;
+  account.busy = true;
+  var prevId = account.profile ? account.profile.equipped[slot] : null;
+  if (btn){ btn.disabled = true; btn.textContent = itemId ? "⏳ EQUIPANDO…" : "⏳ GUARDANDO…"; }
   apiPost("/api/loja/equipar", { token:account.token, slot:slot, itemId:itemId }).then(function(j){
-    if (!j.ok){ shopMsg(shopErr(j)); vaultMsg(shopErr(j)); return; }
+    account.busy = false;
+    if (!j.ok){
+      shopMsg(shopErr(j)); vaultMsg(shopErr(j));
+      if (shopDetailId) renderShopDetail();
+      if ($("vaultOverlay").style.display === "flex") renderVault();
+      return;
+    }
     account.profile = j.profile;
-    applyCosmetics(); renderShop(); renderVault();
+    applyCosmetics(); updateCoinHud();
+    if (prevId && prevId !== itemId) updateShopCard(prevId);
+    if (itemId) updateShopCard(itemId);
+    if (shopDetailId) renderShopDetail();
+    if ($("vaultOverlay").style.display === "flex") renderVault();
+    if ($("profileOverlay").style.display === "flex") renderProfile();
     shopMsg(itemId ? "✅ Equipado!" : "Item guardado no cofre. 🔐");
     vaultMsg(itemId ? "✅ Equipado!" : "Guardado no cofre. 🔐");
-  }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); vaultMsg("❌ Sem conexão com a loja."); });
+  }).catch(function(){
+    account.busy = false;
+    shopMsg("❌ Sem conexão com a loja."); vaultMsg("❌ Sem conexão com a loja.");
+    if (shopDetailId) renderShopDetail();
+    if ($("vaultOverlay").style.display === "flex") renderVault();
+  });
 }
 function openAccount(){ openProfile(); }
 $("btnShop").addEventListener("click", function(){ openShop(); });
@@ -15201,7 +15270,7 @@ $("btnOpenRecharge").addEventListener("click", openRecharge);
 $("btnRechargeBack").addEventListener("click", closeRecharge);
 $("btnRechargeRefresh").addEventListener("click", function(){
   rechargeMsg("Atualizando…");
-  refreshAccount(false).then(function(){ renderRecharge(); rechargeMsg("Saldo atualizado! 💎🪙"); });
+  refreshAccount(false, true).then(function(){ renderRecharge(); rechargeMsg("Saldo atualizado! 💎🪙"); });
 });
 $("btnAccount").addEventListener("click", openAccount);
 $("btnShopBack").addEventListener("click", closeShop);
@@ -15571,7 +15640,7 @@ function openVault(tab){
   $("vaultOverlay").style.display = "flex";
   vaultMsg(account.profile ? "" : "Entra na tua conta pra ver teus itens.");
   renderVault();
-  if (account.token) refreshAccount(false).then(function(){ renderVault(); });
+  if (account.token) refreshAccount(false);
 }
 function closeVault(){ vaultStopDemo(); $("vaultOverlay").style.display = "none"; }
 $("btnVault").addEventListener("click", function(){ openVault(); });
@@ -15593,7 +15662,7 @@ $("btnVaultAction").addEventListener("click", function(){
   var equipped = account.profile.equipped[sel.slot] === sel.id;
   if (!owned){ closeVault(); openShop(sel.slot, sel.id); return; }
   vaultGuarded[sel.slot] = equipped ? sel.id : null;
-  equipItem(sel.slot, equipped ? null : sel.id);
+  equipItem(sel.slot, equipped ? null : sel.id, $("btnVaultAction"));
 });
 /* ----- animacoes: posse, rodinha rapida, tocar na partida/lobby ----- */
 function emotePrice(e){
