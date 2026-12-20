@@ -609,7 +609,13 @@
   #lobbyStage{position:absolute;inset:0;touch-action:none;cursor:grab;
     background:radial-gradient(90% 55% at 50% 88%, rgba(255,176,46,.35), rgba(255,176,46,0) 60%),
       linear-gradient(180deg,#1d3a6b 0%,#5a5a9e 42%,#e07a4a 72%,#3a4a3a 100%);}
-  #lobbyStage canvas{display:block;width:100%;height:100%;position:relative;z-index:1;}
+  #lobbyStage canvas{display:block;position:absolute;left:50%;bottom:16%;
+    transform:translateX(-50%);width:min(48vw,340px);height:min(54vh,430px);
+    z-index:2;pointer-events:none;opacity:0;transition:opacity .45s ease;}
+  #lobbyStage canvas.on{opacity:1;}
+  @media (orientation:landscape) and (max-height:560px){
+    #lobbyStage canvas{width:min(34vw,300px);height:min(72vh,320px);bottom:12%;}
+  }
   /* boneco de reserva: aparece se o 3D demorar/falhar, some quando o 3D entra */
   #lobbyFallback{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);
     text-align:center;pointer-events:none;z-index:0;}
@@ -998,7 +1004,7 @@
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v21:52 · lobby leve</div>
+  <div id="buildTag">v21:58 · lobby 3D leve</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -1051,12 +1057,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v21:52.", false);
+      "Confere se no canto do lobby aparece v21:58.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v21:52.", true);
+      "e confere se no canto do lobby aparece v21:58.", true);
   }
 }, 7000);
 </script>
@@ -1446,7 +1452,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Desligado = lobby leve (boneco desenhado), abre na hora e não trava. Versão v21:52.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v21:58.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS</span></div>
@@ -8721,14 +8727,14 @@ function muzzleFlash(){
   flashT = 0.045;
 }
 
-/* ===== ABERTURA LEVE (v21:52) =====
+/* ===== ABERTURA LEVE (v21:58) =====
    O Three.js (845 KB) fica guardado como texto e SO e lido quando o 3D
    e necessario: tocar JOGAR/ONLINE ou lobby 3D em aparelho forte.
    Antes ele era lido na abertura (em base64, 1,15 MB) e o lobby 3D
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v21:52";
+var BUILD_TAG = "v21:58";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -8742,9 +8748,10 @@ function ensureThree(){
   threeLoaded = typeof THREE !== "undefined";
   return threeLoaded;
 }
-/* Lobby 3D: "auto" (padrao) so liga sozinho em aparelho forte;
-   "on"/"off" = escolha do jogador nos Ajustes, salva no celular.
-   Se o vigia de travamento desligar, grava "off". */
+/* Lobby 3D: "auto" (padrao) tenta em TODO aparelho — o boneco 3D e
+   ultra-leve (so personagem + podio num canvas pequeno). "on"/"off" =
+   escolha do jogador nos Ajustes. Se o vigia de travamento desligar,
+   grava "off" e lembra. */
 function lobby3dMode(){
   try{
     var v = localStorage.getItem("zf3d-lobby3d");
@@ -8760,10 +8767,7 @@ function lobby3dCapable(){
   return mem >= 4 && cores >= 6;
 }
 function lobby3dWanted(){
-  var mode = lobby3dMode();
-  if (mode === "off") return false;
-  if (mode === "on") return true;
-  return lobby3dCapable();
+  return lobby3dMode() !== "off";   /* auto tenta em todos, vigia protege */
 }
 function setLobby3dMode(v){
   try{ localStorage.setItem("zf3d-lobby3d", v); }catch(e){}
@@ -8783,8 +8787,11 @@ function killLobby3d(byWatchdog){
   var menuEl = $("menu"); if (menuEl) menuEl.classList.add("fx-off");
   lobby.ready = false;
   var stage = $("lobbyStage");
-  if (renderer && renderer.domElement && renderer.domElement.parentNode === stage)
-    stage.removeChild(renderer.domElement);
+  if (renderer && renderer.domElement){
+    renderer.domElement.classList.remove("on");
+    if (renderer.domElement.parentNode === stage)
+      stage.removeChild(renderer.domElement);
+  }
   var fb = $("lobbyFallback");
   if (fb) fb.style.display = "block";
   if (byWatchdog){
@@ -8805,7 +8812,8 @@ function killLobby3d(byWatchdog){
 function initRenderer(){
   if (rendererReady) return true;
   if (!ensureThree()) return false;
-  renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:"high-performance" });
+  renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference:"high-performance" });
+  renderer.setClearColor(0x000000, 0); /* transparente: cenario CSS aparece atras do boneco */
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -8820,6 +8828,7 @@ function initRenderer(){
 function initThree(){
   if (threeReady) return true;
   if (!initRenderer()) return false;
+  if (!_upVec) _upVec = new THREE.Vector3(0, 1, 0);
   buildWorld();
   playerParts = makeCharacter(settings.color, 0x2c3e57);
   player = playerParts.group;
@@ -8842,16 +8851,33 @@ function initThree(){
   return true;
 }
 
+function lobbyCanvasSize(){
+  var land = innerWidth > innerHeight && innerHeight <= 560;
+  return {
+    w: Math.max(180, Math.min(innerWidth * (land ? 0.34 : 0.48), land ? 300 : 340)),
+    h: Math.max(220, Math.min(innerHeight * (land ? 0.72 : 0.54), land ? 320 : 430))
+  };
+}
 function onResize(){
   if (!renderer) return;
   if (camera){
     camera.aspect = innerWidth/innerHeight;
     camera.updateProjectionMatrix();
   }
-  if (typeof lobby !== "undefined" && lobby.cam){
-    lobby.cam.aspect = innerWidth / Math.max(1, innerHeight);
-    lobby.cam.updateProjectionMatrix();
+  if (!inGame && typeof lobby !== "undefined" && lobby.ready){
+    /* canvas PEQUENO so na area do personagem (nao tela cheia) */
+    var ls = lobbyCanvasSize();
+    if (lobby.cam){
+      lobby.cam.aspect = ls.w / ls.h;
+      lobby.cam.updateProjectionMatrix();
+    }
+    renderer.setPixelRatio(1);
+    renderer.setSize(Math.round(ls.w), Math.round(ls.h), false);
+    return;
   }
+  if (typeof qualityKnobs === "function")
+    renderer.setPixelRatio(flightLight.on ? Math.min(qualityKnobs().pr, 1)
+                                            : qualityKnobs().pr);
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener("resize", onResize);
@@ -9163,11 +9189,17 @@ function jumpFromPlane(auto){
    e devolve a altura do chao quando pousa (senao null) */
 function stepDropPhysics(pos, vel, holder, phase, targetVel, dt){
   if (phase === "fall"){
-    holder.dropVy = Math.max(-30, holder.dropVy - 27 * dt);
+    holder.dropVy = Math.max(-30, holder.dropVy - 27 * dt + holder.dropVy * 0.12 * dt); /* arrasto do ar */
     vel.lerp(targetVel, dampK(1.5, dt));
   } else {
-    holder.dropVy += (-5.2 - holder.dropVy) * dampK(3.2, dt);
-    vel.lerp(targetVel, dampK(2.6, dt));
+    /* paraquedas: freia progressivo (arrasto cresce com a velocidade)
+       e balanca de leve com o vento */
+    var sway = Math.sin(performance.now() / 1000 * 1.7 +
+                        (holder.swaySeed || 0)) * 0.55;
+    holder.dropVy += (-5.0 - holder.dropVy) * dampK(2.4, dt);
+    vel.lerp(targetVel, dampK(2.2, dt));
+    vel.x += sway * dt; vel.z += Math.cos(performance.now() / 1000 * 1.3 +
+                        (holder.swaySeed || 0)) * 0.4 * dt;
   }
   moveActor(pos, vel.x * dt, vel.z * dt, 0.55);
   if (pos.y < 15){
@@ -9550,6 +9582,7 @@ function addTracer(from, to, color){
 }
 
 var raycaster = null;
+var _upVec = null; /* criado no boot do 3D */
 function hasLOS(from, to){
   if (!raycaster) raycaster = new THREE.Raycaster();
   var dir = to.clone().sub(from);
@@ -9896,9 +9929,17 @@ function bulletImpact(b, point, object, faceNormal){
     }
     return;
   }
-  /* superficie: faísca + poeira (chao levanta mais poeira) */
+  /* superficie: faisca + poeira (chao levanta mais poeira);
+     em parede/metal as vezes ricocheteia com um risco de luz */
   spawnParticles(point, normal, 0xffd23e, 5, 4.2, 0.32, 0.8);
   spawnParticles(point, normal, 0xc9b896, normal.y > 0.7 ? 10 : 7, 1.7, 0.6, 1.25);
+  if (normal.y < 0.45 && Math.random() < 0.14 && b.vel.lengthSq() > 900){
+    var rv = b.vel.clone().reflect(normal).multiplyScalar(0.35);
+    rv.y = Math.abs(rv.y) * 0.6 + 1.5;
+    addTracer(point, point.clone().addScaledVector(rv.normalize(),
+      2.5 + Math.random() * 3), 0xffe9a3);
+    noiseBurst(0.06, 0.05, 2600);              /* assobio do ricochete */
+  }
 }
 function updateBullets(dt){
   if (!raycaster) raycaster = new THREE.Raycaster();
@@ -9911,6 +9952,7 @@ function updateBullets(dt){
     }
     var w = WEAPONS[b.weapon];
     b.vel.y -= 9.8 * w.drop * dt;              /* queda leve da bala longe */
+    b.vel.multiplyScalar(Math.exp(-0.06 * dt)); /* arrasto do ar */
     var step = b.vel.clone().multiplyScalar(dt);
     var stepLen = step.length();
     if (!targets){
@@ -10857,8 +10899,8 @@ function removeIceWall(wall, broken){
   shootables = shootables.filter(function(o){ return o.userData.iceWall !== wall; });
   if (scene) scene.remove(wall.group);
   if (broken)
-    spawnParticles(wall.group.position.clone().setY(1),
-      new THREE.Vector3(0,1,0), 0x9fe4ff, 26, 4.5, 0.7, 1.3);
+    spawnParticles(wall.group.position.clone().setY(1.1),
+      new THREE.Vector3(0,1,0), 0x9fe4ff, 34, 4.8, 1.05, 1.7); /* pedacos caem e quicam */
 }
 function clearIceWalls(){
   while (iceWalls.length) removeIceWall(iceWalls[0], false);
@@ -10996,23 +11038,51 @@ function updateGrenades(dt){
     var gr = grenades[i];
     gr.ttl -= dt;
     gr.vel.y -= 19 * dt;
+    gr.vel.multiplyScalar(Math.exp(-0.12 * dt));      /* arrasto leve */
     gr.group.position.addScaledVector(gr.vel, dt);
-    gr.group.rotation.x += dt * 9;
-    gr.group.rotation.z += dt * 6;
-    var gp = gr.group.position, hitWall = false;
-    if (gr.ttl < 1.45){
-      for (var oi=0; oi<obstacles.length && !hitWall; oi++){
-        var ob = obstacles[oi];
-        if (gp.y < ob.h && Math.abs(gp.x-ob.x) < ob.hw+0.15 &&
-            Math.abs(gp.z-ob.z) < ob.hd+0.15) hitWall = true;
-      }
-      for (var hi=0; hi<houseVolumes.length && !hitWall; hi++){
-        var hv = houseVolumes[hi];
-        if (gp.y > 3.9 && gp.y < hv.h && Math.abs(gp.x-hv.x) < hv.hw &&
-            Math.abs(gp.z-hv.z) < hv.hd) hitWall = true;   /* caiu no telhado */
+    var gp = gr.group.position;
+    /* quica no chao/telhado/caixa e rola com atrito ate o fusivel acabar */
+    var gy = Math.max(0, groundHeightAt(gp)) + 0.32;
+    if (gp.y <= gy && gr.vel.y < 0){
+      gp.y = gy;
+      if (gr.vel.y < -2.2){
+        gr.vel.y = -gr.vel.y * 0.45;
+        gr.vel.x *= 0.72; gr.vel.z *= 0.72;
+        noiseBurst(0.05, 0.05, 700);                  /* toc da quicada */
+        spawnParticles(gp, _upVec, 0xc9b896, 3, 1.1, 0.35, 0.9);
+      } else {
+        gr.vel.y = 0;
+        var fr = Math.exp(-2.6 * dt);                 /* rolando: atrito */
+        gr.vel.x *= fr; gr.vel.z *= fr;
+        if (Math.hypot(gr.vel.x, gr.vel.z) < 0.25){ gr.vel.x = 0; gr.vel.z = 0; }
       }
     }
-    if (gp.y <= 0.36 || gr.ttl <= 0 || hitWall){
+    /* quica em parede (reflete no eixo de menor penetracao) */
+    if (gr.ttl < 1.45){
+      for (var oi=0; oi<obstacles.length; oi++){
+        var ob = obstacles[oi];
+        if (gp.y >= ob.h) continue;
+        var pdx = gp.x - ob.x, pdz = gp.z - ob.z;
+        var penX = ob.hw + 0.18 - Math.abs(pdx);
+        var penZ = ob.hd + 0.18 - Math.abs(pdz);
+        if (penX > 0 && penZ > 0){
+          if (penX < penZ){
+            gp.x = ob.x + (pdx >= 0 ? ob.hw + 0.18 : -ob.hw - 0.18);
+            if (Math.abs(gr.vel.x) > 1.5) noiseBurst(0.04, 0.04, 900);
+            gr.vel.x = -gr.vel.x * 0.45; gr.vel.z *= 0.8;
+          } else {
+            gp.z = ob.z + (pdz >= 0 ? ob.hd + 0.18 : -ob.hd - 0.18);
+            if (Math.abs(gr.vel.z) > 1.5) noiseBurst(0.04, 0.04, 900);
+            gr.vel.z = -gr.vel.z * 0.45; gr.vel.x *= 0.8;
+          }
+        }
+      }
+    }
+    /* gira conforme a velocidade (rolando no chao gira devagar) */
+    var gSpeed = gr.vel.length();
+    gr.group.rotation.x += dt * (2 + gSpeed * 0.9);
+    gr.group.rotation.z += dt * (1.5 + gSpeed * 0.6);
+    if (gr.ttl <= 0){
       var pos = gr.group.position.clone();
       pos.y = Math.max(0.36, pos.y);
       scene.remove(gr.group);
@@ -11654,7 +11724,7 @@ function updatePlayer(dt){
     targetVel.copy(fwd).multiplyScalar(mz).addScaledVector(right, mx)
       .normalize().multiplyScalar(maxSpeed * Math.min(1, len));
   }
-  var rate = state.grounded ? (hasInput ? 8.5 : 7) : 1.7;  /* no ar, mantem o embalo */
+  var rate = state.grounded ? (hasInput ? 10 : 12) : 1.35; /* acelera/freia firme; no ar controle limitado, mantem embalo */
   state.vel.lerp(targetVel, dampK(rate, dt));
   if (state.vel.lengthSq() > 0.0004)
     moveActor(player.position, state.vel.x * dt, state.vel.z * dt, 0.55);
@@ -11675,8 +11745,16 @@ function updatePlayer(dt){
       var impact = -state.vy;
       player.position.y = groundY; state.vy = 0; state.grounded = true;
       if (impact > 3){
-        state.squash = Math.min(0.24, impact * 0.02);
-        state.landDip = Math.min(0.22, impact * 0.016);
+        state.squash = Math.min(0.3, impact * 0.022);
+        state.landDip = Math.min(0.26, impact * 0.018);
+        if (impact > 10) state.shake = Math.max(state.shake || 0,
+          Math.min(0.5, (impact - 10) * 0.05));
+        /* queda alta machuca (solo; online quem decide a vida e o servidor) */
+        if (impact > 14.5 && !online.active && !state.over){
+          var fallDmg = Math.min(35, (impact - 14.5) * 5);
+          damagePlayer(fallDmg, null, "queda", null);
+          feed("🦵 Queda alta! -" + Math.round(fallDmg) + " de vida");
+        }
         spawnParticles(player.position.clone().setY(groundY + 0.08),
           new THREE.Vector3(0,1,0), 0xc9b896, impact > 8 ? 12 : 7, 1.9, 0.55, 1.2);
         if (impact > 9) beep(90, 0.1, "sine", 0.1, 55);
@@ -11684,7 +11762,11 @@ function updatePlayer(dt){
       if (state.jumpBuffer > 0) doJump();
     }
   } else {
-    player.position.y = groundY;
+    /* degrau/caixa baixa: sobe suave em vez de teleportar pra cima */
+    var stepDiff = groundY - player.position.y;
+    if (stepDiff > 0.02 && stepDiff <= 0.62)
+      player.position.y += stepDiff * dampK(18, dt);
+    else player.position.y = groundY;
     state.vy = 0; state.grounded = true;
   }
   state.squash *= Math.exp(-11 * dt);
@@ -11702,6 +11784,15 @@ function updatePlayer(dt){
                                 : Math.max(-0.16, Math.min(0.2, -state.vy * 0.014));
   state.lean += (wantLean - state.lean) * dampK(8, dt);
   player.rotation.x = state.lean;
+  /* inclinacao lateral ao virar correndo (corpo deita pra curva) */
+  var yawRate = state._lastYaw == null ? 0
+    : (player.rotation.y - state._lastYaw) / Math.max(dt, 0.001);
+  state._lastYaw = player.rotation.y;
+  var wantLeanZ = state.grounded
+    ? Math.max(-0.16, Math.min(0.16, -yawRate * state.speed * 0.012)) : 0;
+  state.leanZ = (state.leanZ || 0) +
+    (wantLeanZ - (state.leanZ || 0)) * dampK(7, dt);
+  player.rotation.z = state.leanZ;
 
   state.walkPhase += state.speed * dt * 1.85 * (state.pose === 2 ? 2.2 : state.pose === 1 ? 1.5 : 1);
   animateWalk(playerParts, state.walkPhase,
@@ -11932,6 +12023,130 @@ function updateCamera(dt){
 
 var loopTimers = { mark:0, cull:0, cross:0 };
 var _camTmp = null, _camTmp2 = null;
+/* ===== FISICA EM PASSO FIXO (60 Hz) =====
+   A simulacao roda sempre em passos de 1/60s, nao importa o FPS do
+   celular: movimento/pulo/bala/granada ficam iguais em 30 ou 120fps.
+   Sobra de tempo fica no acumulador; teto de 4 passos por frame pra
+   nao espiralar em aparelho fraco (o jogo desacelera um tiquinho em
+   vez de travar). */
+var PHYS_STEP = 1/60, physAcc = 0, _realFrameDt = 1/60, _perfCounted = false;
+function simStep(dt, rawDt){
+if (inGame && !paused && state){
+  /* --- otimizacao: mede o frame, conta FPS e ajusta a qualidade --- */
+  var frameMs = Math.min(_realFrameDt * 1000, 100);
+  if (!_perfCounted){            /* mede 1x por frame real, nao por passo */
+    _perfCounted = true;
+    perf.ema += (frameMs - perf.ema) * 0.05;
+    perf.fpsN++; perf.fpsT += _realFrameDt;
+  }
+  perf.since += dt;
+  if (perf.fpsT >= 0.5){
+    perf.fps = Math.round(perf.fpsN / perf.fpsT);
+    perf.fpsN = 0; perf.fpsT = 0;
+    if (settings.showFps)
+      $("fpsChip").textContent = "FPS " + perf.fps + " · " + effectiveQuality();
+  }
+  if (settings.quality === "auto" && !isDropping() && perf.since > 2.5 &&
+      perf.since - perf.lastChange > 2.5){
+    var newTier = perf.tier;
+    if (perf.ema > 24 && perf.tier > 0) newTier = perf.tier - 1;
+    else if (perf.ema < 11 && perf.tier < 2 &&
+             perf.since - perf.lastChange > 25) newTier = perf.tier + 1;
+    if (newTier !== perf.tier){
+      perf.tier = newTier;
+      perf.lastChange = perf.since;
+      perf.ema = 16;
+      applyQuality();
+      if (!perf.warned && newTier < 1){
+        perf.warned = true;
+        feed("⚙ Qualidade ajustada sozinha pra ficar liso");
+      }
+    }
+  }
+  updateFlight(dt);
+  if (isDropping()) updateDropPlayer(dt);
+  else updatePlayer(dt);
+  bots.forEach(function(b){
+    if (b.remote){ updateBot(b, dt); return; }
+    if (b.dropPhase && b.dropPhase !== "landed"){
+      var ddx = b.parts.group.position.x - player.position.x;
+      var ddz = b.parts.group.position.z - player.position.z;
+      if (ddx*ddx + ddz*ddz > 90*90){
+        b._acc = (b._acc || 0) + dt;
+        if (b._acc < 0.1) return;
+        updateBot(b, b._acc); b._acc = 0; return;
+      }
+      updateBot(b, dt); return;
+    }
+    /* bot longe (solo) decide em ritmo menor, sem mudar a velocidade */
+    var bdx = b.parts.group.position.x - player.position.x;
+    var bdz = b.parts.group.position.z - player.position.z;
+    if (bdx*bdx + bdz*bdz > 55*55){
+      b._acc = (b._acc || 0) + dt;
+      if (b._acc < 0.1) return;
+      updateBot(b, b._acc); b._acc = 0;
+    } else updateBot(b, dt);
+  });
+  updateZone(dt);
+  updateGrenades(dt);
+  updateIceWalls(dt);
+  loopTimers.cull -= dt;
+  if (loopTimers.cull <= 0){
+    loopTimers.cull = 0.15;
+    var cullScale = qualityKnobs().cull;
+    var droppingNow = isDropping();
+    var py = player.position.y;
+    for (var ci2=0; ci2<cullables.length; ci2++){
+      var cu = cullables[ci2];
+      var cdx = cu.x - player.position.x, cdz = cu.z - player.position.z;
+      var cr;
+      if (droppingNow){
+        /* voo leve: casa/estrutura grande aparece de longe pra
+           escolher onde pousar; arvore/muro/caixa so perto do chao */
+        cr = cu.kind === "big" ? (py > 35 ? 158 : 128)
+                               : (py > 28 ? 0 : 78);
+      } else cr = cu.r * cullScale;
+      cu.obj.visible = cr > 0 && (cdx*cdx + cdz*cdz) < cr * cr;
+    }
+    var botDist = qualityKnobs().bots;
+    bots.forEach(function(b){
+      if (b.dropPhase === "plane" || b.drop === 1){
+        b.parts.group.visible = false; return;
+      }
+      var fallingB = (b.dropPhase && b.dropPhase !== "landed") ||
+                     b.drop === 2 || b.drop === 3;
+      var bDistNow = b.parts.group.position.distanceTo(player.position);
+      b.parts.group.visible = fallingB
+        ? (!isDropping() || bDistNow < 150)
+        : bDistNow < botDist;
+    });
+  }
+  updateCamera(dt);
+  updateParticles(dt);
+  loopTimers.mark -= dt;
+  if (loopTimers.mark <= 0){
+    loopTimers.mark = 0.1; updateMarkPin();
+    if (mapOpen){ drawBigMap(); updateMapHint(); }
+  }
+  var spread = 0.55 + currentSpread() * 26 + state.recoil * 0.5;
+  if (Math.abs(spread - loopTimers.cross) > 0.004){
+    loopTimers.cross = spread;
+    $("crosshair").style.transform =
+      "translate(-50%,-50%) scale(" + spread.toFixed(3) + ")";
+  }
+  for (var ti=0; ti<tracers.length; ti++){
+    var tr = tracers[ti];
+    if (tr.ttl <= 0) continue;
+    tr.ttl -= dt;
+    tr.line.material.opacity = Math.max(0, tr.ttl / 0.07) * 0.95;
+    if (tr.ttl <= 0) tr.line.visible = false;
+  }
+  clouds.forEach(function(c){
+    c.position.x += dt * 1.1;
+    if (c.position.x > 195) c.position.x = -195;
+  });
+}
+}
 function loop(){
   requestAnimationFrame(loop);
   if (!rendererReady) return;
@@ -11939,118 +12154,19 @@ function loop(){
     var rawDt = clock.getDelta();
     var dt = Math.min(rawDt, 0.05);
     if (inGame && !paused && state){
-      /* --- otimizacao: mede o frame, conta FPS e ajusta a qualidade --- */
-      var frameMs = Math.min(rawDt * 1000, 100);
-      perf.ema += (frameMs - perf.ema) * 0.05;
-      perf.since += dt;
-      perf.fpsN++; perf.fpsT += rawDt;
-      if (perf.fpsT >= 0.5){
-        perf.fps = Math.round(perf.fpsN / perf.fpsT);
-        perf.fpsN = 0; perf.fpsT = 0;
-        if (settings.showFps)
-          $("fpsChip").textContent = "FPS " + perf.fps + " · " + effectiveQuality();
+      _realFrameDt = rawDt; _perfCounted = false;
+      physAcc += Math.min(rawDt, 0.12);
+      var steps = 0;
+      while (physAcc >= PHYS_STEP && steps < 4){
+        simStep(PHYS_STEP, PHYS_STEP);
+        physAcc -= PHYS_STEP; steps++;
+        if (!inGame || paused || !state) break;
       }
-      if (settings.quality === "auto" && !isDropping() && perf.since > 2.5 &&
-          perf.since - perf.lastChange > 2.5){
-        var newTier = perf.tier;
-        if (perf.ema > 24 && perf.tier > 0) newTier = perf.tier - 1;
-        else if (perf.ema < 11 && perf.tier < 2 &&
-                 perf.since - perf.lastChange > 25) newTier = perf.tier + 1;
-        if (newTier !== perf.tier){
-          perf.tier = newTier;
-          perf.lastChange = perf.since;
-          perf.ema = 16;
-          applyQuality();
-          if (!perf.warned && newTier < 1){
-            perf.warned = true;
-            feed("⚙ Qualidade ajustada sozinha pra ficar liso");
-          }
-        }
-      }
-      updateFlight(dt);
-      if (isDropping()) updateDropPlayer(dt);
-      else updatePlayer(dt);
-      bots.forEach(function(b){
-        if (b.remote){ updateBot(b, dt); return; }
-        if (b.dropPhase && b.dropPhase !== "landed"){
-          var ddx = b.parts.group.position.x - player.position.x;
-          var ddz = b.parts.group.position.z - player.position.z;
-          if (ddx*ddx + ddz*ddz > 90*90){
-            b._acc = (b._acc || 0) + dt;
-            if (b._acc < 0.1) return;
-            updateBot(b, b._acc); b._acc = 0; return;
-          }
-          updateBot(b, dt); return;
-        }
-        /* bot longe (solo) decide em ritmo menor, sem mudar a velocidade */
-        var bdx = b.parts.group.position.x - player.position.x;
-        var bdz = b.parts.group.position.z - player.position.z;
-        if (bdx*bdx + bdz*bdz > 55*55){
-          b._acc = (b._acc || 0) + dt;
-          if (b._acc < 0.1) return;
-          updateBot(b, b._acc); b._acc = 0;
-        } else updateBot(b, dt);
-      });
-      updateZone(dt);
-      updateGrenades(dt);
-      updateIceWalls(dt);
-      loopTimers.cull -= dt;
-      if (loopTimers.cull <= 0){
-        loopTimers.cull = 0.15;
-        var cullScale = qualityKnobs().cull;
-        var droppingNow = isDropping();
-        var py = player.position.y;
-        for (var ci2=0; ci2<cullables.length; ci2++){
-          var cu = cullables[ci2];
-          var cdx = cu.x - player.position.x, cdz = cu.z - player.position.z;
-          var cr;
-          if (droppingNow){
-            /* voo leve: casa/estrutura grande aparece de longe pra
-               escolher onde pousar; arvore/muro/caixa so perto do chao */
-            cr = cu.kind === "big" ? (py > 35 ? 158 : 128)
-                                   : (py > 28 ? 0 : 78);
-          } else cr = cu.r * cullScale;
-          cu.obj.visible = cr > 0 && (cdx*cdx + cdz*cdz) < cr * cr;
-        }
-        var botDist = qualityKnobs().bots;
-        bots.forEach(function(b){
-          if (b.dropPhase === "plane" || b.drop === 1){
-            b.parts.group.visible = false; return;
-          }
-          var fallingB = (b.dropPhase && b.dropPhase !== "landed") ||
-                         b.drop === 2 || b.drop === 3;
-          var bDistNow = b.parts.group.position.distanceTo(player.position);
-          b.parts.group.visible = fallingB
-            ? (!isDropping() || bDistNow < 150)
-            : bDistNow < botDist;
-        });
-      }
-      updateCamera(dt);
-      updateParticles(dt);
-      loopTimers.mark -= dt;
-      if (loopTimers.mark <= 0){
-        loopTimers.mark = 0.1; updateMarkPin();
-        if (mapOpen){ drawBigMap(); updateMapHint(); }
-      }
-      var spread = 0.55 + currentSpread() * 26 + state.recoil * 0.5;
-      if (Math.abs(spread - loopTimers.cross) > 0.004){
-        loopTimers.cross = spread;
-        $("crosshair").style.transform =
-          "translate(-50%,-50%) scale(" + spread.toFixed(3) + ")";
-      }
-      for (var ti=0; ti<tracers.length; ti++){
-        var tr = tracers[ti];
-        if (tr.ttl <= 0) continue;
-        tr.ttl -= dt;
-        tr.line.material.opacity = Math.max(0, tr.ttl / 0.07) * 0.95;
-        if (tr.ttl <= 0) tr.line.visible = false;
-      }
-      clouds.forEach(function(c){
-        c.position.x += dt * 1.1;
-        if (c.position.x > 195) c.position.x = -195;
-      });
-    }
-    if (!inGame && typeof lobby !== "undefined" && lobby.ready && !lobby.killed){
+      if (steps === 4) physAcc = 0;   /* nao acumula divida */
+    } else physAcc = 0;
+    if (!inGame && typeof lobby !== "undefined" && lobby.ready && !lobby.killed &&
+        !document.hidden && $("menu").style.display !== "none" &&
+        !document.querySelector('.overlay[style*="flex"]')){
       /* lobby a ~30fps: metade do trabalho, botao sempre responde */
       lobby.frameSkip = !lobby.frameSkip;
       if (lobby.frameSkip || lobby.dragId !== null){
@@ -14206,111 +14322,42 @@ var lobby = { ready:false, scene:null, cam:null, parts:null, yaw:0.45,
               dragId:null, lastX:0, idleT:0, ring:null, t:0 };
 function buildLobby(){
   if (lobby.ready || typeof THREE === "undefined") return;
+  /* ULTRA-LEVE: so personagem + podio/anel, sem cenario 3D — o fundo
+     e o cenario CSS/SVG do lobby (canvas transparente e pequeno). */
   var sc = new THREE.Scene();
-  sc.fog = new THREE.Fog(0x3a4a6b, 26, 85);
-  lobby.cam = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 0.1, 220);
-  lobby.cam.position.set(0, 2.05, 7.4);
-  lobby.cam.lookAt(0, 1.35, 0);
-
-  /* ceu de entardecer */
-  var skyCv = document.createElement("canvas"); skyCv.width = 4; skyCv.height = 256;
-  var skyCx = skyCv.getContext("2d");
-  var grad = skyCx.createLinearGradient(0,0,0,256);
-  grad.addColorStop(0,"#1d3a6b"); grad.addColorStop(0.42,"#5a5a9e");
-  grad.addColorStop(0.68,"#e07a4a"); grad.addColorStop(0.85,"#ffb02e");
-  grad.addColorStop(1,"#ffd98a");
-  skyCx.fillStyle = grad; skyCx.fillRect(0,0,4,256);
-  var skyTex = new THREE.CanvasTexture(skyCv);
-  skyTex.colorSpace = THREE.SRGBColorSpace;
-  var sky = new THREE.Mesh(new THREE.SphereGeometry(110, 20, 14),
-    new THREE.MeshBasicMaterial({ map:skyTex, side:THREE.BackSide, fog:false, depthWrite:false }));
-  sky.renderOrder = -10; sc.add(sky);
-  var sun = new THREE.Mesh(new THREE.CircleGeometry(6, 24),
-    new THREE.MeshBasicMaterial({ color:0xffd98a, fog:false, depthWrite:false }));
-  sun.position.set(-16, 7.5, -70); sun.lookAt(0, 2, 0); sc.add(sun);
-
-  sc.add(new THREE.HemisphereLight(0xffd9b0, 0x2c3a2a, 0.95));
+  var ls = lobbyCanvasSize();
+  lobby.cam = new THREE.PerspectiveCamera(40, ls.w/ls.h, 0.1, 40);
+  lobby.cam.position.set(0, 1.72, 5.6);
+  lobby.cam.lookAt(0, 1.02, 0);
+  sc.add(new THREE.HemisphereLight(0xffe2c0, 0x33415e, 1.05));
   var key = new THREE.DirectionalLight(0xffc98a, 1.9);
-  key.position.set(-7, 10, 6);
-  key.castShadow = true;
-  key.shadow.mapSize.set(512, 512);
-  key.shadow.camera.left = -9; key.shadow.camera.right = 9;
-  key.shadow.camera.top = 9; key.shadow.camera.bottom = -9;
+  key.position.set(-4, 7, 5);            /* sem sombra: leve */
   sc.add(key);
-  var rim = new THREE.DirectionalLight(0x6fb2ff, 0.7);
-  rim.position.set(6, 5, -8); sc.add(rim);
-
-  /* patio + podio com anel brilhando */
-  var ground = new THREE.Mesh(new THREE.CircleGeometry(46, 36),
-    texMat("plaza", 0x9aa4ae, 0.95, 10, 10));
-  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; sc.add(ground);
-  var podium = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.8, 0.34, 28),
+  var rim = new THREE.DirectionalLight(0x6fb2ff, 0.8);
+  rim.position.set(4, 3, -5); sc.add(rim);
+  var podium = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.28, 0.3, 24),
     mat(0x2c3542, 0.6));
-  podium.position.y = 0.17; podium.receiveShadow = true; podium.castShadow = true;
-  sc.add(podium);
-  var ringGlow = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.045, 8, 44),
+  podium.position.y = 0.15; sc.add(podium);
+  var ringGlow = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.035, 8, 40),
     new THREE.MeshBasicMaterial({ color:0xffb02e }));
-  ringGlow.rotation.x = Math.PI/2; ringGlow.position.y = 0.36; sc.add(ringGlow);
+  ringGlow.rotation.x = Math.PI/2; ringGlow.position.y = 0.31; sc.add(ringGlow);
   lobby.ringGlow = ringGlow;
-
-  /* fundo: montanhas, torre, containers, caixas, aviao parado, luzes */
-  var mMat = mat(0x33415e, 1);
-  [[-34,-58,17,15],[-8,-66,22,19],[20,-60,16,13],[42,-52,13,11]].forEach(function(m){
-    var cone = new THREE.Mesh(new THREE.ConeGeometry(m[2], m[3], 7), mMat);
-    cone.position.set(m[0], m[3]/2 - 0.5, m[1]); sc.add(cone);
-  });
-  var woodM = texMat("wood", 0xc9a06a, 0.9), woodD = texMat("wood", 0x8a6a44, 0.92);
-  [[-5.6,-3.4,1.5],[-4.1,-4.2,1.15],[5.4,-3.8,1.6],[4.2,-4.6,1.1]].forEach(function(c){
-    var crate = boxM(c[2], c[2], c[2], woodM, c[0], c[2]/2, c[1], sc);
-    crate.castShadow = true; crate.receiveShadow = true;
-  });
-  [[-8.6,-7.5,0xc94f38],[8.8,-8,0x2e7bb0]].forEach(function(c){
-    var cont = boxM(6.2, 2.6, 2.5, mat(c[2], 0.6), c[0], 1.3, c[1], sc);
-    cont.rotation.y = c[0] < 0 ? 0.35 : -0.3;
-    cont.castShadow = true; cont.receiveShadow = true;
-    var top = boxM(6.2, 2.6, 2.5, mat(0x3f9e57, 0.6), c[0], 3.9, c[1], sc);
-    top.rotation.y = cont.rotation.y + 0.06; top.castShadow = true;
-  });
-  /* torre de vigia ao fundo */
-  var tower = new THREE.Group(); tower.position.set(-11.5, 0, -13); sc.add(tower);
-  [[-1.5,-1.5],[1.5,-1.5],[-1.5,1.5],[1.5,1.5]].forEach(function(p){
-    boxM(0.3, 6.4, 0.3, woodD, p[0], 3.2, p[1], tower);
-  });
-  boxM(4.2, 0.3, 4.2, woodM, 0, 6.55, 0, tower);
-  boxM(4.2, 1.1, 0.18, woodD, 0, 7.2, -2.05, tower);
-  var troof = new THREE.Mesh(new THREE.ConeGeometry(3.6, 1.5, 4),
-    texMat("roof", 0xa8432f, 0.9, 4, 2));
-  troof.position.y = 8.9; troof.rotation.y = Math.PI/4; tower.add(troof);
-  /* aviao ao fundo, de lado */
-  var plane = new THREE.Group(); plane.position.set(11, 1.7, -17);
-  plane.rotation.y = -0.5; sc.add(plane);
-  var pMat = mat(0x4a5a48, 0.55), pDark = mat(0x2c352c, 0.6);
-  var fus = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.8, 9.5, 12), pMat);
-  fus.rotation.z = Math.PI/2; plane.add(fus);
-  boxM(2.4, 0.18, 10.5, pMat, 0.4, 0.25, 0, plane);
-  boxM(1.5, 1.7, 0.18, pDark, -4.5, 1.0, 0, plane);
-  boxM(1.4, 0.16, 4.2, pDark, -4.5, 0.55, 0, plane);
-  [[-0.4,-3.4],[-0.4,3.4]].forEach(function(p){
-    var eng = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.5, 10), pDark);
-    eng.rotation.z = Math.PI/2; eng.position.set(p[0], -0.15, p[1]); plane.add(eng);
-  });
-  plane.traverse(function(o){ if (o.isMesh) o.castShadow = true; });
-  /* fileira de luzinhas */
-  var bulbMat = new THREE.MeshBasicMaterial({ color:0xffd98a });
-  for (var bi=0; bi<13; bi++){
-    var bx = -9 + bi * 1.5;
-    var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), bulbMat);
-    bulb.position.set(bx, 4.6 - Math.abs(bi-6) * 0.09, -6.4);
-    sc.add(bulb);
-  }
-
-  /* personagem do jogador no podio */
+  /* sombra falsa barata: disco escuro translucido sob os pes */
+  var blob = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20),
+    new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:0.32,
+      depthWrite:false }));
+  blob.rotation.x = -Math.PI/2; blob.position.y = 0.315; sc.add(blob);
   lobby.parts = makeCharacter(settings.color, 0x2c3e57);
-  lobby.parts.group.position.y = 0.34;
+  lobby.parts.group.position.y = 0.3;
   lobby.parts.group.rotation.y = lobby.yaw;
+  lobby.parts.group.traverse(function(o){
+    if (o.isMesh){ o.castShadow = false; o.receiveShadow = false; }
+  });
   sc.add(lobby.parts.group);
   lobby.scene = sc;
   lobby.ready = true;
+  lobby.meshCount = 0;
+  sc.traverse(function(o){ if (o.isMesh) lobby.meshCount++; });
   applyLobbyCosmetics();
 }
 function applyLobbyCosmetics(){
@@ -14352,45 +14399,91 @@ function updateLobby(dt){
     lobby.parts.gun.visible = true;
   if (lobby.ringGlow)
     lobby.ringGlow.material.color.setHSL(0.09, 1, 0.55 + Math.sin(lobby.t * 2.4) * 0.1);
-  if (lobby.cam && Math.abs(lobby.cam.aspect - innerWidth/innerHeight) > 0.01){
-    lobby.cam.aspect = innerWidth/innerHeight;
-    lobby.cam.updateProjectionMatrix();
+  if (lobby.cam){
+    var ls2 = lobbyCanvasSize(), asp = ls2.w/ls2.h;
+    if (Math.abs(lobby.cam.aspect - asp) > 0.01) onResize();
   }
 }
 var lobbyRetry = 0;
+var lobbyBuilding = false;
+function idleStep(fn){
+  if (window.requestIdleCallback) requestIdleCallback(fn, { timeout:600 });
+  else setTimeout(fn, 30);
+}
 function initLobby(force){
-  if (inGame) return;
+  if (inGame || lobbyBuilding) return;
   if (!force && !lobby3dWanted()){
-    /* lobby leve: boneco desenhado, nenhum 3D, botoes vivos */
     var fb0 = $("lobbyFallback");
     if (fb0) fb0.style.display = "block";
     applyLobbyCosmetics();
     updateCoinHud();
     return;
   }
+  if (lobby.ready && renderer){
+    /* ja montado: so recoloca o canvas pequeno e atualiza cosmeticos */
+    lobby.killed = false;
+    renderer.shadowMap.enabled = false;
+    $("lobbyStage").appendChild(renderer.domElement);
+    onResize();
+    requestAnimationFrame(function(){ renderer.domElement.classList.add("on"); });
+    var fbR = $("lobbyFallback");
+    if (fbR) fbR.style.display = "none";
+    applyLobbyCosmetics();
+    updateCoinHud();
+    return;
+  }
   lobby.killed = false;
-  try{
-    if (!initRenderer()) throw new Error("sem 3D");
-    buildLobby();
-    if (lobby.ready && renderer && !inGame){
-      $("lobbyStage").appendChild(renderer.domElement);
-      var fb = $("lobbyFallback");
-      if (fb) fb.style.display = "none";
-      applyLobbyCosmetics();
-      updateCoinHud();
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1));
-      onResize();
-      return;
-    }
-    throw new Error("lobby nao montou");
-  }catch(err){
-    /* boneco de reserva continua visivel; tenta o 3D de novo algumas vezes */
-    var fb2 = $("lobbyFallback");
-    if (fb2) fb2.style.display = "block";
-    if (lobbyRetry < 2 && lobby3dWanted()){
-      lobbyRetry++;
-      setTimeout(function(){ initLobby(force); }, 1500 * lobbyRetry);
-    }
+  lobbyBuilding = true;
+  /* Em etapas com respiro entre elas: botoes vivos o tempo todo,
+     SVG visivel ate o 3D entrar com fade. */
+  idleStep(function(){
+    try{
+      if (inGame || !lobby3dWanted()){ lobbyBuilding = false; return; }
+      if (!ensureThree()) throw new Error("sem 3D");
+      idleStep(function(){
+        try{
+          if (inGame || lobby.killed || !lobby3dWanted()){ lobbyBuilding = false; return; }
+          if (!initRenderer()) throw new Error("sem 3D");
+          renderer.shadowMap.enabled = false;   /* lobby sem sombra */
+          idleStep(function(){
+            try{
+              if (inGame || lobby.killed || !lobby3dWanted()){ lobbyBuilding = false; return; }
+              buildLobby();
+              lobbyBuilding = false;
+              if (lobby.ready && renderer && !inGame){
+                $("lobbyStage").appendChild(renderer.domElement);
+                onResize();
+                applyLobbyCosmetics();
+                updateCoinHud();
+                /* fade: 3D aparece, SVG some */
+                requestAnimationFrame(function(){
+                  renderer.domElement.classList.add("on");
+                  setTimeout(function(){
+                    if (lobby.ready && !lobby.killed){
+                      var fb = $("lobbyFallback");
+                      if (fb) fb.style.display = "none";
+                    }
+                  }, 480);
+                });
+                return;
+              }
+              throw new Error("lobby nao montou");
+            }catch(err){ lobbyBuilding = false; lobbyFail(force); }
+          });
+        }catch(err){ lobbyBuilding = false; lobbyFail(force); }
+      });
+    }catch(err){ lobbyBuilding = false; lobbyFail(force); }
+  });
+}
+function lobbyFail(force){
+  var fb2 = $("lobbyFallback");
+  if (fb2) fb2.style.display = "block";
+  if (lobbyRetry < 2 && lobby3dWanted() && !inGame){
+    lobbyRetry++;
+    setTimeout(function(){ initLobby(force); }, 1500 * lobbyRetry);
+  } else if (lobby3dWanted()){
+    var lm = $("loadMsg");
+    if (lm) lm.textContent = "⚙️ Boneco desenhado ligado (o 3D não entrou neste aparelho).";
   }
 }
 /* arrastar no lobby gira o personagem (nao mexe na camera da partida) */
@@ -14415,14 +14508,13 @@ function initLobby(force){
   $("lobbyProfile").addEventListener("click", openAccount);
   $("lobbyCoins").addEventListener("click", openShop);
 })();
-/* Lobby leve na abertura: botoes vivos na hora, boneco desenhado.
-   O cenario 3D so tenta entrar 2,5s depois E se o aparelho for forte
-   (ou se o jogador ligou nos Ajustes). */
+/* Lobby abre com SVG + botoes vivos; o boneco 3D leve entra em seguida
+   (em etapas, com fade) pra todo mundo no Automatico. */
 applyLobbyCosmetics();
 updateCoinHud();
 setTimeout(function(){
   if (!inGame && $("menu").style.display !== "none") initLobby(false);
-}, 2500);
+}, 450);
 
 /* ================= INICIAR ================= */
 var playLoading = false;
