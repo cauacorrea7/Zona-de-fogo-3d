@@ -1394,6 +1394,64 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
   .shopBal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,210,62,.13);
     border:2px solid rgba(255,210,62,.55);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:900;}
   .shopBal .coins{font-size:26px;color:#ffd23e;}
+  /* ===== COFRE/LOJA aba Armas sem corte (print do Vice v10:05) =====
+     Causa: a foto da skin na barra do item selecionado (#vaultSelName)
+     nao tinha tamanho no CSS — a imagem natural estourava a tela,
+     empurrava abas/chips pra fora e a tela rolava cortada. Foto de
+     arma agora tem tamanho certo em TODOS os lugares, e o cofre nao
+     rola a tela inteira: quem rola e so a grade (abas, chips das 9
+     armas e botao EQUIPAR ficam sempre visiveis). */
+  #vaultSelName img.gunPhoto{display:inline-block;height:34px;width:86px;vertical-align:-10px;}
+  .cfgItemIco img.gunPhoto{display:inline-block;height:30px;width:76px;vertical-align:-9px;}
+  .pfSlot .ic img.gunPhoto{height:44px;width:100%;}
+  .vaultScreen{overflow:hidden;}
+  .vaultTop{flex:0 0 auto;}
+  .vaultSide{min-width:0;min-height:0;}
+  .vaultTabs,.vaultSelBar{flex:0 0 auto;}
+  .gunPick{flex:0 0 auto;touch-action:pan-x;overscroll-behavior-x:contain;}
+  .vaultGridWrap{min-height:56px;}
+  .vaultSlot{overflow:hidden;padding:4px;}
+  .vaultSlot .ic{width:100%;min-height:0;line-height:0;}
+  #vaultMsg:empty{display:none;}
+  .ffMain{min-width:0;}
+  .ffCard .prev{width:100%;}
+  @media (orientation:landscape) and (max-height:560px){
+    .vaultTop{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;}
+    #btnVaultBack{width:44px;height:44px;}
+    .vaultTitle{font-size:20px;} .vaultTitle small{display:none;}
+    .vaultTopBal .coins{font-size:17px;}
+    #vaultMainView{min-height:0;}
+    .vaultStage{flex:0 0 32%;padding-top:2px;}
+    .vaultCharName{font-size:16px;} .vaultCharTitle{font-size:12px;min-height:15px;}
+    .vaultCharWrap svg,.vaultCharWrap img.skinPhotoBig{height:min(46vh,240px);max-width:30vw;}
+    .vaultSide{padding-top:6px;}
+    .vaultTabs button{min-height:44px;font-size:14px;}
+    .gunPick{padding-bottom:6px;}
+    .gunPick button{min-height:44px;}
+    .vaultGridWrap{margin-top:6px;min-height:40px;}
+    .vaultSlot .ic img.gunPhoto{height:42px;}
+    .vaultSlot .ic img.skinPhoto{height:38px;}
+    .vaultSelBar{margin-top:6px;padding:7px 10px;max-height:84px;}
+    .vaultSelInfo{overflow-y:auto;min-height:0;}
+    .vaultSelName{font-size:15px;} .vaultSelDesc{font-size:12px;}
+    .attrPanel{margin-top:5px;padding:6px 9px;}
+    .attrRow{font-size:11.5px;margin:1px 0;}
+    #btnVaultAction{min-height:48px;min-width:118px;font-size:15px;}
+    #vaultMsg{min-height:0;margin-top:3px;font-size:12.5px;}
+    .ffBody .ffTabs{width:138px;padding:8px 4px 8px 8px;overflow-y:auto;}
+    .ffBody .ffTabs button{min-height:50px;font-size:14px;padding:4px 8px;}
+  }
+  @media (orientation:portrait) and (max-width:480px){
+    .vaultCharWrap svg,.vaultCharWrap img.skinPhotoBig{height:min(24vh,220px);}
+    .vaultCharName{font-size:17px;}
+    .vaultTabs button{min-height:48px;font-size:13.5px;}
+    .gunPick button{min-height:48px;}
+    .vaultSelBar{padding:8px 10px;max-height:132px;}
+    .vaultSelInfo{overflow-y:auto;min-height:0;}
+    #btnVaultAction{min-width:112px;font-size:14.5px;}
+    .ffTabs{gap:6px;padding-left:8px;padding-right:8px;}
+    .ffTabs button{min-height:48px;padding:3px 1px;}
+  }
   .shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
   .shopCard{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;}
   .shopCard .ic{font-size:34px;line-height:1.1;}
@@ -1836,7 +1894,7 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v10:05 · drop + mira 2x/4x + skin por arma</div>
+  <div id="buildTag">v10:10 · miras + cofre arrumados</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -7574,6 +7632,18 @@ function scopeOf(wk){
   return (state && state.scopes && wk) ? state.scopes[wk] || 0 : 0;
 }
 function currentScope(){ return state ? scopeOf(state.weapon) : 0; }
+/* Luneta aberta de verdade (AWM ou Mira 2x/4x, ADS quase completo):
+   nesse momento a tela e SO circulo + reticulo + zoom, igual FF.
+   Arma/maos/boneco SOMEM (senao a lente azul do modelo 3D, a poucos
+   cm da camera com zoom, vira um bolao tampando a visao — bug do
+   print do Vice). Overlay, crosshair, viewmodel e camera usam ESTA
+   funcao, entao tudo liga/desliga junto, sem piscar nem duplicar. */
+function scopeAdsLevel(){
+  if (!state || !inGame || state.over || state.holstered ||
+      state.weapon === "bastao" || isDropping() ||
+      (state.aim || 0) <= 0.55) return 0;
+  return currentScope() || (state.weapon === "awm" ? 4 : 0);
+}
 function scopeZoomFov(wk){
   var sc = scopeOf(wk);
   if (sc === 4) return 16;
@@ -12299,10 +12369,7 @@ function scopeReticleSvg(level){
 function updateScopeOverlay(){
   var el = $("scopeOverlay");
   if (!el) return;
-  var lv = 0;
-  if (state && inGame && !state.over && !state.holstered && !isDropping() &&
-      (state.aim || 0) > 0.55)
-    lv = currentScope() || (state.weapon === "awm" ? 4 : 0);
+  var lv = scopeAdsLevel();
   if (lv === _scopeShown) return;
   _scopeShown = lv;
   el.className = lv ? "on" + (lv === 4 ? " s4" : "") : "";
@@ -12323,7 +12390,7 @@ function updateCrosshair(){
     el.style.display = show ? "" : "none";
   }
   if (!show) return;
-  var scope = (state.weapon === "awm" || !!currentScope()) && (state.aim || 0) > 0.6;
+  var scope = !!scopeAdsLevel();
   if (scope !== _crossScope){
     _crossScope = scope;
     el.classList.toggle("scope", scope);   /* luneta da AWM */
@@ -13476,7 +13543,8 @@ function updateFpWeapon(){
 function updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK){
   if (!fpView) return;
   var show = inGame && isFirstPerson() && state && !state.over &&
-             !state.holstered && !(playerParts && playerParts.emoteId);
+             !state.holstered && !scopeAdsLevel() &&
+             !(playerParts && playerParts.emoteId);
   fpView.visible = !!show;
   if (!show) return;
   if (fpKind !== state.weapon) updateFpWeapon();
@@ -13485,8 +13553,10 @@ function updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK){
   var sc = FP_SCALE[kind] || 0.88;
   var aim = kind === "bastao" ? 0 : state.aim;
   var sightY = model.userData.sightY || 0.14;
-  /* ADS: mira da arma exatamente no centro da tela */
-  var ax = 0, ay = -sightY * sc, az = -0.52;
+  /* ADS sem luneta: arma centrada, mas a mira fica um pouco ABAIXO
+     do centro e mais longe da camera — crosshair livre, sem lente/
+     red dot virando bolao no meio da tela (todas as armas). */
+  var ax = 0, ay = -(sightY + 0.06) * sc, az = -0.62;
   var lagK = 1 - 0.65 * aim;   /* mirando a arma firma, sem tampar a tela */
   var x = hip[0] + (ax - hip[0]) * aim + bobX * (1 - aim) +
           (state.lagX || 0) * lagK;
@@ -15465,7 +15535,7 @@ function updateCamera(dt){
     camera.position.copy(eye).addScaledVector(fwd, 0.22);
     camera.position.y -= state ? state.landDip * 0.5 : 0;
     camera.lookAt(_camLook.copy(camera.position).addScaledVector(lookDir, 12));
-    player.visible = true;
+    player.visible = !scopeAdsLevel();   /* luneta: so circulo+zoom */
     if (state && state.shake > 0.002){
       camera.position.x += (Math.random()*2-1) * state.shake * 0.2;
       camera.position.y += (Math.random()*2-1) * state.shake * 0.18;
@@ -15505,7 +15575,8 @@ function updateCamera(dt){
   look.y += Math.tan(pitch) * 12 - 0.35 - dip;
   camera.position.y -= dip * 0.35;
   camera.lookAt(look);
-  player.visible = camera.position.distanceTo(head) > 2.0;
+  player.visible = camera.position.distanceTo(head) > 2.0 &&
+                   !scopeAdsLevel();     /* luneta: boneco/arma somem */
   if (state && state.shake > 0.002){
     camera.position.x += (Math.random()*2-1) * state.shake * 0.35;
     camera.position.y += (Math.random()*2-1) * state.shake * 0.3;
