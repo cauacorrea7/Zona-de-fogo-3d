@@ -33,8 +33,8 @@ const ITEMS = [
   { id: "emote_danca_fogo", slot: "emote", name: "Dança do Fogo", icon: "💃", price: 650, color: 0xff3b30, desc: "Animação: dança do fogo com giro e balanço" },
   { id: "emote_sentar", slot: "emote", name: "Sentar", icon: "🪑", price: 800, color: 0xb45cff, desc: "Animação: senta no chão relaxando" }
 ];
-/* Itens SO por diamantes. Ouro (ganho jogando) troca por diamantes. */
-const ITEM_GOLD_PRICE = {}; /* itens so por diamantes; ouro troca por diamantes */
+/* Itens SO por diamantes. Ouro e moeda ganha jogando (sem troca). */
+const ITEM_GOLD_PRICE = {}; /* itens so por diamantes */
 const ITEM_BY_ID = {};
 ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
 
@@ -117,13 +117,6 @@ function xpForMatch(st) {
 const GOLD_REWARDS_DEFAULT = { kill: 10, capa: 5, survive: 20, participation: 10,
                                win: 100, top3: 50, top5: 25, cap: 300 };
 const GOLD_IMPORT_CAP = 5000;
-const GOLD_EXCHANGE_DEFAULT = { gold: 100, diamonds: 10 };
-function cleanGoldExchange(cfg) {
-  const g = Math.round(Number(cfg && cfg.gold));
-  const d = Math.round(Number(cfg && cfg.diamonds));
-  return { gold: Number.isFinite(g) && g >= 1 && g <= 1000000 ? g : GOLD_EXCHANGE_DEFAULT.gold,
-           diamonds: Number.isFinite(d) && d >= 1 && d <= 1000000 ? d : GOLD_EXCHANGE_DEFAULT.diamonds };
-}
 function cleanGoldRewards(cfg) {
   const d = GOLD_REWARDS_DEFAULT, out = {};
   for (const k of Object.keys(d)) {
@@ -170,14 +163,12 @@ function defaultState() {
       ],
       itemPrices, itemGoldPrices,
       goldRewards: Object.assign({}, GOLD_REWARDS_DEFAULT),
-      goldExchange: Object.assign({}, GOLD_EXCHANGE_DEFAULT),
       levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT)
     },
     players: {},   // nomeMinusculo -> jogador (cada um com id unico)
     nextPlayerId: 100001, // proximo ID de jogador (estilo Free Fire)
     donations: [], // doacoes do dono: { playerId, playerName, coins, createdAt }
     balanceChanges: [], // ajustes do dono: { playerId, playerName, currency, from, to, createdAt }
-    exchanges: [], // trocas ouro->diamantes: { playerId, playerName, gold, diamonds, createdAt }
     levelChanges: [], // ajustes de level pelo dono: { playerId, playerName, from, to, createdAt }
     sessions: {},  // sha256(token) -> { player, exp }
     orders: {}     // codigo -> pedido
@@ -341,10 +332,7 @@ function createShop(env) {
         changed = true;
       }
     }
-    const ge = cleanGoldExchange(state.config.goldExchange);
-    if (JSON.stringify(ge) !== JSON.stringify(state.config.goldExchange || null)) {
-      state.config.goldExchange = ge; changed = true;
-    }
+    if ("goldExchange" in state.config) { delete state.config.goldExchange; changed = true; }
     const gr = cleanGoldRewards(state.config.goldRewards);
     if (JSON.stringify(gr) !== JSON.stringify(state.config.goldRewards || null)) {
       state.config.goldRewards = gr; changed = true;
@@ -363,7 +351,7 @@ function createShop(env) {
     let changed = false;
     if (!Array.isArray(state.donations)) { state.donations = []; changed = true; }
     if (!Array.isArray(state.levelChanges)) { state.levelChanges = []; changed = true; }
-    if (!Array.isArray(state.exchanges)) { state.exchanges = []; changed = true; }
+    if ("exchanges" in state) { delete state.exchanges; changed = true; }
     if (!Array.isArray(state.balanceChanges)) { state.balanceChanges = []; changed = true; }
     const players = Object.values(state.players || {});
     const used = new Set();
@@ -532,7 +520,6 @@ function createShop(env) {
         };
       }),
       goldRewards: cleanGoldRewards(state.config.goldRewards),
-      goldExchange: cleanGoldExchange(state.config.goldExchange),
       pixReady: !!(state.config.pixKey && state.config.pixName)
     };
   }
@@ -760,35 +747,10 @@ function createShop(env) {
       });
     },
 
-    /* Trocar ouro (ganho jogando) por diamantes na taxa do painel.
-       body.packs = quantas trocas (1..1000); debita/credita 1x na
-       mesma gravacao atomica e registra no historico. */
-    "/api/loja/trocar-ouro": async (body, ip) => {
-      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
-      rateLimit(ip, "trocar-ouro", 60, 10 * 60 * 1000);
-      return mutate((state) => {
-        const { player } = authPlayer(state, body.token);
-        const rate = cleanGoldExchange(state.config.goldExchange);
-        const packs = Math.floor(Number(body.packs == null ? 1 : body.packs));
-        if (!Number.isFinite(packs) || packs < 1 || packs > 1000)
-          fail(400, "Quantidade de trocas inválida.");
-        const goldCost = packs * rate.gold;
-        const diamondsGain = packs * rate.diamonds;
-        if ((player.gold || 0) < goldCost)
-          fail(402, "🪙 Ouro insuficiente: você tem " + (player.gold || 0) +
-               " e a troca custa " + goldCost + " de ouro.");
-        player.gold -= goldCost;
-        player.coins += diamondsGain;
-        const exchange = { playerId: player.id || null, playerName: player.name,
-                           gold: goldCost, diamonds: diamondsGain,
-                           createdAt: Date.now() };
-        state.exchanges.push(exchange);
-        if (state.exchanges.length > 300)
-          state.exchanges = state.exchanges.slice(-300);
-        return { ok: true, exchange, goldSpent: goldCost,
-                 diamondsGained: diamondsGain, rate,
-                 profile: publicProfile(player) };
-      });
+    /* Troca de ouro por diamantes REMOVIDA a pedido do dono: ouro e
+       so moeda ganha jogando; itens so por diamantes (Pix). */
+    "/api/loja/trocar-ouro": async () => {
+      fail(410, "A troca de ouro por diamantes foi removida.");
     },
 
     /* XP jogado sem conta (guardado no celular) entra na conta 1 unica
@@ -852,9 +814,6 @@ function createShop(env) {
           balanceChanges: (state.balanceChanges || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
                            currency: d.currency, from: d.from, to: d.to, createdAt: d.createdAt })),
-          exchanges: (state.exchanges || []).slice(-30).reverse()
-            .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
-                           gold: d.gold, diamonds: d.diamonds, createdAt: d.createdAt })),
           donations: (state.donations || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName, coins: d.coins,
                            amount: d.amount != null ? d.amount : d.coins,
@@ -946,13 +905,6 @@ function createShop(env) {
           cfg.goldRewards = cleanGoldRewards(
             Object.assign({}, cfg.goldRewards, body.goldRewards));
         }
-        if (body.goldExchange && typeof body.goldExchange === "object") {
-          const g = Math.round(Number(body.goldExchange.gold));
-          const d = Math.round(Number(body.goldExchange.diamonds));
-          if (!(g >= 1 && g <= 1000000) || !(d >= 1 && d <= 1000000))
-            fail(400, "Taxa de troca inválida (ouro e diamantes maiores que zero).");
-          cfg.goldExchange = { gold: g, diamonds: d };
-        }
         if (body.itemPrices && typeof body.itemPrices === "object") {
           for (const item of ITEMS) {
             if (body.itemPrices[item.id] == null) continue;
@@ -961,6 +913,7 @@ function createShop(env) {
             cfg.itemPrices[item.id] = price;
           }
         }
+        delete cfg.goldExchange;
         return { ok: true, config: JSON.parse(JSON.stringify(cfg)) };
       });
     },
