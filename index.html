@@ -495,6 +495,13 @@
   #btnJumpPlane svg{width:46px;height:46px;fill:none;stroke:#241300;stroke-width:3.2;
     stroke-linecap:round;stroke-linejoin:round;flex:none;}
   #btnJumpPlane:active{transform:translateX(-50%) translateY(5px);box-shadow:0 3px 0 #a85a00;}
+  #btnFollowJump{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(222px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    min-height:52px;padding:10px 22px;border-radius:999px;border:3px solid #37d67a;
+    background:rgba(10,40,24,.88);color:#d8ffe9;font:inherit;font-size:19px;
+    font-weight:900;pointer-events:auto;cursor:pointer;display:none;
+    white-space:nowrap;touch-action:none;z-index:16;}
+  #btnFollowJump.on{background:#1d7a44;color:#fff;}
   #planeMsg{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:50%;
     transform:translateX(-50%);background:rgba(10,24,42,.85);border:2px solid #ffb02e;
     border-radius:12px;padding:9px 16px;font-size:16px;font-weight:900;text-align:center;
@@ -1825,6 +1832,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <button id="btnPickup" data-icon="pickup"><span id="pickupTxt">PEGAR</span></button>
   <div id="planeMsg">✈️ Você está no avião!</div>
   <button id="btnJumpPlane" data-icon="chute"><span>PULAR</span></button>
+  <button id="btnFollowJump" type="button">👥 SEGUIR O LÍDER</button>
   <div id="lookHint">Arraste na tela pra girar a câmera</div>
   <div id="joyBase"><div id="joyKnob"></div></div>
   <button class="cbtn" id="btnFire" data-icon="fire" aria-label="Atirar"></button>
@@ -2140,7 +2148,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v19:40 · quitar perde ponto + mapa leve</div>
+  <div id="buildTag">v20:05 · geral cai do avião</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -11807,6 +11815,34 @@ document.addEventListener("fullscreenchange", onOrientResize);
    quem entra depois do voo nasce no chao (respawn tambem e no chao). */
 var PLANE_Y = 84, PLANE_SPEED = 27, CHUTE_OPEN_Y = 28;
 function isDropping(){ return !!(state && state.dropPhase && state.dropPhase !== "landed"); }
+/* equipe cai junta: seguir o lider = pular junto quando ele pular */
+var followLeaderJump = false;
+function leaderRoomId(){
+  var party = (typeof teamParty !== "undefined" && teamParty) ? teamParty.party : null;
+  if (!party || !party.members) return null;
+  for (var i=0;i<party.members.length;i++)
+    if (party.members[i].leader) return party.members[i].roomPlayerId || null;
+  return null;
+}
+function iAmLeader(){
+  var party = (typeof teamParty !== "undefined" && teamParty) ? teamParty.party : null;
+  return !!(party && teamParty && party.leaderId === teamParty.memberKey);
+}
+function canFollowLeader(){
+  return !!(online.active && online.ranked && online.ranked.mode === "equipe" &&
+            !iAmLeader() && leaderRoomId() && leaderRoomId() !== online.id);
+}
+function checkFollowLeader(){
+  if (!followLeaderJump || !state || state.dropPhase !== "plane") return;
+  var lid = leaderRoomId();
+  var leader = lid && online.players ? online.players[lid] : null;
+  if (leader && (leader.ds === 2 || leader.ds === 3 ||
+                 (leader.ds === 0 && leader.started))){
+    followLeaderJump = false;
+    jumpFromPlane(false);
+    feed("👥 Tu pulou junto com o líder! Guia a queda pra cair perto dele 🪂");
+  }
+}
 function dropCode(){
   if (!state) return 0;
   return state.dropPhase === "plane" ? 1 : state.dropPhase === "fall" ? 2
@@ -11996,7 +12032,8 @@ var DROP_HIDE_IDS = ["btnFire","btnJump","btnReload","btnKit","btnGrenade",
 var _dropHudKey = "";
 function setDropHud(){
   var phase = state ? state.dropPhase : "landed";
-  var key = phase + "|" + (flight.elapsed < 0 ? 0 : 1);
+  var key = phase + "|" + (flight.elapsed < 0 ? 0 : 1) + "|" +
+            (followLeaderJump ? 1 : 0) + "|" + (canFollowLeader() ? 1 : 0);
   if (key === _dropHudKey) return;   /* chamado todo frame no aviao */
   _dropHudKey = key;
   var dropping = phase && phase !== "landed";
@@ -12005,16 +12042,24 @@ function setDropHud(){
   });
   $("joyBase").style.display = phase === "plane" ? "none" : "";
   $("btnJumpPlane").style.display = phase === "plane" && flight.elapsed >= 0 ? "flex" : "none";
+  var fb = $("btnFollowJump");
+  if (fb){
+    var showFollow = phase === "plane" && flight.elapsed >= 0 && canFollowLeader();
+    fb.style.display = showFollow ? "block" : "none";
+    fb.className = followLeaderJump ? "on" : "";
+    fb.textContent = followLeaderJump ? "👥 SEGUINDO O LÍDER ✓" : "👥 SEGUIR O LÍDER";
+  }
   var msg = $("planeMsg");
   if (!dropping){ msg.style.display = "none"; return; }
   msg.style.display = "block";
   msg.textContent = phase === "plane"
     ? (flight.elapsed < 0 ? "✈️ Preparando o avião…"
-                          : "✈️ Você está no avião! Arrasta pra virar a câmera e pula quando quiser 🪂")
+                          : "✈️ Todo mundo no avião! Arrasta pra virar a câmera e pula quando quiser 🪂")
     : phase === "fall" ? "💨 Caindo! Guia com o joystick — o paraquedas abre sozinho 🪂"
     : "🪂 Paraquedas aberto! Guia com o joystick até pousar";
 }
 function setupFlightForMatch(){
+  followLeaderJump = false;
   if (!_dropFwd){ _dropFwd = new THREE.Vector3(); _dropRight = new THREE.Vector3(); _dropTarget = new THREE.Vector3(); }
   flight.route = null; flight.done = true; flight.elapsed = 0;
   if (flight.mesh) flight.mesh.visible = false;
@@ -12028,6 +12073,8 @@ function setupFlightForMatch(){
     if (route && route.startAt){
       elapsed = (Date.now() + (online.serverOffset || 0) - route.startAt) / 1000;
       joinPlane = elapsed < route.dur - 0.2;   /* chegou depois do voo: nasce no chao */
+      if (online.selfStarted && !online.selfDrop)
+        joinPlane = false;   /* reconectou ja pousado: continua no chao */
     } else route = null;
   } else {
     route = makeRoute(); elapsed = 0; joinPlane = true;
@@ -12072,9 +12119,20 @@ function assignBotDrops(){
     bot.parts.group.visible = false;
     bot.parts.gun.visible = false;
     bot.barBg.visible = false;
+    if (!bot.label){
+      bot.label = makeLabel(bot.name, "#ff8a5c", false, null);
+      bot.label.scale.set(3.2, 0.68, 1);
+      bot.label.position.y = 3.05;
+      bot.parts.group.add(bot.label);
+    }
     var pp = planePosAt(route, 0);
     bot.parts.group.position.set(pp.x, pp.y - 1.2, pp.z);
   });
+  /* geral espalhado: nenhum bot pula colado no outro */
+  var sorted = bots.slice().sort(function(a, b){ return a.jumpT - b.jumpT; });
+  for (var si=1; si<sorted.length; si++)
+    if (sorted[si].jumpT < sorted[si-1].jumpT + 0.028)
+      sorted[si].jumpT = Math.min(0.97, sorted[si-1].jumpT + 0.028);
 }
 function updateFlight(dt){
   if (!flight.route) return;
@@ -12098,7 +12156,7 @@ function updateFlight(dt){
   mesh.position.set(pp.x, pp.y + Math.sin(flight.elapsed * 1.7) * 0.35, pp.z);
   mesh.rotation.set(0, Math.atan2(dir.x, dir.z), Math.sin(flight.elapsed * 0.9) * 0.03);
   flight.props.forEach(function(p, i){ p.rotation.z += dt * (38 + i * 3); });
-  if (state && state.dropPhase === "plane") setDropHud();
+  if (state && state.dropPhase === "plane"){ setDropHud(); checkFollowLeader(); }
 }
 function jumpFromPlane(auto){
   if (!state || state.dropPhase !== "plane" || !flight.route) return;
@@ -12265,6 +12323,7 @@ function updateBotDrop(bot, dt){
   }
   applyDropPose(bot.parts, bot.dropPhase, performance.now() / 1000 + bot.walkPhase);
   bot.barBg.position.y = bot.dropPhase === "chute" ? 4.8 : 2.5;
+  if (bot.label) bot.label.position.y = bot.dropPhase === "chute" ? 5.4 : 3.05;
   bot.barBg.lookAt(camera.position.x, pos.y + bot.barBg.position.y, camera.position.z);
   if (landed !== null){
     bot.dropPhase = "landed"; bot.dropVy = 0;
@@ -12433,7 +12492,7 @@ function startMatch(){
     feed(online.ranked
       ? "🏆 Ranqueada: " + (online.ranked.real || 1) + " players reais" +
         (online.ranked.bots ? " + " + online.ranked.bots + " bots" : "") +
-        " · sem respawn — último vivo leva o BOOYAH!"
+        " · todo mundo cai do avião 🪂 sem respawn — último vivo leva o BOOYAH!"
       : state.dropPhase === "plane"
       ? "✈️ Você está no avião! Toca em 🪂 PULAR quando quiser"
       : "🌐 Sala " + online.code + " — manda o código pros amigos!");
@@ -17044,8 +17103,10 @@ if (inGame && !paused && state){
             (b.remote && typeof isTeammate === "function" && isTeammate(b)));
       if (b.parts.group.visible){
         applyBotLod(b.parts, bDistNow > knobs.lod);
-        if (b.barBg) b.barBg.visible = bDistNow < 45 && b.alive !== false;
-        if (b.label) b.label.visible = bDistNow < 45;
+        if (b.barBg) b.barBg.visible =
+          bDistNow < (fallingB ? 90 : 45) && b.alive !== false;
+        if (b.label) b.label.visible = fallingB ? bDistNow < 150
+          : !!(b.remote && bDistNow < 45);
       }
     });
   }
@@ -17308,6 +17369,14 @@ holdButton("btnKit", useKit, null);
 holdButton("btnGrenade", throwGrenade, null);
 holdButton("btnIce", placeIce, null);
 holdButton("btnJumpPlane", function(){ jumpFromPlane(false); }, null);
+$("btnFollowJump").addEventListener("click", function(){
+  followLeaderJump = !followLeaderJump;
+  _dropHudKey = ""; setDropHud();
+  if (followLeaderJump){
+    feed("👥 Seguindo o líder: tu pula junto quando ele pular!");
+    checkFollowLeader();   /* lider ja pulou: pula agora */
+  } else feed("👥 Tu escolhe onde pular 🪂");
+});
 function toggleAim(){
   if (!state || state.over || paused || isDropping()) return;
   if (state.holstered && !input.aiming){
@@ -17775,6 +17844,8 @@ function applySnapshot(snap){
     online.players[p.id] = p;
     seen[p.id] = true;
     if (p.id === online.id){
+      online.selfDrop = p.ds || 0;
+      online.selfStarted = !!p.started;
       if (online.started && state){
         if (p.alive && online.dead) onSelfRespawn(p.x, p.z);
         else if (!p.alive && !online.dead) onSelfDeath(null);
@@ -18215,6 +18286,8 @@ function reconnectRoom(){
       if (j.ranked) online.ranked = j.ranked;
       online.spawn = j.spawn; online.zoneSnap = j.zone;
       online.planeRoute = j.plane || online.planeRoute;
+      if (j.self){ online.selfDrop = j.self.ds || 0;
+                   online.selfStarted = !!j.self.started; }
       if (j.seed) online.lootSeed = j.seed;
       online.serverOffset = (j.serverNow || Date.now()) - Date.now();
       online.players = {};
@@ -18245,6 +18318,8 @@ function enterRoom(data, name, opts){
   online.code = data.code; online.id = data.id; online.token = data.token;
   online.name = name; online.spawn = data.spawn; online.zoneSnap = data.zone;
   online.planeRoute = data.plane || null;
+  if (data.self){ online.selfDrop = data.self.ds || 0;
+                  online.selfStarted = !!data.self.started; }
   online.lootSeed = data.seed || 0;
   online.serverOffset = (data.serverNow || Date.now()) - Date.now();
   online.players = {};
@@ -18318,6 +18393,8 @@ function startOnlinePlay(){
     .then(function(j){
       if (j && j.ok && j.plane){
         online.planeRoute = j.plane;
+        online.selfDrop = j.ds || 0;
+        online.selfStarted = !!j.started;
         online.serverOffset = (j.serverNow || Date.now()) - Date.now();
       }
       beginPlay(true);

@@ -130,7 +130,27 @@ function cleanPose(v) {
 }
 /* Aviao do inicio: rota igual pra sala toda + instante de inicio.
    Estado de queda: 0 chao, 1 no aviao, 2 caindo, 3 paraquedas. */
-const PLANE_Y = 84, PLANE_DUR_MS = 22600, PLANE_DELAY_MS = 4000;
+const PLANE_Y = 84;
+const PLANE_DUR_MS = parseInt(process.env.PLANE_DUR_MS || "22600", 10);
+const PLANE_DELAY_MS = parseInt(process.env.PLANE_DELAY_MS || "4000", 10);
+const CHUTE_OPEN_Y = 28;
+/* posicao do aviao na rota (t 0..1) + direcao */
+function planePosAt(route, t) {
+  const k = Math.max(0, Math.min(1, t));
+  return { x: route.x1 + (route.x2 - route.x1) * k,
+           z: route.z1 + (route.z2 - route.z1) * k };
+}
+function planeDir(route) {
+  const dx = route.x2 - route.x1, dz = route.z2 - route.z1;
+  const len = Math.hypot(dx, dz) || 1;
+  return { x: dx / len, z: dz / len, len };
+}
+/* ponto da rota mais perto do alvo = hora de pular pra cair nele */
+function jumpTFor(route, tx, tz) {
+  const d = planeDir(route);
+  const proj = ((tx - route.x1) * d.x + (tz - route.z1) * d.z) / d.len;
+  return Math.max(0.04, Math.min(0.96, proj));
+}
 function cleanDrop(v) {
   const n = Number(v);
   return n === 1 || n === 2 || n === 3 ? n : 0;
@@ -616,6 +636,8 @@ function startRanked(room, now) {
   r.mode = r.mode === "equipe" ? "equipe" : "solo";
   if (r.mode === "solo")
     humans.forEach((p) => { p.teamId = "solo-" + p.id; });
+  room.plane = makePlaneRoute();
+  room.plane.startAt = now + PLANE_DELAY_MS;
   /* equipes humanas (party). Bots completam primeiro a equipe dos
      players (ate 4, igual FF) e depois formam equipes adversarias. */
   const humanTeams = [...new Set(humans.map((p) => teamKeyOf(p)))];
@@ -688,9 +710,30 @@ function startRanked(room, now) {
   r.state = "playing";
   r.startedAt = now;
   room.createdAt = now;              // zona comeca junto da partida
-  room.plane = makePlaneRoute();
-  room.plane.startAt = now + PLANE_DELAY_MS;
   room.air = null;
+  /* GERAL CAI DO AVIAO: humanos e bots comecam dentro do aviao
+     (drop=1), pulam espalhados pela rota, queda guiada e
+     paraquedas abre a 28m — igual ao solo/classico. */
+  const route = room.plane;
+  const start = planePosAt(route, 0);
+  const dir = planeDir(route);
+  for (const p of room.players.values()) {
+    if (!p.alive) continue;
+    const tx = p.x, tz = p.z;   // onde ele ia nascer = alvo da queda
+    p.drop = 1; p.y = PLANE_Y - 1.2;
+    p.x = start.x; p.z = start.z;
+    p.ry = Math.atan2(dir.x, dir.z);
+    p.speed = 0; p.grounded = false; p.pose = 0;
+    if (p.bot) {
+      p.dropTx = tx; p.dropTz = tz;
+      p.jumpT = jumpTFor(route, tx, tz) + (Math.random() * 2 - 1) * 0.02;
+      p.jumpT = Math.max(0.04, Math.min(0.97, p.jumpT));
+      p.dropVy = 0; p.dropVx = 0; p.dropVz = 0;
+      /* bot companheiro de humano segue o humano: pula quando ele
+         pular e mira perto de onde ele cair (equipe cai junta) */
+      p.followHuman = humans.some((h) => teamKeyOf(h) === teamKeyOf(p));
+    }
+  }
   broadcastEvent(room, { kind:"ranked_start", ranked:publicRanked(room, now),
                          plane:publicPlane(room), seed:room.seed });
 }
@@ -888,6 +931,84 @@ function tickRevives(room, now) {
                  "sangrou", now);
   }
 }
+/* queda do bot da ranqueada: aviao -> queda livre guiada ->
+   paraquedas (abre a 28m) -> pouso. Mesma fisica do cliente. */
+function tickBotDrop(room, bot, now) {
+  const route = room.plane;
+  if (!route || !route.startAt) { bot.drop = 0; bot.y = 0; return; }
+  const dt = 0.1; /* tick do servidor */
+  const elapsed = (now - route.startAt) / 1000;
+  const dir = planeDir(route);
+  if (bot.drop === 1) {
+    const t = Math.max(0, elapsed / route.dur);
+    const pp = planePosAt(route, t);
+    bot.x = pp.x; bot.z = pp.z; bot.y = PLANE_Y - 1.2;
+    bot.ry = Math.atan2(dir.x, dir.z);
+    bot.speed = elapsed < 0 ? 0 : 27; bot.grounded = false;
+    /* companheiro de humano espera o humano pular (equipe junta);
+       se o humano demorar, o fim da rota joga todo mundo */
+    let jump = t >= (bot.jumpT || 0.5);
+    if (bot.followHuman && t < 0.97) {
+      const mate = [...room.players.values()].find((q) =>
+        !q.bot && q.alive && teamKeyOf(q) === teamKeyOf(bot));
+      jump = !!(mate && (mate.drop === 2 || mate.drop === 3 ||
+                         (mate.drop === 0 && mate.started)));
+      if (mate && jump && mate.drop !== 1) {
+        bot.dropTx = mate.x + (Math.random() * 2 - 1) * 9;
+        bot.dropTz = mate.z + (Math.random() * 2 - 1) * 9;
+      }
+    }
+    if (elapsed >= 0 && (jump || t >= 0.985)) {
+      bot.drop = 2; bot.dropVy = -1;
+      bot.y = PLANE_Y - 2.4;
+      bot.dropVx = dir.x * 11; bot.dropVz = dir.z * 11;
+    }
+    return;
+  }
+  /* caindo / de paraquedas: guia ate o alvo (companheiro segue o
+     humano enquanto ele tambem esta caindo) */
+  if (bot.followHuman) {
+    const mate = [...room.players.values()].find((q) =>
+      !q.bot && q.alive && teamKeyOf(q) === teamKeyOf(bot));
+    if (mate && (mate.drop === 2 || mate.drop === 3)) {
+      bot.dropTx = mate.x + (bot._followOffX || (bot._followOffX = (Math.random() * 2 - 1) * 9));
+      bot.dropTz = mate.z + (bot._followOffZ || (bot._followOffZ = (Math.random() * 2 - 1) * 9));
+    }
+  }
+  const dx = (bot.dropTx != null ? bot.dropTx : bot.x) - bot.x;
+  const dz = (bot.dropTz != null ? bot.dropTz : bot.z) - bot.z;
+  const dist = Math.hypot(dx, dz);
+  const maxSpeed = bot.drop === 2 ? 13 : 8;
+  let tvx = 0, tvz = 0;
+  if (dist > 1.2) {
+    const sp = Math.min(maxSpeed, dist * 0.9);
+    tvx = dx / dist * sp; tvz = dz / dist * sp;
+  }
+  const k = 1 - Math.exp(-(bot.drop === 2 ? 1.5 : 2.2) * dt);
+  bot.dropVx += (tvx - bot.dropVx) * k;
+  bot.dropVz += (tvz - bot.dropVz) * k;
+  if (bot.drop === 2) {
+    bot.dropVy = Math.max(-30, bot.dropVy - 27 * dt + bot.dropVy * 0.12 * dt);
+  } else {
+    bot.dropVy += (-5.0 - bot.dropVy) * (1 - Math.exp(-2.4 * dt));
+  }
+  bot.x = clamp(bot.x + bot.dropVx * dt, -MAP_HALF - 40, MAP_HALF + 40);
+  bot.z = clamp(bot.z + bot.dropVz * dt, -MAP_HALF - 40, MAP_HALF + 40);
+  bot.y += bot.dropVy * dt;
+  bot.speed = Math.hypot(bot.dropVx, bot.dropVz);
+  bot.grounded = false;
+  if (bot.speed > 1) bot.ry = Math.atan2(bot.dropVx, bot.dropVz);
+  if (bot.drop === 2 && bot.y <= CHUTE_OPEN_Y && bot.y > 0) bot.drop = 3;
+  if (bot.y <= 0) {
+    bot.y = 0; bot.drop = 0; bot.dropVy = 0;
+    bot.dropVx = 0; bot.dropVz = 0; bot.speed = 0; bot.grounded = true;
+    bot.x = clamp(bot.x, -MAP_HALF + 4, MAP_HALF - 4);
+    bot.z = clamp(bot.z, -MAP_HALF + 4, MAP_HALF - 4);
+    bot.aiThinkAt = now + 200 + Math.random() * 600;
+    bot.aiPath = [];
+    bot.aiShotAt = Math.max(bot.aiShotAt || 0, now + 1200);
+  }
+}
 function tickRankedBots(room, now) {
   const r = room.ranked;
   if (!r || r.state !== "playing") return;
@@ -898,6 +1019,7 @@ function tickRankedBots(room, now) {
   for (const bot of room.players.values()) {
     if (!bot.bot || !bot.alive) continue;
     bot.lastSeen = now;
+    if (bot.drop) { tickBotDrop(room, bot, now); continue; }
     botIdx++;
     /* bot longe de todo humano dorme: atualiza 1 a cada 3 ticks
        (passo maior compensa, velocidade igual) */
@@ -1397,6 +1519,7 @@ function joinResponse(room, p, extra) {
   return {
     ok: true, code: room.code, id: p.id, token: p.token, ...(extra || {}),
     spawn: [p.x, p.z], maxPlayers: MAX_PLAYERS,
+    self: { ds: p.drop || 0, started: !!p.started, alive: !!p.alive },
     zone: zoneAt(room, Date.now()),
     plane: publicPlane(room), serverNow: Date.now(), seed: room.seed,
     players: [...room.players.values()].map((p) => publicPlayer(p, Date.now())),
@@ -1426,6 +1549,7 @@ function publicParty(party) {
     ranked: room ? publicRanked(room, Date.now()) : null,
     members: [...party.members.values()].map((m) => ({
       key: m.key, accountId: m.accountId, name: m.name, color: m.color,
+      roomPlayerId: m.roomPlayerId || null,
       leader: m.key === party.leaderKey,
       online: Date.now() - m.lastSeen < 20000,
       ranked: m.cosmetics && m.cosmetics.ranked ? m.cosmetics.ranked : null,
@@ -1815,7 +1939,17 @@ const server = http.createServer((req, res) => {
       // quem chama depois do voo recebe a rota vencida e nasce no chao.
       if (!room.plane) room.plane = makePlaneRoute();
       if (!room.plane.startAt) room.plane.startAt = t + PLANE_DELAY_MS;
-      return sendJson(res, 200, { ok: true, plane: publicPlane(room), serverNow: t });
+      const route = room.plane;
+      const elapsed = (t - route.startAt) / 1000;
+      const flying = elapsed < route.dur - 0.2;
+      if (flying && !(p.started && !p.drop)) {
+        /* entrou no comeco / atrasado mas com o aviao voando: cai dele */
+        p.drop = 1; p.y = PLANE_Y - 1.2; p.grounded = false;
+        const pp = planePosAt(route, Math.max(0, elapsed / route.dur));
+        p.x = pp.x; p.z = pp.z;
+      } else if (!flying && p.drop === 1) p.drop = 0;
+      return sendJson(res, 200, { ok: true, plane: publicPlane(room),
+        serverNow: t, ds: p.drop || 0, started: !!p.started });
     }
 
     if (url.pathname === "/api/state") {
@@ -1823,6 +1957,13 @@ const server = http.createServer((req, res) => {
       p.lastStateAt = t;
       const s = body.s || {};
       p.drop = p.alive ? cleanDrop(s.ds) : 0;
+      if (p.drop === 1) {
+        const rt = room.plane;
+        const flying = rt && rt.startAt &&
+          (t - rt.startAt) / 1000 < rt.dur;
+        if (!flying || (p.started && p._landedOnce)) p.drop = 0;
+      }
+      if (p.drop === 0 && p.started) p._landedOnce = true;
       if (p.alive) { // morto nao anda: servidor manda na posicao ate o respawn
         const lim = p.drop ? MAP_HALF + 160 : MAP_HALF; // rota do aviao passa da borda
         p.x = clamp(s.x, -lim, lim);
