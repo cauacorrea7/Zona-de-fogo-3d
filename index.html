@@ -944,6 +944,67 @@
     .emoteCell{min-height:64px;padding:6px 2px 5px;}
     .emoteCell .ic{font-size:25px;}
   }
+
+  /* ===== MODO RANQUEADA estilo FF ===== */
+  #modePick{display:flex;gap:8px;width:min(360px,88vw);pointer-events:auto;}
+  #modePick button{flex:1;min-height:52px;border-radius:8px;cursor:pointer;font:inherit;
+    font-weight:900;font-size:16px;color:#fff;background:rgba(8,16,28,.78);
+    border:2px solid rgba(255,255,255,.35);
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);}
+  #modePick button small{display:block;font-size:11px;font-weight:800;opacity:.9;}
+  #modePick button.on{background:linear-gradient(180deg,#ffd23e,#ff8a1e);
+    color:#241300;border-color:#ffe2a8;}
+  #rankChip{pointer-events:auto;cursor:pointer;font:inherit;font-weight:900;font-size:14px;
+    color:#fff;background:rgba(8,16,28,.8);border:2px solid rgba(255,210,62,.8);
+    border-radius:999px;padding:7px 16px;display:none;align-items:center;gap:7px;}
+  #rankChip.on{display:inline-flex;}
+  #rankChip svg{width:22px;height:22px;}
+  #lobbyPlateRank{display:none;margin-left:6px;background:rgba(8,16,28,.75);
+    border:1.5px solid #ffd23e;color:#ffd23e;font-size:12.5px;font-weight:900;
+    border-radius:7px;padding:2px 8px;}
+  .rkScroll{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 22px;
+    -webkit-overflow-scrolling:touch;}
+  .rkHero{display:flex;gap:14px;align-items:center;background:rgba(8,16,28,.66);
+    border:2px solid rgba(255,210,62,.55);border-radius:16px;padding:14px;}
+  .rkHero .rkIco svg{width:86px;height:86px;display:block;}
+  .rkHeroName{font-size:30px;font-weight:900;font-style:italic;line-height:1.05;}
+  .rkHeroPts{font-size:18px;font-weight:900;color:#ffd23e;}
+  .rkBar{height:14px;border-radius:999px;background:rgba(255,255,255,.16);
+    overflow:hidden;margin:8px 0 4px;}
+  .rkBar i{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#37d67a,#ffd23e,#ff8a1e);transition:width .5s;}
+  .rkNext{font-size:13px;font-weight:800;color:var(--dim);}
+  .rkSec{font-weight:900;letter-spacing:.06em;margin:16px 0 8px;font-size:15px;}
+  .rkTable{width:100%;border-collapse:collapse;font-size:14px;font-weight:800;}
+  .rkTable td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.12);}
+  .rkTable tr.me td{background:rgba(255,210,62,.16);}
+  .rkTable .rkTdIco svg{width:30px;height:30px;vertical-align:middle;}
+  .rkRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;
+    background:rgba(255,255,255,.06);margin-bottom:6px;font-weight:800;}
+  .rkRow.me{outline:2px solid #ffd23e;}
+  .rkRow .pos{font-size:18px;font-weight:900;width:38px;text-align:center;}
+  .rkRow svg{width:32px;height:32px;}
+  .rkRow .grow{flex:1;min-width:0;}
+  .rkRow .pts{color:#ffd23e;font-weight:900;white-space:nowrap;}
+  #rkQueueBox{display:none;text-align:center;background:rgba(8,16,28,.8);
+    border:2px solid #ffd23e;border-radius:16px;padding:16px;margin-top:12px;}
+  #rkQueueCount{font-size:42px;font-weight:900;line-height:1;}
+  #rkQueueTimer{font-size:17px;font-weight:900;color:#ffd23e;}
+  #endRanked{display:none;margin-top:10px;background:rgba(8,16,28,.66);
+    border:2px solid rgba(255,210,62,.6);border-radius:14px;padding:12px;}
+  #endRankDelta{font-size:30px;font-weight:900;}
+  #endRankDelta.plus{color:#3ddc74;} #endRankDelta.minus{color:#ff5a5a;}
+  #endRankPromo{display:none;font-size:19px;font-weight:900;color:#ffd23e;}
+  #endRankPromo.pop{animation:rkPop .8s ease-in-out 3;}
+  @keyframes rkPop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  #pfRankRow{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:900;}
+  #pfRankRow svg{width:30px;height:30px;}
+  @media (orientation:landscape) and (max-height:560px){
+    #modePick button{min-height:42px;font-size:14px;}
+    #modePick button small{display:none;}
+    .rkHero .rkIco svg{width:58px;height:58px;}
+    .rkHeroName{font-size:22px;}
+  }
   /* seletor de arma (loja/cofre aba Armas): cada arma com sua skin */
   .gunPick{display:none;gap:7px;overflow-x:auto;padding:2px 2px 10px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch;}
@@ -1934,7 +1995,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div id="lobbyPlate">
     <div id="lobbyPlateTitle"></div>
     <div id="lobbyPlateName">Visitante</div>
-    <div><span id="lobbyPlateLevel">Lv. 1</span></div>
+    <div><span id="lobbyPlateLevel">Lv. 1</span><span id="lobbyPlateRank"></span></div>
     <div id="lobbyDragHint">↔ arrasta pra girar o personagem</div>
   </div>
   <div class="lobbySide" id="lobbySideL">
@@ -1952,11 +2013,16 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="loadMsg"></div>
     <div id="loadBarWrap"><div id="loadBar"></div></div>
     <button class="bigbtn" id="btnOnline">🌐&nbsp; ONLINE COM AMIGOS</button>
+    <div id="modePick">
+      <button type="button" id="modeClassic" class="on">🎮 CLÁSSICO<small>solo contra bots</small></button>
+      <button type="button" id="modeRanked">🏆 RANQUEADA<small>online com players</small></button>
+    </div>
+    <button type="button" id="rankChip"></button>
     <button class="bigbtn sel" id="btnPlay">▶&nbsp; JOGAR</button>
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v18:30 · atributo só no Rifle Rápido</div>
+  <div id="buildTag">v18:40 · modo ranqueada online</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2057,6 +2123,61 @@ setTimeout(function(){
 </div>
 
 
+
+
+<div class="overlay" id="rankedOverlay">
+  <div class="ffScreen">
+    <div class="ffTop">
+      <button class="ffBack" id="btnRankedBack" aria-label="Voltar">←</button>
+      <div class="ffTitle">🏆 RANQUEADA<small>ONLINE COM OUTROS PLAYERS</small></div>
+    </div>
+    <div class="rkScroll">
+      <div class="rkHero">
+        <div class="rkIco" id="rkIco"></div>
+        <div style="flex:1;min-width:0">
+          <div class="rkHeroName" id="rkName">Bronze I</div>
+          <div class="rkHeroPts" id="rkPts">1.000 pontos</div>
+          <div class="rkBar"><i id="rkBarFill" style="width:0%"></i></div>
+          <div class="rkNext" id="rkNext"></div>
+          <div class="rkNext" id="rkSeason"></div>
+        </div>
+      </div>
+      <div id="rkQueueBox">
+        <div style="font-weight:900">🔎 Procurando partida ranqueada…</div>
+        <div id="rkQueueCount">1/14</div>
+        <div>players reais na fila</div>
+        <div id="rkQueueTimer"></div>
+        <p class="note">Se demorar, a partida começa completando com bots — sem travar esperando.<br>
+        Código da fila pra teu amigo entrar junto: <b id="rkQueueCode">----</b></p>
+        <div class="panelBtns">
+          <button class="btnGhost" id="btnRkCopyCode">📋 COPIAR CÓDIGO</button>
+          <button class="btnGhost" id="btnRkCancel">SAIR DA FILA</button>
+        </div>
+      </div>
+      <div class="panelBtns" id="rkPlayBtns">
+        <button class="btnMain" id="btnRkPlay">🏆 JOGAR RANQUEADA ONLINE</button>
+      </div>
+      <div class="setRow">
+        <div class="lab"><span>Entrar na fila do amigo (código)</span></div>
+        <input class="onlineInput" id="rkFriendCode" maxlength="8" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="panelBtns">
+        <button class="btnGhost" id="btnRkJoinFriend">👥 ENTRAR COM AMIGO</button>
+        <button class="btnGhost" id="btnRkTrain">🎮 TREINAR SOLO (sem pontos)</button>
+      </div>
+      <div class="shopMsg" id="rkMsg"></div>
+      <p class="note">Como funciona: <b>14 no mapa, sem respawn</b> — morreu, tua colocação fecha na hora.
+      BOOYAH e eliminação sobem teus pontos; morrer cedo nas patentes altas perde ponto.
+      Bronze e Prata têm proteção (não perdem). No fim da temporada, recompensa em 🪙 ouro pela patente.</p>
+      <div class="rkSec">🏅 PATENTES E PONTOS</div>
+      <table class="rkTable" id="rkTable"></table>
+      <div class="rkSec">🎁 RECOMPENSA DA TEMPORADA (🪙 ouro)</div>
+      <div id="rkRewards"></div>
+      <div class="rkSec">🏆 RANKING — TOP PLAYERS</div>
+      <div id="rkRanking"><p class="note">Carregando ranking…</p></div>
+    </div>
+  </div>
+</div>
 
 <div class="overlay" id="friendsOverlay">
   <div class="ffScreen">
@@ -2218,6 +2339,7 @@ setTimeout(function(){
             <div class="pfXpRow"><span class="pfLvBadge" id="pfLevel">Lv. 1</span>
               <span class="pfXpBar"><span class="pfXpFill" id="pfXpFill" style="display:block"></span></span>
               <span class="pfXpTxt" id="pfXpTxt">0/40 XP</span></div>
+            <div id="pfRankRow"></div>
           </div>
         </div>
         <div class="pfWallet">
@@ -2598,6 +2720,35 @@ setTimeout(function(){
         <button type="button" class="colorSw normal" data-namecolor="">COR NORMAL</button>
         <label class="colorSw" style="background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);display:flex;align-items:center;justify-content:center" title="Outra cor">OUTRA<input type="color" id="nameColorFree" value="#ffd23e" style="position:absolute;opacity:0;width:1px;height:1px"></label>
       </div>
+
+      <div class="shopH">🏆 Ranqueada — temporada, recompensas e pontos</div>
+      <p class="note" id="cfgRankSeason">Temporada —</p>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Dias da temporada</div><input class="cfgInput" id="cfgRankDays" type="number" min="1" max="365"></div>
+        <div><div class="cfgLab">Recompensa Bronze (🪙)</div><input class="cfgInput" id="cfgRankBronze" type="number" min="0"></div>
+      </div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Prata (🪙)</div><input class="cfgInput" id="cfgRankPrata" type="number" min="0"></div>
+        <div><div class="cfgLab">Ouro (🪙)</div><input class="cfgInput" id="cfgRankOuro" type="number" min="0"></div>
+      </div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Platina (🪙)</div><input class="cfgInput" id="cfgRankPlatina" type="number" min="0"></div>
+        <div><div class="cfgLab">Diamante (🪙)</div><input class="cfgInput" id="cfgRankDiamante" type="number" min="0"></div>
+      </div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Heroico (🪙)</div><input class="cfgInput" id="cfgRankHeroico" type="number" min="0"></div>
+        <div><div class="cfgLab">Mestre (🪙)</div><input class="cfgInput" id="cfgRankMestre" type="number" min="0"></div>
+      </div>
+      <p class="note">Recompensas e dias salvam no botão <b>💾 SALVAR PIX E PREÇOS</b> acima.</p>
+      <div class="cfgLab">Pontos de um jogador (ID ou nome)</div>
+      <input class="cfgInput" id="rankQuery" placeholder="Ex.: 100001 ou caua" autocomplete="off">
+      <div class="cfgLab">Novos pontos (1000 = Bronze I · 3600 = Mestre)</div>
+      <input class="cfgInput" id="rankPoints" type="number" min="1000" placeholder="Ex.: 2600">
+      <p class="note" id="rankPreview">Digita o ID ou o nome pra ver a patente atual.</p>
+      <div class="panelBtns">
+        <button class="btnMain" id="btnSetRankPoints">🏆 DEFINIR PONTOS</button>
+        <button class="btnGhost" id="btnResetSeason">🔄 REINICIAR TEMPORADA</button>
+      </div>
       <div class="shopH">👥 Jogadores (ajustar saldo)</div>
       <div id="ownerPlayers"></div>
       <div class="shopH">⭐ Símbolo de influenciador — histórico</div>
@@ -2843,8 +2994,16 @@ setTimeout(function(){
       <div id="endLevelUp"></div>
       <p class="note" id="endXpNote" style="margin:8px 0 0"></p>
     </div>
+    <div id="endRanked">
+      <div style="font-weight:900">🏆 RANQUEADA</div>
+      <div id="endRankDelta">+0 pontos</div>
+      <div id="endRankPromo"></div>
+      <div id="endRankInfo" class="rkNext"></div>
+      <div class="rkBar"><i id="endRankFill" style="width:0%"></i></div>
+    </div>
     <div class="panelBtns">
       <button class="btnMain" id="btnAgain">JOGAR DE NOVO</button>
+      <button class="btnGhost" id="btnSpectate" style="display:none">👀 ASSISTIR</button>
       <button class="btnGhost" id="btnEndMenu">MENU</button>
     </div>
   </div>
@@ -12037,7 +12196,11 @@ function startMatch(){
     $("roomChip").style.display = "";
     $("roomCodeHud").textContent = online.code;
     if (online.zoneSnap) applyOnlineZone(online.zoneSnap);
-    feed(state.dropPhase === "plane"
+    feed(online.ranked
+      ? "🏆 Ranqueada: " + (online.ranked.real || 1) + " players reais" +
+        (online.ranked.bots ? " + " + online.ranked.bots + " bots" : "") +
+        " · sem respawn — último vivo leva o BOOYAH!"
+      : state.dropPhase === "plane"
       ? "✈️ Você está no avião! Toca em 🪂 PULAR quando quiser"
       : "🌐 Sala " + online.code + " — manda o código pros amigos!");
   } else {
@@ -12422,6 +12585,9 @@ function endMatch(won, killerName){
   $("endXpGain").textContent = "⭐ Calculando XP…";
   $("endLevelUp").style.display = "none";
   $("endXpNote").textContent = "";
+  $("endRanked").style.display = "none";
+  $("btnSpectate").style.display = "none";
+  $("btnAgain").textContent = "JOGAR DE NOVO";
   paintXpBar("endLevel", "endXpFill", "endXpTxt", infoBefore);
   reportMatchXp({ matchId:state.matchId || newMatchId("solo"), mode:"solo", countMatch:true,
                   kills:state.kills, capas:state.headKills || 0,
@@ -12467,6 +12633,8 @@ function endToMenu(){
   $("hud").style.display = "none";
   $("game").style.display = "none";
   $("endOverlay").style.display = "none";
+  $("endRanked").style.display = "none";
+  $("btnSpectate").style.display = "none";
   $("menu").style.display = "flex";
   $("loadMsg").textContent = "";
   updateCoinHud();
@@ -16505,7 +16673,7 @@ var online = {
   active:false, started:false, code:null, id:null, token:null, name:"",
   spawn:null, players:{}, es:null, sendTimer:null, respawnTimer:null,
   dead:false, lastHp:100, zoneSnap:null, zoneStage:-1, zoneCycle:-1, errCount:0,
-  planeRoute:null, serverOffset:0, pingTimer:null, reconnecting:false, lootSeed:0,
+  planeRoute:null, serverOffset:0, pingTimer:null, reconnecting:false, lootSeed:0, ranked:null,
 };
 /* Sessao da sala guardada no celular: trocar pro WhatsApp, recarregar a
    pagina ou perder o sinal NAO perde a sala — volta com o mesmo id/token. */
@@ -16588,6 +16756,9 @@ function leaveOnline(){
   if (online.pingTimer){ clearInterval(online.pingTimer); online.pingTimer = null; }
   if (online.respawnTimer){ clearInterval(online.respawnTimer); online.respawnTimer = null; }
   online.active = false; online.started = false; online.dead = false;
+  online.ranked = null;
+  if (typeof rkQueueTimer !== "undefined" && rkQueueTimer){
+    clearInterval(rkQueueTimer); rkQueueTimer = null; }
   resetMarks();
   online.code = null; online.id = null; online.token = null; online.players = {};
   online.planeRoute = null;
@@ -16621,7 +16792,8 @@ function remoteLabelText(p){
   var title = cos.title && COSMETICS[cos.title];
   var lv = Math.max(1, Math.min(100,
     Math.floor(Number(p.level != null ? p.level : cos.level) || 1)));
-  return "Lv." + lv + " " + (title ? title.title + " " : "") + p.name;
+  var rk = cos.ranked && cos.ranked.label ? "🏆" + cos.ranked.label + " " : "";
+  return "Lv." + lv + " " + rk + (title ? title.title + " " : "") + p.name;
 }
 function ensureRemote(p){
   for (var i=0;i<bots.length;i++) if (bots[i].remote && bots[i].id === p.id) return bots[i];
@@ -16811,6 +16983,12 @@ function onSelfDeath(killerName){
   }
   if (state){ state.hp = 0; state.over = true; updateHUD(); }
   flashDamage(); SFX.lose();
+  if (online.ranked && online.ranked.state === "playing"){
+    /* ranqueada: sem respawn — resultado com colocacao/pontos vem do servidor */
+    feed(killerName ? "💀 " + killerName + " te eliminou!" : "💀 Você caiu!");
+    reportOnlineXp(true);
+    return;
+  }
   feed(killerName ? "💀 " + killerName + " te eliminou!" : "💀 Você caiu!");
   var left = 4;
   $("respawnCount").textContent = "Voltando em " + left + "…";
@@ -16858,6 +17036,13 @@ function onSelfRespawn(x, z){
 }
 function applySnapshot(snap){
   if (!online.active) return;
+  if (snap.ranked){
+    var wasQueue = online.ranked && online.ranked.state === "queue";
+    online.ranked = snap.ranked;
+    if (typeof updateQueueUi === "function") updateQueueUi();
+    if (wasQueue && snap.ranked.state === "playing" && !online.started)
+      onRankedStart(snap.ranked);
+  }
   if (snap.seed) online.lootSeed = snap.seed;
   if (typeof applyAirSnapshot === "function") applyAirSnapshot(snap.air);
   if (Array.isArray(snap.marks)){
@@ -16993,6 +17178,14 @@ function applySnapshot(snap){
 }
 function applyOnlineEvent(ev){
   if (!online.active || !ev) return;
+  if (ev.kind === "ranked_start"){ onRankedStart(ev.ranked); return; }
+  if (ev.kind === "ranked_result"){ showRankedResult(ev); return; }
+  if (ev.kind === "ranked_end"){
+    if (online.ranked) online.ranked.state = "finished";
+    if (ev.winnerId && ev.winnerId !== online.id)
+      feed("🏆 BOOYAH de " + ev.winnerName + "!");
+    return;
+  }
   if (ev.kind === "join"){ feed("🌐 " + ev.name + " entrou na sala!"); SFX.pickup(); return; }
   if (ev.kind === "leave"){ feed("👋 " + ev.name + " saiu da sala"); return; }
   if (ev.kind === "death"){
@@ -17165,6 +17358,7 @@ function reconnectRoom(){
         return;
       }
       online.code = j.code; online.id = j.id; online.token = j.token;
+      if (j.ranked) online.ranked = j.ranked;
       online.spawn = j.spawn; online.zoneSnap = j.zone;
       online.planeRoute = j.plane || online.planeRoute;
       if (j.seed) online.lootSeed = j.seed;
@@ -17191,8 +17385,9 @@ function showLobby(){
   $("lobbyCode").textContent = online.code;
   onlineMsg("");
 }
-function enterRoom(data, name){
+function enterRoom(data, name, opts){
   online.active = true; online.started = false; online.dead = false;
+  online.ranked = data.ranked || null;
   online.code = data.code; online.id = data.id; online.token = data.token;
   online.name = name; online.spawn = data.spawn; online.zoneSnap = data.zone;
   online.planeRoute = data.plane || null;
@@ -17203,7 +17398,11 @@ function enterRoom(data, name){
   $("lobbyCount").textContent = (data.players || []).length + "/14";
   saveRoomSession();
   connectOnline();
-  showLobby();
+  if (opts && opts.ranked){
+    $("onlineOverlay").style.display = "none";
+    $("rankedOverlay").style.display = "flex";
+    renderRankedScreen(); updateQueueUi();
+  } else showLobby();
 }
 function onlineName(){
   var name = $("playerNameInput").value.trim().slice(0, 16) || "Jogador";
@@ -17993,7 +18192,7 @@ function xpForMatchClient(st){
   else if (place >= 4 && place <= 5) xp += 30;
   return Math.min(400, xp);
 }
-var localLevel = { xp:0, gold:0, reported:[],
+var localLevel = { xp:0, gold:0, reported:[], rankedPoints:1000, rankedReports:[],
   stats:{ matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 } };
 try{
   var savedLocalLevel = JSON.parse(localStorage.getItem("zf3d-level") || "null");
@@ -18002,6 +18201,10 @@ try{
     localLevel.gold = Math.max(0, Math.floor(Number(savedLocalLevel.gold) || 0));
     localLevel.reported = Array.isArray(savedLocalLevel.reported)
       ? savedLocalLevel.reported.slice(-60) : [];
+    localLevel.rankedPoints = Math.max(1000,
+      Math.floor(Number(savedLocalLevel.rankedPoints) || 1000));
+    localLevel.rankedReports = Array.isArray(savedLocalLevel.rankedReports)
+      ? savedLocalLevel.rankedReports.slice(-80) : [];
     if (savedLocalLevel.stats && typeof savedLocalLevel.stats === "object")
       ["matches","kills","capas","booyahs","bestPlace"].forEach(function(k){
         localLevel.stats[k] = Math.max(0, Math.floor(Number(savedLocalLevel.stats[k]) || 0));
@@ -18147,15 +18350,18 @@ function reportLocalXp(stats){
 function importLocalXp(){
   var hasStats = localLevel.stats && (localLevel.stats.matches > 0 || localLevel.stats.kills > 0);
   if (!account.token || !account.profile ||
-      !(localLevel.xp > 0 || localLevel.gold > 0 || hasStats))
+      !(localLevel.xp > 0 || localLevel.gold > 0 || hasStats ||
+        (localLevel.rankedPoints || 1000) > 1000))
     return Promise.resolve();
   var amount = localLevel.xp, goldAmount = localLevel.gold || 0;
   return apiPost("/api/loja/xp-import", { token:account.token, xp:amount,
-    gold:goldAmount, stats:localLevel.stats })
+    gold:goldAmount, stats:localLevel.stats,
+    rankedPoints:localLevel.rankedPoints || 1000 })
     .then(function(j){
       if (j && j.ok){
         if (j.profile) account.profile = j.profile;
         localLevel = { xp:0, gold:0, reported:localLevel.reported,
+          rankedPoints:1000, rankedReports:localLevel.rankedReports || [],
           stats:{ matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 } };
         saveLocalLevel();
         updateCoinHud(); renderShop();
@@ -18164,6 +18370,319 @@ function importLocalXp(){
                   account.profile.level + ".");
       }
     }).catch(function(){});
+}
+
+
+/* ===== MODO RANQUEADA estilo FF (online com outros players) =====
+   Fila publica: servidor junta players reais ate 14 e completa com
+   bots se demorar. Sem respawn: morreu = colocacao + pontos (+/-)
+   calculados no servidor. Patentes/pontos igual espirito do FF:
+   Bronze 1000, Prata 1300, Ouro 1600, Platina 2100, Diamante 2600,
+   Heroico 3200, Mestre 3600+, divisoes I/II/III. */
+var RANK_TIERS = [
+  { key:"bronze", name:"Bronze", color:"#c47b4a", divs:[1000,1100,1200] },
+  { key:"prata", name:"Prata", color:"#cfd8e3", divs:[1300,1400,1500] },
+  { key:"ouro", name:"Ouro", color:"#ffd23e", divs:[1600,1770,1940] },
+  { key:"platina", name:"Platina", color:"#4de3c2", divs:[2100,2270,2440] },
+  { key:"diamante", name:"Diamante", color:"#53c8ff", divs:[2600,2800,3000] },
+  { key:"heroico", name:"Heroico", color:"#ff5a5a", divs:[3200] },
+  { key:"mestre", name:"Mestre", color:"#c77dff", divs:[3600] }
+];
+function rankFromPointsClient(points){
+  var pts = Math.max(1000, Math.floor(Number(points) || 1000));
+  var cur = null, nextAt = null;
+  RANK_TIERS.forEach(function(tier, ti){
+    tier.divs.forEach(function(floor, di){
+      if (pts >= floor) cur = { key:tier.key, name:tier.name, color:tier.color,
+        tier:ti, div:di + 1, floor:floor };
+      else if (nextAt == null) nextAt = floor;
+    });
+  });
+  if (!cur) cur = { key:"bronze", name:"Bronze", color:"#c47b4a", tier:0, div:1, floor:1000 };
+  var hasDiv = RANK_TIERS[cur.tier].divs.length > 1;
+  return { key:cur.key, name:cur.name, color:cur.color, tier:cur.tier,
+    div:cur.div, label:cur.name + (hasDiv ? " " + ["I","II","III"][cur.div - 1] : ""),
+    points:pts, floor:cur.floor, nextAt:nextAt, into:pts - cur.floor,
+    span:nextAt ? nextAt - cur.floor : 0 };
+}
+function rankedDeltaClient(points, st){
+  function ci(v,a,b){ var n = Math.floor(Number(v));
+    return isFinite(n) ? Math.max(a, Math.min(b, n)) : a; }
+  var place = ci(st.place, 1, 14);
+  var kills = ci(st.kills, 0, Math.min(13, 14 - place));
+  var capas = ci(st.capas, 0, kills);
+  var table = {1:38,2:30,3:25,4:20,5:16,6:12,7:9,8:6,9:3,10:0,11:-3,12:-6,13:-9,14:-12};
+  var delta = (table[place] || 0) + Math.min(16, kills * 2) + Math.min(4, capas);
+  var pts = Math.max(1000, Math.floor(Number(points) || 1000));
+  if (delta > 0){
+    if (pts >= 3600) delta = Math.round(delta * 0.75);
+    else if (pts >= 3200) delta = Math.round(delta * 0.85);
+  } else if (delta < 0){
+    if (pts < 1600) delta = 0;
+    else if (pts >= 3600) delta = Math.round(delta * 2);
+    else if (pts >= 3200) delta = Math.round(delta * 1.7);
+    else if (pts >= 2600) delta = Math.round(delta * 1.4);
+  }
+  if ((st.seconds || 0) < 10 && delta > 0) delta = 0;
+  return delta;
+}
+/* icone de patente desenhado (escudo proprio, cor por patente) */
+function rankIconSvg(info){
+  var c = (info && info.color) || "#c47b4a";
+  var tier = info ? info.tier : 0;
+  var star = tier >= 5
+    ? '<path d="M24 12l3.2 7 7.6.8-5.7 5.1 1.6 7.5L24 28.6l-6.7 3.8 1.6-7.5-5.7-5.1 7.6-.8Z" fill="#fff7dd"/>'
+    : '<path d="M15 30l6-11 4 6 4-8 5 13Z" fill="#fff7dd"/>';
+  var wings = tier >= 4
+    ? '<path d="M8 20l-5-3 3 7-4 1 6 4Z M40 20l5-3-3 7 4 1-6 4Z" fill="' + c + '"/>' : "";
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">' + wings +
+    '<path d="M24 3l15 5v13c0 10-6.5 18-15 24C15.5 39 9 31 9 21V8Z" fill="' + c +
+    '" stroke="#fff3d6" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M24 8l10.5 3.5V21c0 7.4-4.6 13.4-10.5 17.8C18.1 34.4 13.5 28.4 13.5 21V11.5Z" fill="rgba(0,0,0,.28)"/>' +
+    star + '</svg>';
+}
+function myRankedInfo(){
+  if (account.profile && account.profile.ranked)
+    return account.profile.ranked;
+  return rankFromPointsClient(localLevel.rankedPoints || 1000);
+}
+function rankedSeasonInfo(){
+  return (account.catalog && account.catalog.ranked) ||
+         window.__rkSeason || null;
+}
+var gameMode = "classico";
+try{
+  if (localStorage.getItem("zf3d-mode") === "ranqueada") gameMode = "ranqueada";
+}catch(e){}
+function setGameMode(mode){
+  gameMode = mode === "ranqueada" ? "ranqueada" : "classico";
+  try{ localStorage.setItem("zf3d-mode", gameMode); }catch(e){}
+  var bc = $("modeClassic"), br = $("modeRanked"), bp = $("btnPlay");
+  if (bc) bc.classList.toggle("on", gameMode === "classico");
+  if (br) br.classList.toggle("on", gameMode === "ranqueada");
+  if (bp) bp.innerHTML = gameMode === "ranqueada"
+    ? "🏆&nbsp; JOGAR RANQUEADA" : "▶&nbsp; JOGAR";
+  updateRankedUi();
+}
+function updateRankedUi(){
+  var info = myRankedInfo();
+  var chip = $("rankChip");
+  if (chip){
+    chip.className = gameMode === "ranqueada" ? "on" : "";
+    chip.innerHTML = rankIconSvg(info) + "<span>" + escHtml(info.label) +
+      " · " + info.points.toLocaleString("pt-BR") + " pts</span>";
+  }
+  var plate = $("lobbyPlateRank");
+  if (plate){
+    plate.style.display = "inline-block";
+    plate.textContent = "🏆 " + info.label;
+    plate.style.borderColor = info.color; plate.style.color = info.color;
+  }
+  var pf = $("pfRankRow");
+  if (pf) pf.innerHTML = rankIconSvg(info) + "<span style=\"color:" +
+    info.color + "\">" + escHtml(info.label) + "</span><span>" +
+    info.points.toLocaleString("pt-BR") + " pontos</span>" +
+    (info.nextAt ? "<span style=\"color:var(--dim);font-size:12.5px\">faltam " +
+      (info.nextAt - info.points).toLocaleString("pt-BR") + " pra subir</span>"
+      : "<span style=\"color:var(--dim);font-size:12.5px\">patente máxima</span>");
+}
+function rkMsg(t){ var el = $("rkMsg"); if (el) el.textContent = t || ""; }
+function renderRankedScreen(){
+  var info = myRankedInfo();
+  $("rkIco").innerHTML = rankIconSvg(info);
+  $("rkName").textContent = info.label;
+  $("rkName").style.color = info.color;
+  $("rkPts").textContent = info.points.toLocaleString("pt-BR") + " pontos" +
+    (account.profile ? "" : " (neste celular)");
+  $("rkBarFill").style.width = info.nextAt
+    ? Math.max(0, Math.min(100, info.into / info.span * 100)) + "%" : "100%";
+  $("rkNext").textContent = info.nextAt
+    ? "Faltam " + (info.nextAt - info.points).toLocaleString("pt-BR") +
+      " pontos pra " + rankFromPointsClient(info.nextAt).label
+    : "👑 Patente máxima — defende teus pontos!";
+  var season = rankedSeasonInfo();
+  $("rkSeason").textContent = season
+    ? "Temporada " + season.season + " · termina em " +
+      new Date(season.endsAt).toLocaleDateString("pt-BR")
+    : "Temporada 1";
+  var rows = "";
+  RANK_TIERS.forEach(function(tier){
+    tier.divs.forEach(function(floor, di){
+      var next = null;
+      RANK_TIERS.forEach(function(t2){ t2.divs.forEach(function(f2){
+        if (f2 > floor && (next == null || f2 < next)) next = f2; }); });
+      var label = tier.name + (tier.divs.length > 1 ? " " + ["I","II","III"][di] : "");
+      var mine = info.key === tier.key && info.div === di + 1;
+      rows += '<tr' + (mine ? ' class="me"' : "") + '><td class="rkTdIco">' +
+        rankIconSvg(rankFromPointsClient(floor)) + '</td><td style="color:' +
+        tier.color + '">' + label + (mine ? " ← tu" : "") + '</td><td>' +
+        floor.toLocaleString("pt-BR") + (next ? " – " + (next - 1).toLocaleString("pt-BR") : "+") +
+        ' pontos</td></tr>';
+    });
+  });
+  $("rkTable").innerHTML = rows;
+  var rewards = (season && season.rewards) ||
+    { bronze:200, prata:400, ouro:700, platina:1200, diamante:2000, heroico:3500, mestre:6000 };
+  $("rkRewards").innerHTML = RANK_TIERS.map(function(tier){
+    return '<div class="rkRow">' + rankIconSvg(rankFromPointsClient(tier.divs[0])) +
+      '<span class="grow" style="color:' + tier.color + '">' + tier.name +
+      '</span><span class="pts">🪙 ' +
+      (rewards[tier.key] || 0).toLocaleString("pt-BR") + '</span></div>';
+  }).join("");
+  updateRankedUi();
+}
+function loadRanking(){
+  if (location.protocol.indexOf("http") !== 0){
+    $("rkRanking").innerHTML = '<p class="note">Ranking só pelo link do jogo (online).</p>';
+    return;
+  }
+  apiPost("/api/loja/ranking", {}).then(function(j){
+    if (!j || !j.ok) throw new Error("ranking");
+    window.__rkSeason = j.season;
+    renderRankedScreen();
+    if (!j.ranking.length){
+      $("rkRanking").innerHTML = '<p class="note">Ninguém pontuou ainda. Seja o primeiro! 🏆</p>';
+      return;
+    }
+    $("rkRanking").innerHTML = j.ranking.map(function(p, i){
+      var mine = account.profile && p.id === account.profile.id;
+      var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1) + "º";
+      return '<div class="rkRow' + (mine ? " me" : "") + '"><span class="pos">' +
+        medal + '</span>' + rankIconSvg(p.ranked) +
+        '<span class="grow">' + nameWithBadge(p.name, p.influencer, p.nameColor) +
+        '<br><small style="color:' + p.ranked.color + '">' + escHtml(p.ranked.label) +
+        ' · Lv. ' + p.level + '</small></span><span class="pts">' +
+        p.ranked.points.toLocaleString("pt-BR") + ' pts</span></div>';
+    }).join("");
+  }).catch(function(){
+    $("rkRanking").innerHTML = '<p class="note">Não consegui carregar o ranking agora.</p>';
+  });
+}
+function openRanked(){
+  setGameMode("ranqueada");
+  renderRankedScreen();
+  $("rankedOverlay").style.display = "flex";
+  loadRanking();
+}
+var rkQueueTimer = null;
+function updateQueueUi(){
+  var r = online.ranked;
+  var box = $("rkQueueBox");
+  if (!box) return;
+  if (!r || r.state !== "queue"){ box.style.display = "none"; return; }
+  box.style.display = "block";
+  $("rkPlayBtns").style.display = "none";
+  var humans = Object.keys(online.players).filter(function(id){
+    return !online.players[id].bot; }).length;
+  $("rkQueueCount").textContent = Math.max(humans, r.real || 0) + "/14";
+  $("rkQueueCode").textContent = online.code || "----";
+  var left = Math.max(0, Math.ceil(((r.queueEndsAt || 0) -
+    (Date.now() + (online.serverOffset || 0))) / 1000));
+  $("rkQueueTimer").textContent = left > 0
+    ? "Começa em " + left + "s (completa com bots se precisar)"
+    : "Começando…";
+}
+function queueRanked(friendCode){
+  if (location.protocol.indexOf("http") !== 0){
+    rkMsg("🌐 Ranqueada online só funciona pelo link do jogo (não no arquivo baixado).");
+    openRanked(); return;
+  }
+  openRanked();
+  if (online.active && online.ranked && online.ranked.state === "queue"){
+    updateQueueUi(); return;
+  }
+  if (online.active) leaveOnline();
+  var name = account.profile ? account.profile.name : onlineName();
+  rkMsg("Entrando na fila…");
+  apiPost("/api/ranked/queue", { name:name, color:settings.color,
+      sessionToken:account.token, code:friendCode || null })
+    .then(function(j){
+      if (!j.ok){
+        rkMsg(j.error === "partida_comecou"
+          ? "❌ Essa partida já começou. Entra na fila pública!"
+          : roomError(j));
+        return;
+      }
+      rkMsg("");
+      enterRoom(j, name, { ranked:true });
+      updateQueueUi();
+      if (rkQueueTimer) clearInterval(rkQueueTimer);
+      rkQueueTimer = setInterval(updateQueueUi, 500);
+      if (j.ranked && j.ranked.state === "playing") onRankedStart(j.ranked);
+    })
+    .catch(function(){ rkMsg("❌ Não consegui entrar na fila. Tenta de novo."); });
+}
+function onRankedStart(r){
+  if (r) online.ranked = r;
+  if (rkQueueTimer){ clearInterval(rkQueueTimer); rkQueueTimer = null; }
+  $("rankedOverlay").style.display = "none";
+  $("onlineOverlay").style.display = "none";
+  if (online.started) return;
+  resetOnlineXp();
+  feed("🏆 Ranqueada: " + (online.ranked.real || 1) + " players reais" +
+       (online.ranked.bots ? " + " + online.ranked.bots + " bots" : "") +
+       " · sem respawn!");
+  beginPlay(true);
+}
+function showRankedResult(ev){
+  var place = ev.place || 14;
+  var won = place === 1;
+  var infoBefore = myRankedInfo();
+  var delta, after;
+  if (ev.result && ev.result.rankAfter){
+    delta = ev.result.delta;
+    after = ev.result.rankAfter;
+    if (ev.result.profile) account.profile = ev.result.profile;
+  } else {
+    /* sem conta: pontos guardados neste celular, 1x por partida */
+    if (!Array.isArray(localLevel.rankedReports)) localLevel.rankedReports = [];
+    if (localLevel.rankedReports.indexOf(ev.matchId) >= 0){
+      delta = 0; after = infoBefore;
+    } else {
+      delta = rankedDeltaClient(infoBefore.points, ev);
+      localLevel.rankedPoints = Math.max(1000, infoBefore.points + delta);
+      localLevel.rankedReports.push(ev.matchId);
+      if (localLevel.rankedReports.length > 80)
+        localLevel.rankedReports = localLevel.rankedReports.slice(-80);
+      saveLocalLevel();
+      after = rankFromPointsClient(localLevel.rankedPoints);
+    }
+  }
+  var promoted = after.tier > infoBefore.tier ||
+    (after.tier === infoBefore.tier && after.div > infoBefore.div);
+  $("endTitle").textContent = won ? "🏆 BOOYAH!" : "💀 Você caiu";
+  $("endSub").textContent = won
+    ? "Último vivo na ranqueada. Mandou bem!"
+    : "Você ficou em #" + place + " de " + (ev.total || 14) + " na ranqueada.";
+  $("endKills").textContent = ev.kills != null ? ev.kills : (state ? state.kills : 0);
+  $("endPlace").textContent = "#" + place;
+  if (state) $("endTime").textContent =
+    Math.floor((performance.now() - state.startAt) / 60000) + ":" +
+    ("0" + Math.floor((performance.now() - state.startAt) / 1000) % 60).slice(-2);
+  var box = $("endRanked"); box.style.display = "block";
+  var dEl = $("endRankDelta");
+  dEl.textContent = (delta > 0 ? "+" : "") + delta + " pontos";
+  dEl.className = delta >= 0 ? "plus" : "minus";
+  var promo = $("endRankPromo");
+  if (promoted){
+    promo.textContent = "🎉 SUBIU DE PATENTE: " + after.label + "!";
+    promo.style.display = "block";
+    promo.className = "pop";
+    SFX.win();
+  } else promo.style.display = "none";
+  $("endRankInfo").innerHTML = rankIconSvg(after) + " " + escHtml(after.label) +
+    " · " + after.points.toLocaleString("pt-BR") + " pontos" +
+    (after.nextAt ? " · faltam " + (after.nextAt - after.points) + " pra subir" : "") +
+    "<br>" + (ev.real || 1) + " players reais" +
+    (ev.bots ? " + " + ev.bots + " bots" : "") +
+    (account.profile ? "" : " · pontos neste celular (cria conta pra guardar)");
+  $("endRankFill").style.width = after.nextAt
+    ? Math.max(0, Math.min(100, after.into / after.span * 100)) + "%" : "100%";
+  $("btnSpectate").style.display = won ? "none" : "";
+  $("btnAgain").textContent = "🏆 JOGAR OUTRA RANQUEADA";
+  $("respawnMsg").style.display = "none";
+  setTimeout(function(){ $("endOverlay").style.display = "flex"; }, won ? 500 : 700);
+  updateCoinHud();
 }
 
 var ownerToken = null;
@@ -18275,6 +18794,7 @@ function updateCoinHud(){
   if (lgn) lgn.textContent = "🪙 " + gold.toLocaleString("pt-BR");
   if (lp) lp.innerHTML = account.profile ? myNameHtml() : "Visitante";
   updateLevelUi();
+  if (typeof updateRankedUi === "function") updateRankedUi();
 }
 function setAccount(token, profile, catalog){
   account.token = token || null;
@@ -19069,6 +19589,7 @@ function frRowHtml(p, btnsHtml){
     '<div class="frInfo"><div class="frName">' +
       nameWithBadge(p.name, p.influencer, p.nameColor) + '</div>' +
     '<div class="frSub">🆔 ID ' + (p.id || "—") + ' · Lv. ' + (p.level || 1) +
+      (p.ranked ? ' · 🏆 ' + escHtml(p.ranked.label) : "") +
       ' · ' + (p.online ? "🟢 online agora" : "⚪ offline") + '</div></div>' +
     '<div class="frBtns">' + (btnsHtml || "") + '</div></div>';
 }
@@ -20361,6 +20882,21 @@ function loadOwnerPanel(){
     $("cfgGoldTop3").value = gr.top3 != null ? gr.top3 : 50;
     $("cfgGoldTop5").value = gr.top5 != null ? gr.top5 : 25;
     $("cfgGoldCap").value = gr.cap != null ? gr.cap : 300;
+    var rkCfg = (j.config && j.config.ranked) || {};
+    var rkRew = rkCfg.rewards || {};
+    $("cfgRankSeason").textContent = "Temporada " + (rkCfg.season || 1) +
+      " · termina em " + (rkCfg.endsAt
+        ? new Date(rkCfg.endsAt).toLocaleDateString("pt-BR") : "—") +
+      " · recompensa em ouro pela patente de cada jogador";
+    $("cfgRankDays").value = rkCfg.seasonDays != null ? rkCfg.seasonDays : 30;
+    $("cfgRankBronze").value = rkRew.bronze != null ? rkRew.bronze : 200;
+    $("cfgRankPrata").value = rkRew.prata != null ? rkRew.prata : 400;
+    $("cfgRankOuro").value = rkRew.ouro != null ? rkRew.ouro : 700;
+    $("cfgRankPlatina").value = rkRew.platina != null ? rkRew.platina : 1200;
+    $("cfgRankDiamante").value = rkRew.diamante != null ? rkRew.diamante : 2000;
+    $("cfgRankHeroico").value = rkRew.heroico != null ? rkRew.heroico : 3500;
+    $("cfgRankMestre").value = rkRew.mestre != null ? rkRew.mestre : 6000;
+    renderRankPreview();
     var pl = $("ownerPlayers"); pl.innerHTML = "";
     if (!j.players.length) pl.innerHTML = '<p class="note">Nenhum jogador com conta ainda.</p>';
     j.players.forEach(function(p){
@@ -20368,7 +20904,9 @@ function loadOwnerPanel(){
       d.innerHTML = "👤 <b>" + nameWithBadge(p.name, p.influencer, p.nameColor) + "</b> · 🆔 ID: " + (p.id || "—") +
         " · <span class='xpBadge'>Lv. " + (p.level || 1) + "</span>" +
         " · 💎 " + (p.diamonds != null ? p.diamonds : p.coins).toLocaleString("pt-BR") +
-        " · 🪙 " + (p.gold || 0).toLocaleString("pt-BR") + " · " + p.items + " itens";
+        " · 🪙 " + (p.gold || 0).toLocaleString("pt-BR") + " · " + p.items + " itens" +
+        (p.ranked ? " · 🏆 " + escHtml(p.ranked.label) + " (" +
+          p.ranked.points.toLocaleString("pt-BR") + " pts)" : "");
       var row = document.createElement("div"); row.className = "cfgGrid"; row.style.marginTop = "8px";
       var sel = document.createElement("select"); sel.className = "cfgInput"; sel.style.margin = "0";
       sel.innerHTML = '<option value="diamonds">💎 Diamantes</option><option value="gold">🪙 Ouro</option>';
@@ -20608,6 +21146,66 @@ $("btnBadgeOff").addEventListener("click", function(){
     renderBadgePreview(); return; }
   setInfluencer(q, false, this);
 });
+
+function findOwnerPlayer(q){
+  q = String(q || "").trim();
+  if (!q) return null;
+  var digits = q.replace(/[^0-9]/g, "");
+  if (digits && Number(digits) >= 100001){
+    for (var i = 0; i < ownerPlayersCache.length; i++)
+      if (ownerPlayersCache[i].id === Number(digits)) return ownerPlayersCache[i];
+  }
+  var low = q.toLowerCase();
+  for (var j = 0; j < ownerPlayersCache.length; j++)
+    if (ownerPlayersCache[j].name.toLowerCase() === low) return ownerPlayersCache[j];
+  return null;
+}
+function renderRankPreview(){
+  var el = $("rankPreview"); if (!el) return;
+  var q = $("rankQuery").value.trim();
+  var target = q ? findOwnerPlayer(q) : null;
+  el.textContent = target
+    ? "🏆 " + target.name + " (ID " + target.id + ") está " +
+      (target.ranked ? target.ranked.label + " com " +
+        target.ranked.points.toLocaleString("pt-BR") + " pontos" : "sem patente")
+    : "Digita o ID ou o nome pra ver a patente atual.";
+}
+if ($("rankQuery")) $("rankQuery").addEventListener("input", renderRankPreview);
+if ($("btnSetRankPoints")) $("btnSetRankPoints").addEventListener("click", function(){
+  var q = $("rankQuery").value.trim();
+  var pts = parseInt($("rankPoints").value, 10);
+  if (!q || !(pts >= 1000)){ ownerMsg("✏️ Digita o jogador e os pontos (1000+)."); return; }
+  apiPost("/api/dono/ranked-pontos", { ownerToken:ownerToken, query:q, points:pts })
+    .then(function(r){
+      if (!r.ok){ ownerMsg(shopErr(r)); return; }
+      loadOwnerPanel().then(function(){
+        ownerMsg("🏆 " + r.name + " agora está " + r.ranked.label +
+                 " (" + r.points.toLocaleString("pt-BR") + " pontos).");
+      });
+    }).catch(function(){ ownerMsg("❌ Sem conexão."); });
+});
+var resetSeasonArm = false;
+if ($("btnResetSeason")) $("btnResetSeason").addEventListener("click", function(){
+  if (!resetSeasonArm){
+    resetSeasonArm = true;
+    this.textContent = "⚠️ CONFIRMAR? PAGA RECOMPENSA E ZERA PONTOS";
+    var btn = this;
+    setTimeout(function(){ resetSeasonArm = false;
+      btn.textContent = "🔄 REINICIAR TEMPORADA"; }, 5000);
+    return;
+  }
+  resetSeasonArm = false;
+  this.textContent = "🔄 REINICIAR TEMPORADA";
+  apiPost("/api/dono/ranked-temporada", { ownerToken:ownerToken })
+    .then(function(r){
+      if (!r.ok){ ownerMsg(shopErr(r)); return; }
+      loadOwnerPanel().then(function(){
+        ownerMsg("🔄 Temporada " + r.season + " começou! Recompensa paga pra " +
+                 r.paidPlayers + " jogadores (🪙 " +
+                 r.paidGold.toLocaleString("pt-BR") + " no total).");
+      });
+    }).catch(function(){ ownerMsg("❌ Sem conexão."); });
+});
 $("btnOwnerRefresh").addEventListener("click", loadOwnerPanel);
 $("btnOwnerSaveCfg").addEventListener("click", function(){
   var coinsEls = document.querySelectorAll(".cfgPackCoins");
@@ -20636,6 +21234,18 @@ $("btnOwnerSaveCfg").addEventListener("click", function(){
         top3:parseInt($("cfgGoldTop3").value, 10),
         top5:parseInt($("cfgGoldTop5").value, 10),
         cap:parseInt($("cfgGoldCap").value, 10)
+      },
+      ranked:{
+        seasonDays:parseInt($("cfgRankDays").value, 10),
+        rewards:{
+          bronze:parseInt($("cfgRankBronze").value, 10),
+          prata:parseInt($("cfgRankPrata").value, 10),
+          ouro:parseInt($("cfgRankOuro").value, 10),
+          platina:parseInt($("cfgRankPlatina").value, 10),
+          diamante:parseInt($("cfgRankDiamante").value, 10),
+          heroico:parseInt($("cfgRankHeroico").value, 10),
+          mestre:parseInt($("cfgRankMestre").value, 10)
+        }
       },
       levelRewards:{
         base:parseInt($("cfgRewBase").value, 10),
@@ -21104,15 +21714,57 @@ function beginPlay(onlineMode){
                 " — recarrega a página e tenta de novo.", null);
   });
 }
+$("modeClassic").addEventListener("click", function(){ setGameMode("classico"); });
+$("modeRanked").addEventListener("click", function(){ openRanked(); });
+$("rankChip").addEventListener("click", function(){ openRanked(); });
+$("btnRankedBack").addEventListener("click", function(){
+  $("rankedOverlay").style.display = "none";
+});
+$("btnRkPlay").addEventListener("click", function(){ queueRanked(); });
+$("btnRkJoinFriend").addEventListener("click", function(){
+  var code = cleanRoomCode($("rkFriendCode").value);
+  if (code.length !== 4){ rkMsg("✏️ Digita o código de 4 letras da fila do amigo."); return; }
+  queueRanked(code);
+});
+$("btnRkTrain").addEventListener("click", function(){
+  setGameMode("classico");
+  $("rankedOverlay").style.display = "none";
+  beginPlay(false);
+});
+$("btnRkCancel").addEventListener("click", function(){
+  leaveOnline();
+  $("rkQueueBox").style.display = "none";
+  $("rkPlayBtns").style.display = "";
+  rkMsg("Você saiu da fila.");
+});
+$("btnRkCopyCode").addEventListener("click", function(){
+  var code = online.code || "";
+  function done(){ rkMsg("📋 Código " + code + " copiado! Manda pro amigo entrar na tua fila."); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(code).then(done).catch(function(){ rkMsg("Código da fila: " + code); });
+  else rkMsg("Código da fila: " + code);
+});
+setGameMode(gameMode);
 $("btnPlay").addEventListener("click", function(){
   $("btnPlay").classList.add("sel"); $("btnOnline").classList.remove("sel");
+  if (gameMode === "ranqueada"){ queueRanked(); return; }
   beginPlay(false);
 });
 $("btnOnline").addEventListener("click", function(){
   $("btnOnline").classList.add("sel"); $("btnPlay").classList.remove("sel");
 });
 $("btnAgain").addEventListener("click", function(){
+  if (online.ranked){
+    $("endOverlay").style.display = "none";
+    leaveOnline();
+    queueRanked();
+    return;
+  }
   if (online.active) startOnlinePlay(); else beginPlay(false);
+});
+$("btnSpectate").addEventListener("click", function(){
+  $("endOverlay").style.display = "none";
+  feed("👀 Assistindo a partida… toca em MENU nos Ajustes pra sair.");
 });
 $("btnEndMenu").addEventListener("click", endToMenu);
 /* Rolagem dos menus: so bloqueia o arrasto na partida/lobby (camera).

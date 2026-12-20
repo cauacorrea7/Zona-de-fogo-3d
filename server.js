@@ -7,11 +7,17 @@ const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
 const crypto = require("crypto");
-const { createShop } = require("./shop");
+const { createShop, rankedDelta, rankFromPoints } = require("./shop");
 const shop = createShop(process.env);
 
 const PORT = process.env.PORT || 3000;
 const MAX_PLAYERS = 14; // sala online ate 14 (igual ao solo: maximo 14 no mapa)
+/* RANQUEADA online: fila publica junta players reais ate 14; se
+   demorar, completa com bots DO SERVIDOR (iguais pra todos). */
+const RANKED_TOTAL = 14;
+const RANKED_QUEUE_MS = parseInt(process.env.RANKED_QUEUE_MS || "15000", 10);
+const RANKED_BOT_NAMES = ["Rex","Luna","Fox","Nina","Bolt","Maya","Zed","Ivy",
+  "Thor","Lia","Kai","Bia","Leo","Mel","Rui","Ana","Davi","Lara"];
 const MAX_ROOMS = 300;
 /* Carencias: quem cria a sala troca pro WhatsApp pra mandar o codigo e o
    navegador do celular suspende a pagina. No lobby/espera o jogador so cai
@@ -299,9 +305,10 @@ function newPlayer(room, name, color) {
     hp: MAX_HP, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
     vest: 0, helm: 0, vestDur: 0, helmDur: 0, backpack: 0, armorResetUntil: 0, inv: cleanInv(null),
-    cosmetics: { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null },
+    cosmetics: { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null },
     scope: 0,
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
+    bot: false, sessionToken: null, capas: 0, place: 0, rankedAwarded: false,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
     lastMeleeAt: 0, lastMarkAt: 0,
@@ -320,9 +327,9 @@ function publicPlayer(p, now) {
     vd: Math.ceil(p.vestDur || 0), hd: Math.ceil(p.helmDur || 0),
     bp: p.backpack || 0,
     em: emoteLeft > 0 ? { id: p.emote, left: emoteLeft } : null,
-    kills: p.kills, deaths: p.deaths,
+    kills: p.kills, deaths: p.deaths, bot: !!p.bot, place: p.place || 0,
     level: Math.max(1, Math.min(100, Math.floor(Number(p.cosmetics && p.cosmetics.level) || 1))),
-    cosmetics: p.cosmetics || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null },
+    cosmetics: p.cosmetics || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null },
     sc: p.scope || 0
   };
 }
@@ -335,6 +342,7 @@ function snapshot(room, now) {
     walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now)),
     loot: [...(room.lootBoxes || new Map()).values()].map((b) => publicLootBox(b, now)),
     seed: room.seed, air: publicAir(room, now),
+    ranked: publicRanked(room, now),
     marks: [...(room.marks || new Map()).values()]
   };
 }
@@ -481,6 +489,156 @@ function tickAirdrop(room, now) {
   };
   broadcastEvent(room, { kind: "airdrop", air: publicAir(room, now) });
 }
+
+/* ===== RANQUEADA ONLINE (fila publica, sem respawn) =====
+   room.ranked = { state:"queue"|"playing"|"finished", matchId,
+   queueEndsAt, startedAt, real, bots, total, alive, botAim, botDmg }
+   Morreu = colocacao definida na hora (vivos restantes); ultimo
+   vivo = BOOYAH. Pontos calculados na loja (shop) pelo resultado
+   real da sala, 1x por jogador/partida. */
+function publicRanked(room, now) {
+  const r = room.ranked;
+  if (!r) return null;
+  const humans = [...room.players.values()].filter((p) => !p.bot).length;
+  return { state:r.state, matchId:r.matchId, total:r.total,
+           real:r.state === "queue" ? humans : r.real,
+           bots:r.bots || 0, alive:r.alive != null ? r.alive : humans,
+           queueEndsAt:r.queueEndsAt || 0, startedAt:r.startedAt || 0,
+           serverNow:now || Date.now() };
+}
+function rankedBotDifficulty(room) {
+  const pts = [...room.players.values()].filter((p) => !p.bot)
+    .map((p) => p.cosmetics && p.cosmetics.ranked
+      ? p.cosmetics.ranked.points : 1000);
+  const avg = pts.length ? pts.reduce((a, b) => a + b, 0) / pts.length : 1000;
+  const k = Math.max(0, Math.min(1, (avg - 1000) / 2600)); // Bronze->Mestre
+  return { aim:0.26 + k * 0.34, dmg:0.75 + k * 0.65 };
+}
+function startRanked(room, now) {
+  const r = room.ranked;
+  if (!r || r.state !== "queue") return;
+  const humans = [...room.players.values()].filter((p) => !p.bot);
+  r.real = humans.length;
+  const diff = rankedBotDifficulty(room);
+  r.botAim = diff.aim; r.botDmg = diff.dmg;
+  const weapons = ["rifle","mp40","ump","scar","uzi","fuzil","escopeta","rifle","scar","mp40"];
+  let bi = 0;
+  while (room.players.size < RANKED_TOTAL) {
+    const bot = newPlayer(room, RANKED_BOT_NAMES[bi % RANKED_BOT_NAMES.length],
+      [0x2e9bff,0x37d67a,0xff4757,0xb45cff,0x17c3c3,0xffd23e][bi % 6]);
+    bot.bot = true;
+    bot.started = true;
+    bot.weapon = weapons[bi % weapons.length];
+    const ang = Math.random() * Math.PI * 2, rad = 70 + Math.random() * 170;
+    bot.x = clamp(Math.sin(ang) * rad, -MAP_HALF + 16, MAP_HALF - 16);
+    bot.z = clamp(Math.cos(ang) * rad, -MAP_HALF + 16, MAP_HALF - 16);
+    bot.aiTx = bot.x; bot.aiTz = bot.z;
+    bot.aiThinkAt = now + Math.random() * 2000;
+    bot.aiShotAt = now + 2500 + Math.random() * 3000;
+    bot.cosmetics = { skin:null, gun:null, guns:{}, title:null,
+      level:20 + ((Math.random() * 60) | 0), influencer:false,
+      nameColor:null, ranked:rankFromPoints(1000 + ((Math.random() * 1600) | 0)) };
+    room.players.set(bot.id, bot);
+    bi++;
+  }
+  r.bots = bi;
+  r.total = room.players.size;
+  r.alive = r.total;
+  r.state = "playing";
+  r.startedAt = now;
+  room.createdAt = now;              // zona comeca junto da partida
+  room.plane = makePlaneRoute();
+  room.plane.startAt = now + PLANE_DELAY_MS;
+  room.air = null;
+  broadcastEvent(room, { kind:"ranked_start", ranked:publicRanked(room, now),
+                         plane:publicPlane(room), seed:room.seed });
+}
+function awardRanked(room, p, place, now) {
+  const r = room.ranked;
+  if (!r || p.bot || p.rankedAwarded) return;
+  p.rankedAwarded = true;
+  p.place = place;
+  const seconds = Math.max(0, Math.floor((now - (r.startedAt || now)) / 1000));
+  const base = { kind:"ranked_result", place, kills:p.kills, capas:p.capas || 0,
+                 total:r.total, real:r.real, bots:r.bots, seconds,
+                 matchId:r.matchId };
+  shop.applyRankedOnline(p.sessionToken,
+    { matchId:r.matchId, place, kills:p.kills, capas:p.capas || 0, seconds })
+    .then((res) => {
+      sseSend(p, { type:"event", ev:Object.assign(base,
+        { result:res || null, guest:!res }) });
+    })
+    .catch(() => sseSend(p, { type:"event", ev:Object.assign(base,
+      { result:null, guest:true }) }));
+}
+function rankedOnDeath(room, victim, now) {
+  const r = room.ranked;
+  if (!r || r.state !== "playing" || victim.place) return;
+  const place = Math.max(1, r.alive || 1);
+  victim.place = place;
+  r.alive = Math.max(0, (r.alive || 1) - 1);
+  awardRanked(room, victim, place, now);
+  const alive = [...room.players.values()].filter((p) => p.alive);
+  if (alive.length === 1) {
+    const winner = alive[0];
+    winner.place = 1;
+    r.alive = 1;
+    r.state = "finished";
+    awardRanked(room, winner, 1, now);
+    broadcastEvent(room, { kind:"ranked_end", winnerId:winner.id,
+                           winnerName:winner.name, ranked:publicRanked(room, now) });
+  } else if (alive.length === 0) {
+    r.state = "finished";
+    broadcastEvent(room, { kind:"ranked_end", winnerId:null,
+                           winnerName:null, ranked:publicRanked(room, now) });
+  }
+}
+/* Bots da ranqueada: andam pelo mapa (puxando pra zona), atiram em
+   quem chegar perto. Dano/morte/colocacao decididos aqui. */
+function tickRankedBots(room, now) {
+  const r = room.ranked;
+  if (!r || r.state !== "playing") return;
+  const zone = zoneAt(room, now);
+  for (const bot of room.players.values()) {
+    if (!bot.bot || !bot.alive) continue;
+    if (now >= (bot.aiThinkAt || 0)) {
+      bot.aiThinkAt = now + 1800 + Math.random() * 2600;
+      const ang = Math.random() * Math.PI * 2;
+      const rad = Math.random() * Math.max(18, Math.min(zone.r, 200) * 0.72);
+      bot.aiTx = clamp(zone.x + Math.sin(ang) * rad, -MAP_HALF + 12, MAP_HALF - 12);
+      bot.aiTz = clamp(zone.z + Math.cos(ang) * rad, -MAP_HALF + 12, MAP_HALF - 12);
+    }
+    const dx = (bot.aiTx || 0) - bot.x, dz = (bot.aiTz || 0) - bot.z;
+    const distT = Math.hypot(dx, dz);
+    if (distT > 3) {
+      const sp = 5.4 * 0.1; // tick de 100ms
+      bot.x += dx / distT * sp; bot.z += dz / distT * sp;
+      bot.ry = Math.atan2(dx, dz);
+      bot.speed = 5.4;
+    } else bot.speed = 0;
+    bot.lastSeen = now;
+    if (now < (bot.aiShotAt || 0)) continue;
+    let target = null, best = 58;
+    for (const other of room.players.values()) {
+      if (other.id === bot.id || !other.alive || !other.started || other.drop)
+        continue;
+      const d = Math.hypot(other.x - bot.x, other.z - bot.z);
+      if (d < best) { best = d; target = other; }
+    }
+    bot.aiShotAt = now + 850 + Math.random() * 750;
+    if (!target) continue;
+    bot.ry = Math.atan2(target.x - bot.x, target.z - bot.z);
+    broadcastEvent(room, { kind:"shot", id:bot.id, weapon:bot.weapon, gun:null,
+      from:[r2(bot.x), 1.5, r2(bot.z)],
+      to:[[r2(target.x), 1.3, r2(target.z)]] });
+    const hitChance = (r.botAim || 0.3) * (best < 16 ? 1.15 : best > 38 ? 0.5 : 0.85);
+    if (Math.random() < hitChance) {
+      const head = Math.random() < 0.12;
+      damage(room, target, (7 + Math.random() * 11) * (r.botDmg || 1),
+             bot, head ? "cabeca" : "tiro", now, { head });
+    }
+  }
+}
 function killPlayer(room, victim, killer, cause, now, head) {
   if (!victim.alive) return;
   clearEmote(room, victim, true); // morto nao danca
@@ -488,8 +646,11 @@ function killPlayer(room, victim, killer, cause, now, head) {
   victim.hp = 0;
   victim.drop = 0;
   victim.deaths++;
-  victim.respawnAt = now + 4000;
-  if (killer && killer.id !== victim.id) killer.kills++;
+  victim.respawnAt = room.ranked ? 0 : now + 4000; // ranqueada: sem respawn
+  if (killer && killer.id !== victim.id) {
+    killer.kills++;
+    if (head) killer.capas = (killer.capas || 0) + 1;
+  }
   spawnLootBox(room, victim, now);
   broadcastEvent(room, {
     kind: "death",
@@ -499,6 +660,7 @@ function killPlayer(room, victim, killer, cause, now, head) {
     cause: cause || "tiro",
     head: !!head
   });
+  rankedOnDeath(room, victim, now);
 }
 function damage(room, victim, amount, killer, cause, now, opts) {
   if (!victim.alive || !victim.started) return 0;
@@ -536,6 +698,8 @@ setInterval(() => {
     for (const p of [...room.players.values()]) {
       const limit = p.started ? PLAYER_TIMEOUT_MS : LOBBY_TIMEOUT_MS;
       if (now - p.lastSeen > limit) {
+        if (room.ranked && room.ranked.state === "playing" && p.alive && !p.bot)
+          killPlayer(room, p, null, "saiu", now); // caiu = colocacao definida
         if (p.sse) { try { p.sse.end(); } catch (e) {} }
         room.players.delete(p.id);
         if (room.marks) room.marks.delete(p.id);
@@ -555,9 +719,14 @@ setInterval(() => {
       if (now >= w.expiresAt) room.walls.delete(w.id);
     if (room.lootBoxes) for (const b of [...room.lootBoxes.values()])
       if (now >= b.expiresAt || !b.items.length) room.lootBoxes.delete(b.id);
-    // respawn
+    // fila da ranqueada: deu o tempo (ou lotou) = comeca, completando com bots
+    if (room.ranked && room.ranked.state === "queue" &&
+        now >= room.ranked.queueEndsAt)
+      startRanked(room, now);
+    tickRankedBots(room, now);
+    // respawn (ranqueada nao tem)
     for (const p of room.players.values()) {
-      if (!p.alive && p.respawnAt && now >= p.respawnAt) {
+      if (!room.ranked && !p.alive && p.respawnAt && now >= p.respawnAt) {
         p.spawnCount++;
         const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
@@ -617,7 +786,8 @@ function joinResponse(room, p, extra) {
     spawn: [p.x, p.z], maxPlayers: MAX_PLAYERS,
     zone: zoneAt(room, Date.now()),
     plane: publicPlane(room), serverNow: Date.now(), seed: room.seed,
-    players: [...room.players.values()].map((p) => publicPlayer(p, Date.now()))
+    players: [...room.players.values()].map((p) => publicPlayer(p, Date.now())),
+    ranked: publicRanked(room, Date.now())
   };
 }
 
@@ -639,6 +809,7 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === "GET" && url.pathname === "/health") {
     return sendJson(res, 200, { ok: true, rooms: rooms.size,
+      rankedQueue: [...rooms.values()].filter((r) => r.ranked && r.ranked.state === "queue").length,
       loja: shop.configured && !shop.maintenance ? "ativa" : "manutencao" });
   }
 
@@ -683,6 +854,55 @@ const server = http.createServer((req, res) => {
       }
     }
 
+
+    if (url.pathname === "/api/ranked/queue") {
+      /* Fila publica da ranqueada: junta quem esta procurando partida
+         (ate 14 reais); com codigo, entra na fila do amigo. Deu o
+         tempo da fila, comeca completando com bots do servidor. */
+      let room = null;
+      const wantCode = cleanCode(body.code);
+      if (wantCode) {
+        room = rooms.get(wantCode);
+        if (!room || !room.ranked) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
+        if (room.ranked.state !== "queue")
+          return sendJson(res, 409, { ok: false, error: "partida_comecou" });
+        if ([...room.players.values()].filter((p) => !p.bot).length >= RANKED_TOTAL)
+          return sendJson(res, 409, { ok: false, error: "sala_cheia" });
+      } else {
+        for (const r of rooms.values()) {
+          if (!r.ranked || r.ranked.state !== "queue") continue;
+          const humans = [...r.players.values()].filter((p) => !p.bot).length;
+          if (humans >= RANKED_TOTAL) continue;
+          if (!room || humans > [...room.players.values()].filter((p) => !p.bot).length)
+            room = r;
+        }
+        if (!room) {
+          if (rooms.size >= MAX_ROOMS)
+            return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
+          const code = randCode();
+          room = { code, createdAt: t, seed: crypto.randomInt(1e9),
+                   players: new Map(), walls: new Map(), marks: new Map(),
+                   plane: makePlaneRoute(), emptySince: 0,
+                   ranked: { state:"queue",
+                     matchId:"ranked-" + Date.now().toString(36) + "-" +
+                       crypto.randomBytes(4).toString("hex"),
+                     queueEndsAt: t + RANKED_QUEUE_MS, startedAt: 0,
+                     real:0, bots:0, total:RANKED_TOTAL, alive:0 } };
+          rooms.set(code, room);
+        }
+      }
+      const p = newPlayer(room, body.name, body.color);
+      p.sessionToken = body.sessionToken || null;
+      const cos = await shop.cosmeticsForSession(body.sessionToken);
+      if (cos) p.cosmetics = cos;
+      room.players.set(p.id, p);
+      broadcastEvent(room, { kind:"join", id:p.id, name:p.name,
+                             ranked:publicRanked(room, t) }, p.id);
+      const humansNow = [...room.players.values()].filter((x) => !x.bot).length;
+      if (humansNow >= RANKED_TOTAL) startRanked(room, t); // lotou: comeca ja
+      return sendJson(res, 200, joinResponse(room, p));
+    }
+
     if (url.pathname === "/api/create") {
       if (rooms.size >= MAX_ROOMS) {
         // cheio de salas vazias esperando? libera a vazia mais antiga
@@ -697,6 +917,7 @@ const server = http.createServer((req, res) => {
                      walls: new Map(), marks: new Map(), plane: makePlaneRoute(), emptySince: 0 };
       rooms.set(code, room);
       const p = newPlayer(room, body.name, body.color);
+      p.sessionToken = body.sessionToken || null;
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       if (cos) p.cosmetics = cos;
       room.players.set(p.id, p);
@@ -707,9 +928,12 @@ const server = http.createServer((req, res) => {
       const code = cleanCode(body.code);
       const room = rooms.get(code);
       if (!room) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
+      if (room.ranked && room.ranked.state !== "queue")
+        return sendJson(res, 409, { ok: false, error: "partida_comecou" });
       if (room.players.size >= MAX_PLAYERS) return sendJson(res, 409, { ok: false, error: "sala_cheia" });
-      if (room.players.size === 0) resetRoomFresh(room, t); // sala estava esperando vazia
+      if (room.players.size === 0 && !room.ranked) resetRoomFresh(room, t); // sala estava esperando vazia
       const p = newPlayer(room, body.name, body.color);
+      p.sessionToken = body.sessionToken || null;
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       if (cos) p.cosmetics = cos;
       room.players.set(p.id, p);
@@ -729,10 +953,13 @@ const server = http.createServer((req, res) => {
         room.emptySince = 0;
         return sendJson(res, 200, joinResponse(room, existing, { reconnected: true }));
       }
+      if (room.ranked && room.ranked.state !== "queue")
+        return sendJson(res, 409, { ok: false, error: "partida_comecou" });
       if (room.players.size >= MAX_PLAYERS)
         return sendJson(res, 409, { ok: false, error: "sala_cheia" });
-      if (room.players.size === 0) resetRoomFresh(room, t);
+      if (room.players.size === 0 && !room.ranked) resetRoomFresh(room, t);
       const p = newPlayer(room, body.name, body.color);
+      p.sessionToken = body.sessionToken || null;
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       if (cos) p.cosmetics = cos;
       room.players.set(p.id, p);
@@ -752,7 +979,8 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/room-cosmetics") {
       const cos = await shop.cosmeticsForSession(body.sessionToken);
-      p.cosmetics = cos || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null };
+      p.cosmetics = cos || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
+      if (body.sessionToken) p.sessionToken = body.sessionToken;
       // troca de nome no perfil reflete na sala na hora (snapshot leva o nome)
       if (typeof body.name === "string" && body.name.trim())
         p.name = cleanName(body.name);
@@ -816,6 +1044,8 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === "/api/leave") {
+      if (room.ranked && room.ranked.state === "playing" && p.alive && !p.bot)
+        killPlayer(room, p, null, "saiu", t); // sair vivo = colocacao definida
       if (p.sse) { try { p.sse.end(); } catch (e) {} }
       room.players.delete(p.id);
       if (room.marks) room.marks.delete(p.id);

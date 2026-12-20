@@ -278,7 +278,7 @@ function xpForMatch(st) {
   const capas = clampInt(st.capas, 0, kills);
   const seconds = clampInt(st.seconds, 0, 3600);
   const online = st.mode === "online";
-  const place = online ? 0 : clampInt(st.place, 0, 11);
+  const place = online ? 0 : clampInt(st.place, 0, 14);
   const won = !online && !!st.won && place === 1;
   let xp = kills * 25 + capas * 15;
   if (seconds >= 30) xp += Math.min(60, Math.floor(seconds / 5));
@@ -313,7 +313,7 @@ function goldForMatch(st, rewardsCfg) {
   const capas = clampInt(st.capas, 0, kills);
   const seconds = clampInt(st.seconds, 0, 3600);
   const online = st.mode === "online";
-  const place = online ? 0 : clampInt(st.place, 0, 11);
+  const place = online ? 0 : clampInt(st.place, 0, 14);
   const won = !online && !!st.won && place === 1;
   let gold = kills * r.kill + capas * r.capa;
   if (seconds >= 30) gold += Math.min(r.survive, Math.floor(seconds / 5));
@@ -322,6 +322,111 @@ function goldForMatch(st, rewardsCfg) {
   else if (place >= 2 && place <= 3) gold += r.top3;
   else if (place >= 4 && place <= 5) gold += r.top5;
   return Math.min(r.cap, gold);
+}
+
+
+/* ================= MODO RANQUEADA estilo Free Fire =================
+   Pontuacao no espirito do FF: comeca Bronze I com 1000 pontos.
+   Bronze 1000/1100/1200 (I/II/III), Prata 1300/1400/1500,
+   Ouro 1600/1770/1940, Platina 2100/2270/2440,
+   Diamante 2600/2800/3000, Heroico 3200, Mestre 3600+.
+   Ganho/perda: colocacao manda (BOOYAH rende bem), kill soma,
+   capa soma um pouco; morrer cedo nas patentes altas perde ponto;
+   Bronze/Prata tem protecao (nao perde). Pontos da partida online
+   sao calculados AQUI a partir do resultado real da sala (servidor
+   decide colocacao/kills), 1x por jogador/partida. */
+const RANK_TIERS = [
+  { key:"bronze",   name:"Bronze",   color:"#c47b4a", divs:[1000,1100,1200] },
+  { key:"prata",    name:"Prata",    color:"#cfd8e3", divs:[1300,1400,1500] },
+  { key:"ouro",     name:"Ouro",     color:"#ffd23e", divs:[1600,1770,1940] },
+  { key:"platina",  name:"Platina",  color:"#4de3c2", divs:[2100,2270,2440] },
+  { key:"diamante", name:"Diamante", color:"#53c8ff", divs:[2600,2800,3000] },
+  { key:"heroico",  name:"Heroico",  color:"#ff5a5a", divs:[3200] },
+  { key:"mestre",   name:"Mestre",   color:"#c77dff", divs:[3600] }
+];
+const RANK_START_POINTS = 1000;
+const RANK_PLACE_POINTS = { 1:38, 2:30, 3:25, 4:20, 5:16, 6:12, 7:9,
+                            8:6, 9:3, 10:0, 11:-3, 12:-6, 13:-9, 14:-12 };
+const RANK_REWARDS_DEFAULT = { bronze:200, prata:400, ouro:700, platina:1200,
+                               diamante:2000, heroico:3500, mestre:6000 };
+const RANK_IMPORT_CAP = 2600; // pontos locais importados: teto Diamante I
+function rankFromPoints(points) {
+  const pts = Math.max(RANK_START_POINTS, Math.floor(Number(points) || RANK_START_POINTS));
+  let cur = null, nextAt = null;
+  for (let ti = 0; ti < RANK_TIERS.length; ti++) {
+    const tier = RANK_TIERS[ti];
+    for (let di = 0; di < tier.divs.length; di++) {
+      if (pts >= tier.divs[di]) {
+        cur = { key:tier.key, name:tier.name, color:tier.color, tier:ti,
+                div:di + 1, floor:tier.divs[di] };
+      } else if (nextAt == null) nextAt = tier.divs[di];
+    }
+  }
+  if (!cur) cur = { key:"bronze", name:"Bronze", color:RANK_TIERS[0].color,
+                    tier:0, div:1, floor:1000 };
+  const roman = ["I","II","III"][cur.div - 1] || "";
+  const hasDiv = RANK_TIERS[cur.tier].divs.length > 1;
+  return { key:cur.key, name:cur.name, color:cur.color, tier:cur.tier,
+           div:cur.div, label:cur.name + (hasDiv ? " " + roman : ""),
+           points:pts, floor:cur.floor, nextAt:nextAt,
+           into:pts - cur.floor,
+           span:nextAt ? nextAt - cur.floor : 0 };
+}
+function cleanRankRewards(cfg) {
+  const out = {};
+  for (const k of Object.keys(RANK_REWARDS_DEFAULT)) {
+    const n = Math.round(Number(cfg && cfg[k]));
+    out[k] = Number.isFinite(n) && n >= 0 && n <= 1000000
+      ? n : RANK_REWARDS_DEFAULT[k];
+  }
+  return out;
+}
+function rankedDelta(points, st) {
+  st = st || {};
+  const ci = (v, a, b) => { const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : a; };
+  const place = ci(st.place, 1, 14);
+  /* tetos plausiveis numa sala de 14: quem ficou em #p nao pode ter
+     eliminado mais que os que morreram antes dele */
+  const kills = ci(st.kills, 0, Math.min(13, 14 - place + (place === 1 ? 0 : 0)));
+  const capas = ci(st.capas, 0, kills);
+  const seconds = ci(st.seconds, 0, 3600);
+  let delta = (RANK_PLACE_POINTS[place] || 0) +
+              Math.min(16, kills * 2) + Math.min(4, capas);
+  const pts = Math.max(RANK_START_POINTS, Math.floor(Number(points) || RANK_START_POINTS));
+  if (delta > 0) {
+    if (pts >= 3600) delta = Math.round(delta * 0.75);      // Mestre: sobe devagar
+    else if (pts >= 3200) delta = Math.round(delta * 0.85); // Heroico
+  } else if (delta < 0) {
+    if (pts < 1600) delta = 0;                              // protecao Bronze/Prata
+    else if (pts >= 3600) delta = Math.round(delta * 2);    // Mestre: cair doi
+    else if (pts >= 3200) delta = Math.round(delta * 1.7);
+    else if (pts >= 2600) delta = Math.round(delta * 1.4);
+  }
+  if (seconds < 10 && delta > 0) delta = 0; // partida relampago nao rende
+  return { delta, place, kills, capas };
+}
+function ensureRankedPlayer(p) {
+  let changed = false;
+  if (!p.ranked || typeof p.ranked !== "object") { p.ranked = {}; changed = true; }
+  const r = p.ranked;
+  const pts = Math.floor(Number(r.points));
+  if (!Number.isFinite(pts) || pts < RANK_START_POINTS) {
+    r.points = RANK_START_POINTS; changed = true;
+  } else if (r.points !== pts) { r.points = pts; changed = true; }
+  for (const k of ["matches", "booyahs", "bestPlace"]) {
+    const v = Math.max(0, Math.floor(Number(r[k]) || 0));
+    if (r[k] !== v) { r[k] = v; changed = true; }
+  }
+  if (!Array.isArray(r.reports)) { r.reports = []; changed = true; }
+  if (p.localRankedImported == null) { p.localRankedImported = false; changed = true; }
+  return changed;
+}
+function rankedPublic(p) {
+  ensureRankedPlayer(p);
+  const info = rankFromPoints(p.ranked.points);
+  return Object.assign(info, { matches:p.ranked.matches,
+    booyahs:p.ranked.booyahs, bestPlace:p.ranked.bestPlace });
 }
 
 function defaultState() {
@@ -340,7 +445,9 @@ function defaultState() {
       ],
       itemPrices, itemGoldPrices, customGunSkins: [],
       goldRewards: Object.assign({}, GOLD_REWARDS_DEFAULT),
-      levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT)
+      levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT),
+      ranked: { season:1, endsAt:0, seasonDays:30,
+                rewards:Object.assign({}, RANK_REWARDS_DEFAULT) }
     },
     players: {},   // nomeMinusculo -> jogador (cada um com id unico)
     nextPlayerId: 100001, // proximo ID de jogador (estilo Free Fire)
@@ -522,7 +629,98 @@ function createShop(env) {
     if (JSON.stringify(lr) !== JSON.stringify(state.config.levelRewards || null)) {
       state.config.levelRewards = lr; changed = true;
     }
+    if (ensureRankedConfig(state)) changed = true;
     return changed;
+  }
+
+  /* Temporada da ranqueada: config no banco (numero, data de fim,
+     recompensas em ouro por patente). Venceu a data = recompensa da
+     patente de cada um cai em ouro, pontos voltam pra 1000 (Bronze I)
+     e comeca a proxima temporada. Dono tambem reinicia na mao. */
+  function cleanRankedConfig(state) {
+    if (!state.config.ranked || typeof state.config.ranked !== "object")
+      state.config.ranked = {};
+    const c = state.config.ranked;
+    let changed = false;
+    const season = Math.max(1, Math.floor(Number(c.season) || 1));
+    if (c.season !== season) { c.season = season; changed = true; }
+    const days = Math.max(1, Math.min(365, Math.floor(Number(c.seasonDays) || 30)));
+    if (c.seasonDays !== days) { c.seasonDays = days; changed = true; }
+    const rewards = cleanRankRewards(c.rewards);
+    if (JSON.stringify(rewards) !== JSON.stringify(c.rewards || null)) {
+      c.rewards = rewards; changed = true;
+    }
+    const endsAt = Math.floor(Number(c.endsAt) || 0);
+    if (!endsAt) { c.endsAt = Date.now() + days * 86400000; changed = true; }
+    else if (c.endsAt !== endsAt) { c.endsAt = endsAt; changed = true; }
+    if (!Array.isArray(state.rankedChanges)) { state.rankedChanges = []; changed = true; }
+    return changed;
+  }
+  function rolloverRankedSeason(state, now, force) {
+    const c = state.config.ranked;
+    if (!force && now < c.endsAt) return false;
+    const rewards = cleanRankRewards(c.rewards);
+    let paidPlayers = 0, paidGold = 0;
+    for (const p of Object.values(state.players || {})) {
+      ensureRankedPlayer(p);
+      const info = rankFromPoints(p.ranked.points);
+      const gold = rewards[info.key] || 0;
+      if (gold > 0 && p.ranked.matches > 0) {
+        p.gold = (p.gold || 0) + gold; paidPlayers++; paidGold += gold;
+      }
+      p.ranked.points = RANK_START_POINTS;
+      p.ranked.matches = 0; p.ranked.booyahs = 0; p.ranked.bestPlace = 0;
+      p.ranked.reports = [];
+    }
+    c.season += 1;
+    c.endsAt = now + c.seasonDays * 86400000;
+    state.rankedChanges.push({ type:"season", season:c.season,
+      paidPlayers, paidGold, createdAt:now });
+    if (state.rankedChanges.length > 200)
+      state.rankedChanges = state.rankedChanges.slice(-200);
+    return { season:c.season, endsAt:c.endsAt, paidPlayers, paidGold };
+  }
+  function ensureRankedConfig(state) {
+    let changed = cleanRankedConfig(state);
+    if (rolloverRankedSeason(state, Date.now(), false)) changed = true;
+    return changed;
+  }
+  function rankedSeasonPublic(state) {
+    const c = state.config.ranked || {};
+    return { season:c.season || 1, endsAt:c.endsAt || 0,
+             seasonDays:c.seasonDays || 30,
+             rewards:cleanRankRewards(c.rewards) };
+  }
+  /* Aplica o resultado REAL da sala ranqueada (colocacao/kills do
+     servidor) na conta: 1x por partida (matchId), pontos com teto. */
+  function applyRankedResult(player, st) {
+    ensureRankedPlayer(player);
+    const matchId = String(st.matchId || "");
+    const before = rankFromPoints(player.ranked.points);
+    if (matchId && player.ranked.reports.includes(matchId))
+      return { already:true, delta:0, pointsBefore:before.points,
+               pointsAfter:before.points, rankBefore:before,
+               rankAfter:before, promoted:false, demoted:false };
+    const r = rankedDelta(player.ranked.points, st);
+    player.ranked.points = Math.max(RANK_START_POINTS,
+      player.ranked.points + r.delta);
+    player.ranked.matches += 1;
+    if (r.place === 1) player.ranked.booyahs += 1;
+    if (!player.ranked.bestPlace || r.place < player.ranked.bestPlace)
+      player.ranked.bestPlace = r.place;
+    if (matchId) {
+      player.ranked.reports.push(matchId);
+      if (player.ranked.reports.length > 80)
+        player.ranked.reports = player.ranked.reports.slice(-80);
+    }
+    const after = rankFromPoints(player.ranked.points);
+    return { already:false, delta:r.delta, place:r.place, kills:r.kills,
+             capas:r.capas, pointsBefore:before.points,
+             pointsAfter:after.points, rankBefore:before, rankAfter:after,
+             promoted:after.tier > before.tier ||
+                      (after.tier === before.tier && after.div > before.div),
+             demoted:after.tier < before.tier ||
+                     (after.tier === before.tier && after.div < before.div) };
   }
   /* ID unico e permanente por conta: contas antigas (sem id) recebem o
      proximo numero na primeira leitura/login; o contador fica salvo no
@@ -600,6 +798,7 @@ function createShop(env) {
       }
       if (!Array.isArray(p.friendInvites)) { p.friendInvites = []; changed = true; }
       if (!Number.isFinite(Number(p.lastSeen))) { p.lastSeen = 0; changed = true; }
+      if (ensureRankedPlayer(p)) changed = true;
     }
     return changed;
   }
@@ -620,7 +819,7 @@ function createShop(env) {
     player.stats.capas += ci(body.capas, 0, kills);
     if (body.countMatch) player.stats.matches += 1;
     const onlineMode = body.mode === "online";
-    const place = onlineMode ? 0 : ci(body.place, 0, 11);
+    const place = onlineMode ? 0 : ci(body.place, 0, 14);
     if (!onlineMode && place >= 1) {
       if (!player.stats.bestPlace || place < player.stats.bestPlace)
         player.stats.bestPlace = place;
@@ -788,6 +987,7 @@ function createShop(env) {
     return {
       id: p.id || null, name: p.name, nameColor: p.nameColor || null,
       influencer: !!p.influencer, level: levelFromXp(p.xp || 0).level,
+      ranked: rankedPublic(p),
       skin: (p.equipped && p.equipped.skin) || null,
       online: !!p.lastSeen && (Date.now() - p.lastSeen < 2 * 60 * 1000),
       lastSeen: p.lastSeen || 0, relation: rel
@@ -813,6 +1013,7 @@ function createShop(env) {
       equipped: Object.assign({}, p.equipped, { guns: Object.assign({}, p.equipped.guns) }),
       level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
       levelMax: LEVEL_MAX, maxed: lv.maxed,
+      ranked: rankedPublic(p),
       stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
                            p.stats || {})
     };
@@ -842,11 +1043,12 @@ function createShop(env) {
         };
       }),
       goldRewards: cleanGoldRewards(state.config.goldRewards),
+      ranked: rankedSeasonPublic(state),
       pixReady: !!(state.config.pixKey && state.config.pixName)
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { skin: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null };
+    if (!p) return { skin: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
     normalizeEquipped(p);
     const gunDefs = {};
     for (const id of Object.values(p.equipped.guns)) {
@@ -864,7 +1066,8 @@ function createShop(env) {
       title: p.equipped.title || null,
       influencer: !!p.influencer,
       nameColor: p.nameColor || null,
-      level: levelFromXp(p.xp || 0).level
+      level: levelFromXp(p.xp || 0).level,
+      ranked: rankedPublic(p)
     };
   }
 
@@ -907,6 +1110,7 @@ function createShop(env) {
           lastSeen: Date.now(),
           equipped: { skin: null, gun: null, guns: {}, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
+          ranked: { points: RANK_START_POINTS, matches: 0, booyahs: 0, bestPlace: 0, reports: [] }, localRankedImported: false,
           stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
           localStatsImported: false,
           localGoldImported: false,
@@ -1180,7 +1384,7 @@ function createShop(env) {
       return mutate((state) => {
         const { player } = authPlayer(state, body.token);
         if (player.localXpImported && player.localGoldImported &&
-            player.localStatsImported)
+            player.localStatsImported && player.localRankedImported)
           return { __noSave: true, value: { ok: true, already: true,
                                             profile: publicProfile(player) } };
         const amount = player.localXpImported ? 0 : Math.max(0, Math.min(XP_IMPORT_CAP,
@@ -1203,6 +1407,14 @@ function createShop(env) {
             player.stats.bestPlace = bp;
         }
         player.gold = (player.gold || 0) + goldAmount;
+        /* pontos de patente jogados sem conta entram 1x, com teto */
+        ensureRankedPlayer(player);
+        if (!player.localRankedImported) {
+          player.localRankedImported = true;
+          const localPts = Math.max(RANK_START_POINTS, Math.min(RANK_IMPORT_CAP,
+            Math.floor(Number(body.rankedPoints) || RANK_START_POINTS)));
+          if (localPts > player.ranked.points) player.ranked.points = localPts;
+        }
         player.xp = Math.max(0, Math.floor(Number(player.xp) || 0)) + amount;
         const lv = levelFromXp(player.xp).level;
         player.levelBonusPaidUpTo = Math.max(
@@ -1211,6 +1423,21 @@ function createShop(env) {
                  profile: publicProfile(player) };
       });
     },
+
+    /* Ranking publico da ranqueada: top jogadores por pontos */
+    "/api/loja/ranking": async (body) => read((state) => {
+      const list = Object.values(state.players || {})
+        .map((p) => ({ id:p.id || null, name:p.name,
+                       nameColor:p.nameColor || null,
+                       influencer:!!p.influencer,
+                       level:levelFromXp(p.xp || 0).level,
+                       ranked:rankedPublic(p) }))
+        .sort((a, b) => b.ranked.points - a.ranked.points ||
+                        b.ranked.booyahs - a.ranked.booyahs ||
+                        (a.id || 0) - (b.id || 0))
+        .slice(0, 50);
+      return { ok:true, season:rankedSeasonPublic(state), ranking:list };
+    }),
 
     /* ----- painel do dono ----- */
     "/api/dono/login": async (body, ip) => {
@@ -1244,7 +1471,7 @@ function createShop(env) {
                             equippedGuns: Object.assign({}, p.equipped.guns),
                             nameColor: p.nameColor || null, coins: p.coins,
                             diamonds: p.coins, gold: p.gold || 0, items: p.items.length,
-                            level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0),
+                            level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0), ranked: rankedPublic(p),
                             createdAt: p.createdAt }; }),
           levelChanges: (state.levelChanges || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
@@ -1375,6 +1602,26 @@ function createShop(env) {
               cfg.itemPrices[key] = pw;
             }
           }
+        }
+        if (body.ranked && typeof body.ranked === "object") {
+          if (!cfg.ranked || typeof cfg.ranked !== "object") cfg.ranked = {};
+          if (body.ranked.rewards && typeof body.ranked.rewards === "object") {
+            for (const k of Object.keys(RANK_REWARDS_DEFAULT)) {
+              if (body.ranked.rewards[k] == null) continue;
+              const v = Math.round(Number(body.ranked.rewards[k]));
+              if (!Number.isFinite(v) || v < 0 || v > 1000000)
+                fail(400, "Recompensa da ranqueada inválida (0 a 1.000.000 de ouro).");
+            }
+            cfg.ranked.rewards = cleanRankRewards(
+              Object.assign({}, cfg.ranked.rewards, body.ranked.rewards));
+          }
+          if (body.ranked.seasonDays != null) {
+            const d = Math.floor(Number(body.ranked.seasonDays));
+            if (!Number.isFinite(d) || d < 1 || d > 365)
+              fail(400, "Temporada precisa ter de 1 a 365 dias.");
+            cfg.ranked.seasonDays = d;
+          }
+          cleanRankedConfig(state);
         }
         delete cfg.goldExchange;
         return { ok: true, config: JSON.parse(JSON.stringify(cfg)) };
@@ -1574,6 +1821,40 @@ function createShop(env) {
       });
     },
 
+    /* Ranqueada no painel: definir pontos de um jogador */
+    "/api/dono/ranked-pontos": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const p = findPlayerByQuery(state, body);
+        if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
+        const points = Math.floor(Number(body.points));
+        if (!Number.isFinite(points) || points < RANK_START_POINTS || points > 99999)
+          fail(400, "Pontos precisam ser de 1000 a 99999.");
+        ensureRankedPlayer(p);
+        const from = p.ranked.points;
+        p.ranked.points = points;
+        const change = { type:"points", playerId:p.id || null,
+          playerName:p.name, from, to:points, createdAt:Date.now() };
+        state.rankedChanges.push(change);
+        if (state.rankedChanges.length > 200)
+          state.rankedChanges = state.rankedChanges.slice(-200);
+        return { ok:true, id:p.id || null, name:p.name, from,
+                 points, ranked:rankedPublic(p), change };
+      });
+    },
+
+    /* Ranqueada no painel: reiniciar temporada (paga recompensa da
+       patente em ouro, zera pontos pra 1000 e comeca a proxima) */
+    "/api/dono/ranked-temporada": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        cleanRankedConfig(state);
+        const out = rolloverRankedSeason(state, Date.now(), true);
+        return Object.assign({ ok:true }, out,
+          { ranked:rankedSeasonPublic(state) });
+      });
+    },
+
     /* ===== AMIGOS estilo FF (por ID: trocar nome nao perde amizade) ===== */
     "/api/amigos/lista": async (body) => mutate((state) => {
       const { player: me } = authPlayer(state, body.token);
@@ -1712,6 +1993,21 @@ function createShop(env) {
     async handle(pathname, body, ip) {
       return routes[pathname](body || {}, ip || "?");
     },
+    /* Resultado da sala ranqueada online (servidor decide): credita
+       pontos na conta da sessao, 1x por partida. Sem conta = null
+       (cliente guarda local). */
+    async applyRankedOnline(sessionToken, result) {
+      if (!adapter || !sessionToken) return null;
+      try {
+        return await mutate((state) => {
+          const { player } = authPlayer(state, sessionToken);
+          const r = applyRankedResult(player, result || {});
+          return Object.assign({ ok:true }, r,
+            { profile:publicProfile(player),
+              season:rankedSeasonPublic(state) });
+        });
+      } catch (e) { return null; }
+    },
     async cosmeticsForSession(token) {
       if (!adapter || !token) return null;
       try {
@@ -1721,8 +2017,8 @@ function createShop(env) {
         });
       } catch (e) { return null; }
     },
-    _internals: { pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT }
+    _internals: { pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, rankFromPoints, rankedDelta }
   };
 }
 
-module.exports = { createShop, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT };
+module.exports = { createShop, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, RANK_START_POINTS, rankFromPoints, rankedDelta };
