@@ -62,6 +62,50 @@ const ITEM_GOLD_PRICE = {}; /* itens so por diamantes */
 const ITEM_BY_ID = {};
 ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
 
+/* ===== SKIN PROPRIA POR ARMA (igual Free Fire) =====
+   Cada arma tem seu slot: equipped.guns = { rifle:skinId, scar:... }.
+   Posse: id "puro" (compra antiga) vale pra TODAS as armas (migracao
+   sem perder nada e sem cobrar de novo); compra nova feita na aba de
+   uma arma guarda "skinId@arma" e vale so naquela arma.
+   equipped.gun continua como espelho da arma principal (rifle ou a
+   primeira equipada) pro lobby/perfil/codigo antigo. */
+const GUN_WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "mp40",
+                     "ump", "awm", "scar", "uzi"];
+function cleanGunWeapon(w) {
+  return GUN_WEAPONS.includes(String(w || "")) ? String(w) : null;
+}
+function ownsGunSkin(player, itemId, weapon) {
+  if (!player || !Array.isArray(player.items)) return false;
+  if (player.items.includes(itemId)) return true;      // compra antiga: vale em todas
+  return !!weapon && player.items.includes(itemId + "@" + weapon);
+}
+function normalizeEquipped(player) {
+  if (!player.equipped || typeof player.equipped !== "object")
+    player.equipped = { skin: null, gun: null, title: null, emote: null };
+  const eq = player.equipped;
+  if (!eq.guns || typeof eq.guns !== "object" || Array.isArray(eq.guns)) {
+    eq.guns = {};
+    // conta antiga: a skin unica valia em todas as armas -> preenche todas
+    if (eq.gun && ITEM_BY_ID[eq.gun] && ITEM_BY_ID[eq.gun].slot === "gun")
+      for (const w of GUN_WEAPONS) eq.guns[w] = eq.gun;
+  }
+  for (const w of Object.keys(eq.guns)) {
+    const id = eq.guns[w];
+    if (!GUN_WEAPONS.includes(w) || !id || !ITEM_BY_ID[id] ||
+        ITEM_BY_ID[id].slot !== "gun" || !ownsGunSkin(player, id, w))
+      delete eq.guns[w];
+  }
+  eq.gun = eq.guns.rifle || null;
+  if (!eq.gun) for (const w of GUN_WEAPONS) if (eq.guns[w]) { eq.gun = eq.guns[w]; break; }
+  return eq;
+}
+function gunPriceFor(state, item, weapon) {
+  const prices = state.config.itemPrices || {};
+  if (weapon && prices[item.id + "@" + weapon] != null)
+    return prices[item.id + "@" + weapon];
+  return prices[item.id] != null ? prices[item.id] : item.price;
+}
+
 /* ================= LEVEL DO JOGADOR (maximo 100) =================
    XP total guardado na conta; level derivado da curva (comeco rapido,
    depois devagar). Subir de level paga ouro bonus 1 unica vez por
@@ -643,6 +687,7 @@ function createShop(env) {
     return false;
   }
   function publicProfile(p) {
+    normalizeEquipped(p);
     const lv = levelFromXp(p.xp || 0);
     return {
       id: p.id || null, name: p.name, influencer: !!p.influencer,
@@ -653,7 +698,7 @@ function createShop(env) {
       coins: p.coins,
       diamonds: p.coins, gold: p.gold || 0,
       items: p.items.slice(),
-      equipped: Object.assign({}, p.equipped),
+      equipped: Object.assign({}, p.equipped, { guns: Object.assign({}, p.equipped.guns) }),
       level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
       levelMax: LEVEL_MAX, maxed: lv.maxed,
       stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
@@ -673,6 +718,8 @@ function createShop(env) {
           color: i.color, title: i.title || null, rarity: i.rarity || null,
           attrs: i.attrs || null,
           price: pd, priceDiamonds: pd, priceGold: pg,
+          priceByWeapon: i.slot === "gun" ? Object.fromEntries(
+            GUN_WEAPONS.map((w) => [w, gunPriceFor(state, i, w)])) : null,
           currency: pg > 0 && pd <= 0 ? "gold" : "diamonds"
         };
       }),
@@ -681,10 +728,12 @@ function createShop(env) {
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { skin: null, gun: null, title: null, level: 1, influencer: false, nameColor: null };
+    if (!p) return { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null };
+    normalizeEquipped(p);
     return {
       skin: p.equipped.skin || null,
       gun: p.equipped.gun || null,
+      guns: Object.assign({}, p.equipped.guns),
       title: p.equipped.title || null,
       influencer: !!p.influencer,
       nameColor: p.nameColor || null,
@@ -729,7 +778,7 @@ function createShop(env) {
           influencer: false, nameColor: null,
           friends: [], friendReqIn: [], friendReqOut: [], friendInvites: [],
           lastSeen: Date.now(),
-          equipped: { skin: null, gun: null, title: null, emote: null },
+          equipped: { skin: null, gun: null, guns: {}, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
           localStatsImported: false,
@@ -883,10 +932,14 @@ function createShop(env) {
         const { player } = authPlayer(state, body.token);
         const item = ITEM_BY_ID[String(body.itemId || "")];
         if (!item) fail(400, "Item não encontrado.");
-        if (player.items.includes(item.id))
+        normalizeEquipped(player);
+        const weapon = item.slot === "gun" ? cleanGunWeapon(body.weapon) : null;
+        if (item.slot === "gun" && body.weapon && !weapon)
+          fail(400, "Arma inválida.");
+        if (item.slot === "gun" ? ownsGunSkin(player, item.id, weapon)
+                                : player.items.includes(item.id))
           return { __noSave: true, value: { ok: true, already: true, profile: publicProfile(player) } };
-        const priceD = state.config.itemPrices[item.id] != null
-          ? state.config.itemPrices[item.id] : item.price;
+        const priceD = gunPriceFor(state, item, weapon);
         const priceG = state.config.itemGoldPrices &&
           state.config.itemGoldPrices[item.id] != null
           ? state.config.itemGoldPrices[item.id] : (ITEM_GOLD_PRICE[item.id] || 0);
@@ -904,8 +957,19 @@ function createShop(env) {
             " insuficientes: você tem " + bal + " e o item custa " + price + ".");
         if (currency === "gold") player.gold = bal - price;
         else player.coins = bal - price;
-        player.items.push(item.id);
-        player.equipped[item.slot] = item.id;
+        if (item.slot === "gun" && weapon) {
+          // compra na aba de uma arma: vale so nela, equipa so nela
+          player.items.push(item.id + "@" + weapon);
+          player.equipped.guns[weapon] = item.id;
+          normalizeEquipped(player);
+        } else {
+          player.items.push(item.id);
+          player.equipped[item.slot] = item.id;
+          if (item.slot === "gun") {  // sem arma escolhida: vale em todas
+            for (const w of GUN_WEAPONS) player.equipped.guns[w] = item.id;
+            normalizeEquipped(player);
+          }
+        }
         return { ok: true, currency, price, profile: publicProfile(player) };
       });
     },
@@ -914,13 +978,27 @@ function createShop(env) {
       const { player } = authPlayer(state, body.token);
       const slot = String(body.slot || "");
       if (!["skin", "gun", "title", "emote"].includes(slot)) fail(400, "Item inválido.");
+      normalizeEquipped(player);
       const itemId = body.itemId ? String(body.itemId) : null;
+      const weapon = slot === "gun" ? cleanGunWeapon(body.weapon) : null;
+      if (slot === "gun" && body.weapon && !weapon) fail(400, "Arma inválida.");
       if (itemId) {
         const item = ITEM_BY_ID[itemId];
-        if (!item || item.slot !== slot || !player.items.includes(itemId))
+        const owned = slot === "gun" ? ownsGunSkin(player, itemId, weapon)
+                                     : player.items.includes(itemId);
+        if (!item || item.slot !== slot || !owned)
           fail(400, "Você não tem esse item.");
       }
-      player.equipped[slot] = itemId;
+      if (slot === "gun" && weapon) {
+        if (itemId) player.equipped.guns[weapon] = itemId;
+        else delete player.equipped.guns[weapon];
+        normalizeEquipped(player);
+      } else if (slot === "gun") {
+        // sem arma: equipa/guarda em todas (comportamento antigo)
+        player.equipped.guns = {};
+        if (itemId) for (const w of GUN_WEAPONS) player.equipped.guns[w] = itemId;
+        normalizeEquipped(player);
+      } else player.equipped[slot] = itemId;
       return { ok: true, profile: publicProfile(player) };
     }),
 
@@ -1026,11 +1104,12 @@ function createShop(env) {
           history: all.slice(0, 60).map(orderPublic),
           players: Object.values(state.players)
             .sort((a, b) => (a.id || 0) - (b.id || 0))
-            .map((p) => ({ id: p.id || null, name: p.name, influencer: !!p.influencer,
+            .map((p) => { normalizeEquipped(p); return { id: p.id || null, name: p.name, influencer: !!p.influencer,
+                            equippedGuns: Object.assign({}, p.equipped.guns),
                             nameColor: p.nameColor || null, coins: p.coins,
                             diamonds: p.coins, gold: p.gold || 0, items: p.items.length,
                             level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0),
-                            createdAt: p.createdAt })),
+                            createdAt: p.createdAt }; }),
           levelChanges: (state.levelChanges || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
                            from: d.from, to: d.to, createdAt: d.createdAt })),
@@ -1057,6 +1136,8 @@ function createShop(env) {
           items: ITEMS.map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot,
             rarity: i.rarity || null, attrs: i.attrs || null,
             priceDiamonds: state.config.itemPrices[i.id],
+            priceByWeapon: i.slot === "gun" ? Object.fromEntries(
+              GUN_WEAPONS.map((w) => [w, gunPriceFor(state, i, w)])) : null,
             priceGold: state.config.itemGoldPrices ? state.config.itemGoldPrices[i.id] : 0 }))
         };
         return changed ? out : { __noSave: true, value: out };
@@ -1137,10 +1218,20 @@ function createShop(env) {
         }
         if (body.itemPrices && typeof body.itemPrices === "object") {
           for (const item of ITEMS) {
-            if (body.itemPrices[item.id] == null) continue;
-            const price = Math.round(Number(body.itemPrices[item.id]));
-            if (!(price >= 0 && price <= 1000000)) fail(400, "Preço de item inválido.");
-            cfg.itemPrices[item.id] = price;
+            if (body.itemPrices[item.id] != null) {
+              const price = Math.round(Number(body.itemPrices[item.id]));
+              if (!(price >= 0 && price <= 1000000)) fail(400, "Preço de item inválido.");
+              cfg.itemPrices[item.id] = price;
+            }
+            // preco so de uma arma: "skinId@arma" (override do preco base);
+            // vale mesmo se o painel mandou so o preco daquela arma
+            if (item.slot === "gun") for (const w of GUN_WEAPONS) {
+              const key = item.id + "@" + w;
+              if (body.itemPrices[key] == null) continue;
+              const pw = Math.round(Number(body.itemPrices[key]));
+              if (!(pw >= 0 && pw <= 1000000)) fail(400, "Preço de item inválido.");
+              cfg.itemPrices[key] = pw;
+            }
           }
         }
         delete cfg.goldExchange;

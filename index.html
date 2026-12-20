@@ -924,6 +924,60 @@
     #lobbyFallbackChar svg,#lobbyFallbackChar img.skinPhotoBig{height:min(42vh,320px);}
     #lobbyPlate{bottom:calc(188px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
   }
+
+  /* ===== v10: lobby certo deitado + skin por arma + mira 2x/4x + drop ===== */
+  #lobbyBottom{pointer-events:none;}            /* nao rouba toque dos botoes laterais */
+  #lobbyBottom button{pointer-events:auto;}
+  #loadMsg{pointer-events:none;max-width:min(520px,92vw);margin-left:auto;margin-right:auto;}
+  #loadMsg:not(:empty){background:rgba(8,16,28,.78);border:1.5px solid rgba(255,210,62,.55);
+    border-radius:999px;padding:5px 14px;font-size:13px;}
+  @media (orientation:landscape) and (max-height:560px){
+    #emoteWheel{bottom:calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      width:min(560px,97vw);padding:9px;}
+    #emoteWheel .ewHead{margin-bottom:7px;font-size:16px;}
+    .emoteCell{min-height:64px;padding:6px 2px 5px;}
+    .emoteCell .ic{font-size:25px;}
+  }
+  /* seletor de arma (loja/cofre aba Armas): cada arma com sua skin */
+  .gunPick{display:none;gap:7px;overflow-x:auto;padding:2px 2px 10px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .gunPick::-webkit-scrollbar{display:none;}
+  .gunPick.on{display:flex;}
+  .gunPick button{flex:0 0 auto;min-height:52px;padding:5px 12px;border-radius:12px;cursor:pointer;
+    border:2px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#fff;
+    font:inherit;font-weight:900;font-size:13.5px;display:flex;flex-direction:column;
+    align-items:center;gap:1px;}
+  .gunPick button small{font-size:10.5px;font-weight:800;color:#ffd23e;max-width:130px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .gunPick button.on{background:linear-gradient(180deg,#ffd23e,#ff8a1e);border-color:#ffd23e;color:#241300;}
+  .gunPick button.on small{color:#5a3400;}
+  /* luneta 2x/4x: reticulo proprio por cima da tela */
+  #scopeOverlay{position:fixed;inset:0;z-index:14;display:none;pointer-events:none;}
+  #scopeOverlay.on{display:block;}
+  #scopeOverlay .vig{position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 50%, transparent 0 34vmin, rgba(0,0,0,.55) 42vmin, rgba(0,0,0,.93) 52vmin);}
+  #scopeOverlay.s4 .vig{background:radial-gradient(circle at 50% 50%, transparent 0 30vmin, rgba(0,0,0,.6) 38vmin, rgba(0,0,0,.95) 48vmin);}
+  #scopeOverlay svg{position:absolute;left:50%;top:50%;width:78vmin;height:78vmin;
+    transform:translate(-50%,-50%);}
+  #scopeTag{position:absolute;left:50%;bottom:calc(15% + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%);background:rgba(8,16,28,.75);border:1.5px solid rgba(127,220,255,.7);
+    color:#b8ecff;border-radius:999px;padding:3px 13px;font-weight:900;font-size:14px;}
+  /* aviso + pino do drop */
+  #dropBanner{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%);z-index:16;display:none;pointer-events:none;
+    background:linear-gradient(180deg,#d92b3a,#a3121f);border:2px solid #ffb3ab;color:#fff;
+    border-radius:999px;padding:7px 18px;font-weight:900;font-size:16px;font-style:italic;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;}
+  #dropBanner.on{display:block;animation:dropPulse 1s ease-in-out infinite alternate;}
+  @keyframes dropPulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.06)}}
+  #dropPin{position:fixed;z-index:13;display:none;transform:translate(-50%,-100%);
+    pointer-events:none;text-align:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));}
+  #dropPin .pin{font-size:30px;line-height:1;}
+  #dropPin .dist{display:inline-block;background:rgba(163,18,31,.88);color:#fff;border-radius:999px;
+    padding:1px 9px;font-size:12.5px;font-weight:900;}
+  .bpAcc.scopeBtn{cursor:pointer;}
+  .bpAcc .scopeLv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:12px;color:#7fdcff;transform:rotate(-45deg);}
   /* ===== LOJA + PERFIL estilo battle royale (visual proprio, leve) ===== */
   #shopOverlay,#profileOverlay{padding:0;background:#05090f;z-index:45;}
   .ffScreen{position:relative;width:100%;height:100%;height:100dvh;display:flex;flex-direction:column;
@@ -1455,6 +1509,7 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
   <div id="dmgNums"></div>
   <div id="capaFx"><div class="skull">💀</div><div class="txt">CAPA!</div></div>
   <div id="markPin"><div class="pin">📍</div><span class="dist" id="markDist">0m</span></div>
+  <div id="dropPin"><div class="pin">📦</div><span class="dist" id="dropDist">0m</span></div>
   <div id="reloadMsg">RECARREGANDO…</div>
   <div id="lootPanel" style="display:none">
     <div class="lootHead"><h3 id="lootTitle">📦 Caixa de loot</h3>
@@ -1485,6 +1540,8 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
   <button class="cbtn" id="btnReload" data-icon="reload" aria-label="Recarregar"></button>
 </div>
 
+<div id="scopeOverlay" aria-hidden="true"><div class="vig"></div><span id="scopeSvg"></span><div id="scopeTag">🔭 Mira 2x</div></div>
+<div id="dropBanner">✈️ DROP A CAMINHO!</div>
 <div id="emoteFx" aria-hidden="true"></div>
 <div id="levelUpFx" aria-hidden="true"></div>
 <div id="emoteWheel" role="dialog" aria-label="Animações do boneco">
@@ -1779,7 +1836,7 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v09:15 · atirar arrastando</div>
+  <div id="buildTag">v10:05 · drop + mira 2x/4x + skin por arma</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -1929,6 +1986,7 @@ setTimeout(function(){
         <button type="button" data-slot="emote"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="24" cy="8" r="5" fill="currentColor"/><path d="M24 14 L22 25 M23 17 L12 11 M23 17 L35 14 M22 25 L14 33 L10 31 M22 25 L30 32 L36 30" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/></svg>Animações</button>
       </div>
       <div class="ffMain" id="ffMain">
+        <div class="gunPick" id="shopGunPick"></div>
         <button class="ffBanner" id="ffBanner" type="button"></button>
         <div class="ffGrid" id="itemGrid"></div>
         <p class="note" style="margin-top:14px;text-align:center">Skins de arma com atributo dão a vantagem mostrada no card. Recarrega 💎 diamantes tocando no <b>+</b> lá em cima. O 🪙 ouro tu ganha jogando.</p>
@@ -2219,6 +2277,7 @@ setTimeout(function(){
           <button type="button" data-slot="title">🏷️ Títulos</button>
           <button type="button" data-slot="emote">💃 Animações</button>
         </div>
+        <div class="gunPick" id="vaultGunPick"></div>
         <div class="vaultGridWrap"><div class="vaultGrid" id="vaultGrid"></div></div>
         <div class="vaultSelBar">
           <div class="vaultSelInfo">
@@ -2257,6 +2316,8 @@ setTimeout(function(){
       <div class="shopH">💎 Pacotes de diamantes (diamantes / preço em R$)</div>
       <div id="cfgPackages"></div>
       <div class="shopH">🎨 Preço dos itens (💎 diamantes)</div>
+      <p class="note">Skin de arma: escolhe a arma pra mudar o preço só dela, ou <b>Todas</b> pro preço geral.</p>
+      <div class="gunPick on" id="cfgGunPick"></div>
       <div id="cfgItemPrices"></div>
       <div class="shopH">⭐ Recompensa ao subir de level (🪙 ouro)</div>
       <p class="note">Vale pros próximos level ups. Coloca <b>0</b> pra desligar. O que já foi pago não muda.</p>
@@ -7501,6 +7562,74 @@ function backpackWeight(){
 function backpackWeightCap(){ return BACKPACK_WEIGHT_CAP[state ? state.backpack || 0 : 0]; }
 var BACKPACK_COLORS = [0, 0x5a7d3c, 0x2e6fb0, 0x23262b]; /* Nv.1 verde militar, Nv.2 azul, Nv.3 preto/dourado */
 function lootCap(){ return BACKPACK_CAPS[state ? state.backpack || 0 : 0]; }
+/* ===== MIRA 2x / 4x (acessorio igual Free Fire) =====
+   Loot nas casas/drop/caixa do morto. Equipa NA ARMA (fica nela ao
+   trocar), so em fuzil/SCAR/Rifle/Fuzil Pesado/UMP/MP40/Mini Uzi.
+   Mirando: zoom de verdade (FOV 62 -> 31 no 2x, -> 16 no 4x),
+   reticulo de luneta, sensibilidade mais fina, dispersao menor.
+   AWM ja tem luneta propria forte (zoom 34 -> reticulo 4x). */
+var SCOPE_WEAPONS = ["rifle","fuzil","mp40","ump","scar","uzi"];
+function scopeCompatible(wk){ return SCOPE_WEAPONS.indexOf(wk) >= 0; }
+function scopeOf(wk){
+  return (state && state.scopes && wk) ? state.scopes[wk] || 0 : 0;
+}
+function currentScope(){ return state ? scopeOf(state.weapon) : 0; }
+function scopeZoomFov(wk){
+  var sc = scopeOf(wk);
+  if (sc === 4) return 16;
+  if (sc === 2) return 31;
+  return WEAPONS[wk].zoom;
+}
+function scopeSensMul(){
+  if (!input.aiming || !state) return 1;
+  var sc = currentScope();
+  if (sc === 4) return 0.32;
+  if (sc === 2) return 0.55;
+  return state.weapon === "awm" ? 0.45 : 1;
+}
+function scopeSpreadMul(){
+  var sc = currentScope();
+  if (!state || !(state.aim > 0.03)) return 1;
+  return sc === 4 ? 0.35 : sc === 2 ? 0.55 : 1;
+}
+/* equipa a mira: arma atual compativel manda; senao outra arma da
+   barra sem mira/menor; senao vai pra mochila (scopeBag). Mira maior
+   troca e a antiga cai no chao. Devolve onde foi parar. */
+function equipScope(level, dropOld){
+  if (!state || (level !== 2 && level !== 4)) return null;
+  if (!state.scopes) state.scopes = {};
+  if (!state.scopeBag) state.scopeBag = [];
+  var carried = (state.bar || []).filter(function(w){ return !!w; });
+  var order = [state.weapon].concat(carried);
+  var target = null;
+  for (var i = 0; i < order.length; i++){
+    var wk = order[i];
+    if (!scopeCompatible(wk)) continue;
+    if (scopeOf(wk) < level){ target = wk; break; }
+    if (i === 0 && scopeOf(wk) === level) continue;
+  }
+  if (!target){
+    if (state.scopeBag.length >= 3) return "full";
+    state.scopeBag.push(level);
+    return "bag";
+  }
+  var old = scopeOf(target);
+  state.scopes[target] = level;
+  if (old && old < level && dropOld !== false && typeof dropPickupAt === "function")
+    dropPickupAt("scope", null, old);
+  else if (old && old < level) state.scopeBag.push(old);
+  if (typeof updateGunVisual === "function") updateGunVisual();
+  return target;
+}
+function removeScope(wk){
+  if (!state || !scopeOf(wk)) return 0;
+  var lv = scopeOf(wk);
+  delete state.scopes[wk];
+  if (!state.scopeBag) state.scopeBag = [];
+  state.scopeBag.push(lv);
+  if (typeof updateGunVisual === "function") updateGunVisual();
+  return lv;
+}
 function weaponDamage(w, dist, head){
   var base = head ? w.head : w.dmg;
   var f = w.fall || [999, 1000, 1];
@@ -8834,10 +8963,25 @@ function buildGunModel(kind, skinMat){
     F(cBox(g, 0.012, 0.06, 0.14, dark, 0.04, 0.015, 0.08));      /* janela de ejecao */
     F(cBox(g, 0.05, 0.03, 0.07, gray, 0, 0.045, -0.16));         /* alavanca de manejo */
   }
+  /* luneta 2x/4x equipavel: aparece so quando a arma tem mira
+     (AWM/fuzil ja tem luneta fixa do modelo, essa e a do loot) */
+  var scopeMesh = new THREE.Group();
+  if (kind !== "pistola" && kind !== "escopeta"){
+    var sy = sightY + 0.045;
+    cBox(scopeMesh, 0.045, 0.07, 0.14, dark, 0, sy - 0.055, 0.08);
+    cCyl(scopeMesh, 0.034, 0.034, 0.26, dark, 0, sy, 0.1, Math.PI/2, 0, 0, 14);
+    cCyl(scopeMesh, 0.042, 0.038, 0.07, dark, 0, sy, 0.24, Math.PI/2, 0, 0, 14);
+    cCyl(scopeMesh, 0.033, 0.033, 0.012, lens, 0, sy, 0.278, Math.PI/2, 0, 0, 14);
+    cCyl(scopeMesh, 0.028, 0.028, 0.05, dark, 0, sy, -0.05, Math.PI/2, 0, 0, 12);
+    cCyl(scopeMesh, 0.02, 0.02, 0.045, gray, 0, sy + 0.05, 0.1, 0, 0, 0, 10);
+    cBox(scopeMesh, 0.05, 0.018, 0.05, cMat(0xff3b30, 0.5), 0, sy + 0.042, 0.2);
+  }
+  scopeMesh.visible = false;
+  g.add(scopeMesh);
   var meshes = 0, fine = [];
   g.traverse(function(o){ if (o.isMesh){ meshes++; if (o.userData.fine) fine.push(o); } });
   g.userData = { kind:kind, sightY:sightY, muzzleZ:muzzleZ, foreZ:foreZ,
-                 meshes:meshes, fine:fine };
+                 meshes:meshes, fine:fine, scopeMesh:scopeMesh };
   return g;
 }
 function buildBatModel(){
@@ -9306,9 +9450,22 @@ function makeCharacter(shirt, pants, skin){
     parts._gunNear = null;
     muzzle.position.set(0, 0.03, parts.gunModel.userData.muzzleZ);
     gun.visible = true; bat.visible = false;
+    if (parts.setScope) parts.setScope(parts.scopeLevel || 0);
   };
   parts.setGunSkin = function(skinId, baseColor){
     applyGunSkinMat(gunMat, skinId, baseColor);
+  };
+  parts.scopeLevel = 0;
+  parts.setScope = function(level){
+    parts.scopeLevel = level || 0;
+    for (var k in parts.gunModels){
+      var sm = parts.gunModels[k].userData.scopeMesh;
+      if (sm){
+        sm.visible = !!level && k === parts.gunKind;
+        var sc = level === 4 ? 1.18 : 1;   /* 4x um pouco maior */
+        sm.scale.set(sc, sc, sc);
+      }
+    }
   };
   parts.setWeapon("rifle");
   /* equipa colete/capacete pegaveis: cor pelo nivel, bone some com capacete */
@@ -9738,6 +9895,138 @@ function makeWeaponModel(kind){
   g.add(model);
   return g;
 }
+/* ===== LOOT ALEATORIO a cada partida (igual Free Fire) =====
+   Os PONTOS de loot nas casas/estruturas sao fixos; o que aparece em
+   cada ponto sorteia de novo a cada partida, com raridade: arma comum
+   aparece muito, AWM/Mira 4x/colete alto sao raros. Minimos garantidos
+   (miras, kits, fuzil) pra nenhuma partida ficar sem loot. Online o
+   sorteio usa a seed da sala (servidor): mesmo loot pra todo mundo. */
+var lootSpots = [];
+function lootRng(seed){
+  var a = (seed >>> 0) || 1;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function lootPickW(rng, table){
+  var total = 0, i;
+  for (i = 0; i < table.length; i++) total += table[i][1];
+  var r = rng() * total;
+  for (i = 0; i < table.length; i++){
+    r -= table[i][1];
+    if (r <= 0) return table[i][0];
+  }
+  return table[table.length - 1][0];
+}
+function rollLootAssignments(spots, rng){
+  var WEAPON_W = [["rifle",22],["scar",18],["mp40",16],["ump",16],
+                  ["escopeta",12],["uzi",12],["fuzil",8],["awm",1.2]];
+  var SUPPLY_W = [["kit",34],["grenade",26],["ice",14],["ammo",14],
+                  ["scope2",9],["scope4",3]];
+  var AMMO_W = [["ar",30],["smg",26],["hg",16],["sg",14],["sr",14]];
+  function supply(table){
+    var t = lootPickW(rng, table);
+    if (t === "scope2") return { type:"scope", weapon:null, level:2 };
+    if (t === "scope4") return { type:"scope", weapon:null, level:4 };
+    if (t === "ammo") return { type:"ammo", weapon:lootPickW(rng, AMMO_W), level:0 };
+    return { type:t, weapon:null, level:0 };
+  }
+  var out = spots.map(function(spot){
+    switch (spot.kind){
+      case "weapon":
+        return { type:"weapon", weapon:lootPickW(rng, WEAPON_W), level:0 };
+      case "supply": return supply(SUPPLY_W);
+      case "armor":
+        return { type:rng() < 0.5 ? "vest" : "helm", weapon:null,
+                 level:lootPickW(rng, [[1,58],[2,27],[3,11],[4,4]]) };
+      case "backpack":
+        return { type:"backpack", weapon:null,
+                 level:lootPickW(rng, [[1,55],[2,32],[3,13]]) };
+      case "ammo":
+        return { type:"ammo", weapon:lootPickW(rng, AMMO_W), level:0 };
+      case "ice":
+        return supply([["ice",70],["kit",15],["grenade",15]]);
+      case "bat":
+        return supply([["bat",80],["grenade",20]]);
+      default:
+        return supply(SUPPLY_W);
+    }
+  });
+  function count(pred){ return out.filter(pred).length; }
+  function convert(pred, make, min){
+    var guard = 0;
+    while (count(pred) < min && guard++ < 400){
+      var idxs = [];
+      spots.forEach(function(sp, i){
+        if ((sp.kind === "supply" || sp.kind === "ice") && !pred(out[i]) &&
+            out[i].type !== "scope" && out[i].type !== "kit")
+          idxs.push(i);
+      });
+      if (!idxs.length) break;
+      out[idxs[(rng() * idxs.length) | 0]] = make();
+    }
+  }
+  /* teto de AWM (rara de verdade) e minimos garantidos */
+  var awms = 0;
+  out.forEach(function(it){
+    if (it.type === "weapon" && it.weapon === "awm" && ++awms > 2)
+      it.weapon = "fuzil";
+  });
+  if (awms === 0 && rng() < 0.55){
+    var wIdx = [];
+    spots.forEach(function(sp, i){ if (sp.kind === "weapon") wIdx.push(i); });
+    if (wIdx.length) out[wIdx[(rng() * wIdx.length) | 0]].weapon = "awm";
+  }
+  convert(function(it){ return it.type === "scope" && it.level === 2; },
+          function(){ return { type:"scope", weapon:null, level:2 }; }, 8);
+  convert(function(it){ return it.type === "scope" && it.level === 4; },
+          function(){ return { type:"scope", weapon:null, level:4 }; }, 2);
+  convert(function(it){ return it.type === "kit"; },
+          function(){ return { type:"kit", weapon:null, level:0 }; }, 14);
+  var fuzils = count(function(it){ return it.type === "weapon" && it.weapon === "fuzil"; });
+  if (fuzils < 3){
+    var rIdx = [];
+    out.forEach(function(it, i){
+      if (it.type === "weapon" && it.weapon !== "awm") rIdx.push(i);
+    });
+    for (var k = fuzils; k < 3 && rIdx.length; k++)
+      out[rIdx.splice((rng() * rIdx.length) | 0, 1)[0]].weapon = "fuzil";
+  }
+  return out;
+}
+function applyLootRoll(seed){
+  if (!scene || !lootSpots.length) return;
+  var assignments = rollLootAssignments(lootSpots, lootRng(seed));
+  var spotPickups = lootSpots.map(function(sp){ return sp.pickup; })
+                             .filter(function(p){ return !!p; });
+  /* tira loot solto da partida anterior (item que alguem soltou) */
+  pickups = pickups.filter(function(p){
+    if (spotPickups.indexOf(p) >= 0) return true;
+    if (p.group && p.group.parent) p.group.parent.remove(p.group);
+    return false;
+  });
+  lootSpots.forEach(function(sp, i){
+    var it = assignments[i], old = sp.pickup;
+    if (old && old.type === it.type && (old.weapon || null) === (it.weapon || null) &&
+        (old.level || 0) === (it.level || 0)){
+      old.taken = false; old.graceUntil = 0;
+      old.group.visible = !flightLight.on;
+      return;
+    }
+    if (old){
+      if (old.group && old.group.parent) old.group.parent.remove(old.group);
+      old.group.traverse(function(o){
+        if (o.isMesh && o.geometry && o.geometry.dispose) o.geometry.dispose();
+      });
+      pickups = pickups.filter(function(p){ return p !== old; });
+    }
+    sp.pickup = makePickup(it.type, it.weapon, sp.x, sp.z, it.level);
+    if (flightLight.on) sp.pickup.group.visible = false;
+  });
+}
 function makePickup(type, weaponKey, x, z, level){
   var label, css, ringColor;
   level = armorLevel(level);
@@ -9755,6 +10044,12 @@ function makePickup(type, weaponKey, x, z, level){
     ringColor = BACKPACK_COLORS[level] === 0x23232b ? 0xffc400 : BACKPACK_COLORS[level];
   }
   else if (type === "bat"){ label = "Bastão"; css = "#ffb02e"; ringColor = 0xffb02e; }
+  else if (type === "scope"){
+    level = level === 4 ? 4 : 2;
+    label = "Mira " + level + "x";
+    css = level === 4 ? "#c77dff" : "#7fdcff";
+    ringColor = level === 4 ? 0xb45cff : 0x35c4ff;
+  }
   else if (type === "ammo"){
     label = AMMO_TYPES[weaponKey].name;
     css = AMMO_TYPES[weaponKey].color; ringColor = 0xffd23e;
@@ -9829,6 +10124,24 @@ function makePickup(type, weaponKey, x, z, level){
     });
   } else if (type === "bat"){
     model.add(makeWeaponModel("bastao"));
+  } else if (type === "scope"){
+    var scDark = iMat(0x1b1f26, 0.4), scGray = iMat(0x59626e, 0.4);
+    var scLens = new THREE.MeshStandardMaterial({ color:0x35c4ff, roughness:0.15,
+      metalness:0.3, emissive:0x1c5f86, emissiveIntensity:0.7 });
+    var tube = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.95,14), scDark);
+    tube.rotation.z = Math.PI/2; model.add(tube);
+    var bell = new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.17,0.28,14), scDark);
+    bell.rotation.z = Math.PI/2; bell.position.x = 0.55; model.add(bell);
+    var glass = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.04,14), scLens);
+    glass.rotation.z = Math.PI/2; glass.position.x = 0.7; model.add(glass);
+    var eye = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,0.2,12), scDark);
+    eye.rotation.z = Math.PI/2; eye.position.x = -0.55; model.add(eye);
+    var turret = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.18,10), scGray);
+    turret.position.y = 0.22; model.add(turret);
+    boxM(0.3,0.16,0.2,scDark,0,-0.24,0,model);
+    boxM(0.34,0.07,0.24,iMat(level === 4 ? 0xb45cff : 0x35c4ff,0.5),0,0.17,0,model);
+    model.rotation.y = 0.6;
+    if (level === 4) model.scale.set(1.15,1.15,1.15);
   } else {
     var body = new THREE.Mesh(new THREE.SphereGeometry(0.34,14,11), iMat(0x3d5a2a,0.55));
     body.scale.y = 1.12; model.add(body);
@@ -10436,73 +10749,55 @@ function buildWorld(){
 
   lastTexSize = texSize();
   pickups = [];
-  var lootWeapons = ["rifle","mp40","escopeta","ump","scar","rifle","uzi","fuzil","mp40","scar","escopeta","ump","rifle","uzi","scar","awm"];
+  /* PONTOS de loot fixos; o conteudo sorteia a cada partida
+     (applyLootRoll). Casa nenhuma tem sempre o mesmo item. */
+  lootSpots = [];
+  function spot(kind, x, z){ lootSpots.push({ kind:kind, x:x, z:z, pickup:null }); }
   housesInfo.forEach(function(h, idx){
     var wp = houseLocal(h, -2.7, -1.9);
-    makePickup("weapon", lootWeapons[idx % lootWeapons.length], wp[0], wp[1]);
-    var second = idx % 2 === 0 ? "kit" : "grenade";
+    spot("weapon", wp[0], wp[1]);
     var sp = houseLocal(h, 2.8, -2.2);
-    makePickup(second, null, sp[0], sp[1]);
+    spot("supply", sp[0], sp[1]);
     if (idx === 0 || idx % 3 === 0){
       var tp = houseLocal(h, 2.7, 2.1);
-      makePickup(second === "kit" ? "grenade" : "kit", null, tp[0], tp[1]);
+      spot("supply", tp[0], tp[1]);
     }
-    /* colete/capacete: alterna nas casas, Nv.1 comum, Nv.2 as vezes, Nv.3 raro */
-    var armorLevels = [1,1,1,2,1,1,2,1,1,1,2,1,1,2,1,3,1,2,3,1,2,1,4];
     var ap = houseLocal(h, -2.7, 2.1);
-    makePickup(idx % 2 === 0 ? "vest" : "helm", null, ap[0], ap[1],
-               armorLevels[idx % armorLevels.length]);
-    if (idx % 2 === 0){                       /* gelo pra parede nas casas pares */
+    spot("armor", ap[0], ap[1]);
+    if (idx % 2 === 0){
       var ip = houseLocal(h, 0, -0.6);
-      makePickup("ice", null, ip[0], ip[1]);
+      spot("ice", ip[0], ip[1]);
     }
-    if (idx % 3 === 1){                       /* mochila: Nv.1 comum, Nv.3 raro */
-      var bpLevels = [1,2,1,1,3,2];
+    if (idx % 3 === 1){
       var bpp = houseLocal(h, 0, 2.3);
-      makePickup("backpack", null, bpp[0], bpp[1],
-                 bpLevels[(idx/3|0) % bpLevels.length]);
+      spot("backpack", bpp[0], bpp[1]);
     }
-    var ammoKinds = ["ar","smg","hg","ar","sg","smg","ar","hg","smg","sr"];
-    var amp = houseLocal(h, 1.1, -0.3);       /* municao reserva da casa */
-    makePickup("ammo", ammoKinds[idx % ammoKinds.length], amp[0], amp[1]);
-    if (idx % 4 === 2){                       /* bastao corpo a corpo */
+    var amp = houseLocal(h, 1.1, -0.3);
+    spot("ammo", amp[0], amp[1]);
+    if (idx % 4 === 2){
       var btp = houseLocal(h, -0.2, -2.6);
-      makePickup("bat", null, btp[0], btp[1]);
+      spot("bat", btp[0], btp[1]);
     }
   });
-  makePickup("weapon", "escopeta", 7, 7);
-  makePickup("kit", null, -7, -7);
-  makePickup("grenade", null, 72, 8);
-  makePickup("kit", null, -72, 8);
-  makePickup("weapon", "fuzil", 8, 72);
-  makePickup("grenade", null, -8, -72);
-  makePickup("kit", null, 0, 118);
-  makePickup("weapon", "rifle", 118, 0);
-  makePickup("helm", null, 0, -118, 1);
-  makePickup("vest", null, -118, 0, 2);
-  makePickup("ice", null, 7, -7);
-  makePickup("ice", null, -7, 72);
-  makePickup("backpack", null, -7, 7, 2);
-  makePickup("ammo", "ar", -7, 72);
-  makePickup("ammo", "hg", 72, -7);
-  makePickup("ammo", "sg", -72, -7);
-  makePickup("bat", null, 7, -72);
-  makePickup("weapon", "scar", -14, 14);
-  makePickup("weapon", "uzi", 14, -14);
-  makePickup("weapon", "awm", 196, 160);
-  makePickup("ammo", "sr", 192, 164);
-  makePickup("weapon", "rifle", 196, -160);
-  makePickup("weapon", "fuzil", -196, 160);
-  makePickup("kit", null, 160, 196);
-  makePickup("kit", null, -160, -196);
-  makePickup("vest", null, 228, 228, 2);
-  makePickup("helm", null, -228, -228, 2);
-  makePickup("backpack", null, 228, -228, 3);
-  makePickup("backpack", null, -228, 228, 2);
+  [["weapon",7,7],["supply",-7,-7],["supply",72,8],["supply",-72,8],
+   ["weapon",8,72],["supply",-8,-72],["supply",0,118],["weapon",118,0],
+   ["armor",0,-118],["armor",-118,0],["ice",7,-7],["ice",-7,72],
+   ["backpack",-7,7],["ammo",-7,72],["ammo",72,-7],["ammo",-72,-7],
+   ["bat",7,-72],["weapon",-14,14],["weapon",14,-14],["weapon",196,160],
+   ["ammo",192,164],["weapon",196,-160],["weapon",-196,160],
+   ["supply",160,196],["supply",-160,-196],["armor",228,228],
+   ["armor",-228,-228],["backpack",228,-228],["backpack",-228,228]
+  ].forEach(function(L){ spot(L[0], L[1], L[2]); });
   structureLoot.forEach(function(L){
-    makePickup(L[0], L[1], L[2], L[3], L[4]);
+    var kind = L[0] === "weapon" ? "weapon"
+             : L[0] === "vest" || L[0] === "helm" ? "armor"
+             : L[0] === "backpack" ? "backpack"
+             : L[0] === "ammo" ? "ammo"
+             : L[0] === "ice" ? "ice"
+             : L[0] === "bat" ? "bat" : "supply";
+    spot(kind, L[2], L[3]);
   });
-
+  applyLootRoll(20261220);   /* primeiro sorteio (mundo montado) */
 }
 
 var lastShadowOn = null;
@@ -10737,7 +11032,12 @@ function onResize(){
     camera.updateProjectionMatrix();
   }
   if (!inGame && typeof lobby !== "undefined" && lobby.ready){
-    /* canvas PEQUENO so na area do personagem (nao tela cheia) */
+    /* canvas PEQUENO so na area do personagem (nao tela cheia).
+       BUG do boneco esticado: setSize(...,false) nao limpa o style
+       inline de tela cheia que o ramo da partida gravou no canvas, e o
+       buffer pequeno era esticado pra tela inteira (largo, cabeca
+       cortada, podio gigante). Agora o tamanho exibido e fixado em px
+       junto com o buffer, sempre na mesma proporcao. */
     var ls = lobbyCanvasSize();
     if (lobby.cam){
       lobby.cam.aspect = ls.w / ls.h;
@@ -10745,6 +11045,8 @@ function onResize(){
     }
     renderer.setPixelRatio(1);
     renderer.setSize(Math.round(ls.w), Math.round(ls.h), false);
+    renderer.domElement.style.width = Math.round(ls.w) + "px";
+    renderer.domElement.style.height = Math.round(ls.h) + "px";
     return;
   }
   if (typeof qualityKnobs === "function")
@@ -10753,6 +11055,15 @@ function onResize(){
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener("resize", onResize);
+/* girar o celular / entrar-sair da tela cheia: innerWidth demora um
+   pouquinho pra atualizar no Android, entao confere 2x com atraso */
+function onOrientResize(){
+  onResize();
+  setTimeout(onResize, 80);
+  setTimeout(onResize, 350);
+}
+addEventListener("orientationchange", onOrientResize);
+document.addEventListener("fullscreenchange", onOrientResize);
 
 
 /* ================= AVIAO + PARAQUEDAS (inicio battle royale) =================
@@ -11226,13 +11537,18 @@ function clearBots(){
 function startMatch(){
   var d = DIFFS[settings.diff];
   clearBots();
-  pickups.forEach(function(p){ p.taken = false; p.group.visible = true; });
+  /* loot aleatorio: solo sorteia novo a cada partida; online usa a
+     seed da sala (servidor) = mesmo loot nos mesmos lugares pra todos */
+  applyLootRoll(online.active && online.lootSeed
+    ? online.lootSeed
+    : (Math.random() * 1e9) | 0);
   grenades.forEach(function(gr){ scene.remove(gr.group); });
   grenades = [];
   clearIceWalls();
   shockwaves.forEach(function(sw){ sw.active = false; sw.mesh.visible = false; });
   currentPickup = null; shownPickup = null;
   clearLootBoxes();
+  resetAirdrop();
   $("btnPickup").style.display = "none";
 
   state = {
@@ -11249,6 +11565,7 @@ function startMatch(){
     recoilVel:0, kickVel:0, kickYaw:0, kickYawVel:0,
     lagX:0, lagY:0, lagVelX:0, lagVelY:0, lastCamYaw:null, lastCamPitch:null,
     backpack:0, hasBat:false, swingT:0, holstered:false, reserve:startReserve(),
+    scopes:{}, scopeBag:[],
     bar:[null,null,null], currentSlot:3,
     boltT:0,
     ammo:{ pistola:WEAPONS.pistola.mag, rifle:WEAPONS.rifle.mag,
@@ -11300,6 +11617,9 @@ function startMatch(){
     var botGunSkin = Math.random() < 0.45
       ? botGunSkins[Math.floor(Math.random() * botGunSkins.length)] : null;
     if (parts.setGunSkin) parts.setGunSkin(botGunSkin, 0x2a2e35);
+    var botScope = scopeCompatible(botWeapon) && Math.random() < 0.4
+      ? (Math.random() < 0.35 ? 4 : 2) : 0;
+    if (parts.setScope) parts.setScope(botScope);
     var bx = 0, bz = 0, spawnPath = [];
     if (i < 3 && housesInfo.length > 40){
       var home = housesInfo[[8, 30, 52][i]];         /* bots comecam em casas do centro e das vilas */
@@ -11339,7 +11659,7 @@ function startMatch(){
       path:spawnPath, stuckT:0,
       vel:new THREE.Vector3(), speed:0, vest:botVest, helm:botHelm,
       vestDur:armorMaxDur("vest", botVest), helmDur:armorMaxDur("helm", botHelm), armorMsg:false,
-      gunSkin:botGunSkin, weapon:botWeapon,
+      gunSkin:botGunSkin, weapon:botWeapon, scope:botScope,
       walkPhase:Math.random()*6, strafeDir:Math.random()<0.5?-1:1, strafeT:0,
       barBg:barBg, barFg:barFg, deadT:0
     };
@@ -11913,7 +12233,8 @@ function updateAimPhysics(dt){
   if (state.bloom < 0.00001) state.bloom = 0;
   /* abertura da mira perseguindo o alvo com mola */
   var target = aimSpreadTarget(w, state.speed || 0, !!state.running,
-    state.grounded !== false, state.pose || 0, state.aim || 0, state.bloom);
+    state.grounded !== false, state.pose || 0, state.aim || 0, state.bloom) *
+    scopeSpreadMul();
   aimSpringStep(state.aimSpread, state.aimSpreadVel, target, 160, 23, dt, _springOut);
   state.aimSpread = Math.max(0.0006, Math.min(0.09, _springOut[0]));
   state.aimSpreadVel = _springOut[1];
@@ -11921,7 +12242,8 @@ function updateAimPhysics(dt){
      da mira e o centro do tiro andam juntos (sway honesto) */
   state.breathT += dt * (state.aim > 0.03 ? 1 : 0.35);
   var swayAmp = settings.dynAim
-    ? (state.aim || 0) * [0.0032, 0.002, 0.0012][state.pose || 0] : 0;
+    ? (state.aim || 0) * [0.0032, 0.002, 0.0012][state.pose || 0] *
+      (currentScope() === 4 ? 1.5 : currentScope() === 2 ? 1.2 : 1) : 0;
   state.swayX = Math.sin(state.breathT * 1.35) * swayAmp;
   state.swayY = Math.sin(state.breathT * 2.1 + 1.3) * swayAmp * 0.7;
   /* recuo com mola: camera/arma sobem no tiro e voltam suave;
@@ -11954,7 +12276,44 @@ function updateAimPhysics(dt){
    acompanha a respiracao (sway) igual ao centro do tiro. */
 var _crossGap = -1, _crossSwayX = 999, _crossSwayY = 999;
 var _crossShown = null, _crossScope = null;
+var _scopeShown = 0;
+function scopeReticleSvg(level){
+  var dots = "";
+  if (level === 4){
+    [62, 92, 122].forEach(function(d){
+      dots += '<circle cx="200" cy="' + (200 + d) + '" r="3.2" fill="#111"/>' +
+              '<circle cx="' + (200 - d) + '" cy="200" r="2.4" fill="#111"/>' +
+              '<circle cx="' + (200 + d) + '" cy="200" r="2.4" fill="#111"/>';
+    });
+  }
+  return '<svg viewBox="0 0 400 400" aria-hidden="true">' +
+    '<circle cx="200" cy="200" r="196" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="7"/>' +
+    '<line x1="4" y1="200" x2="396" y2="200" stroke="#111" stroke-width="' + (level === 4 ? 2.4 : 3) + '"/>' +
+    '<line x1="200" y1="4" x2="200" y2="396" stroke="#111" stroke-width="' + (level === 4 ? 2.4 : 3) + '"/>' +
+    (level === 2
+      ? '<circle cx="200" cy="200" r="26" fill="none" stroke="#111" stroke-width="2.6"/>' +
+        '<circle cx="200" cy="200" r="3.4" fill="#d92b3a"/>'
+      : '<circle cx="200" cy="200" r="3" fill="#111"/>') +
+    dots + '</svg>';
+}
+function updateScopeOverlay(){
+  var el = $("scopeOverlay");
+  if (!el) return;
+  var lv = 0;
+  if (state && inGame && !state.over && !state.holstered && !isDropping() &&
+      (state.aim || 0) > 0.55)
+    lv = currentScope() || (state.weapon === "awm" ? 4 : 0);
+  if (lv === _scopeShown) return;
+  _scopeShown = lv;
+  el.className = lv ? "on" + (lv === 4 ? " s4" : "") : "";
+  if (lv){
+    $("scopeSvg").innerHTML = scopeReticleSvg(lv);
+    $("scopeTag").textContent = state.weapon === "awm" && !currentScope()
+      ? "🔭 Luneta da AWM" : "🔭 Mira " + lv + "x";
+  }
+}
 function updateCrosshair(){
+  updateScopeOverlay();
   if (!state) return;
   var el = $("crosshair");
   var show = !state.over && !state.holstered && state.weapon !== "bastao" &&
@@ -11964,7 +12323,7 @@ function updateCrosshair(){
     el.style.display = show ? "" : "none";
   }
   if (!show) return;
-  var scope = state.weapon === "awm" && (state.aim || 0) > 0.6;
+  var scope = (state.weapon === "awm" || !!currentScope()) && (state.aim || 0) > 0.6;
   if (scope !== _crossScope){
     _crossScope = scope;
     el.classList.toggle("scope", scope);   /* luneta da AWM */
@@ -12025,7 +12384,8 @@ function currentSpread(){
   if (state.running) mul *= 1.35;                     /* correndo espalha mais */
   if (!state.grounded) mul *= 1.9;                    /* pulando espalha muito */
   mul *= 1 - 0.72 * (state.aim || 0);                /* mirando fecha a mira */
-  return w.spread * mul + (state.bloom || 0) * (1 - 0.6 * (state.aim || 0));
+  return (w.spread * mul + (state.bloom || 0) * (1 - 0.6 * (state.aim || 0))) *
+         scopeSpreadMul();
 }
 var bulletGeo = null, casingGeo = null;
 var _shotTargets = null;
@@ -12701,6 +13061,7 @@ function bpGunSvg(kind){
     '<path d="M70 31 L86 31 L82 47 L68 47 Z" fill="' + dark + '"/></svg>';
 }
 function bpItemSvg(type){
+  if (type.indexOf("scope:") === 0) return bpAccIconSvg(0);
   if (type.indexOf("ammo:") === 0){
     var col = AMMO_TYPES[type.slice(5)].color;
     var bullets = "";
@@ -12745,19 +13106,27 @@ function bpAccIconSvg(i){
 }
 function bpAccessories(kind){
   var labels = ["mira", "coronha", "carreg.", "boca"];
-  var full = { pistola:[1,0,1], rifle:[1,1,1,0], escopeta:[0,1,0,1],
-               fuzil:[1,1,1,1], mp40:[1,1,1,0], ump:[1,1,1,0],
-               awm:[1,1,1,1], scar:[1,1,1,0], uzi:[1,1,1,0],
+  var full = { pistola:[0,0,1], rifle:[0,1,1,0], escopeta:[0,1,0,1],
+               fuzil:[0,1,1,1], mp40:[0,1,1,0], ump:[0,1,1,0],
+               awm:[1,1,1,1], scar:[0,1,1,0], uzi:[0,1,1,0],
                bastao:[] }[kind] || [];
   if (kind === "bastao")
     return '<div class="bpAccs"><div class="bpAcc full">' + weaponIconSvg("bastao") +
            '</div></div><div class="bpAccLab"><i>Melee</i></div>';
+  var sc = scopeOf(kind);
   var accs = "", labs = "";
   var n = kind === "pistola" ? 3 : 4;
   for (var i=0;i<n;i++){
-    accs += '<div class="bpAcc' + (full[i] ? " full" : "") + '">' +
-            bpAccIconSvg(i) + '</div>';
-    labs += '<i>' + labels[i] + '</i>';
+    if (i === 0 && scopeCompatible(kind)){
+      accs += '<div class="bpAcc scopeBtn' + (sc ? " full" : "") +
+              '" data-scope-wk="' + kind + '" title="Mira">' + bpAccIconSvg(0) +
+              (sc ? '<span class="scopeLv">' + sc + 'x</span>' : '') + '</div>';
+      labs += '<i>' + (sc ? "mira " + sc + "x" : "mira") + '</i>';
+    } else {
+      accs += '<div class="bpAcc' + (full[i] ? " full" : "") + '">' +
+              bpAccIconSvg(i) + '</div>';
+      labs += '<i>' + (i === 0 && kind === "awm" ? "luneta" : labels[i]) + '</i>';
+    }
   }
   return '<div class="bpAccs">' + accs + '</div><div class="bpAccLab">' + labs + '</div>';
 }
@@ -12771,7 +13140,11 @@ function bpCapItems(){
     { type:"ammo:sr", name:AMMO_TYPES.sr.name, count:r.sr || 0 },
     { type:"kit", name:"Kit de primeiros socorros", count:state.kits, use:true },
     { type:"grenade", name:"Granada", count:state.grenades },
-    { type:"ice", name:"Cover · Gelo", count:state.ice }
+    { type:"ice", name:"Cover · Gelo", count:state.ice },
+    { type:"scope:2", name:"Mira 2x", use:true,
+      count:(state.scopeBag || []).filter(function(v){ return v === 2; }).length },
+    { type:"scope:4", name:"Mira 4x", use:true,
+      count:(state.scopeBag || []).filter(function(v){ return v === 4; }).length }
   ];
 }
 function renderBackpack(){
@@ -12820,7 +13193,8 @@ function renderBackpack(){
           '<span class="wnm">' + (slot === 4 ? "Melee" : "Espaço vazio") + '</span>' +
           '<svg class="gun" viewBox="0 0 220 54"><rect x="30" y="18" width="160" height="16" ' +
           'fill="none" stroke="rgba(255,255,255,.35)" stroke-dasharray="6 5"/></svg>' +
-          bpAccessories("rifle").replace(/ full/g, "");
+          bpAccessories("rifle").replace(/ full/g, "")
+            .replace(/ scopeBtn/g, "").replace(/ data-scope-wk="[^"]*"/g, "");
       } else if (wk === "bastao"){
         div.innerHTML = '<div class="ammoTxt"><b>∞</b></div>' +
           '<span class="wnm">Bastão</span>' + bpGunSvg(wk) + bpAccessories(wk);
@@ -12830,6 +13204,27 @@ function renderBackpack(){
           '<span class="wnm">' + WEAPONS[wk].name + '</span>' +
           bpGunSvg(wk) + bpAccessories(wk);
       }
+      var scopeBtn = div.querySelector("[data-scope-wk]");
+      if (scopeBtn) scopeBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var wk2 = scopeBtn.getAttribute("data-scope-wk");
+        if (scopeOf(wk2)){
+          var lv = removeScope(wk2);
+          $("bpMsg").textContent = "🔭 Mira " + lv + "x tirada da " +
+            WEAPONS[wk2].name + " e guardada na mochila";
+        } else if (state.scopeBag && state.scopeBag.length){
+          var best = Math.max.apply(null, state.scopeBag);
+          state.scopeBag.splice(state.scopeBag.indexOf(best), 1);
+          state.scopes[wk2] = best;
+          updateGunVisual();
+          $("bpMsg").textContent = "🔭 Mira " + best + "x equipada na " +
+            WEAPONS[wk2].name + "!";
+        } else {
+          $("bpMsg").textContent = "🔭 Sem mira guardada — pega uma nas casas ou no drop ✈️";
+          return;
+        }
+        SFX.reload(); renderBackpack();
+      });
       div.addEventListener("click", function(){
         if (!wk){ $("bpMsg").textContent = slot === 4
           ? "Sem bastão! Pega um dentro de uma casa"
@@ -12927,6 +13322,16 @@ function bpItemPointer(div, item){
 }
 function dropLootItem(type){
   if (!state) return;
+  if (type.indexOf("scope:") === 0){
+    var lv = Number(type.slice(6));
+    var idx = (state.scopeBag || []).indexOf(lv);
+    if (idx < 0) return;
+    state.scopeBag.splice(idx, 1);
+    dropPickupAt("scope", null, lv);
+    feed("🔭 Soltou a Mira " + lv + "x no chão");
+    updateHUD(); renderBackpack();
+    return;
+  }
   if (type === "kit" && state.kits > 0){ state.kits--; dropPickupAt("kit", null, 0); }
   else if (type === "grenade" && state.grenades > 0){
     state.grenades--; dropPickupAt("grenade", null, 0);
@@ -12947,6 +13352,25 @@ function dropLootItem(type){
   renderBackpack();
 }
 function useKitFromBackpack(){
+  if (bpSelected && bpSelected.indexOf("scope:") === 0){
+    var lv = Number(bpSelected.slice(6));
+    var idx = (state.scopeBag || []).indexOf(lv);
+    if (idx < 0) return;
+    if (!scopeCompatible(state.weapon)){
+      $("bpMsg").textContent = "🔭 A " + WEAPONS[state.weapon].name +
+        " não aceita mira — troca pra um fuzil/SCAR/SMG";
+      return;
+    }
+    state.scopeBag.splice(idx, 1);
+    var old = scopeOf(state.weapon);
+    state.scopes[state.weapon] = lv;
+    if (old && old !== lv) state.scopeBag.push(old);
+    updateGunVisual();
+    $("bpMsg").textContent = "🔭 Mira " + lv + "x equipada na " +
+      WEAPONS[state.weapon].name + "!";
+    SFX.reload(); renderBackpack();
+    return;
+  }
   if (!state || state.kits <= 0) return;
   if (state.hp >= MAX_HP){
     $("bpMsg").textContent = "❤ Vida cheia! Guarda o kit.";
@@ -13028,6 +13452,10 @@ function updateFpWeapon(){
   fpKind = kind;
   var w = WEAPONS[kind];
   applyGunSkinMat(fpSkinMat, myGunSkinId(), w.gunColor);
+  for (var fk in fpModels){
+    var fsm = fpModels[fk].userData.scopeMesh;
+    if (fsm) fsm.visible = fk === kind && !!currentScope();
+  }
   if (fpSleeveMat) fpSleeveMat.color.setHex(
     (typeof account !== "undefined" && account.profile &&
      account.profile.equipped.skin && COSMETICS[account.profile.equipped.skin])
@@ -13088,6 +13516,7 @@ function updateGunVisual(){
     playerParts.setWeapon(state.holstered ? "maos" : state.weapon);
   if (playerParts.setGunSkin)
     playerParts.setGunSkin(myGunSkinId(), w.gunColor);
+  if (playerParts.setScope) playerParts.setScope(currentScope());
   if (typeof updateFpWeapon === "function") updateFpWeapon();
 }
 function pickupItem(p){
@@ -13115,6 +13544,10 @@ function pickupItem(p){
         var slot = state.currentSlot >= 0 && state.currentSlot <= 2
           ? state.currentSlot : 0;
         var old = state.bar[slot];
+        if (scopeOf(old)){   /* mira da arma que caiu vai pra mochila */
+          state.scopeBag.push(scopeOf(old));
+          delete state.scopes[old];
+        }
         state.ammo[old] = state.currentSlot === slot ? state.mag : state.ammo[old];
         dropPickupAt("weapon", old, 0);
         state.bar[slot] = p.weapon;
@@ -13124,6 +13557,16 @@ function pickupItem(p){
         feed(w.icon + " Pegou " + w.name + "! A " + WEAPONS[old].name + " caiu no chão");
       }
     }
+    SFX.pickup();
+  } else if (p.type === "scope"){
+    var lv = p.level === 4 ? 4 : 2;
+    var where = equipScope(lv);
+    if (where === "full"){ feed("🎒 Mochila cheia de miras!"); return; }
+    if (where === "bag")
+      feed("🔭 Mira " + lv + "x guardada na mochila — equipa pela mochila 🎒");
+    else
+      feed("🔭 Mira " + lv + "x equipada na " + WEAPONS[where].name +
+           "! Toca em MIRAR pra usar 🎯");
     SFX.pickup();
   } else if (p.type === "ammo"){
     var amt = p.amount || AMMO_TYPES[p.weapon].pack;
@@ -13208,11 +13651,13 @@ function lootItemLabel(it){
   if (it.type === "helm") return "Capacete Nv." + it.level;
   if (it.type === "backpack") return "Mochila Nv." + it.level;
   if (it.type === "bat") return "Bastão";
+  if (it.type === "scope") return "Mira " + (it.level === 4 ? 4 : 2) + "x";
   return it.type;
 }
 function lootItemIcon(it){
   if (it.type === "weapon") return weaponIconSvg(it.weapon);
   if (it.type === "bat") return weaponIconSvg("bastao");
+  if (it.type === "scope") return bpAccIconSvg(0);
   return hudIcon(it.type === "kit" ? "kit" : it.type === "vest" ? "vest"
     : it.type === "helm" ? "helm" : it.type === "backpack" ? "backpack"
     : it.type === "ice" ? "icewall" : it.type === "ammo" ? "ammo" : "grenade");
@@ -13238,17 +13683,19 @@ function makeLootBoxMesh(){
   g.traverse(function(o){ if (o.isMesh) o.castShadow = false; });
   return { group:g, beam:beam, ring:ring };
 }
-function spawnLootBox(x, z, items, fromName, serverId){
+function spawnLootBox(x, z, items, fromName, serverId, isDrop){
   if (!scene || !items || !items.length) return null;
   var id = serverId || ("solo" + (++lootSeq));
   for (var i = 0; i < lootBoxes.length; i++)
     if (lootBoxes[i].id === id){ lootBoxes[i].items = items; return lootBoxes[i]; }
   var mesh = makeLootBoxMesh();
   mesh.group.position.set(x, 0, z);
+  if (isDrop) mesh.group.scale.set(1.45, 1.45, 1.45);
   scene.add(mesh.group);
-  var box = { id:id, x:x, z:z, items:items, from:fromName || "",
+  var box = { id:id, x:x, z:z, items:items, from:fromName || "", drop:!!isDrop,
     group:mesh.group, beam:mesh.beam, ring:mesh.ring,
-    expiresAt:performance.now() + 120000, phase:Math.random() * 6.28 };
+    expiresAt:performance.now() + (isDrop ? 180000 : 120000),
+    phase:Math.random() * 6.28 };
   lootBoxes.push(box);
   return box;
 }
@@ -13275,6 +13722,7 @@ function botLootItems(bot){
   if (bot.vest > 0) add({ type:"vest", level:bot.vest, dur:Math.ceil(bot.vestDur || 0) });
   if (bot.helm > 0) add({ type:"helm", level:bot.helm, dur:Math.ceil(bot.helmDur || 0) });
   if (Math.random() < 0.3) add({ type:"backpack", level:1 + ((Math.random()*3)|0) });
+  if (bot.scope) add({ type:"scope", level:bot.scope });
   return items;
 }
 function dropBotLoot(bot){
@@ -13301,6 +13749,7 @@ function lootRowQty(it){
   if (it.type === "ammo") return "x" + (it.amount || 0);
   if ((it.type === "vest" || it.type === "helm") && it.level)
     return "Nv." + it.level + " · " + armorDurPct(it.type, it.level, it.dur) + "%";
+  if (it.type === "scope") return (it.level === 4 ? 4 : 2) + "x";
   if (it.level) return "Nv." + it.level;
   if (it.type === "weapon") return (ammoTypeOf(it.weapon) || "").toUpperCase();
   return "x1";
@@ -13311,7 +13760,8 @@ function renderLootPanel(){
   for (var i = 0; i < lootBoxes.length; i++)
     if (lootBoxes[i].id === openLootBoxId) box = lootBoxes[i];
   if (!box || !box.items.length){ panel.style.display = "none"; return; }
-  $("lootTitle").textContent = "📦 Loot" + (box.from ? " de " + box.from : "");
+  $("lootTitle").textContent = box.drop ? "✈️ DROP — loot forte!"
+    : "📦 Loot" + (box.from ? " de " + box.from : "");
   var wrap = $("lootItems"); wrap.innerHTML = "";
   box.items.forEach(function(it){
     var b = document.createElement("button");
@@ -13393,7 +13843,7 @@ function syncOnlineLootBox(data){
     return;
   }
   if (box){ box.items = data.items; box.from = data.from || box.from; }
-  else spawnLootBox(data.x, data.z, data.items, data.from, data.id);
+  else spawnLootBox(data.x, data.z, data.items, data.from, data.id, !!data.drop);
   if (openLootBoxId === data.id) renderLootPanel();
 }
 function updateLootBoxes(dt){
@@ -13437,6 +13887,282 @@ function updateLootBoxes(dt){
     shownPickup = null;
     $("btnPickup").style.display = "none";
   }
+}
+/* ===== DROP DE AVIAO (airdrop igual Free Fire) =====
+   Solo: relogio local (primeiro ~75s, depois a cada ~90s, max 4).
+   Online: servidor decide tempo/rota/posicao e manda no snapshot;
+   a caixa vira loot sincronizado (quem pegar primeiro leva).
+   Aviao reusa o modelo do inicio; caixa desce de paraquedas com
+   fumaca vermelha/laranja e luz, pousa em lugar aberto na zona. */
+var airdrop = { active:null, crate:null, smoke:[], light:null,
+                count:0, nextAt:0, bannerUntil:0 };
+function dropLootItemsClient(rng){
+  var items = [], seq = 0;
+  function add(it){ it.iid = "i" + (++seq); items.push(it); }
+  var guns = ["awm","awm","fuzil","scar","awm","fuzil"];
+  add({ type:"weapon", weapon:guns[(rng() * guns.length) | 0] });
+  add({ type:"scope", level:rng() < 0.75 ? 4 : 2 });
+  add({ type:"vest", level:rng() < 0.4 ? 4 : 3 });
+  add({ type:"helm", level:rng() < 0.35 ? 4 : 3 });
+  add({ type:"kit" }); if (rng() < 0.7) add({ type:"kit" });
+  add({ type:"grenade" }); if (rng() < 0.6) add({ type:"grenade" });
+  add({ type:"ice" }); if (rng() < 0.6) add({ type:"ice" });
+  add({ type:"ammo", weapon:"sr", amount:15 });
+  add({ type:"ammo", weapon:"ar", amount:90 });
+  if (rng() < 0.5) add({ type:"backpack", level:3 });
+  return items;
+}
+function smokeTexture(){
+  if (airdrop._smokeTex) return airdrop._smokeTex;
+  var cv = document.createElement("canvas"); cv.width = cv.height = 64;
+  var cx = cv.getContext("2d");
+  var g = cx.createRadialGradient(32,32,2,32,32,30);
+  g.addColorStop(0, "rgba(255,255,255,.95)");
+  g.addColorStop(0.55, "rgba(255,255,255,.45)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  cx.fillStyle = g; cx.fillRect(0,0,64,64);
+  airdrop._smokeTex = new THREE.CanvasTexture(cv);
+  return airdrop._smokeTex;
+}
+function ensureDropCrate(){
+  if (airdrop.crate) return airdrop.crate;
+  var g = new THREE.Group();
+  var crateM = iMat(0x8a2a1e, 0.75), trimM = iMat(0xffb02e, 0.5);
+  boxM(1.7, 1.25, 1.7, crateM, 0, 0.65, 0, g);
+  boxM(1.85, 0.28, 1.85, trimM, 0, 1.38, 0, g);
+  boxM(1.78, 0.2, 0.3, trimM, 0, 0.75, 0.82, g);
+  boxM(0.3, 0.2, 1.78, trimM, 0.82, 0.75, 0, g);
+  boxM(0.5, 0.5, 0.08, iMat(0xff3b30, 0.4), 0, 0.75, 0.88, g);
+  var chute = makeParachute(0xd92b3a);
+  chute.scale.set(1.5, 1.5, 1.5);
+  chute.position.y = 1.1;
+  chute.visible = true;
+  g.add(chute);
+  airdrop.chute = chute;
+  airdrop.smoke = [];
+  for (var i = 0; i < 14; i++){
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map:smokeTexture(), transparent:true, depthWrite:false,
+      color:i % 2 ? 0xff5a1e : 0xd92b3a, opacity:0.55 }));
+    sp.userData.ph = i / 14;
+    g.add(sp);
+    airdrop.smoke.push(sp);
+  }
+  airdrop.light = new THREE.PointLight(0xff4a2a, 0, 26, 1.6);
+  airdrop.light.position.y = 2.2;
+  g.add(airdrop.light);
+  g.visible = false;
+  scene.add(g);
+  airdrop.crate = g;
+  return g;
+}
+function resetAirdrop(){
+  airdrop.active = null; airdrop.count = 0; airdrop.nextAt = 0;
+  if (airdrop.crate) airdrop.crate.visible = false;
+  var b = $("dropBanner"); if (b) b.className = "";
+  var pin = $("dropPin"); if (pin) pin.style.display = "none";
+  bots.forEach(function(bot){ bot.dropHunt = null; });
+}
+function startAirdrop(a){
+  airdrop.active = a;
+  ensureDropCrate();
+  airdrop.crate.visible = false;
+  var banner = $("dropBanner");
+  if (banner){
+    banner.textContent = "✈️ DROP A CAMINHO!";
+    banner.className = "on";
+    airdrop.bannerUntil = performance.now() + 4200;
+  }
+  feed("✈️ DROP A CAMINHO! Olha o mapa grande 🗺️");
+  SFX.plane();
+}
+function soloAirdropTarget(){
+  var tx = zone.x, tz = zone.z;
+  for (var tries = 0; tries < 24; tries++){
+    var ang = Math.random() * Math.PI * 2;
+    var rr = Math.random() * Math.min(zone.r, 190) * 0.55;
+    tx = Math.max(-MAP_HALF + 18, Math.min(MAP_HALF - 18, zone.x + Math.sin(ang) * rr));
+    tz = Math.max(-MAP_HALF + 18, Math.min(MAP_HALF - 18, zone.z + Math.cos(ang) * rr));
+    var clear = housesInfo.every(function(h){
+      return Math.hypot(h.x - tx, h.z - tz) > 13;
+    });
+    if (clear) break;
+  }
+  return { x:tx, z:tz };
+}
+function applyAirSnapshot(air){
+  if (!online.active) return;
+  if (!air){
+    if (airdrop.active && airdrop.active.online &&
+        performance.now() > airdrop.active.landAt + 4000)
+      resetAirdropKeepCount();
+    return;
+  }
+  if (airdrop.active && airdrop.active.id === air.id){
+    airdrop.active.landed = !!air.landed;
+    airdrop.active.boxId = air.boxId || airdrop.active.boxId;
+    return;
+  }
+  var off = online.serverOffset || 0;
+  startAirdrop({
+    id:air.id, online:true,
+    x1:air.x1, z1:air.z1, x2:air.x2, z2:air.z2, y:air.y || 78,
+    startAt:air.startAt - off, durMs:air.durMs,
+    releaseAt:air.releaseAt - off, landAt:air.landAt - off,
+    tx:air.tx, tz:air.tz, landed:!!air.landed, boxId:air.boxId || null
+  });
+}
+function resetAirdropKeepCount(){
+  var c = airdrop.count;
+  resetAirdrop();
+  airdrop.count = c;
+}
+function updateDropPin(a, now){
+  var pin = $("dropPin");
+  if (!pin) return;
+  if (!a || !inGame || !player || mapOpen || state.over){
+    pin.style.display = "none"; return;
+  }
+  var d = Math.hypot(a.tx - player.position.x, a.tz - player.position.z);
+  if (a.landed && d < 5){ pin.style.display = "none"; return; }
+  var W = innerWidth || 390, H = innerHeight || 760;
+  var sx = null, sy = null;
+  if (camera){
+    var cy = a.landed ? 2.4 : Math.max(6, crateYAt(a, now));
+    var v = new THREE.Vector3(a.tx, cy, a.tz).project(camera);
+    if (v.z < 1 && Math.abs(v.x) < 0.92 && Math.abs(v.y) < 0.88){
+      sx = (v.x * 0.5 + 0.5) * W; sy = (-v.y * 0.5 + 0.5) * H;
+    }
+  }
+  if (sx == null){
+    var rel = Math.atan2(a.tx - player.position.x,
+                         -(a.tz - player.position.z)) - camYaw;
+    var R = Math.min(W, H) * 0.37;
+    sx = W / 2 + Math.sin(rel) * R;
+    sy = H / 2 - Math.cos(rel) * R;
+  }
+  pin.style.display = "block";
+  pin.style.left = Math.max(36, Math.min(W - 36, sx)) + "px";
+  pin.style.top = Math.max(84, Math.min(H - 80, sy)) + "px";
+  $("dropDist").textContent = Math.round(d) + "m";
+}
+function crateYAt(a, now){
+  if (now < a.releaseAt) return a.y || 78;
+  if (now >= a.landAt) return 0;
+  var k = (now - a.releaseAt) / Math.max(1, a.landAt - a.releaseAt);
+  return (a.y || 78) * Math.pow(1 - k, 1.35);
+}
+function updateAirdrop(dt){
+  if (!state || !scene) return;
+  var now = performance.now();
+  var banner = $("dropBanner");
+  if (banner && airdrop.bannerUntil && now > airdrop.bannerUntil){
+    banner.className = ""; airdrop.bannerUntil = 0;
+  }
+  /* solo: relogio do drop */
+  if (!online.active && !airdrop.active && !state.over && zone &&
+      airdrop.count < 4 && !isDropping()){
+    var elapsed = (now - state.startAt) / 1000;
+    var due = airdrop.count === 0 ? elapsed > 75 : now > airdrop.nextAt;
+    if (due && zone.r >= 30){
+      var t = soloAirdropTarget();
+      var ang = Math.random() * Math.PI * 2;
+      var dx = Math.sin(ang), dz = Math.cos(ang), half = 340;
+      var durMs = Math.round(half * 2 / 58 * 1000);
+      airdrop.count++;
+      startAirdrop({
+        id:"solo" + airdrop.count, online:false,
+        x1:t.x - dx * half, z1:t.z - dz * half,
+        x2:t.x + dx * half, z2:t.z + dz * half, y:78,
+        startAt:now, durMs:durMs, releaseAt:now + durMs / 2,
+        landAt:now + durMs / 2 + 10400, tx:t.x, tz:t.z,
+        landed:false, boxId:null
+      });
+    }
+  }
+  var a = airdrop.active;
+  if (!a){ updateDropPin(null, now); return; }
+  /* aviao cruzando (reusa o modelo do inicio quando ele ja foi) */
+  var flyK = (now - a.startAt) / a.durMs;
+  if (flyK >= 0 && flyK < 1.08 && !flight.route){
+    var mesh = ensurePlaneMesh();
+    mesh.visible = true;
+    mesh.position.set(a.x1 + (a.x2 - a.x1) * Math.min(1, flyK),
+      (a.y || 78) + Math.sin(now * 0.0017) * 0.35,
+      a.z1 + (a.z2 - a.z1) * Math.min(1, flyK));
+    mesh.rotation.set(0, Math.atan2(a.x2 - a.x1, a.z2 - a.z1),
+      Math.sin(now * 0.0009) * 0.03);
+    if (flight.props) flight.props.forEach(function(p, i){
+      p.rotation.z += dt * (38 + i * 3);
+    });
+    if (Math.random() < dt * 0.5) SFX.plane();
+  } else if (flyK >= 1.08 && flight.mesh && !flight.route){
+    flight.mesh.visible = false;
+  }
+  /* caixa descendo / pousada */
+  var crate = ensureDropCrate();
+  if (now >= a.releaseAt){
+    var k = Math.min(1, (now - a.releaseAt) / Math.max(1, a.landAt - a.releaseAt));
+    var dirx = a.x2 - a.x1, dirz = a.z2 - a.z1;
+    var dl = Math.hypot(dirx, dirz) || 1;
+    var drift = 16 * Math.pow(1 - k, 2);
+    var sway = Math.sin(now * 0.0016) * 2.2 * (1 - k * 0.6);
+    crate.visible = true;
+    crate.position.set(
+      a.tx + dirx / dl * drift + (-dirz / dl) * sway,
+      crateYAt(a, now),
+      a.tz + dirz / dl * drift + (dirx / dl) * sway);
+    crate.rotation.set(Math.sin(now * 0.0013) * 0.09 * (1 - k),
+      Math.atan2(dirx, dirz),
+      Math.cos(now * 0.0011) * 0.09 * (1 - k));
+    if (airdrop.chute) airdrop.chute.visible = k < 1;
+    /* fumaca subindo (continua um tempo depois de pousar) */
+    var smokeOn = now < a.landAt + 60000;
+    airdrop.smoke.forEach(function(sp){
+      sp.visible = smokeOn;
+      if (!smokeOn) return;
+      var ph = (now * 0.00016 + sp.userData.ph) % 1;
+      sp.position.set(Math.sin(ph * 9 + sp.userData.ph * 20) * 0.5,
+        1.6 + ph * 7.5, Math.cos(ph * 7) * 0.5);
+      var sc = 1.6 + ph * 4.2;
+      sp.scale.set(sc, sc, 1);
+      sp.material.opacity = 0.6 * (1 - ph);
+    });
+    if (airdrop.light)
+      airdrop.light.intensity = smokeOn ? 14 + Math.sin(now * 0.008) * 6 : 0;
+  }
+  if (!a.landed && now >= a.landAt){
+    a.landed = true;
+    crate.position.set(a.tx, 0, a.tz);
+    crate.rotation.set(0, crate.rotation.y, 0);
+    if (airdrop.chute) airdrop.chute.visible = false;
+    feed("📦 O DROP pousou! Corre pra pegar o loot forte 🔥");
+    SFX.kill();
+    if (!online.active){
+      var box = spawnLootBox(a.tx, a.tz,
+        dropLootItemsClient(Math.random), "✈️ DROP", null, true);
+      a.boxId = box ? box.id : null;
+      /* bots perto vao atras do drop (e brigam la) */
+      bots.forEach(function(bot){
+        if (bot.remote || !bot.alive) return;
+        var bp = bot.parts.group.position;
+        if (Math.hypot(bp.x - a.tx, bp.z - a.tz) < 135)
+          bot.dropHunt = { x:a.tx + (Math.random()*2-1) * 4,
+                           z:a.tz + (Math.random()*2-1) * 4,
+                           until:now + 55000 };
+      });
+    }
+  }
+  /* acabou: caixa pega/expirou -> some o visual e agenda o proximo */
+  if (a.landed){
+    var boxAlive = lootBoxes.some(function(b){ return b.id === a.boxId; });
+    if ((!boxAlive && now > a.landAt + 3000) || now > a.landAt + 180000){
+      if (!online.active) airdrop.nextAt = now + 60000;
+      resetAirdropKeepCount();
+      return;
+    }
+  }
+  updateDropPin(a, now);
 }
 function useKit(){
   if (!state || state.over || paused || isDropping()) return;
@@ -13884,6 +14610,20 @@ function drawWorldMap(c, S, big){
     c.textAlign = "center"; c.textBaseline = "middle";
     c.fillText("✈️", px(fpp.x), px(fpp.z));
   }
+  if (airdrop.active){                 /* rota + caixa do drop */
+    var aa = airdrop.active;
+    c.save();
+    c.beginPath();
+    c.moveTo(px(aa.x1), px(aa.z1));
+    c.lineTo(px(aa.x2), px(aa.z2));
+    c.strokeStyle = "#ff5a1e"; c.lineWidth = big ? 5 : 3;
+    if (c.setLineDash) c.setLineDash([9,7]);
+    c.stroke();
+    c.restore();
+    c.font = "900 " + (big ? 38 : 19) + "px system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(aa.landed ? "📦" : "✈️", px(aa.tx), px(aa.tz));
+  }
   bots.forEach(function(b){
     if (!b.alive) return;
     if (b.dropPhase === "plane" || b.drop === 1) return;
@@ -14286,6 +15026,8 @@ function updateBot(bot, dt){
             * POSE_HIT[state.pose || 0]   /* agachado/deitado = alvo menor */
           : d.botAim * 0.85 * (combat.dist < 14 ? 1.1 : combat.dist > 30 ? 0.55 : 0.85)
             * (combat.bot.speed > 2 ? 0.75 : 1);
+        if (bot.scope && combat.dist > 25)   /* bot de luneta acerta mais de longe */
+          hitChance *= bot.scope === 4 ? 1.45 : 1.25;
         if (Math.random() < hitChance){
           addTracer(from, target, bulletColorOf(bot.gunSkin, 0xff6b4a));
           if (combat.isPlayer)
@@ -14306,7 +15048,43 @@ function updateBot(bot, dt){
     }
   } else {
     var dz = Math.hypot(pos.x - zone.x, pos.z - zone.z);
-    if (dz > zone.r - 4){
+    if (bot.dropHunt && performance.now() < bot.dropHunt.until &&
+        dz <= zone.r - 2){
+      /* bot indo atras do drop: corre pra caixa e pega item forte */
+      bot.path = [];
+      bot.target.set(bot.dropHunt.x, 0, bot.dropHunt.z);
+      speed = 6.8;
+      var dDrop = Math.hypot(pos.x - bot.dropHunt.x, pos.z - bot.dropHunt.z);
+      if (dDrop < 3.6){
+        bot.dropHunt = null;
+        var dbox = null;
+        lootBoxes.forEach(function(b){ if (b.drop) dbox = b; });
+        if (dbox && dbox.items.length){
+          var takeN = 1 + ((Math.random() * 2) | 0);
+          for (var ti = 0; ti < takeN && dbox.items.length; ti++){
+            var it = dbox.items.splice((Math.random() * dbox.items.length) | 0, 1)[0];
+            if (it.type === "vest" && it.level > bot.vest){
+              bot.vest = it.level; bot.vestDur = armorMaxDur("vest", it.level);
+              bot.parts.setArmor(bot.vest, bot.helm);
+            } else if (it.type === "helm" && it.level > bot.helm){
+              bot.helm = it.level; bot.helmDur = armorMaxDur("helm", it.level);
+              bot.parts.setArmor(bot.vest, bot.helm);
+            } else if (it.type === "scope" && scopeCompatible(bot.weapon)){
+              bot.scope = it.level;
+              if (bot.parts.setScope) bot.parts.setScope(it.level);
+            } else if (it.type === "kit"){
+              bot.hp = Math.min(bot.maxHp, bot.hp + 60);
+            } else if (it.type === "weapon" && bot.parts.setWeapon){
+              bot.weapon = it.weapon;
+              bot.parts.setWeapon(it.weapon);
+              if (bot.parts.setScope) bot.parts.setScope(bot.scope || 0);
+            }
+          }
+          if (openLootBoxId === dbox.id) renderLootPanel();
+          feed("📦 " + bot.name + " pegou loot do DROP!");
+        }
+      }
+    } else if (dz > zone.r - 4){
       bot.path = [];
       bot.target.set(zone.x + (Math.random()*2-1)*8, 0, zone.z + (Math.random()*2-1)*8);
       speed = 6.4;
@@ -14693,7 +15471,7 @@ function updateCamera(dt){
       camera.position.y += (Math.random()*2-1) * state.shake * 0.18;
       state.shake *= Math.exp(-7 * Math.min(dt, 0.05));
     }
-    var fpZoom = WEAPONS[state.weapon].zoom;
+    var fpZoom = scopeZoomFov(state.weapon);
     var wantFpFov = 62 + (fpZoom - 62) * aimK;
     if (Math.abs(camera.fov - wantFpFov) > 0.05){
       camera.fov += (wantFpFov - camera.fov) * dampK(10, Math.min(dt, 0.05));
@@ -14734,7 +15512,7 @@ function updateCamera(dt){
     state.shake *= Math.exp(-7 * Math.min(dt, 0.05));
   }
 
-  var zoomFov = state ? WEAPONS[state.weapon].zoom : 52;
+  var zoomFov = state ? scopeZoomFov(state.weapon) : 52;
   var wantFov = aimK > 0.02 ? 62 + (zoomFov - 62) * aimK
               : (state && state.speed > 7.4 && state.grounded) ? 67 : 62;
     if (Math.abs(camera.fov - wantFov) > 0.05){
@@ -14816,6 +15594,7 @@ if (inGame && !paused && state){
   });
   updateZone(dt);
   updateLootBoxes(dt);
+  updateAirdrop(dt);
   updateGrenades(dt);
   updateIceWalls(dt);
   loopTimers.cull -= dt;
@@ -14993,7 +15772,7 @@ window.addEventListener("pointermove", function(e){
   var sensMul = settings.sens *
     (input.aiming ? settings.aimSens
      : input.firing ? settings.fireSens : 1) *
-    (aimAssistState ? aimAssistState.slow : 1);
+    (aimAssistState ? aimAssistState.slow : 1) * scopeSensMul();
   camYaw += lookCurve(dx) * 0.0052 * sensMul;
   camPitch = Math.max(-0.5, Math.min(0.65,
     camPitch - lookCurve(dy) * 0.0042 * sensMul));
@@ -15088,8 +15867,7 @@ function resetFireButton(keepFiring){
     if (!dx && !dy) return;
     var sensMul = settings.sens *
       (input.aiming ? settings.aimSens : settings.fireSens) *
-      (aimAssistState ? aimAssistState.slow : 1) *
-      (input.aiming && state.weapon === "awm" ? 0.45 : 1);
+      (aimAssistState ? aimAssistState.slow : 1) * scopeSensMul();
     fireDragLook(dx, dy, sensMul, _fireLookOut);
     camYaw += _fireLookOut[0];
     camPitch = Math.max(-0.5, Math.min(0.65, camPitch + _fireLookOut[1]));
@@ -15171,7 +15949,7 @@ var online = {
   active:false, started:false, code:null, id:null, token:null, name:"",
   spawn:null, players:{}, es:null, sendTimer:null, respawnTimer:null,
   dead:false, lastHp:100, zoneSnap:null, zoneStage:-1, zoneCycle:-1, errCount:0,
-  planeRoute:null, serverOffset:0, pingTimer:null, reconnecting:false
+  planeRoute:null, serverOffset:0, pingTimer:null, reconnecting:false, lootSeed:0,
 };
 /* Sessao da sala guardada no celular: trocar pro WhatsApp, recarregar a
    pagina ou perder o sinal NAO perde a sala — volta com o mesmo id/token. */
@@ -15337,9 +16115,11 @@ function ensureRemote(p){
 function updateRemoteGun(remote){
   var w = WEAPONS[remote.weapon] || WEAPONS.pistola;
   if (remote.parts.setWeapon) remote.parts.setWeapon(remote.weapon);
+  var cos = remote.cosmetics || {};
+  var skinId = (cos.guns && cos.guns[remote.weapon]) || cos.gun || null;
   if (remote.parts.setGunSkin)
-    remote.parts.setGunSkin(remote.cosmetics && remote.cosmetics.gun,
-                            w.gunColor);
+    remote.parts.setGunSkin(skinId, w.gunColor);
+  if (remote.parts.setScope) remote.parts.setScope(remote.scope || 0);
 }
 function updateRemoteCosmetics(remote, p){
   var cos = p.cosmetics || {};
@@ -15495,6 +16275,7 @@ function onSelfRespawn(x, z){
     state.pose = 0; playerParts.poseCur = 0; stopEmoteOn(playerParts);
     syncEmoteBtn(); updatePoseButtons();
     state.ice = 2;   /* respawn volta com 2 gelos */
+    state.scopes = {}; state.scopeBag = [];   /* mira caiu na caixa do morto */
     if (playerParts.setArmor) playerParts.setArmor(0, 0);
     state.holstered = false;   /* respawn volta com a arma na mao */
     state.mag = WEAPONS[state.weapon].mag; state.reloading = 0;
@@ -15516,6 +16297,8 @@ function onSelfRespawn(x, z){
 }
 function applySnapshot(snap){
   if (!online.active) return;
+  if (snap.seed) online.lootSeed = snap.seed;
+  if (typeof applyAirSnapshot === "function") applyAirSnapshot(snap.air);
   if (Array.isArray(snap.marks)){
     roomMarks = {};
     snap.marks.forEach(function(m){ roomMarks[m.id] = m; });
@@ -15581,7 +16364,9 @@ function applySnapshot(snap){
       remote.vest = p.vest || 0; remote.helm = p.helm || 0;
       if (remote.parts.setArmor) remote.parts.setArmor(remote.vest, remote.helm);
     }
-    if (remote.weapon !== p.weapon){ remote.weapon = p.weapon; updateRemoteGun(remote); }
+    if (remote.weapon !== p.weapon || remote.scope !== (p.sc || 0)){
+      remote.weapon = p.weapon; remote.scope = p.sc || 0; updateRemoteGun(remote);
+    }
     if (remote.backpack !== (p.bp || 0)){
       remote.backpack = p.bp || 0;
       if (remote.parts.setBackpack) remote.parts.setBackpack(remote.backpack);
@@ -15778,10 +16563,11 @@ function connectOnline(){
         f:input.firing ? 1 : 0,
         cv:state.vest || 0, ch:state.helm || 0,
         cvd:Math.ceil(state.vestDur || 0), chd:Math.ceil(state.helmDur || 0),
-        ps:state.pose || 0,
+        ps:state.pose || 0, sc:currentScope(),
         ds:dropCode(), bp:state.backpack || 0,
         inv:{ kits:state.kits || 0, grenades:state.grenades || 0,
-              ice:state.ice || 0,
+              ice:state.ice || 0, scope:currentScope(),
+              scopeBag:(state.scopeBag || []).slice(0, 3),
               ammo:reserveOf(state.weapon),
               ammoType:ammoTypeOf(state.weapon) || "ar" }
       }
@@ -15819,6 +16605,7 @@ function reconnectRoom(){
       online.code = j.code; online.id = j.id; online.token = j.token;
       online.spawn = j.spawn; online.zoneSnap = j.zone;
       online.planeRoute = j.plane || online.planeRoute;
+      if (j.seed) online.lootSeed = j.seed;
       online.serverOffset = (j.serverNow || Date.now()) - Date.now();
       online.players = {};
       (j.players || []).forEach(function(pl){ online.players[pl.id] = pl; });
@@ -15847,6 +16634,7 @@ function enterRoom(data, name){
   online.code = data.code; online.id = data.id; online.token = data.token;
   online.name = name; online.spawn = data.spawn; online.zoneSnap = data.zone;
   online.planeRoute = data.plane || null;
+  online.lootSeed = data.seed || 0;
   online.serverOffset = (data.serverNow || Date.now()) - Date.now();
   online.players = {};
   (data.players || []).forEach(function(p){ online.players[p.id] = p; });
@@ -16110,9 +16898,65 @@ function gunSkinDef(id){
   var c = id && COSMETICS[id];
   return c && c.slot === "gun" ? c : null;
 }
+/* ===== SKIN PROPRIA POR ARMA (igual Free Fire) =====
+   equipped.guns[arma] = skin daquela arma. Compra antiga (id puro)
+   vale em todas; compra nova na aba de uma arma vale so nela
+   (id "skin@arma" na conta). equipped.gun = espelho da principal. */
+var GUN_WEAPONS = ["pistola","rifle","escopeta","fuzil","mp40","ump","awm","scar","uzi"];
+var gunPickWeapon = "rifle";   /* arma escolhida na loja/cofre/painel */
+function equippedGuns(){
+  var eq = (typeof account !== "undefined" && account.profile &&
+            account.profile.equipped) || null;
+  if (!eq) return {};
+  if (eq.guns && typeof eq.guns === "object") return eq.guns;
+  var out = {};   /* conta antiga sem mapa: skin unica valia em todas */
+  if (eq.gun) GUN_WEAPONS.forEach(function(w){ out[w] = eq.gun; });
+  return out;
+}
+function gunSkinForWeapon(weapon){
+  var guns = equippedGuns();
+  return (weapon && guns[weapon]) || null;
+}
+function principalGunSkin(){
+  var eq = equippedCosmetics();
+  return eq.gun || gunSkinForWeapon("rifle") || null;
+}
+function ownsGunSkin(itemId, weapon){
+  if (!account.profile) return false;
+  var items = account.profile.items || [];
+  if (items.indexOf(itemId) >= 0) return true;        /* compra antiga: todas */
+  return !!weapon && items.indexOf(itemId + "@" + weapon) >= 0;
+}
+function itemPriceFor(it, weapon){
+  if (it && it.slot === "gun" && weapon && it.priceByWeapon &&
+      it.priceByWeapon[weapon] != null) return it.priceByWeapon[weapon];
+  return itemPrice(it);
+}
 function myGunSkinId(){
-  return (typeof account !== "undefined" && account.profile &&
-          account.profile.equipped) ? account.profile.equipped.gun : null;
+  /* skin da arma NA MAO (trocar de arma troca a skin/atributo/bala) */
+  if (typeof state !== "undefined" && state && state.weapon)
+    return gunSkinForWeapon(state.weapon);
+  return principalGunSkin();
+}
+/* chips de arma estilo FF (loja, cofre e painel do dono) */
+function renderGunPick(elId, current, onPick, allowAll){
+  var el = $(elId);
+  if (!el) return;
+  el.innerHTML = "";
+  var guns = equippedGuns();
+  var opts = (allowAll ? [null] : []).concat(GUN_WEAPONS);
+  opts.forEach(function(w){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = (w === current || (!w && !current)) ? "on" : "";
+    var skinId = w ? guns[w] : null;
+    var skinIt = skinId ? shopItemById(skinId) : null;
+    b.innerHTML = escHtml(w ? WEAPONS[w].name : "Todas") +
+      "<small>" + escHtml(w ? (skinIt ? skinIt.name : "sem skin")
+                            : "preço geral") + "</small>";
+    b.addEventListener("click", function(){ onPick(w); });
+    el.appendChild(b);
+  });
 }
 function bulletColorOf(skinId, fallback){
   var d = gunSkinDef(skinId);
@@ -16913,12 +17757,21 @@ function renderShop(){
     b.className = b.getAttribute("data-slot") === shopTab ? "on" : "";
   });
   var items = cat.items.filter(function(it){ return it.slot === shopTab; });
+  var pick = $("shopGunPick");
+  if (pick){
+    pick.className = "gunPick" + (shopTab === "gun" ? " on" : "");
+    if (shopTab === "gun") renderGunPick("shopGunPick", gunPickWeapon, function(w){
+      gunPickWeapon = w; closeShopDetail(); renderShop();
+    });
+  }
   /* banner do destaque da categoria */
   var banner = $("ffBanner");
   var feat = shopItemById(SHOP_FEATURED[shopTab]) || items[0] || null;
   if (banner){
     if (feat){
-      var fOwned = logged && account.profile.items.indexOf(feat.id) >= 0;
+      var fOwned = logged && (feat.slot === "gun"
+        ? ownsGunSkin(feat.id, gunPickWeapon)
+        : account.profile.items.indexOf(feat.id) >= 0);
       banner.style.display = "";
       banner.innerHTML = '<span class="bPrev">' + itemPreviewHtml(feat) + '</span>' +
         '<span><span class="bTag">🔥 DESTAQUE</span>' +
@@ -16926,7 +17779,7 @@ function renderShop(){
         '<div class="bDesc">' + escHtml(feat.desc) + '</div>' +
         (attrText(gunAttrsOf(feat.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(feat.id)) + ' ▲▲</span>' : '') +
         '<div class="bPrice">' + (fOwned ? "✅ Já é teu — toca pra ver"
-          : "💎 " + itemPrice(feat).toLocaleString("pt-BR") + " diamantes") + '</div></span>';
+          : "💎 " + itemPriceFor(feat, gunPickWeapon).toLocaleString("pt-BR") + " diamantes") + '</div></span>';
       banner.onclick = function(){ openShopDetail(feat.id); };
     } else banner.style.display = "none";
   }
@@ -16938,10 +17791,14 @@ function renderShop(){
       : "Carregando os itens… se demorar, o servidor pode estar acordando (1 min).") + '</div>';
   }
   items.forEach(function(it){
-    var owned = logged && account.profile.items.indexOf(it.id) >= 0;
+    var owned = logged && (it.slot === "gun"
+      ? ownsGunSkin(it.id, gunPickWeapon)
+      : account.profile.items.indexOf(it.id) >= 0);
     var equipped = logged && it.slot !== "emote" &&
-                   account.profile.equipped[it.slot] === it.id;
-    var price = itemPrice(it), rar = rarityOf(price, it);
+                   (it.slot === "gun"
+                     ? gunSkinForWeapon(gunPickWeapon) === it.id
+                     : account.profile.equipped[it.slot] === it.id);
+    var price = itemPriceFor(it, gunPickWeapon), rar = rarityOf(price, it);
     var poor = logged && !owned && myDiamonds() < price;
     var card = document.createElement("button");
     card.type = "button";
@@ -16961,7 +17818,8 @@ function renderShop(){
         itemPreviewHtml(it) + '</span>' +
       '<span class="nm">' + escHtml(it.name) + '</span>' +
       '<span class="rar">' + rar.label + '</span>' +
-      (attrText(gunAttrsOf(it.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id)) + ' ▲▲</span>' : '') + foot;
+      (attrText(gunAttrsOf(it.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id)) + ' ▲▲</span>' : '') +
+      (it.slot === "gun" ? '<span class="rar">pra ' + escHtml(WEAPONS[gunPickWeapon].name) + '</span>' : '') + foot;
     card.addEventListener("click", function(){ openShopDetail(it.id); });
     ig.appendChild(card);
   });
@@ -16983,10 +17841,14 @@ function renderShopDetail(){
   var it = shopItemById(shopDetailId);
   if (!it){ closeShopDetail(); return; }
   var logged = !!account.profile;
-  var owned = logged && account.profile.items.indexOf(it.id) >= 0;
+  var owned = logged && (it.slot === "gun"
+    ? ownsGunSkin(it.id, gunPickWeapon)
+    : account.profile.items.indexOf(it.id) >= 0);
   var equipped = logged && it.slot !== "emote" &&
-                 account.profile.equipped[it.slot] === it.id;
-  var price = itemPrice(it), rar = rarityOf(price, it), eq = equippedCosmetics();
+                 (it.slot === "gun"
+                   ? gunSkinForWeapon(gunPickWeapon) === it.id
+                   : account.profile.equipped[it.slot] === it.id);
+  var price = itemPriceFor(it, gunPickWeapon), rar = rarityOf(price, it), eq = equippedCosmetics();
   /* previa grande no personagem */
   var prev = $("ffDetPrev");
   if (it.slot === "emote"){
@@ -17005,7 +17867,8 @@ function renderShopDetail(){
   else prev.innerHTML = shopCharSvg(eq.skin, it.id);
   $("ffDetName").textContent = it.name;
   $("ffDetRar").textContent = rar.label + " · " +
-    ({ skin:"ROUPA", gun:"ARMA", title:"TÍTULO", emote:"ANIMAÇÃO" }[it.slot] || "");
+    (it.slot === "gun" ? "SKIN DA " + WEAPONS[gunPickWeapon].name.toUpperCase()
+     : ({ skin:"ROUPA", gun:"ARMA", title:"TÍTULO", emote:"ANIMAÇÃO" }[it.slot] || ""));
   var gdef = it.slot === "gun" ? gunSkinDef(it.id) : null;
   $("ffDetDesc").innerHTML = escHtml(it.desc) +
     (gdef ? ' <span style="display:inline-block;width:11px;height:11px;' +
@@ -17034,10 +17897,14 @@ function renderShopDetail(){
     act.onclick = function(){ closeShopDetail(); closeShop(); openVault("emote"); };
   } else if (equipped){
     act.textContent = "📦 GUARDAR NO COFRE"; act.className = "ffGuardB";
-    act.onclick = function(){ equipItem(it.slot, null, act); };
+    act.onclick = function(){ equipItem(it.slot, null, act,
+      it.slot === "gun" ? gunPickWeapon : null); };
   } else if (owned){
-    act.textContent = "✅ EQUIPAR"; act.className = "ffEquipB";
-    act.onclick = function(){ equipItem(it.slot, it.id, act); };
+    act.textContent = "✅ EQUIPAR" + (it.slot === "gun"
+      ? " NA " + WEAPONS[gunPickWeapon].name.toUpperCase() : "");
+    act.className = "ffEquipB";
+    act.onclick = function(){ equipItem(it.slot, it.id, act,
+      it.slot === "gun" ? gunPickWeapon : null); };
   } else if (bal < price){
     act.textContent = "💎 FALTAM " + (price - bal).toLocaleString("pt-BR") + " DIAMANTES";
     act.className = "ffBuy"; act.disabled = true; act.onclick = null;
@@ -17049,7 +17916,8 @@ function renderShopDetail(){
       : "🛒 COMPRAR · 💎 " + price.toLocaleString("pt-BR");
     act.className = "ffBuy";
     act.disabled = !!account.busy;
-    act.onclick = function(){ buyItem(it.id, act, "diamonds"); };
+    act.onclick = function(){ buyItem(it.id, act, "diamonds",
+      it.slot === "gun" ? gunPickWeapon : null); };
   }
 }
 function openAuthSheet(){
@@ -17243,9 +18111,12 @@ function buyPackage(packageId, btn){
 function updateShopCard(itemId){
   var it = shopItemById(itemId);
   if (!it || !account.profile) return;
-  var owned = account.profile.items.indexOf(it.id) >= 0;
-  var equipped = it.slot !== "emote" && account.profile.equipped[it.slot] === it.id;
-  var price = itemPrice(it);
+  var owned = it.slot === "gun" ? ownsGunSkin(it.id, gunPickWeapon)
+                                : account.profile.items.indexOf(it.id) >= 0;
+  var equipped = it.slot !== "emote" &&
+                 (it.slot === "gun" ? gunSkinForWeapon(gunPickWeapon) === it.id
+                                    : account.profile.equipped[it.slot] === it.id);
+  var price = itemPriceFor(it, gunPickWeapon);
   var card = document.querySelector('#itemGrid .ffCard[data-item="' + it.id + '"]');
   if (card){
     var foot = card.querySelector(".ffPrice");
@@ -17268,13 +18139,13 @@ function updateShopCard(itemId){
       : "💎 " + price.toLocaleString("pt-BR") + " diamantes";
   }
 }
-function buyItem(itemId, btn, currency){
+function buyItem(itemId, btn, currency, weapon){
   if (account.busy) return; /* clique duplo nao compra 2x */
   account.busy = true;
   if (btn){ btn.disabled = true; btn.textContent = "⏳ COMPRANDO…"; }
   if (shopDetailId === itemId) $("ffDetMsg").textContent = "⏳ Comprando…";
   apiPost("/api/loja/comprar-item", { token:account.token, itemId:itemId,
-    currency:currency || "diamonds" }).then(function(j){
+    currency:currency || "diamonds", weapon:weapon || null }).then(function(j){
     account.busy = false;
     if (!j.ok){
       shopMsg(shopErr(j));
@@ -17289,6 +18160,8 @@ function buyItem(itemId, btn, currency){
     var okMsg = j.already ? "✅ Esse item já era teu!"
       : EMOTE_BY_ITEM[itemId]
       ? "🎉 Animação comprada! Usa no botão 💃 EMOTE da partida/lobby ou vê no 🔐 Cofre."
+      : weapon ? "🎉 Skin comprada e equipada na " + WEAPONS[weapon].name +
+                 "! As outras armas não mudam. 🔐"
       : "🎉 Item comprado e equipado! Ficou guardado no teu 🔐 Cofre.";
     shopMsg(okMsg);
     if (shopDetailId === itemId){ renderShopDetail(); $("ffDetMsg").textContent = okMsg; }
@@ -17302,12 +18175,15 @@ function buyItem(itemId, btn, currency){
     else if (btn) btn.disabled = false;
   });
 }
-function equipItem(slot, itemId, btn){
+function equipItem(slot, itemId, btn, weapon){
   if (account.busy) return;
   account.busy = true;
-  var prevId = account.profile ? account.profile.equipped[slot] : null;
+  var prevId = account.profile
+    ? (slot === "gun" && weapon ? gunSkinForWeapon(weapon)
+                                : account.profile.equipped[slot]) : null;
   if (btn){ btn.disabled = true; btn.textContent = itemId ? "⏳ EQUIPANDO…" : "⏳ GUARDANDO…"; }
-  apiPost("/api/loja/equipar", { token:account.token, slot:slot, itemId:itemId }).then(function(j){
+  apiPost("/api/loja/equipar", { token:account.token, slot:slot, itemId:itemId,
+    weapon:weapon || null }).then(function(j){
     account.busy = false;
     if (!j.ok){
       shopMsg(shopErr(j)); vaultMsg(shopErr(j));
@@ -17322,8 +18198,10 @@ function equipItem(slot, itemId, btn){
     if (shopDetailId) renderShopDetail();
     if ($("vaultOverlay").style.display === "flex") renderVault();
     if ($("profileOverlay").style.display === "flex") renderProfile();
-    shopMsg(itemId ? "✅ Equipado!" : "Item guardado no cofre. 🔐");
-    vaultMsg(itemId ? "✅ Equipado!" : "Guardado no cofre. 🔐");
+    shopMsg(itemId ? "✅ Equipado!" + (weapon ? " (" + WEAPONS[weapon].name + ")" : "")
+                   : "Item guardado no cofre. 🔐");
+    vaultMsg(itemId ? "✅ Equipado!" + (weapon ? " (" + WEAPONS[weapon].name + ")" : "")
+                    : "Guardado no cofre. 🔐");
   }).catch(function(){
     account.busy = false;
     shopMsg("❌ Sem conexão com a loja."); vaultMsg("❌ Sem conexão com a loja.");
@@ -17431,7 +18309,8 @@ function renderProfile(){
   var emoSlot = ownedEmotes.length ? ownedEmotes[ownedEmotes.length - 1] : EMOTES[0];
   var slots = [
     { slot:"skin", label:"👕 ROUPA", item:eq.skin ? shopItemById(eq.skin) : null },
-    { slot:"gun", label:"🔫 ARMA", item:eq.gun ? shopItemById(eq.gun) : null },
+    { slot:"gun", label:"🔫 ARMA · " + WEAPONS.rifle.name.toUpperCase(),
+      item:principalGunSkin() ? shopItemById(principalGunSkin()) : null },
     { slot:"title", label:"🏷️ TÍTULO", item:eq.title ? shopItemById(eq.title) : null },
     { slot:"emote", label:"💃 ANIMAÇÃO",
       item:{ id:emoSlot.item || "emote_acenar", slot:"emote", name:emoSlot.name } }
@@ -17894,8 +18773,16 @@ function vaultItems(slot){
   return items.filter(function(it){ return it.slot === slot; });
 }
 function vaultOwned(it){
-  return !!(it && (it.free ||
-    (account.profile && account.profile.items.indexOf(it.id) >= 0)));
+  if (!it) return false;
+  if (it.free) return true;
+  if (!account.profile) return false;
+  if (it.slot === "gun") return ownsGunSkin(it.id, gunPickWeapon);
+  return account.profile.items.indexOf(it.id) >= 0;
+}
+function vaultEquipped(it){
+  if (!it || it.slot === "emote" || !account.profile) return false;
+  return it.slot === "gun" ? gunSkinForWeapon(gunPickWeapon) === it.id
+                           : account.profile.equipped[it.slot] === it.id;
 }
 function vaultDemoEmote(it){
   var wrap = $("vaultCharWrap");
@@ -17936,7 +18823,8 @@ function vaultPreviewItem(slot){
   var sel = vaultSel[slot] && vaultItemById(vaultSel[slot]);
   if (sel && vaultGuarded[slot] !== sel.id) return sel;
   if (sel && vaultGuarded[slot] === sel.id) return null;
-  var eq = account.profile && account.profile.equipped[slot];
+  var eq = slot === "gun" ? gunSkinForWeapon(gunPickWeapon)
+         : account.profile && account.profile.equipped[slot];
   return eq ? vaultItemById(eq) : null;
 }
 function renderVaultChar(){
@@ -18002,11 +18890,19 @@ function renderVault(){
   if (tabs) Array.prototype.forEach.call(tabs.children, function(b){
     b.className = b.getAttribute("data-slot") === vaultTab ? "on" : "";
   });
+  var vpick = $("vaultGunPick");
+  if (vpick){
+    vpick.className = "gunPick" + (vaultTab === "gun" ? " on" : "");
+    if (vaultTab === "gun") renderGunPick("vaultGunPick", gunPickWeapon, function(w){
+      gunPickWeapon = w; vaultSel.gun = null; vaultMsg(""); renderVault();
+    });
+  }
   var list = vaultItems(vaultTab);
   // selecao padrao: equipado, senao primeiro que tem, senao primeiro da lista
   var selOk = list.some(function(it){ return it.id === vaultSel[vaultTab]; });
   if (!selOk){
-    var eqId = account.profile.equipped[vaultTab];
+    var eqId = vaultTab === "gun" ? gunSkinForWeapon(gunPickWeapon)
+                                  : account.profile.equipped[vaultTab];
     var firstOwned = list.filter(function(it){ return vaultOwned(it); })[0];
     vaultSel[vaultTab] = eqId || (firstOwned && firstOwned.id) || (list[0] && list[0].id) || null;
   }
@@ -18014,7 +18910,7 @@ function renderVault(){
   var grid = $("vaultGrid"); grid.innerHTML = "";
   list.forEach(function(it){
     var owned = vaultOwned(it);
-    var equipped = it.slot !== "emote" && account.profile.equipped[it.slot] === it.id;
+    var equipped = vaultEquipped(it);
     var b = document.createElement("button");
     b.type = "button";
     b.className = "vaultSlot" + (owned ? " owned" : " locked") +
@@ -18026,7 +18922,7 @@ function renderVault(){
       '<span class="ic">' + itemIconSvg(it) + '</span>' +
       '<span class="nm">' + escHtml(it.name) + '</span>' +
       (it.free ? '<span class="pr" style="color:#37d67a">GRÁTIS</span>'
-       : owned ? "" : '<span class="pr">💎 ' + it.price.toLocaleString("pt-BR") + '</span>') +
+       : owned ? "" : '<span class="pr">💎 ' + itemPriceFor(it, gunPickWeapon).toLocaleString("pt-BR") + '</span>') +
       (attrText(gunAttrsOf(it.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id)) + '</span>' : '') +
       (equipped ? '<span class="seal">✅ EQUIPADO</span>' : "");
     b.addEventListener("click", function(){
@@ -18052,7 +18948,7 @@ function renderVault(){
   var act = $("btnVaultAction");
   if (sel){
     var owned2 = vaultOwned(sel);
-    var equipped2 = sel.slot !== "emote" && account.profile.equipped[sel.slot] === sel.id;
+    var equipped2 = vaultEquipped(sel);
     $("vaultSelName").innerHTML = itemIconSvg(sel) + " " + escHtml(sel.name);
     $("vaultSelDesc").innerHTML = escHtml(sel.desc) +
       (sel.slot === "gun" ? attrPanelHtml(sel.id) : "") +
@@ -18061,9 +18957,10 @@ function renderVault(){
                   : equipped2 ? " · equipado agora" : " · já é teu")
        : " · ainda não é teu");
     if (sel.slot === "emote" && owned2){ act.textContent = "💃 DEMONSTRAR"; act.className = ""; }
-    else if (!owned2){ act.textContent = "🛒 COMPRAR NA LOJA · 💎 " + (sel.priceDiamonds != null ? sel.priceDiamonds : sel.price).toLocaleString("pt-BR"); act.className = "buy"; }
+    else if (!owned2){ act.textContent = "🛒 COMPRAR NA LOJA · 💎 " + itemPriceFor(sel, gunPickWeapon).toLocaleString("pt-BR"); act.className = "buy"; }
     else if (equipped2){ act.textContent = "📦 GUARDAR"; act.className = "guard"; }
-    else { act.textContent = "✅ EQUIPAR"; act.className = ""; }
+    else { act.textContent = "✅ EQUIPAR" + (sel.slot === "gun"
+      ? " NA " + WEAPONS[gunPickWeapon].name.toUpperCase() : ""); act.className = ""; }
     act.style.display = "";
   } else {
     $("vaultSelName").textContent = "Nada aqui ainda";
@@ -18115,10 +19012,11 @@ $("btnVaultAction").addEventListener("click", function(){
   if (!sel || !account.profile) return;
   var owned = vaultOwned(sel);
   if (sel.slot === "emote" && owned){ vaultDemoEmote(sel); return; }
-  var equipped = account.profile.equipped[sel.slot] === sel.id;
+  var equipped = vaultEquipped(sel);
   if (!owned){ closeVault(); openShop(sel.slot, sel.id); return; }
   vaultGuarded[sel.slot] = equipped ? sel.id : null;
-  equipItem(sel.slot, equipped ? null : sel.id, $("btnVaultAction"));
+  equipItem(sel.slot, equipped ? null : sel.id, $("btnVaultAction"),
+            sel.slot === "gun" ? gunPickWeapon : null);
 });
 /* ----- animacoes: posse, rodinha rapida, tocar na partida/lobby ----- */
 function emotePrice(e){
@@ -18466,6 +19364,27 @@ function openOwner(){
   ownerMsg("");
   if (ownerToken) loadOwnerPanel();
 }
+var ownerPanelCache = null, cfgGunWeapon = null; /* null = preco geral */
+function renderCfgItemPrices(){
+  var j = ownerPanelCache;
+  if (!j) return;
+  renderGunPick("cfgGunPick", cfgGunWeapon, function(w){
+    cfgGunWeapon = w; renderCfgItemPrices();
+  }, true);
+  var ci = $("cfgItemPrices"); ci.innerHTML = "";
+  j.items.forEach(function(it){
+    var key = it.slot === "gun" && cfgGunWeapon ? it.id + "@" + cfgGunWeapon : it.id;
+    var val = j.config.itemPrices[key] != null ? j.config.itemPrices[key]
+            : j.config.itemPrices[it.id] != null ? j.config.itemPrices[it.id] : 0;
+    var row = document.createElement("div"); row.className = "cfgGrid";
+    row.innerHTML = '<div style="align-self:center;font-weight:800"><span class="cfgItemIco">' + itemIconSvg(it) + '</span> ' + escHtml(it.name) +
+      (it.slot === "gun" && cfgGunWeapon
+        ? ' <small style="color:#ffd23e">(' + escHtml(WEAPONS[cfgGunWeapon].name) + ')</small>' : '') + '</div>' +
+      '<input class="cfgInput cfgItemPrice" data-id="' + key + '" type="number" min="0" value="' + val +
+      '" aria-label="Preço em diamantes de ' + escHtml(it.name) + '">';
+    ci.appendChild(row);
+  });
+}
 function loadOwnerPanel(){
   ownerMsg("Carregando painel…");
   return apiPost("/api/dono/painel", { ownerToken:ownerToken }).then(function(j){
@@ -18492,15 +19411,8 @@ function loadOwnerPanel(){
         '<input class="cfgInput cfgPackPrice" type="number" min="0.01" step="0.01" value="' + (p.priceCents/100).toFixed(2) + '" aria-label="Preço pacote ' + (i+1) + '">';
       cp.appendChild(row);
     });
-    var ci = $("cfgItemPrices"); ci.innerHTML = "";
-    j.items.forEach(function(it){
-      var row = document.createElement("div"); row.className = "cfgGrid";
-      row.innerHTML = '<div style="align-self:center;font-weight:800"><span class="cfgItemIco">' + itemIconSvg(it) + '</span> ' + escHtml(it.name) + '</div>' +
-        '<input class="cfgInput cfgItemPrice" data-id="' + it.id + '" type="number" min="0" value="' +
-        (j.config.itemPrices[it.id] != null ? j.config.itemPrices[it.id] : 0) +
-        '" aria-label="Preço em diamantes de ' + escHtml(it.name) + '">';
-      ci.appendChild(row);
-    });
+    ownerPanelCache = j;
+    renderCfgItemPrices();
     var pend = $("ownerPending"); pend.innerHTML = "";
     if (!j.pending.length) pend.innerHTML = '<p class="note">Nenhum pedido esperando. 🎉</p>';
     j.pending.forEach(function(o){
@@ -18866,8 +19778,8 @@ function buildLobby(){
   var sc = new THREE.Scene();
   var ls = lobbyCanvasSize();
   lobby.cam = new THREE.PerspectiveCamera(40, ls.w/ls.h, 0.1, 40);
-  lobby.cam.position.set(0, 1.66, 4.55);
-  lobby.cam.lookAt(0, 1.02, 0);
+  lobby.cam.position.set(0, 1.7, 4.95);   /* margem: capa/coroa nao cortam */
+  lobby.cam.lookAt(0, 1.04, 0);
   sc.add(new THREE.HemisphereLight(0xffe2c0, 0x33415e, 1.05));
   var key = new THREE.DirectionalLight(0xffc98a, 1.9);
   key.position.set(-4, 7, 5);            /* sem sombra: leve */
@@ -19048,7 +19960,12 @@ function updateLobby(dt){
     lobby.ringGlow.material.color.setHSL(0.09, 1, 0.55 + Math.sin(t * 2.4) * 0.1);
   if (lobby.cam){
     var ls2 = lobbyCanvasSize(), asp = ls2.w/ls2.h;
-    if (Math.abs(lobby.cam.aspect - asp) > 0.01) onResize();
+    var cv = renderer && renderer.domElement;
+    var shownW = cv ? parseFloat(cv.style.width) || 0 : 0;
+    var shownH = cv ? parseFloat(cv.style.height) || 0 : 0;
+    if (Math.abs(lobby.cam.aspect - asp) > 0.01 ||
+        Math.abs(shownW - ls2.w) > 2 || Math.abs(shownH - ls2.h) > 2)
+      onResize();   /* buffer e exibicao sempre juntos, sem esticar */
   }
 }
 var lobbyRetry = 0;
@@ -19056,6 +19973,11 @@ var lobbyBuilding = false;
 function idleStep(fn){
   if (window.requestIdleCallback) requestIdleCallback(fn, { timeout:600 });
   else setTimeout(fn, 30);
+}
+function clearLobbyLightMsg(){
+  var lm = $("loadMsg");
+  if (lm && /Lobby leve|Boneco desenhado/.test(lm.textContent))
+    lm.textContent = "";
 }
 function initLobby(force){
   if (inGame || lobbyBuilding) return;
@@ -19072,6 +19994,7 @@ function initLobby(force){
     renderer.shadowMap.enabled = false;
     $("lobbyStage").appendChild(renderer.domElement);
     onResize();
+    clearLobbyLightMsg();
     requestAnimationFrame(function(){ renderer.domElement.classList.add("on"); });
     var fbR = $("lobbyFallback");
     if (fbR) fbR.style.display = "none";
@@ -19100,6 +20023,7 @@ function initLobby(force){
               if (lobby.ready && renderer && !inGame){
                 $("lobbyStage").appendChild(renderer.domElement);
                 onResize();
+                clearLobbyLightMsg();
                 applyLobbyCosmetics();
                 updateCoinHud();
                 /* fade: 3D aparece, SVG some */

@@ -39,9 +39,15 @@ const GUN_ATTRS = { arma_dragao_fogo: { velocidade: 2 }, arma_caveira_neon: { ve
   arma_samurai_gelo: { velocidade: 2 }, arma_rei_galaxia: { velocidade: 2 } };
 const WEAPON_RATE_MS = { pistola: 300, rifle: 110, escopeta: 850, fuzil: 300,
   mp40: 75, ump: 100, awm: 1550, scar: 130, uzi: 55 };
+/* skin equipada NAQUELA arma (mapa da conta; conta antiga cai no gun unico) */
+function gunSkinFor(p, weapon) {
+  const cos = (p && p.cosmetics) || {};
+  const id = (cos.guns && weapon && cos.guns[weapon]) || cos.gun || null;
+  return GUN_SKIN_IDS.includes(id) ? id : null;
+}
 function shotMinIntervalMs(p, weapon) {
   const base = WEAPON_RATE_MS[weapon] || 110;
-  const attrs = GUN_ATTRS[p.cosmetics && p.cosmetics.gun] || {};
+  const attrs = GUN_ATTRS[gunSkinFor(p, weapon)] || {};
   const mult = 1 + 0.05 * (attrs.velocidade || 0);
   return Math.max(35, base / mult - 12); // -12ms de tolerancia de rede
 }
@@ -49,7 +55,7 @@ function shotMinIntervalMs(p, weapon) {
    resumidos, quem pegar primeiro leva (validado aqui, sem duplicar). */
 const LOOT_BOX_TTL_MS = 120000;
 function publicLootBox(b, now) {
-  return { id: b.id, x: r2(b.x), z: r2(b.z), from: b.from,
+  return { id: b.id, x: r2(b.x), z: r2(b.z), from: b.from, drop: !!b.drop,
     left: Math.max(0, b.expiresAt - (now || Date.now())), items: b.items };
 }
 function cleanInv(inv) {
@@ -57,6 +63,9 @@ function cleanInv(inv) {
   inv = inv && typeof inv === "object" ? inv : {};
   return { kits: n(inv.kits, 9), grenades: n(inv.grenades, 9),
     ice: n(inv.ice, 9), ammo: n(inv.ammo, 400),
+    scope: [2, 4].includes(Number(inv.scope)) ? Number(inv.scope) : 0,
+    scopeBag: (Array.isArray(inv.scopeBag) ? inv.scopeBag : [])
+      .map(Number).filter((v) => v === 2 || v === 4).slice(0, 3),
     ammoType: ["hg", "ar", "sg", "smg", "sr"].includes(inv.ammoType) ? inv.ammoType : "ar" };
 }
 const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "mp40", "ump",
@@ -262,6 +271,7 @@ function resetRoomFresh(room, now) {
   if (room.walls) room.walls.clear();
   if (room.marks) room.marks.clear();
   if (room.lootBoxes) room.lootBoxes.clear();
+  room.air = null;
   room.emptySince = 0;
 }
 function newPlayer(room, name, color) {
@@ -275,7 +285,8 @@ function newPlayer(room, name, color) {
     hp: MAX_HP, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
     vest: 0, helm: 0, vestDur: 0, helmDur: 0, backpack: 0, armorResetUntil: 0, inv: cleanInv(null),
-    cosmetics: { skin: null, gun: null, title: null, level: 1, influencer: false, nameColor: null },
+    cosmetics: { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null },
+    scope: 0,
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
@@ -297,7 +308,8 @@ function publicPlayer(p, now) {
     em: emoteLeft > 0 ? { id: p.emote, left: emoteLeft } : null,
     kills: p.kills, deaths: p.deaths,
     level: Math.max(1, Math.min(100, Math.floor(Number(p.cosmetics && p.cosmetics.level) || 1))),
-    cosmetics: p.cosmetics || { skin: null, gun: null, title: null, level: 1, influencer: false, nameColor: null }
+    cosmetics: p.cosmetics || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null },
+    sc: p.scope || 0
   };
 }
 function snapshot(room, now) {
@@ -308,6 +320,7 @@ function snapshot(room, now) {
     players: [...room.players.values()].map((p) => publicPlayer(p, now)),
     walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now)),
     loot: [...(room.lootBoxes || new Map()).values()].map((b) => publicLootBox(b, now)),
+    seed: room.seed, air: publicAir(room, now),
     marks: [...(room.marks || new Map()).values()]
   };
 }
@@ -343,6 +356,8 @@ function spawnLootBox(room, victim, now) {
   if (victim.vest > 0) add({ type: "vest", level: victim.vest, dur: Math.ceil(victim.vestDur || 0) });
   if (victim.helm > 0) add({ type: "helm", level: victim.helm, dur: Math.ceil(victim.helmDur || 0) });
   if (victim.backpack > 0) add({ type: "backpack", level: victim.backpack });
+  if (inv.scope) add({ type: "scope", level: inv.scope });
+  (inv.scopeBag || []).forEach((lv) => add({ type: "scope", level: lv }));
   if (!items.length) add({ type: "kit" }); // caixa nunca vazia
   const box = { id: crypto.randomBytes(5).toString("hex"),
     x: clamp(victim.x, -MAP_HALF, MAP_HALF), z: clamp(victim.z, -MAP_HALF, MAP_HALF),
@@ -351,6 +366,106 @@ function spawnLootBox(room, victim, now) {
   victim.inv = cleanInv(null); // inventario foi pra caixa: sem duplicar
   broadcastEvent(room, { kind: "lootbox", box: publicLootBox(box, now) });
   return box;
+}
+/* ===== DROP DE AVIAO (airdrop) decidido no servidor =====
+   Um por vez: primeiro ~60s de partida, depois a cada ~90s (max 5).
+   Aviao cruza o mapa, solta a caixa no meio da rota, ela desce de
+   paraquedas e vira caixa de loot forte (mesmo sistema da caixa do
+   morto: quem pegar primeiro leva, some pra todos). */
+const AIR_FIRST_MS = Number(process.env.AIR_FIRST_MS) || 60000;
+const AIR_EVERY_MS = Number(process.env.AIR_EVERY_MS) || 90000;
+const AIR_MAX = 5;
+const AIR_Y = 78;
+const AIR_SPEED = Number(process.env.AIR_SPEED) || 58;
+const AIR_FALL_MS = Number(process.env.AIR_FALL_MS) || 10400;
+const HOUSE_SPOTS = (() => {
+  const spots = [[-24,54],[-28,-30],[30,-28],[-56,-56],[56,-58],[-98,-30],
+    [98,-32],[-32,-98],[34,-100],[100,-100],[30,32],[-56,58],[58,56],
+    [-98,32],[98,34],[-34,100],[36,102],[-100,100],[100,100]];
+  [[-196,-196],[196,-196],[-196,196],[196,196],[36,-200],[36,200],
+   [-200,36],[200,36]].forEach((v, vi) => {
+    [[-24,-19],[24,-19],[-24,21],[24,21],[0,-38],[0,40]].forEach((o) => {
+      spots.push(vi >= 6 ? [v[0] + o[1], v[1] + o[0]] : [v[0] + o[0], v[1] + o[1]]);
+    });
+  });
+  return spots;
+})();
+function dropLootItems(rnd) {
+  const items = [];
+  let seq = 0;
+  const add = (it) => items.push(Object.assign({ iid: "i" + (++seq) }, it));
+  const guns = ["awm", "awm", "fuzil", "scar", "awm", "fuzil"];
+  add({ type: "weapon", weapon: guns[(rnd() * guns.length) | 0] });
+  add({ type: "scope", level: rnd() < 0.75 ? 4 : 2 });
+  add({ type: "vest", level: rnd() < 0.4 ? 4 : 3 });
+  add({ type: "helm", level: rnd() < 0.35 ? 4 : 3 });
+  add({ type: "kit" }); if (rnd() < 0.7) add({ type: "kit" });
+  add({ type: "grenade" }); if (rnd() < 0.6) add({ type: "grenade" });
+  add({ type: "ice" }); if (rnd() < 0.6) add({ type: "ice" });
+  add({ type: "ammo", weapon: "sr", amount: 15 });
+  add({ type: "ammo", weapon: "ar", amount: 90 });
+  if (rnd() < 0.5) add({ type: "backpack", level: 3 });
+  return items;
+}
+function publicAir(room, now) {
+  const a = room.air && room.air.active;
+  if (!a) return null;
+  return { id: a.id, x1: r2(a.x1), z1: r2(a.z1), x2: r2(a.x2), z2: r2(a.z2),
+    y: AIR_Y, startAt: a.startAt, durMs: a.durMs, releaseAt: a.releaseAt,
+    tx: r2(a.tx), tz: r2(a.tz), landAt: a.landAt, landed: !!a.landed,
+    boxId: a.boxId || null };
+}
+function tickAirdrop(room, now) {
+  if (!room.air) room.air = { count: 0, nextAt: room.createdAt + AIR_FIRST_MS, active: null };
+  const air = room.air;
+  const someonePlaying = [...room.players.values()].some((p) => p.started);
+  if (air.active) {
+    const a = air.active;
+    if (!a.landed && now >= a.landAt) {
+      a.landed = true;
+      if (!room.lootBoxes) room.lootBoxes = new Map();
+      const rnd = seededRand(room.seed + air.count * 104729 + 17);
+      const box = { id: "drop" + a.id, x: a.tx, z: a.tz, from: "✈️ DROP",
+        items: dropLootItems(rnd), expiresAt: now + 180000, drop: true };
+      room.lootBoxes.set(box.id, box);
+      a.boxId = box.id;
+      broadcastEvent(room, { kind: "lootbox", box: publicLootBox(box, now) });
+      broadcastEvent(room, { kind: "airdrop_landed", x: r2(a.tx), z: r2(a.tz) });
+    }
+    if (a.landed) {
+      const box = a.boxId && room.lootBoxes && room.lootBoxes.get(a.boxId);
+      if (!box || now > a.landAt + 180000) {
+        air.active = null;
+        air.nextAt = now + (AIR_EVERY_MS - 30000);
+      }
+    }
+    return;
+  }
+  if (!someonePlaying || air.count >= AIR_MAX || now < air.nextAt) return;
+  const zone = zoneAt(room, now);
+  if (zone.r < 30) return;               // zona fechou demais: sem drop
+  const rnd = seededRand(room.seed + air.count * 31337 + 5);
+  let tx = zone.x, tz = zone.z;
+  for (let tries = 0; tries < 24; tries++) {
+    const ang = rnd() * Math.PI * 2;
+    const rr = rnd() * Math.min(zone.r, 190) * 0.55;
+    tx = clamp(zone.x + Math.sin(ang) * rr, -MAP_HALF + 18, MAP_HALF - 18);
+    tz = clamp(zone.z + Math.cos(ang) * rr, -MAP_HALF + 18, MAP_HALF - 18);
+    if (HOUSE_SPOTS.every((h) => Math.hypot(h[0] - tx, h[1] - tz) > 13)) break;
+  }
+  const ang = rnd() * Math.PI * 2;
+  const dx = Math.sin(ang), dz = Math.cos(ang), half = 340;
+  const durMs = Math.round((half * 2) / AIR_SPEED * 1000);
+  air.count++;
+  air.active = {
+    id: air.count + "-" + (room.seed % 100000),
+    x1: tx - dx * half, z1: tz - dz * half,
+    x2: tx + dx * half, z2: tz + dz * half,
+    startAt: now, durMs, releaseAt: now + durMs / 2,
+    tx, tz, landAt: now + durMs / 2 + AIR_FALL_MS,
+    landed: false, boxId: null
+  };
+  broadcastEvent(room, { kind: "airdrop", air: publicAir(room, now) });
 }
 function killPlayer(room, victim, killer, cause, now, head) {
   if (!victim.alive) return;
@@ -433,7 +548,7 @@ setInterval(() => {
         const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
         p.hp = MAX_HP; p.alive = true; p.respawnAt = 0;
-        p.vest = 0; p.helm = 0; p.vestDur = 0; p.helmDur = 0; p.pose = 0; p.drop = 0; p.backpack = 0; p.emote = null; p.emoteUntil = 0; // respawn no chao, sem aviao/mochila
+        p.vest = 0; p.helm = 0; p.vestDur = 0; p.helmDur = 0; p.pose = 0; p.drop = 0; p.backpack = 0; p.scope = 0; p.emote = null; p.emoteUntil = 0; // respawn no chao, sem aviao/mochila
         p.armorResetUntil = now + 2000; // ignora nivel velho ainda a caminho
         broadcastEvent(room, { kind: "respawn", id: p.id, name: p.name, x: p.x, z: p.z });
       }
@@ -448,6 +563,7 @@ setInterval(() => {
           damage(room, p, dmg, null, "zona", now);
       }
     }
+    tickAirdrop(room, now);
     broadcast(room, snapshot(room, now));
   }
 }, 100);
@@ -486,7 +602,7 @@ function joinResponse(room, p, extra) {
     ok: true, code: room.code, id: p.id, token: p.token, ...(extra || {}),
     spawn: [p.x, p.z], maxPlayers: MAX_PLAYERS,
     zone: zoneAt(room, Date.now()),
-    plane: publicPlane(room), serverNow: Date.now(),
+    plane: publicPlane(room), serverNow: Date.now(), seed: room.seed,
     players: [...room.players.values()].map((p) => publicPlayer(p, Date.now()))
   };
 }
@@ -622,7 +738,7 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/room-cosmetics") {
       const cos = await shop.cosmeticsForSession(body.sessionToken);
-      p.cosmetics = cos || { skin: null, gun: null, title: null, level: 1, influencer: false, nameColor: null };
+      p.cosmetics = cos || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null };
       // troca de nome no perfil reflete na sala na hora (snapshot leva o nome)
       if (typeof body.name === "string" && body.name.trim())
         p.name = cleanName(body.name);
@@ -650,6 +766,9 @@ const server = http.createServer((req, res) => {
         p.ry = clamp(s.ry, -Math.PI * 2, Math.PI * 2);
       }
       if (WEAPONS.includes(s.w)) p.weapon = s.w;
+      p.scope = [2, 4].includes(Number(s.sc)) &&
+        ["rifle", "fuzil", "mp40", "ump", "scar", "uzi"].includes(p.weapon)
+        ? Number(s.sc) : 0;
       if (p.alive && t >= (p.armorResetUntil || 0)) {
         for (const [kind, lvRaw, durRaw] of
              [["vest", s.cv, s.cvd], ["helm", s.ch, s.chd]]) {
@@ -793,8 +912,7 @@ const server = http.createServer((req, res) => {
           kind: "shot", id: p.id, weapon: WEAPONS.includes(ev.weapon) ? ev.weapon : p.weapon,
           // skin da arma vem da conta (cosmetics do servidor), nunca do
           // cliente: os outros veem o rastro da bala na cor da skin
-          gun: GUN_SKIN_IDS.includes(p.cosmetics && p.cosmetics.gun)
-            ? p.cosmetics.gun : null,
+          gun: gunSkinFor(p, WEAPONS.includes(ev.weapon) ? ev.weapon : p.weapon),
           from: [clamp(ev.from && ev.from[0], -MAP_HALF, MAP_HALF), clamp(ev.from && ev.from[1], 0, 30), clamp(ev.from && ev.from[2], -MAP_HALF, MAP_HALF)],
           to: pts.map((q) => [clamp(q && q[0], -MAP_HALF - 60, MAP_HALF + 60), clamp(q && q[1], 0, 40), clamp(q && q[2], -MAP_HALF - 60, MAP_HALF + 60)])
         }, p.id);
