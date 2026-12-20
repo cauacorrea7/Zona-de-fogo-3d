@@ -232,6 +232,12 @@
     border:2.5px solid rgba(255,205,150,.9);
     box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 7px rgba(255,255,255,.08);}
   #btnFire svg{width:64%;height:64%;stroke-width:3.4;}
+  /* atirar arrastando (FF): botao acompanha o dedo de leve (translate/scale
+     sao propriedades separadas do transform do editor de HUD) e volta
+     suave ao soltar; apertado = mais vivo e um tiquinho menor */
+  #btnFire.firing{background:radial-gradient(circle at 50% 42%,rgba(255,190,90,.95),rgba(235,70,20,.88) 72%);
+    border-color:#fff;box-shadow:0 0 0 4px rgba(255,176,46,.55),0 8px 24px rgba(0,0,0,.5),inset 0 0 0 7px rgba(255,255,255,.14);}
+  #btnFire.fire-return{transition:translate .18s ease-out,scale .12s ease-out;}
   #btnJump svg{width:58%;height:58%;}
   #btnReload svg{width:56%;height:56%;}
   #btnJump{right:138px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:68px;height:68px;}
@@ -1773,7 +1779,7 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v08:45 · mira + armas + vida + botões</div>
+  <div id="buildTag">v09:15 · atirar arrastando</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2454,6 +2460,14 @@ setTimeout(function(){
         <button data-v="off">Desligada</button>
       </div>
       <p class="note">A mira abre andando/correndo/atirando e fecha parado, agachado e mirando — e a bala espalha igualzinho ao desenho. Desligada = mira fixa.</p>
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>Arrastar pra mirar no botão de atirar 🔫</span></div>
+      <div class="seg" id="fireDragSeg">
+        <button data-v="on" class="on">Ligado</button>
+        <button data-v="off">Desligado</button>
+      </div>
+      <p class="note">Segura o botão de atirar e arrasta o dedo pra mexer a mira atirando, igual ao Free Fire. Pra cima sobe pra capa, pra baixo segura o recuo. Desligado = botão de atirar parado.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Vibrar ao acertar 📳</span></div>
@@ -7342,7 +7356,7 @@ window.addEventListener("error", function(e){
 /* ================= AJUSTES ================= */
 var settings = { sens:1.0, aimSens:0.6, fireSens:0.8, aimAssist:1, vibrate:true,
                  camMode:"tpp", quality:"auto", diff:"normal",
-                 color:0xff8a1e, sound:true, showFps:true, dynAim:true };
+                 color:0xff8a1e, sound:true, showFps:true, dynAim:true, fireDrag:true };
 try{
   var savedCam = localStorage.getItem("zf3d-cam");
   if (savedCam === "fpp" || savedCam === "tpp") settings.camMode = savedCam;
@@ -7360,6 +7374,7 @@ try{
       savedQ === "alta") settings.quality = savedQ;
   if (localStorage.getItem("zf3d-fps") === "off") settings.showFps = false;
   if (localStorage.getItem("zf3d-dynaim") === "off") settings.dynAim = false;
+  if (localStorage.getItem("zf3d-firedrag") === "off") settings.fireDrag = false;
 }catch(e){}
 function saveSetting(key, value){
   try{ localStorage.setItem(key, String(value)); }catch(e){}
@@ -7615,6 +7630,12 @@ segWire("dynAimSeg", function(v){
   saveSetting("zf3d-dynaim", settings.dynAim ? "on" : "off");
   _crossGap = -1; _crossSwayX = 999;   /* redesenha a mira na hora */
 });
+segWire("fireDragSeg", function(v){
+  settings.fireDrag = (v === "on");
+  saveSetting("zf3d-firedrag", settings.fireDrag ? "on" : "off");
+  if (!settings.fireDrag && typeof resetFireButton === "function")
+    resetFireButton(false);  /* desligou: para e o botao volta pro lugar */
+});
 (function(){
   var a = $("aimAssistSeg"), vb = $("vibrateSeg");
   if (a) a.querySelectorAll("button").forEach(function(b){
@@ -7626,6 +7647,10 @@ segWire("dynAimSeg", function(v){
   var da = $("dynAimSeg");
   if (da) da.querySelectorAll("button").forEach(function(b){
     b.classList.toggle("on", (b.getAttribute("data-v") === "on") === settings.dynAim);
+  });
+  var fd = $("fireDragSeg");
+  if (fd) fd.querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on", (b.getAttribute("data-v") === "on") === settings.fireDrag);
   });
 })();
 segWire("lobby3dSeg", function(v){ setLobby3dMode(v); });
@@ -11971,6 +11996,24 @@ function lookCurve(deltaPx){
   var a = Math.abs(deltaPx);
   return deltaPx * (0.52 + 0.48 * Math.min(1, a / 26));
 }
+/* Arrastar no botao de atirar (FF): mesmo giro do arrasto de camera.
+   dx>0 gira pra direita, dy<0 (arrastar pra cima) sobe a mira pra capa,
+   dy>0 (pra baixo) desce/segura o recuo. Pura e testavel: devolve
+   [deltaYaw, deltaPitch] reusando o array do chamador. */
+function fireDragLook(dx, dy, sensMul, out){
+  out[0] = lookCurve(dx) * 0.0052 * sensMul;
+  out[1] = -lookCurve(dy) * 0.0042 * sensMul;
+  return out;
+}
+/* o botao acompanha o dedo so um pouquinho (elastico, teto 26px):
+   segue o arrasto sem sair do lugar de verdade, igual ao FF */
+function fireFollowOffset(dx, dy, out){
+  var x = dx * 0.35, y = dy * 0.35;
+  var len = Math.hypot(x, y);
+  if (len > 26){ x = x / len * 26; y = y / len * 26; }
+  out[0] = x; out[1] = y;
+  return out;
+}
 
 /* ================= TIRO DO JOGADOR ================= */
 function currentSpread(){
@@ -14963,6 +15006,7 @@ window.addEventListener("pointercancel", joyEnd);
 function releaseAllTouches(){
   lookId = null; joyId = null; input.joyX = 0; input.joyY = 0;
   input.firing = false;
+  resetFireButton(false);
   joyKnob.style.transform = "translate(-50%,-50%)";
 }
 window.addEventListener("blur", releaseAllTouches);
@@ -14994,14 +15038,73 @@ function holdButton(id, down, up){
 }
 /* tapButton (pointerdown, sem esperar click) fica definido la em cima,
    antes dos botoes de pausa/mapa que usam ele. */
-holdButton("btnFire",
-  function(){
+/* ===== BOTAO DE ATIRAR ESTILO FF: segurar atira, ARRASTAR mira =====
+   O dedo fica capturado NESTE botao: arrastar pra qualquer lado (ate
+   pra fora do botao) gira a camera/mira atirando, com a sensibilidade
+   dos ajustes (mirando usa a de mira; luneta da AWM, mais fino ainda).
+   Os outros dedos seguem livres (joystick, pular, mirar, camera pela
+   tela). No editor de HUD quem arrasta e o proxy, nao este botao. */
+var fireDragId = null, fireDragLast = { x:0, y:0 }, fireDragStart = { x:0, y:0 };
+var _fireLookOut = [0, 0], _fireFollowOut = [0, 0];
+function resetFireButton(keepFiring){
+  fireDragId = null;
+  if (!keepFiring) input.firing = false;
+  var el = $("btnFire");
+  if (!el) return;
+  el.classList.remove("firing");
+  el.classList.add("fire-return");
+  el.style.translate = "0px 0px";
+  el.style.scale = "1";
+}
+(function(){
+  var el = $("btnFire");
+  el.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    if (fireDragId !== null) return;      /* ja tem um dedo atirando */
+    if ($("hudEditor").style.display === "block") return;  /* editando HUD */
+    fireDragId = e.pointerId;
+    fireDragLast.x = fireDragStart.x = e.clientX;
+    fireDragLast.y = fireDragStart.y = e.clientY;
+    try{ el.setPointerCapture(e.pointerId); }catch(err){}
+    el.classList.remove("fire-return");
+    el.style.translate = "0px 0px";
+    el.classList.add("firing");
+    el.style.scale = "0.94";
     if (!paused && state && !state.over){
       input.firing = true;
       if (state.fireCd <= 0) playerShoot();
     }
-  },
-  function(){ input.firing = false; });
+  });
+  el.addEventListener("pointermove", function(e){
+    if (e.pointerId !== fireDragId) return;
+    var dx = e.clientX - fireDragLast.x, dy = e.clientY - fireDragLast.y;
+    fireDragLast.x = e.clientX; fireDragLast.y = e.clientY;
+    if (!settings.fireDrag || paused || !inGame || !state || state.over) return;
+    /* botao acompanha o dedo de leve (elastico) */
+    fireFollowOffset(e.clientX - fireDragStart.x,
+                     e.clientY - fireDragStart.y, _fireFollowOut);
+    el.style.translate = _fireFollowOut[0].toFixed(1) + "px " +
+                         _fireFollowOut[1].toFixed(1) + "px";
+    if (!dx && !dy) return;
+    var sensMul = settings.sens *
+      (input.aiming ? settings.aimSens : settings.fireSens) *
+      (aimAssistState ? aimAssistState.slow : 1) *
+      (input.aiming && state.weapon === "awm" ? 0.45 : 1);
+    fireDragLook(dx, dy, sensMul, _fireLookOut);
+    camYaw += _fireLookOut[0];
+    camPitch = Math.max(-0.5, Math.min(0.65, camPitch + _fireLookOut[1]));
+  });
+  ["pointerup", "pointercancel"].forEach(function(ev){
+    el.addEventListener(ev, function(e){
+      if (e.pointerId !== fireDragId) return;
+      resetFireButton(false);   /* soltou: para de atirar, botao volta */
+    });
+  });
+  el.addEventListener("lostpointercapture", function(){
+    if (fireDragId !== null) resetFireButton(false);
+  });
+  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+})();
 holdButton("btnJump", doJump, null);
 holdButton("btnCrouch", toggleCrouch, null);
 holdButton("btnProne", toggleProne, null);
