@@ -389,7 +389,7 @@ function rankedDelta(points, st) {
   const place = ci(st.place, 1, 14);
   /* tetos plausiveis numa sala de 14: quem ficou em #p nao pode ter
      eliminado mais que os que morreram antes dele */
-  const kills = ci(st.kills, 0, Math.min(13, 14 - place + (place === 1 ? 0 : 0)));
+  const kills = ci(st.kills, 0, st.team ? 13 : Math.min(13, 14 - place));
   const capas = ci(st.capas, 0, kills);
   const seconds = ci(st.seconds, 0, 3600);
   let delta = (RANK_PLACE_POINTS[place] || 0) +
@@ -1060,6 +1060,7 @@ function createShop(env) {
         name: it.name, icon: it.icon };
     }
     return {
+      accountId: p.id || null, accountName: p.name,
       skin: p.equipped.skin || null,
       gun: p.equipped.gun || null,
       guns: Object.assign({}, p.equipped.guns),
@@ -1874,6 +1875,7 @@ function createShop(env) {
         invites: me.friendInvites.map((i) => {
           const from = playerById(state, i.fromId);
           return { fromId: i.fromId, code: i.code, at: i.at,
+                   kind: i.kind === "equipe" ? "equipe" : "sala",
                    from: from ? friendCard(state, from, me) : null };
         }).filter((i) => i.from),
         profile: publicProfile(me)
@@ -1969,19 +1971,44 @@ function createShop(env) {
       if (!p || !(me.friends || []).includes(p.id))
         fail(404, "Só dá pra convidar quem é teu amigo.");
       const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-      if (code.length !== 4) fail(400, "Código da sala inválido.");
+      if (code.length !== 4) fail(400, "Código inválido.");
+      const kind = body.kind === "equipe" ? "equipe" : "sala";
       const now = Date.now();
       p.friendInvites = (p.friendInvites || [])
-        .filter((i) => i.fromId !== me.id && now - (i.at || 0) < 30 * 60 * 1000);
-      p.friendInvites.push({ fromId: me.id, code, at: now });
+        .filter((i) => !(i.fromId === me.id &&
+          (i.kind === "equipe" ? "equipe" : "sala") === kind) &&
+          now - (i.at || 0) < 30 * 60 * 1000);
+      p.friendInvites.push({ fromId: me.id, code, at: now, kind });
       if (p.friendInvites.length > 20) p.friendInvites = p.friendInvites.slice(-20);
       return { ok: true, player: friendCard(state, p, me) };
+    }),
+
+    /* leitura leve (sem gravar no banco): o jogo pergunta de poucos em
+       poucos segundos no lobby e mostra o convite na tela na hora */
+    "/api/amigos/convites": async (body) => read((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      const now = Date.now();
+      const invites = (me.friendInvites || [])
+        .filter((i) => now - (i.at || 0) < 30 * 60 * 1000)
+        .map((i) => {
+          const from = playerById(state, i.fromId);
+          return { fromId: i.fromId, code: i.code, at: i.at,
+                   kind: i.kind === "equipe" ? "equipe" : "sala",
+                   from: from ? friendCard(state, from, me) : null };
+        }).filter((i) => i.from);
+      const friends = (me.friends || [])
+        .map((id) => playerById(state, id)).filter(Boolean)
+        .map((p) => friendCard(state, p, me))
+        .sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
+      return { ok: true, invites, friends,
+               profile: publicProfile(me) };
     }),
 
     "/api/amigos/limpar-convite": async (body) => mutate((state) => {
       const { player: me } = authPlayer(state, body.token);
       me.friendInvites = (me.friendInvites || [])
-        .filter((i) => i.fromId !== Number(body.fromId));
+        .filter((i) => !(i.fromId === Number(body.fromId) &&
+          (!body.kind || (i.kind === "equipe" ? "equipe" : "sala") === body.kind)));
       return { ok: true, profile: publicProfile(me) };
     })
   };

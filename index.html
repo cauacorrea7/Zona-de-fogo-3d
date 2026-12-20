@@ -62,7 +62,7 @@
   #hpWrap{width:min(220px,44vw);}
   #hpLabel{font-size:12px;font-weight:800;letter-spacing:.14em;text-shadow:0 1px 3px rgba(0,0,0,.7);}
   #hpBar{height:14px;margin-top:3px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.65);border-radius:4px;overflow:hidden;}
-  #hpFill{height:100%;width:100%;background:linear-gradient(90deg,#25b85c,var(--good));transition:width .18s;}
+  #hpFill{height:100%;width:100%;background:linear-gradient(90deg,#25b85c,var(--good));}
   #hpFill.low{background:linear-gradient(90deg,#d92b3a,var(--bad));}
   /* barrinhas do colete e do capacete estilo FF, junto da vida */
   #armorBars{margin-top:5px;display:flex;flex-direction:column;gap:3px;}
@@ -73,7 +73,7 @@
   .armorRow .aLv{min-width:32px;letter-spacing:.04em;}
   .armorTrack{flex:1;height:7px;background:rgba(0,0,0,.55);
     border:1px solid rgba(255,255,255,.5);border-radius:3px;overflow:hidden;}
-  .armorFill{height:100%;width:0%;transition:width .18s;}
+  .armorFill{height:100%;width:0%;}
   .armorRow .aDur{min-width:30px;text-align:right;font-variant-numeric:tabular-nums;}
   .armorRow.empty{opacity:.38;}
   #stats{margin-top:7px;display:flex;gap:8px;font-size:14px;font-weight:800;}
@@ -92,7 +92,7 @@
   .ffCount b{font-size:21px;font-weight:900;font-style:italic;line-height:1;color:#fff;
     font-variant-numeric:tabular-nums;text-shadow:0 2px 4px rgba(0,0,0,.85);display:inline-block;}
   .ffCount.kill b{color:#ffd23e;}
-  .ffCount b.pop{animation:ffPop .38s ease-out;}
+  .ffCount b.pop{animation:ffPop .12s ease-out;}
   @keyframes ffPop{0%{transform:scale(1)}35%{transform:scale(1.55)}100%{transform:scale(1)}}
   @media (orientation:landscape) and (max-height:560px){
     #ffCounter{gap:11px;padding:4px 13px;top:calc(8px + env(safe-area-inset-top,0px));}
@@ -131,6 +131,15 @@
   #ammo .mag{font-size:34px;line-height:1;}
   #ammo .mag.empty{color:var(--bad);}
   #ammo .res{font-size:14px;color:var(--dim);}
+  #healBar{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);
+    width:min(300px,62vw);height:26px;border-radius:13px;overflow:hidden;display:none;
+    background:rgba(8,16,12,.72);border:2px solid rgba(55,214,122,.85);z-index:30;
+    pointer-events:none;}
+  #healFill{height:100%;width:0%;background:linear-gradient(90deg,#1e9e52,#37d67a);}
+  #healBar span{position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;font:900 13px system-ui;color:#eafff2;
+    text-shadow:0 1px 3px #000;letter-spacing:.06em;}
+  #healBar.hurt{border-color:#ff5a5a;}
   #reloadMsg{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:15px;font-weight:800;
     color:var(--accent2);text-shadow:0 2px 5px rgba(0,0,0,.85);display:none;}
   #dmgVin{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;
@@ -1651,6 +1660,45 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     text-shadow:0 1px 3px rgba(0,0,0,.8);padding:2px;}
   .colorSw.normal{background:rgba(255,255,255,.14);width:auto;padding:2px 13px;}
   .colorSw:active{transform:scale(.94);}
+  /* ===== EQUIPE ranqueada + convite dentro do jogo ===== */
+  .rkModeTabs{display:flex;gap:8px;margin:10px 0;}
+  .rkModeTabs button{flex:1;min-height:54px;border-radius:13px;border:2.5px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;}
+  .rkModeTabs button.on{background:linear-gradient(180deg,#ffd23e,#ff8a1e);color:#241300;border-color:#fff;}
+  #rkTeamBox{display:none;background:rgba(8,16,28,.82);border:2px solid rgba(255,210,62,.55);
+    border-radius:16px;padding:12px;margin:10px 0;}
+  .teamSlots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;}
+  .teamSlot{background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.35);
+    border-radius:13px;padding:9px 4px;text-align:center;min-height:86px;}
+  .teamSlot.full{border-style:solid;border-color:#37d67a;background:rgba(55,214,122,.14);}
+  .teamSlot .tn{font-weight:900;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .teamSlot .tr{color:var(--dim);font-size:11.5px;font-weight:800;margin-top:3px;line-height:1.35;}
+  .teamSlot .plus{font-size:30px;font-weight:900;color:#ffd23e;line-height:1.2;}
+  #rkCallList{margin-top:10px;}
+  #inviteBanner{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%);z-index:90;width:min(430px,94vw);display:none;
+    background:linear-gradient(180deg,#173a5e,#0d2138);border:2.5px solid #ffd23e;
+    border-radius:17px;padding:13px 15px;color:#fff;box-shadow:0 14px 38px rgba(0,0,0,.55);
+    text-align:center;}
+  #inviteBanner .ibTitle{font-weight:900;font-size:17px;line-height:1.35;}
+  #inviteBanner .ibBtns{display:flex;gap:9px;margin-top:11px;}
+  #inviteBanner button{flex:1;min-height:52px;border:0;border-radius:12px;font:inherit;
+    font-weight:900;font-size:16px;cursor:pointer;}
+  #btnInviteAccept{background:linear-gradient(180deg,#37d67a,#1d9d52);color:#06280f;}
+  #btnInviteDecline{background:rgba(255,59,48,.3);color:#ffb3ab;}
+  #btnRevive{position:absolute;left:50%;bottom:calc(178px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);z-index:30;display:none;min-height:60px;padding:10px 24px;
+    border:3px solid #fff;border-radius:999px;cursor:pointer;font:inherit;font-weight:900;
+    font-size:18px;color:#06280f;background:linear-gradient(180deg,#37d67a,#1d9d52);
+    box-shadow:0 8px 24px rgba(0,0,0,.45);}
+  #downedBanner{position:absolute;left:50%;top:19%;transform:translateX(-50%);z-index:30;
+    display:none;background:rgba(120,10,20,.9);border:2.5px solid #ff8a8a;border-radius:15px;
+    padding:11px 18px;color:#fff;font-weight:900;font-size:17px;text-align:center;pointer-events:none;}
+  .teamArrow{position:absolute;transform:translate(-50%,-50%);z-index:18;pointer-events:none;
+    text-align:center;font-weight:900;font-size:11px;color:#7dffb0;
+    text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,0,.8);display:none;}
+  .teamArrow .arr{display:block;font-size:21px;line-height:1;color:#37d67a;}
+  .teamArrow.downed{color:#ffb3ab;} .teamArrow.downed .arr{color:#ff4757;}
 </style>
 </head>
 <body>
@@ -1692,11 +1740,15 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div id="markPin"><div class="pin">📍</div><span class="dist" id="markDist">0m</span></div>
   <div id="dropPin"><div class="pin"><svg class="dropIcon" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20a18 13 0 0 1 36 0l-6-1.6a12 8 0 0 0-24 0z" fill="#d92b3a" stroke="#fff" stroke-width="2"/><path d="M10 20 19 31M38 20 29 31M24 15v16" stroke="#fff" stroke-width="2" fill="none"/><rect x="15" y="31" width="18" height="13" rx="2" fill="#8a2a1e" stroke="#ffb02e" stroke-width="2.4"/><path d="M15 35.5h18M24 31v13" stroke="#ffb02e" stroke-width="2.2"/><path d="M20 40.5l4-3 4 3-4 2.4z" fill="#ffd23e"/></svg></div><span class="dist" id="dropDist">0m</span></div>
   <div id="reloadMsg">RECARREGANDO…</div>
+  <div id="healBar"><div id="healFill"></div><span>✚ USANDO KIT…</span></div>
   <div id="lootPanel" style="display:none">
     <div class="lootHead"><h3 id="lootTitle">📦 Caixa de loot</h3>
       <button id="btnLootClose" type="button" aria-label="Fechar loot">✕</button></div>
     <div id="lootItems"></div>
   </div>
+  <div id="downedBanner">🆘 VOCÊ CAIU!<br><span id="downedSub" style="font-size:14px">Espera teu companheiro te levantar</span></div>
+  <button id="btnRevive" type="button">🆘 LEVANTAR COMPANHEIRO</button>
+  <div id="teamArrows"></div>
   <div id="respawnMsg">💀 Você caiu!<br><span id="respawnCount" style="font-size:16px;color:var(--dim)">Voltando em 4…</span></div>
   <div id="ammo"><div id="weaponName">Pistola</div><span class="ammoIco" id="ammoIco"></span> <span class="mag" id="magNum">12</span> <span class="res" id="ammoRes">/ 36</span></div>
   <button class="cbtn invbtn dim" id="btnKit" data-icon="kit" aria-label="Usar kit médico"><span class="cnt" id="kitNum">0</span></button>
@@ -1721,6 +1773,13 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <button class="cbtn" id="btnReload" data-icon="reload" aria-label="Recarregar"></button>
 </div>
 
+<div id="inviteBanner" role="dialog" aria-label="Convite de equipe">
+  <div class="ibTitle" id="inviteTitle">👥 Convite</div>
+  <div class="ibBtns">
+    <button id="btnInviteAccept" type="button">✅ ACEITAR</button>
+    <button id="btnInviteDecline" type="button">RECUSAR</button>
+  </div>
+</div>
 <div id="scopeOverlay" aria-hidden="true"><div class="vig"></div><span id="scopeSvg"></span><div id="scopeTag">🔭 Mira 2x</div></div>
 <div id="dropBanner">✈️ DROP A CAMINHO!</div>
 <div id="emoteFx" aria-hidden="true"></div>
@@ -2022,7 +2081,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v19:10 · Platina 2, Platina 3</div>
+  <div id="buildTag">v19:25 · bots inteligentes + equipe + sem delay + kit FF</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2142,6 +2201,28 @@ setTimeout(function(){
           <div class="rkNext" id="rkSeason"></div>
         </div>
       </div>
+      <div class="rkModeTabs" id="rkModeTabs">
+        <button type="button" id="rkModeSolo" class="on">👤 SOLO</button>
+        <button type="button" id="rkModeTeam">👥 EQUIPE (até 4)</button>
+      </div>
+      <div id="rkTeamBox">
+        <div style="font-weight:900;font-size:16px;text-align:center">👥 TUA EQUIPE <span id="rkTeamCount">1/4</span></div>
+        <div class="teamSlots" id="rkTeamSlots"></div>
+        <div class="panelBtns">
+          <button class="btnMain" id="btnRkInvite" type="button">➕ CONVIDAR AMIGO</button>
+        </div>
+        <div id="rkCallList" style="display:none"></div>
+        <p class="note" style="text-align:center">Toca em <b>CHAMAR</b> do lado do amigo: o convite aparece <b>na tela dele dentro do jogo</b>, sem WhatsApp.<br>
+        Código da equipe (reserva): <b id="rkTeamCode">----</b></p>
+        <div class="panelBtns">
+          <button class="btnGhost" id="btnRkCopyTeam" type="button">📋 COPIAR CÓDIGO/LINK</button>
+          <button class="btnGhost" id="btnRkLeaveTeam" type="button">SAIR DA EQUIPE</button>
+        </div>
+        <div class="panelBtns">
+          <button class="btnMain" id="btnRkStartTeam" type="button">🏆 JOGAR EM EQUIPE</button>
+        </div>
+        <p class="note" style="text-align:center" id="rkTeamHint">O líder toca em JOGAR e todo mundo cai na mesma partida. Sem fogo amigo; quem cair, o companheiro levanta 🆘</p>
+      </div>
       <div id="rkQueueBox">
         <div style="font-weight:900">🔎 Procurando partida ranqueada…</div>
         <div id="rkQueueCount">1/14</div>
@@ -2158,7 +2239,7 @@ setTimeout(function(){
         <button class="btnMain" id="btnRkPlay">🏆 JOGAR RANQUEADA ONLINE</button>
       </div>
       <div class="setRow">
-        <div class="lab"><span>Entrar na fila do amigo (código)</span></div>
+        <div class="lab"><span>Entrar com código (equipe ou fila do amigo)</span></div>
         <input class="onlineInput" id="rkFriendCode" maxlength="8" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
       </div>
       <div class="panelBtns">
@@ -12501,6 +12582,9 @@ function cameraFreeT(from, to){
 }
 
 function damagePlayer(amount, fromBot, cause, fromPos){
+  if (state && state.healing){ var hb = $("healBar");
+    if (hb){ hb.classList.add("hurt");
+      setTimeout(function(){ hb.classList.remove("hurt"); }, 350); } }
   if (online.active) return;   /* online: quem decide a vida e o servidor */
   if (!state || state.over || isDropping()) return;
   if (cause !== "zona" && cause !== "queda"){
@@ -12610,7 +12694,7 @@ function endMatch(won, killerName){
         : (r.maxed ? "🏆 Level máximo (100) alcançado!" : "");
       updateCoinHud();
     });
-  setTimeout(function(){ $("endOverlay").style.display = "flex"; }, won ? 500 : 900);
+  $("endOverlay").style.display = "flex"; /* resultado na hora, sem espera */
 }
 
 function endToMenu(){
@@ -13012,14 +13096,45 @@ function bulletImpact(b, point, object, faceNormal){
     }
     flashHit(headshot); SFX.hit();
     if (bot.remote){
-      /* online: servidor valida e confirma dano/capa antes de mostrar */
+      /* DANO NA HORA: numero, barra e queda previstos no mesmo instante
+         do acerto; servidor valida (dano/alcance/ritmo) e a resposta
+         reconcilia a vida. Se recusar, a predicao e desfeita. */
       var hitPoint = point.clone();
+      var pred = bot.downed ? dmg
+        : armorDamage(dmg, bot.vest || 0, bot.helm || 0, headshot);
+      bot.predDmg = (bot.predDmg || 0) + pred;
+      bot.hp = Math.max(0, (bot.serverHp != null ? bot.serverHp : bot.hp) - bot.predDmg);
+      updateBotBar(bot);
+      showDamageNumber(hitPoint, pred, headshot);
+      if (headshot && bot.hp > 0) showCapaFx(false);
+      var predKill = bot.hp <= 0 && bot.alive;
+      if (predKill){
+        bot.alive = false; bot.deadT = 0; bot.predDead = true;
+        feedHtml("💥 Você eliminou " + remoteNameHtml(bot.name) + "!");
+        SFX.kill();
+      }
       sendOnlineEvent({ kind:"hit", target:bot.id, weapon:b.weapon,
                         dmg:Math.round(dmg), head:headshot })
         .then(function(j){
-          if (!j || !j.ok || !(j.dmg > 0)) return;
-          showDamageNumber(hitPoint, j.dmg, !!j.head);
-          if (j.head && !j.killed) showCapaFx(false);
+          bot.predDmg = Math.max(0, (bot.predDmg || 0) - pred);
+          if (!j || !j.ok || !(j.dmg > 0)){
+            /* servidor recusou: desfaz a predicao */
+            bot.hp = Math.max(0, (bot.serverHp != null ? bot.serverHp : bot.hp) -
+                              (bot.predDmg || 0));
+            if (bot.predDead){ bot.alive = true; bot.predDead = false;
+              bot.parts.group.rotation.x = 0; }
+            updateBotBar(bot);
+            return;
+          }
+          bot.serverHp = j.targetHp;
+          bot.downed = !!j.downed;
+          bot.hp = Math.max(0, j.targetHp - (bot.predDmg || 0));
+          updateBotBar(bot);
+          if (j.killed){ bot.alive = false; bot.deadT = 0; bot.predDead = false; }
+          else if (bot.predDead && !j.downed){
+            bot.alive = true; bot.predDead = false;
+            bot.parts.group.rotation.x = 0;
+          }
         });
     } else {
       var apHit = applyArmorDamage(bot, dmg, headshot);
@@ -13068,9 +13183,19 @@ function updateBullets(dt){
     b.vel.multiplyScalar(Math.exp(-0.06 * dt)); /* arrasto do ar */
     var step = b.vel.clone().multiplyScalar(dt);
     var stepLen = step.length();
+    if (b.visualOnly){
+      b.mesh.position.add(step);
+      b.traveled += stepLen;
+      if (b.traveled >= (b.visualDist || 170)){
+        b.active = false; b.mesh.visible = false; b.visualOnly = false;
+      }
+      return;
+    }
     if (!targets){
       targets = shootables.slice();
-      bots.forEach(function(bot){ if (bot.alive) targets.push(bot.hitbox); });
+      bots.forEach(function(bot){
+        if (bot.alive && !(bot.remote && isTeammate(bot))) targets.push(bot.hitbox);
+      });
     }
     raycaster.set(b.mesh.position, b.vel.clone().normalize());
     raycaster.far = stepLen + 0.05;
@@ -13103,6 +13228,7 @@ function meleeSwing(punch){
   var best = null, bestDist = punch ? 2.15 : 2.35;
   bots.forEach(function(bot){
     if (!bot.alive) return;
+    if (bot.remote && isTeammate(bot)) return; /* sem fogo amigo */
     var bp = bot.parts.group.position;
     var dx = bp.x - player.position.x, dz = bp.z - player.position.z;
     var dist = Math.hypot(dx, dz);
@@ -13116,8 +13242,21 @@ function meleeSwing(punch){
   flashHit(false); SFX.hit();
   if (best.remote){
     var meleePoint = bp2.clone(); meleePoint.y = 1.4;
+    var mPred = best.downed ? dmg : armorDamage(dmg, best.vest || 0, best.helm || 0, false);
+    best.predDmg = (best.predDmg || 0) + mPred;
+    best.hp = Math.max(0, (best.serverHp != null ? best.serverHp : best.hp) - best.predDmg);
+    updateBotBar(best);
+    showDamageNumber(meleePoint, mPred, false);
     sendOnlineEvent({ kind:"melee", target:best.id, punch:punch ? 1 : 0 }).then(function(j){
-      if (j && j.ok && j.dmg > 0) showDamageNumber(meleePoint, j.dmg, false);
+      best.predDmg = Math.max(0, (best.predDmg || 0) - mPred);
+      if (j && j.ok && j.dmg > 0){
+        best.serverHp = j.targetHp; best.downed = !!j.downed;
+        best.hp = Math.max(0, j.targetHp - (best.predDmg || 0));
+      } else {
+        best.hp = Math.max(0, (best.serverHp != null ? best.serverHp : best.hp) -
+                           (best.predDmg || 0));
+      }
+      updateBotBar(best);
     });
     feed(punch ? "👊 Soco em " + best.name + "!" : "🏏 Bastãozada em " + best.name + "!");
   } else {
@@ -13140,7 +13279,8 @@ function meleeSwing(punch){
   }
 }
 function playerShoot(){
-  if (isDropping() || state.reloading > 0 || state.swapT > 0) return;
+  if (isDropping() || state.reloading > 0) return; /* trocar de arma nao trava o tiro */
+  if (online.active && online.downed) return; /* caido nao atira */
   cancelMyEmote();   /* atirar cancela a animacao */
   if (state.holstered){ meleeSwing(true); return; }   /* maos vazias: soco */
   if (state.weapon === "bastao"){ meleeSwing(); return; }
@@ -13176,7 +13316,8 @@ function playerShoot(){
   _shotTargets.length = 0;
   for (var ti2=0; ti2<shootables.length; ti2++) _shotTargets.push(shootables[ti2]);
   for (var bi2=0; bi2<bots.length; bi2++)
-    if (bots[bi2].alive) _shotTargets.push(bots[bi2].hitbox);
+    if (bots[bi2].alive && !(bots[bi2].remote && isTeammate(bots[bi2])))
+      _shotTargets.push(bots[bi2].hitbox); /* sem fogo amigo: bala passa */
   var aspect0 = (innerHeight || 360) / Math.max(1, innerWidth || 640);
   _ndcCenter.x = (state.swayX || 0) * aspect0;
   _ndcCenter.y = state.swayY || 0;
@@ -13194,8 +13335,23 @@ function playerShoot(){
     raycaster.setFromCamera(_ndcTmp, camera);
     raycaster.ray.at(convDist, _aimPoint);
     _shotDir.copy(_aimPoint).sub(from).normalize();
-    spawnBullet(_bulletOrigin.copy(from).addScaledVector(_shotDir, 0.25),
-                _shotDir, state.weapon, myGunSkinId());
+    /* DANO NA HORA (hitscan estilo FF): o acerto e calculado e conta
+       NESTE instante — sem esperar a bala viajar (antes: 200ms+ a 30m
+       + resposta do servidor). A bala que voa e so o visual. */
+    raycaster.far = 170;
+    var pelletHits = raycaster.intersectObjects(_shotTargets, false);
+    var visBullet = spawnBullet(
+      _bulletOrigin.copy(from).addScaledVector(_shotDir, 0.25),
+      _shotDir, state.weapon, myGunSkinId());
+    visBullet.visualOnly = true;
+    if (pelletHits.length){
+      var ph = pelletHits[0];
+      visBullet.visualDist = ph.distance;
+      bulletImpact({ weapon:state.weapon, skin:myGunSkinId(),
+                     traveled:ph.distance },
+                   ph.point, ph.object,
+                   ph.face ? ph.face.normal : null);
+    } else visBullet.visualDist = 170;
     shotEnds.push([from.x + _shotDir.x * 70, from.y + _shotDir.y * 70,
                    from.z + _shotDir.z * 70]);
   }
@@ -13244,7 +13400,7 @@ function setHolstered(on){
     state.reloading = 0;
     if (input.aiming){ input.aiming = false; $("btnAim").classList.remove("on"); }
   }
-  state.swapT = Math.max(state.swapT || 0, 0.18);
+  state.swapT = Math.max(state.swapT || 0, 0.08);
   updateGunVisual();
   renderWeaponBar();
   updateHUD();
@@ -13306,7 +13462,7 @@ function equipWeapon(weaponKey, slot){
   state.weapon = weaponKey;
   state.currentSlot = slot;
   state.mag = weaponKey === "bastao" ? 0 : state.ammo[weaponKey];
-  state.reloading = 0; state.swapT = 0.3; state.bloom = 0;
+  state.reloading = 0; state.swapT = 0.12; state.bloom = 0; /* visual rapido, nao segura o tiro */
   if (weaponKey === "bastao" && input.aiming){
     input.aiming = false;
     $("btnAim").classList.remove("on");
@@ -14843,19 +14999,82 @@ function updateAirdrop(dt){
   }
   updateDropPin(a, now);
 }
+var HEAL_TIME = 3;   /* segundos usando o kit, igual FF */
 function useKit(){
   if (!state || state.over || paused || isDropping()) return;
+  if (online.active && online.downed){ feed("🆘 Caído não usa kit — espera teu companheiro!"); return; }
+  if (state.healing){ feed("✚ Já tá usando o kit…"); return; }
   if (state.kits <= 0){ feed("💊 Sem kit! Pegue um dentro de uma casa 🏠"); return; }
   if (state.hp >= MAX_HP){ feed("❤ Vida cheia! Guarde o kit."); return; }
-  state.kits = Math.max(0, state.kits - 1);   /* consome exatamente 1 kit por uso */
+  /* comeca NA HORA: barrinha + animacao; kit so gasta no fim */
+  state.healing = { t:0, dur:HEAL_TIME };
+  state.reloading = 0;
+  showHealBar(0);
+  SFX.heal();
+  feed("✚ Usando kit… anda devagar, atirar/pular cancela");
+}
+function showHealBar(frac){
+  var bar = $("healBar"); if (!bar) return;
+  bar.style.display = "block";
+  $("healFill").style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+}
+function hideHealBar(){
+  var bar = $("healBar"); if (!bar) return;
+  bar.style.display = "none"; bar.classList.remove("hurt");
+}
+function cancelHeal(motivo){
+  if (!state || !state.healing) return;
+  state.healing = null;
+  hideHealBar();
+  if (healKitMesh) healKitMesh.visible = false;
+  if (motivo) feed("✚ Cura cancelada (" + motivo + ") — kit não gastou 💊");
+}
+function finishHeal(){
+  state.healing = null;
+  hideHealBar();
+  if (healKitMesh) healKitMesh.visible = false;
+  if (state.kits <= 0 || state.hp >= MAX_HP) return;
+  state.kits = Math.max(0, state.kits - 1);   /* consome exatamente 1 kit */
   var healed = Math.min(100, MAX_HP - state.hp);
   state.hp += healed;
   if (online.active){ online.lastHp = state.hp; sendOnlineEvent({ kind:"heal" }); }
-  updateHUD();                                 /* HUD baixa o 💊 na hora, junto com a cura */
+  updateHUD();
   feed("✚ +" + Math.round(healed) + " de vida · 💊 restam " + state.kits);
   SFX.heal();
   spawnParticles(player.position.clone().setY(player.position.y + 1.1),
     new THREE.Vector3(0,1,0), 0x37d67a, 14, 2.2, 0.7, 1.1);
+}
+var healKitMesh = null;
+function updateHeal(dt){
+  if (!state || !state.healing) return;
+  if (state.over || (online.active && online.downed)){ cancelHeal(null); return; }
+  state.healing.t += dt;
+  showHealBar(state.healing.t / state.healing.dur);
+  /* kit visivel na mao + bracos na pose de curar */
+  if (playerParts && playerParts.armL){
+    if (!healKitMesh){
+      healKitMesh = new THREE.Group();
+      var box = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.26,0.14),
+        iMat(0xf4f7f5, 0.5));
+      var cross1 = new THREE.Mesh(new THREE.BoxGeometry(0.2,0.07,0.02),
+        iMat(0xe23b3b, 0.5)); cross1.position.z = 0.08;
+      var cross2 = new THREE.Mesh(new THREE.BoxGeometry(0.07,0.2,0.02),
+        iMat(0xe23b3b, 0.5)); cross2.position.z = 0.08;
+      healKitMesh.add(box); healKitMesh.add(cross1); healKitMesh.add(cross2);
+      healKitMesh.position.set(0, -0.62, 0.18);
+      playerParts.armL.add(healKitMesh);
+    }
+    healKitMesh.visible = true;
+    var bob = Math.sin(state.healing.t * 7) * 0.08;
+    playerParts.armL.rotation.x = -1.15 + bob;
+    playerParts.armR.rotation.x = -0.95 - bob;
+    if (playerParts.foreL) playerParts.foreL.rotation.x = -0.5;
+    if (playerParts.foreR) playerParts.foreR.rotation.x = -0.7 + bob;
+  }
+  if (Math.random() < dt * 6)
+    spawnParticles(player.position.clone().setY(player.position.y + 1.2),
+      new THREE.Vector3(0,1,0), 0x37d67a, 2, 1.1, 0.6, 1);
+  if (state.healing.t >= state.healing.dur) finishHeal();
 }
 /* ----- parede de gelo segmentada/curva (cobertura estilo gloo wall,
    visual proprio): 5 paineis em arco abraçando quem colocou, base larga,
@@ -14989,6 +15208,8 @@ function updateIceWalls(dt){
 }
 function placeIce(){
   if (!state || state.over || paused || isDropping()) return;
+  cancelHeal("gelo");
+  if (online.active && online.downed) return;
   if (state.ice <= 0){ feed("❄️ Sem gelo! Pegue um dentro de uma casa 🏠"); return; }
   if (state.iceCd > 0) return;
   state.iceCd = 0.45;
@@ -14997,14 +15218,25 @@ function placeIce(){
   var pz = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.z + fwd.z * 1.7));
   var ry = Math.atan2(fwd.x, fwd.z);
   if (online.active){
+    /* gelo NA HORA na tela; servidor confirma atras (sem esperar rede) */
+    state.ice--; updateHUD(); SFX.ice();
+    var tmpWall = spawnIceWall({ id:"tmp" + (++iceWallSeq), x:px, z:pz, ry:ry,
+                                 online:true });
     apiPost("/api/event", { code:online.code, id:online.id, token:online.token,
       ev:{ kind:"iceplace", x:Math.round(px*100)/100, z:Math.round(pz*100)/100,
            ry:Math.round(ry*100)/100 } }).then(function(j){
-      if (!j.ok || !j.wall){ feed("❄️ Não consegui colocar o gelo."); return; }
-      state.ice--; updateHUD(); SFX.ice();
-      spawnIceWall({ id:j.wall.id, x:j.wall.x, z:j.wall.z, ry:j.wall.ry,
-                     hp:j.wall.hp, ttl:j.wall.ttl, online:true });
-    }).catch(function(){ feed("❄️ Sem conexão pra colocar o gelo."); });
+      if (!j.ok || !j.wall){
+        if (tmpWall) removeIceWall(tmpWall, false);
+        state.ice++; updateHUD();
+        feed("❄️ Não consegui colocar o gelo."); return;
+      }
+      if (tmpWall){ tmpWall.id = j.wall.id; tmpWall.hp = j.wall.hp;
+        tmpWall.ttl = j.wall.ttl; tmpWall.born = performance.now(); }
+    }).catch(function(){
+      if (tmpWall) removeIceWall(tmpWall, false);
+      state.ice++; updateHUD();
+      feed("❄️ Sem conexão pra colocar o gelo.");
+    });
     return;
   }
   state.ice--; updateHUD(); SFX.ice();
@@ -15012,6 +15244,8 @@ function placeIce(){
 }
 function throwGrenade(){
   if (!state || state.over || paused || isDropping()) return;
+  cancelHeal("granada");
+  if (online.active && online.downed) return;
   if (state.grenades <= 0){ feed("💣 Sem granada! Pegue uma dentro de uma casa 🏠"); return; }
   if (state.grenadeCd > 0) return;
   state.grenades--; state.grenadeCd = 0.7;
@@ -15030,7 +15264,7 @@ function throwGrenade(){
   SFX.throwG();
   updateHUD();
 }
-function explodeGrenade(pos, visualOnly){
+function explodeGrenade(pos, visualOnly, fromBot){
   SFX.boom();
   spawnParticles(pos, new THREE.Vector3(0,1,0), 0xff8a1e, 26, 7.5, 0.7, 1.7);
   spawnParticles(pos, new THREE.Vector3(0,1,0), 0xffd23e, 16, 9, 0.45, 1.2);
@@ -15066,6 +15300,7 @@ function explodeGrenade(pos, visualOnly){
     if (wd <= 8) damageIceWall(wall, (15 + 85 * (1 - wd/8)) * 1.6);
   });
   bots.forEach(function(bot){
+    if (fromBot && bot === fromBot) return;
     if (!bot.alive || (bot.dropPhase && bot.dropPhase !== "landed")) return;
     var bp = bot.parts.group.position;
     var dist = Math.hypot(bp.x-pos.x, bp.z-pos.z);
@@ -15085,7 +15320,12 @@ function explodeGrenade(pos, visualOnly){
     if (bot.hp <= 0) killBot(bot);
     else updateBotBar(bot);
   });
-  if (pd < 3.6 && !state.over){
+  if (fromBot && pd <= 8 && !state.over){
+    var eyeP = player.position.clone(); eyeP.y += 1.2;
+    var fromG = pos.clone(); fromG.y += 0.6;
+    if (pd <= 2.2 || hasLOS(fromG, eyeP))
+      damagePlayer(25 + 145 * (1 - pd/8), fromBot, "granada", pos);
+  } else if (pd < 3.6 && !state.over){
     var selfDmg = 65 * (1 - pd/3.6);
     if (selfDmg > 4) damagePlayer(selfDmg, { name:"__granada" }, "granada", pos);
   }
@@ -15144,7 +15384,7 @@ function updateGrenades(dt){
       pos.y = Math.max(0.36, pos.y);
       scene.remove(gr.group);
       grenades.splice(i, 1);
-      explodeGrenade(pos);
+      explodeGrenade(pos, false, gr.fromBot || null);
     }
   }
   shockwaves.forEach(function(sw){
@@ -15211,6 +15451,7 @@ function doJump(){
   if (state.dropPhase === "plane"){ jumpFromPlane(false); return; }
   if (isDropping()) return;
   if (state.grounded || state.coyote > 0){
+    cancelHeal("pulou");                     /* pular cancela a cura, sem gastar kit */
     cancelMyEmote();                         /* pular cancela */
     if (state.pose) setPose(0);              /* pular levanta */
     state.vy = 8.8; state.grounded = false; state.coyote = 0; state.jumpBuffer = 0;
@@ -15322,16 +15563,18 @@ function drawWorldMap(c, S, big, view){
     c.beginPath();
     c.arc(px(b.parts.group.position.x), pz(b.parts.group.position.z),
           big ? 8 : 5, 0, Math.PI*2);
-    c.fillStyle = b.remote ? "#4db2ff" : "#ff4757"; c.fill();
-    c.lineWidth = 2; c.strokeStyle = "#fff"; c.stroke();
-    if (big && b.remote && b.name){
-      c.font = "800 15px system-ui, sans-serif";
+    var mate = b.remote && typeof isTeammate === "function" && isTeammate(b);
+    c.fillStyle = b.downed ? "#ff4757" : mate ? "#37d67a"
+      : b.remote ? "#4db2ff" : "#ff4757"; c.fill();
+    c.lineWidth = mate ? 3 : 2; c.strokeStyle = "#fff"; c.stroke();
+    if ((big || mate) && b.remote && b.name){
+      c.font = "800 " + (big ? 15 : 12) + "px system-ui, sans-serif";
       c.textAlign = "center"; c.textBaseline = "bottom";
       c.lineWidth = 4; c.strokeStyle = "rgba(0,0,0,.75)";
-      c.strokeText(b.name, px(b.parts.group.position.x),
+      c.strokeText((b.downed ? "🆘 " : "") + b.name, px(b.parts.group.position.x),
                    pz(b.parts.group.position.z) - 10);
-      c.fillStyle = "#bfe3ff";
-      c.fillText(b.name, px(b.parts.group.position.x),
+      c.fillStyle = b.downed ? "#ffb3ab" : mate ? "#7dffb0" : "#bfe3ff";
+      c.fillText((b.downed ? "🆘 " : "") + b.name, px(b.parts.group.position.x),
                  pz(b.parts.group.position.z) - 10);
     }
   });
@@ -15621,6 +15864,115 @@ function updateZone(dt){
   }
 }
 
+/* ===== CEREBRO DOS BOTS (solo): casa pela porta, loot, cobertura,
+   agachar, recuar/curar, flanquear, trocar arma, granada, gas cedo.
+   Pensamento espacado no scan que ja existia (0,35-0,55s): sem travar FPS. */
+var BOT_WPN_TIER = { pistola:1, uzi:2, mp40:3, ump:3, escopeta:3,
+                     rifle:4, scar:5, fuzil:5, awm:6 };
+function botBrain(bot){
+  if (bot.brain) return bot.brain;
+  var close = ["mp40","escopeta","uzi","ump"], long = ["fuzil","scar","awm","rifle"];
+  bot.brain = {
+    weapon2: close.indexOf(bot.weapon) >= 0
+      ? long[(Math.random()*long.length)|0]
+      : close[(Math.random()*close.length)|0],
+    kits:1, grenades:Math.random() < 0.6 ? 1 : 0, ice:1,
+    healT:0, coverT:0, crouchT:0, reactT:0, lastCombatKey:null,
+    flank:Math.random() < 0.5 ? -1 : 1, loot:null, lastHouse:-1,
+    boomCd:0, iceCd:0, hiddenT:0
+  };
+  return bot.brain;
+}
+function houseOfPos(x, z){
+  for (var i=0;i<housesInfo.length;i++){
+    var h = housesInfo[i];
+    if (Math.abs(x-h.x) > 8 || Math.abs(z-h.z) > 8) continue;
+    var dx = x-h.x, dz = z-h.z;
+    var c = Math.cos(h.rot), sn = Math.sin(h.rot);
+    var lx = dx*c - dz*sn, lz = dx*sn + dz*c;
+    if (Math.abs(lx) < 4.8 && Math.abs(lz) < 4.3) return h;
+  }
+  return null;
+}
+function botPathTo(bot, tx, tz){
+  var pos = bot.parts.group.position;
+  var fromH = houseOfPos(pos.x, pos.z), toH = houseOfPos(tx, tz);
+  bot.path = [];
+  if (fromH && fromH !== toH)
+    bot.path.push(new THREE.Vector3(fromH.doorX, 0, fromH.doorZ));
+  if (toH && toH !== fromH)
+    bot.path.push(new THREE.Vector3(toH.doorX, 0, toH.doorZ));
+  bot.path.push(new THREE.Vector3(tx, 0, tz));
+  bot.target.copy(bot.path[0]);
+}
+function botSetWeapon(bot, wk){
+  if (!wk || bot.weapon === wk) return;
+  bot.weapon = wk;
+  if (bot.parts.setWeapon) bot.parts.setWeapon(wk);
+  if (bot.parts.setGunSkin)
+    bot.parts.setGunSkin(bot.gunSkin, WEAPONS[wk].gunColor);
+  if (bot.parts.setScope) bot.parts.setScope(bot.scope || 0);
+}
+function botCollectPickup(bot, pk){
+  var br = botBrain(bot);
+  if (pk.type === "weapon"){
+    if (pk.weapon === bot.weapon) return false;
+    if ((BOT_WPN_TIER[pk.weapon] || 0) >= (BOT_WPN_TIER[bot.weapon] || 0)){
+      br.weapon2 = bot.weapon; botSetWeapon(bot, pk.weapon);
+    } else br.weapon2 = pk.weapon;
+  } else if (pk.type === "kit"){ if (br.kits >= 3) return false; br.kits++; }
+  else if (pk.type === "vest"){
+    if (pk.level <= bot.vest) return false;
+    bot.vest = pk.level; bot.vestDur = armorMaxDur("vest", pk.level);
+    if (bot.parts.setArmor) bot.parts.setArmor(bot.vest, bot.helm);
+  } else if (pk.type === "helm"){
+    if (pk.level <= bot.helm) return false;
+    bot.helm = pk.level; bot.helmDur = armorMaxDur("helm", pk.level);
+    if (bot.parts.setArmor) bot.parts.setArmor(bot.vest, bot.helm);
+  } else if (pk.type === "grenade"){ if (br.grenades >= 3) return false; br.grenades++; }
+  else if (pk.type === "ice"){ if (br.ice >= 3) return false; br.ice++; }
+  else if (pk.type === "scope"){
+    if ((bot.scope || 0) >= pk.level) return false;
+    bot.scope = pk.level;
+    if (bot.parts.setScope) bot.parts.setScope(pk.level);
+  } else if (pk.type === "ammo" || pk.type === "backpack"){
+    /* municao/mochila: pega e segue (bot nao fica sem bala) */
+  } else return false;
+  pk.taken = true; pk.group.visible = false;
+  if (br.loot === pk) br.loot = null;
+  return true;
+}
+function botLootScore(bot, pk){
+  var br = botBrain(bot);
+  if (pk.taken) return -1;
+  if (pk.type === "weapon")
+    return (BOT_WPN_TIER[pk.weapon] || 0) > (BOT_WPN_TIER[bot.weapon] || 0) ? 90
+      : pk.weapon !== bot.weapon && pk.weapon !== br.weapon2 ? 35 : -1;
+  if (pk.type === "kit") return bot.hp < 130 || br.kits < 2 ? 80 : 20;
+  if (pk.type === "vest") return pk.level > bot.vest ? 75 : -1;
+  if (pk.type === "helm") return pk.level > bot.helm ? 70 : -1;
+  if (pk.type === "scope") return (bot.scope || 0) < pk.level ? 55 : -1;
+  if (pk.type === "grenade") return br.grenades < 2 ? 45 : 10;
+  if (pk.type === "ice") return br.ice < 2 ? 40 : 10;
+  if (pk.type === "ammo") return 25;
+  return 5;
+}
+function botThrowGrenade(bot, tx, tz){
+  var pos = bot.parts.group.position;
+  var g = new THREE.Group();
+  var body = new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10), iMat(0x3d5a2a,0.55));
+  body.scale.y = 1.12; g.add(body);
+  var top = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.13,0.2,10), iMat(0x8a8f96,0.4));
+  top.position.y = 0.4; g.add(top);
+  g.position.copy(pos).add(new THREE.Vector3(0,1.65,0));
+  scene.add(g);
+  var dx = tx-pos.x, dz = tz-pos.z, d = Math.hypot(dx,dz) || 1;
+  var vel = new THREE.Vector3(dx/d, 0, dz/d).multiplyScalar(Math.min(16, 6+d*0.45));
+  vel.y = 5.5 + d*0.22;
+  grenades.push({ group:g, vel:vel, ttl:1.6, fromBot:bot });
+  if (Math.hypot(player.position.x-pos.x, player.position.z-pos.z) < 70)
+    feed("💣 " + bot.name + " jogou uma granada!");
+}
 function updateBot(bot, dt){
   if (bot.remote){ updateRemote(bot, dt); return; }
   if (bot.alive && bot.dropPhase && bot.dropPhase !== "landed"){
@@ -15671,20 +16023,33 @@ function updateBot(bot, dt){
       if (hasLOS(eyeBot, oEye)){ bestFoe = other; bestFoeD = od; }
     }
     bot.foe = bestFoe;
-    /* bot pega arma do chao quando passa perto (solo) */
+    /* bot pega loot do chao (arma melhor, kit, colete, capacete,
+       municao, granada, gelo, mira) quando passa perto */
+    var brScan = botBrain(bot);
     for (var pi2=0; pi2<pickups.length; pi2++){
       var pk = pickups[pi2];
-      if (pk.taken || pk.type !== "weapon" || pk.weapon === bot.weapon) continue;
+      if (pk.taken) continue;
       var pdx = pk.group.position.x - pos.x, pdz = pk.group.position.z - pos.z;
-      if (pdx*pdx + pdz*pdz < 6.25 && Math.random() < 0.75){
-        pk.taken = true; pk.group.visible = false;
-        bot.weapon = pk.weapon;
-        if (bot.parts.setWeapon) bot.parts.setWeapon(pk.weapon);
-        if (bot.parts.setGunSkin)
-          bot.parts.setGunSkin(bot.gunSkin, WEAPONS[pk.weapon].gunColor);
-        break;
-      }
+      if (pdx*pdx + pdz*pdz < 4.4 && botLootScore(bot, pk) > 0)
+        botCollectPickup(bot, pk);
     }
+    /* sem inimigo na vista: escolhe o melhor loot perto (dentro de
+       casa inclusive) e vai buscar pela porta */
+    if (!bestFoe && distP > 26 && !sees){
+      var bestLoot = null, bestLootScore = 18;
+      for (var li=0; li<pickups.length; li++){
+        var lp = pickups[li];
+        if (lp.taken) continue;
+        var ldx = lp.group.position.x - pos.x, ldz = lp.group.position.z - pos.z;
+        var ld = Math.hypot(ldx, ldz);
+        if (ld > 62) continue;
+        if (Math.hypot(lp.group.position.x-zone.x, lp.group.position.z-zone.z) > zone.r - 5)
+          continue;
+        var sc = botLootScore(bot, lp) - ld * 0.55;
+        if (sc > bestLootScore){ bestLootScore = sc; bestLoot = lp; }
+      }
+      brScan.loot = bestLoot;
+    } else if (bestFoe || sees) brScan.loot = null;
   }
   var foe = (!online.active && bot.foe && bot.foe.alive && !bot.foe.remote &&
              (!bot.foe.dropPhase || bot.foe.dropPhase === "landed")) ? bot.foe : null;
@@ -15702,18 +16067,80 @@ function updateBot(bot, dt){
 
   var move = new THREE.Vector3();
   var speed = 4.6;
+  var br = botBrain(bot);
+  br.boomCd -= dt; br.iceCd -= dt; br.coverT -= dt; br.crouchT -= dt;
+  if (br.healT > 0){
+    br.healT -= dt;
+    if (Math.random() < dt * 5)
+      spawnParticles(pos.clone().setY(pos.y + 1.2),
+        new THREE.Vector3(0,1,0), 0x37d67a, 2, 1.1, 0.6, 1);
+    if (br.healT <= 0 && br.kits >= 0){
+      bot.hp = Math.min(bot.maxHp, bot.hp + 85);
+      updateBotBar(bot);
+    }
+  }
+  /* reacao: alvo novo demora um instante pra atirar (dificuldade) */
+  var combatKey = combat ? (combat.isPlayer ? "player" : combat.bot.name) : null;
+  if (combatKey !== br.lastCombatKey){
+    br.lastCombatKey = combatKey;
+    if (combat) br.reactT = Math.max(0.08, 0.55 - d.botAim * 0.7) +
+                            Math.random() * 0.18;
+  }
+  br.reactT -= dt;
+  /* trocar de arma conforme a distancia */
+  if (combat && br.weapon2){
+    var closeW = ["mp40","escopeta","uzi","ump"];
+    var wantClose = combat.dist < 15;
+    var curClose = closeW.indexOf(bot.weapon) >= 0;
+    var altClose = closeW.indexOf(br.weapon2) >= 0;
+    if ((wantClose && !curClose && altClose) ||
+        (!wantClose && combat.dist > 30 && curClose && !altClose)){
+      var oldW = bot.weapon;
+      botSetWeapon(bot, br.weapon2);
+      br.weapon2 = oldW;
+      bp = botWeaponProfile(bot.weapon);
+    }
+  }
+  var healing = br.healT > 0;
+  var retreatHeal = combat && bot.hp < 72 && br.kits > 0 && !healing &&
+                    (bot.hp < 46 || combat.dist > 22);
+  if (retreatHeal){
+    br.kits--; br.healT = 2.6; healing = true;
+    br.coverT = 2.8;
+  }
   if (combat){
     var toTargetC = combat.pos.clone().sub(pos); toTargetC.y = 0;
     bot.parts.group.rotation.y = angleLerp(bot.parts.group.rotation.y,
       Math.atan2(toTargetC.x, toTargetC.z), dampK(9, dt));
     bot.strafeT -= dt;
-    if (bot.strafeT <= 0){ bot.strafeT = 1 + Math.random()*1.4; bot.strafeDir *= -1; }
+    if (bot.strafeT <= 0){
+      bot.strafeT = 1 + Math.random()*1.4; bot.strafeDir *= -1;
+      br.flank = bot.strafeDir; /* flanqueia mudando de lado */
+      if (bot.hp < 110 && Math.random() < 0.5) br.crouchT = 1.1 + Math.random();
+    }
     var side = new THREE.Vector3(toTargetC.z, 0, -toTargetC.x).normalize().multiplyScalar(bot.strafeDir);
-    move.add(side.multiplyScalar(0.75));
-    if (combat.dist > 20) move.add(toTargetC.clone().normalize());
-    else if (combat.dist < 9) move.add(toTargetC.clone().normalize().multiplyScalar(-0.7));
+    move.add(side.multiplyScalar(0.8));
+    var idealNear = ["mp40","escopeta","uzi","ump"].indexOf(bot.weapon) >= 0;
+    var idealFar = bot.weapon === "awm" || bot.weapon === "fuzil";
+    if (healing || br.coverT > 0){
+      /* recua pra cobertura enquanto cura / se protege */
+      move.add(toTargetC.clone().normalize().multiplyScalar(-1.15));
+      speed = 6.0;
+    } else if (combat.dist > (idealFar ? 38 : idealNear ? 13 : 22))
+      move.add(toTargetC.clone().normalize());
+    else if (combat.dist < (idealFar ? 24 : idealNear ? 6 : 11))
+      move.add(toTargetC.clone().normalize().multiplyScalar(-0.75));
+    /* gelo de cobertura com vida baixa */
+    if (bot.hp < 85 && br.ice > 0 && br.iceCd <= 0 && combat.dist < 32){
+      br.ice--; br.iceCd = 12;
+      var iceA = Math.atan2(toTargetC.x, toTargetC.z);
+      spawnIceWall({ id:"botice" + (++iceWallSeq),
+        x:pos.x + Math.sin(iceA) * 1.9, z:pos.z + Math.cos(iceA) * 1.9,
+        ry:iceA });
+      br.coverT = Math.max(br.coverT, 1.6);
+    }
     bot.shootCd -= dt;
-    if (bot.shootCd <= 0){
+    if (bot.shootCd <= 0 && br.reactT <= 0 && !healing){
       bot.shootCd = d.botRate * bp.rate * (0.85 + Math.random()*0.4);
       if (distP < 110) SFX.shoot(bot.weapon, distP);
       var from = new THREE.Vector3();
@@ -15725,12 +16152,12 @@ function updateBot(bot, dt){
         spawnParticles(iceBlock.point, new THREE.Vector3(0,1,0), 0x9fe4ff, 7, 3.2, 0.45, 1);
         damageIceWall(iceBlock.wall, botShotDamage(bot.weapon, combat.dist, d.botDmg) * 2.2);
       } else {
-        var hitChance = combat.isPlayer
+        var hitChance = (br.crouchT > 0 ? 1.18 : 1) * (combat.isPlayer
           ? d.botAim * (distP < 14 ? 1.15 : distP > 30 ? 0.55 : 0.85)
             * (state.moving ? 0.72 : 1) * (state.grounded ? 1 : 0.7)
             * POSE_HIT[state.pose || 0]   /* agachado/deitado = alvo menor */
           : d.botAim * 0.85 * (combat.dist < 14 ? 1.1 : combat.dist > 30 ? 0.55 : 0.85)
-            * (combat.bot.speed > 2 ? 0.75 : 1);
+            * (combat.bot.speed > 2 ? 0.75 : 1));
         if (bot.scope && combat.dist > 25)   /* bot de luneta acerta mais de longe */
           hitChance *= bot.scope === 4 ? 1.45 : 1.25;
         if (Math.random() < hitChance){
@@ -15753,6 +16180,15 @@ function updateBot(bot, dt){
     }
   } else {
     var dz = Math.hypot(pos.x - zone.x, pos.z - zone.z);
+    /* inimigo perto mas escondido atras de parede/gelo: granada nele */
+    br.hiddenT += dt;
+    if (!online.active && br.grenades > 0 && br.boomCd <= 0 &&
+        br.hiddenT > 2.2 && distP >= 9 && distP <= 30 && !state.over &&
+        !isDropping() && Math.random() < dt * 0.5){
+      br.grenades--; br.boomCd = 9; br.hiddenT = 0;
+      botThrowGrenade(bot, player.position.x, player.position.z);
+    }
+    if (sees) br.hiddenT = 0;
     if (bot.dropHunt && performance.now() < bot.dropHunt.until &&
         dz <= zone.r - 2){
       /* bot indo atras do drop: corre pra caixa e pega item forte */
@@ -15789,10 +16225,21 @@ function updateBot(bot, dt){
           feed(bot.name + " pegou loot do DROP!");
         }
       }
-    } else if (dz > zone.r - 4){
-      bot.path = [];
-      bot.target.set(zone.x + (Math.random()*2-1)*8, 0, zone.z + (Math.random()*2-1)*8);
-      speed = 6.4;
+    } else if (dz > zone.r - 17){
+      /* foge do gas CEDO, saindo da casa pela porta se estiver dentro */
+      br.loot = null;
+      botPathTo(bot, zone.x + (Math.random()*2-1)*8,
+                     zone.z + (Math.random()*2-1)*8);
+      speed = 6.7;
+    } else if (br.loot && !br.loot.taken){
+      var lootPos = br.loot.group.position;
+      if (!bot.path.length ||
+          Math.hypot(bot.path[bot.path.length-1].x-lootPos.x,
+                     bot.path[bot.path.length-1].z-lootPos.z) > 2)
+        botPathTo(bot, lootPos.x, lootPos.z);
+      bot.target.copy(bot.path[0]);
+      if (Math.hypot(pos.x-bot.target.x, pos.z-bot.target.z) < 1.8) bot.path.shift();
+      speed = 6.2;
     } else if (bot.path && bot.path.length){
       bot.target.copy(bot.path[0]);                    /* porta -> dentro -> porta */
       if (Math.hypot(pos.x-bot.target.x, pos.z-bot.target.z) < 1.8) bot.path.shift();
@@ -15801,13 +16248,26 @@ function updateBot(bot, dt){
       var toT = bot.target.clone().sub(pos); toT.y = 0;
       if (bot.retarget <= 0 || toT.length() < 2.5){
         bot.retarget = 6 + Math.random()*6;
-        if (Math.random() < 0.4 && housesInfo.length){
-          var h = housesInfo[(Math.random()*housesInfo.length)|0];
-          if (Math.hypot(h.x-zone.x, h.z-zone.z) < zone.r - 8){
-            var inside = houseLocal(h, (Math.random()*2-1)*2, 0.6);
-            bot.path = [new THREE.Vector3(h.doorX, 0, h.doorZ),
-                        new THREE.Vector3(inside[0], 0, inside[1]),
-                        new THREE.Vector3(h.doorX, 0, h.doorZ)];
+        if (Math.random() < 0.72 && housesInfo.length){
+          /* casa mais perto dentro da zona (nao repete a ultima):
+             entra pela porta, pega o loot de dentro e sai */
+          var h = null, hBest = 1e9;
+          for (var hi2=0; hi2<housesInfo.length; hi2++){
+            var hh = housesInfo[hi2];
+            if (hh.idx === br.lastHouse) continue;
+            if (Math.hypot(hh.x-zone.x, hh.z-zone.z) > zone.r - 8) continue;
+            var hd = Math.hypot(hh.x-pos.x, hh.z-pos.z);
+            if (hd < hBest){ hBest = hd; h = hh; }
+          }
+          if (h){
+            br.lastHouse = h.idx;
+            var inside = houseLocal(h, (Math.random()*2-1)*2.4,
+                                    (Math.random()*2-1)*1.8);
+            bot.path = [];
+            if (!houseOfPos(pos.x, pos.z))
+              bot.path.push(new THREE.Vector3(h.doorX, 0, h.doorZ));
+            bot.path.push(new THREE.Vector3(inside[0], 0, inside[1]));
+            bot.path.push(new THREE.Vector3(h.doorX, 0, h.doorZ));
             bot.target.copy(bot.path[0]);
           }
         }
@@ -15848,7 +16308,10 @@ function updateBot(bot, dt){
   }
   bot.speed = bot.vel.length();
   bot.walkPhase += bot.speed * dt * 1.55;
-  animateWalk(bot.parts, bot.walkPhase, Math.min(0.8, bot.speed / 7), !!combat);
+  var botPose = (br.crouchT > 0 || br.healT > 0 ||
+                 (combat && bot.weapon === "awm" && combat.dist > 34)) ? 1 : 0;
+  animateWalk(bot.parts, bot.walkPhase, Math.min(0.8, bot.speed / 7),
+              !!combat, botPose);
   bot.parts.group.rotation.x = Math.min(0.1, bot.speed * 0.014);
   bot.barBg.lookAt(camera.position.x, pos.y + 2.5, camera.position.z);
 }
@@ -15885,6 +16348,7 @@ function updatePlayer(dt){
   if (playerParts.emoteId && (hasInput || input.firing || state.pose || !state.grounded))
     cancelMyEmote();   /* andar/atirar/agachar/pular cancela na hora */
   if (input.firing && input.runToggle) setRunToggle(false); /* atirar cancela */
+  if (input.firing && state.healing) cancelHeal("atirou");
   var sprintToggle = !!(input.runToggle || input.keys["ShiftLeft"]);
   var sprint = (sprintToggle || shaped > 0.82) &&
                !input.firing && !state.pose && !input.aiming;
@@ -15895,7 +16359,7 @@ function updatePlayer(dt){
   if (hasInput){
     var maxSpeed = moveTargetSpeed(shaped, sprint, sprintToggle) *
                    (input.firing ? 0.62 : 1) *
-                   (input.aiming ? 0.48 : 1) * POSE_SPEED[state.pose || 0];
+                   (state.healing ? 0.42 : 1) * (input.aiming ? 0.48 : 1) * POSE_SPEED[state.pose || 0]; /* curando: anda devagar igual FF */
     targetVel.copy(fwd).multiplyScalar(mz).addScaledVector(right, mx)
       .normalize().multiplyScalar(maxSpeed);
   }
@@ -16014,7 +16478,7 @@ function updatePlayer(dt){
     var rp = 1 - state.reloading / state.reloadDur;
     reloadDip = Math.sin(Math.min(1, rp) * Math.PI);
   }
-  var swapDip = state.swapT > 0 ? Math.sin((1 - state.swapT / 0.3) * Math.PI) : 0;
+  var swapDip = state.swapT > 0 ? Math.sin((1 - state.swapT / 0.12) * Math.PI) : 0;
   var swingK = state.swingT > 0 ? Math.sin((1 - state.swingT / 0.32) * Math.PI) : 0;
   state.boltT = Math.max(0, (state.boltT || 0) - dt);
   var boltDip = state.boltT > 0
@@ -16042,6 +16506,7 @@ function updatePlayer(dt){
     if (!updateEmotePose(playerParts)){ updateGunVisual(); syncEmoteBtn(); }
   }
   state.fireCd -= dt;
+  updateHeal(dt);
   updateBullets(dt);
   updateCasings(dt);
   state.grenadeCd = Math.max(0, state.grenadeCd - dt);
@@ -16366,10 +16831,10 @@ if (inGame && !paused && state){
   updateParticles(dt);
   loopTimers.mark -= dt;
   if (loopTimers.mark <= 0){
-    loopTimers.mark = 0.1; updateMarkPin();
+    loopTimers.mark = 0.1; updateMarkPin(); updateReviveBtn(); updateTeamArrows();
     if (mapOpen){ drawBigMap(); updateMapHint(); }
     loopTimers.mini = (loopTimers.mini || 0) + 1;
-    if (loopTimers.mini % 3 === 0) drawMiniMap();   /* ~3-4x/s, leve */
+    if (loopTimers.mini % 2 === 0) drawMiniMap();   /* ~5x/s, leve e sem atraso */
   }
   updateAimAssist(dt);
   updateCrosshair();
@@ -16674,6 +17139,7 @@ var online = {
   spawn:null, players:{}, es:null, sendTimer:null, respawnTimer:null,
   dead:false, lastHp:100, zoneSnap:null, zoneStage:-1, zoneCycle:-1, errCount:0,
   planeRoute:null, serverOffset:0, pingTimer:null, reconnecting:false, lootSeed:0, ranked:null,
+  downed:false, downLeft:0, reviveTarget:null
 };
 /* Sessao da sala guardada no celular: trocar pro WhatsApp, recarregar a
    pagina ou perder o sinal NAO perde a sala — volta com o mesmo id/token. */
@@ -16793,7 +17259,8 @@ function remoteLabelText(p){
   var lv = Math.max(1, Math.min(100,
     Math.floor(Number(p.level != null ? p.level : cos.level) || 1)));
   var rk = cos.ranked && cos.ranked.label ? "🏆" + cos.ranked.label + " " : "";
-  return "Lv." + lv + " " + rk + (title ? title.title + " " : "") + p.name;
+  var mate = (typeof isTeammate === "function" && isTeammate(p)) ? "👥 " : "";
+  return mate + "Lv." + lv + " " + rk + (title ? title.title + " " : "") + p.name;
 }
 function ensureRemote(p){
   for (var i=0;i<bots.length;i++) if (bots[i].remote && bots[i].id === p.id) return bots[i];
@@ -16818,7 +17285,8 @@ function ensureRemote(p){
   barBg.add(barFg); parts.group.add(barBg);
   var title0 = cos0.title && COSMETICS[cos0.title];
   var label = makeLabel(remoteLabelText(p),
-    cos0.influencer || title0 ? "#ffd23e" : "#4db2ff", !!cos0.influencer,
+    (typeof isTeammate === "function" && isTeammate(p)) ? "#37d67a"
+      : cos0.influencer || title0 ? "#ffd23e" : "#4db2ff", !!cos0.influencer,
     cos0.nameColor);
   label.scale.set(title0 ? 4.1 : 3.2, 0.68, 1);
   label.position.y = 3.05;
@@ -16829,6 +17297,7 @@ function ensureRemote(p){
     hp:p.hp, maxHp:MAX_HP, alive:p.alive,
     tx:p.x, ty:p.y || 0, tz:p.z, try_:p.ry || 0, tspeed:0, tgrounded:true, pose:p.pose || 0,
     weapon:p.weapon || "pistola", firingUntil:0,
+    teamId:p.team || null, downed:!!p.downed, serverHp:p.hp, predDmg:0,
     vel:new THREE.Vector3(), speed:0,
     walkPhase:Math.random()*6, barBg:barBg, barFg:barFg, deadT:0,
     label:label, cosKey:JSON.stringify(cos0), cosmetics:cos0, ring:null
@@ -16856,7 +17325,9 @@ function updateRemoteGun(remote){
 function updateRemoteCosmetics(remote, p){
   var cos = p.cosmetics || {};
   registerGunDefs(cos.gunDefs);
-  var key = JSON.stringify(cos) + "|" + (p.level || 1) + "|" + p.name;
+  var key = JSON.stringify(cos) + "|" + (p.level || 1) + "|" + p.name +
+            "|" + (p.team || "") + "|" + (p.downed ? 1 : 0) +
+            "|" + (isTeammate(p) ? 1 : 0);
   if (remote.cosKey === key) return;
   remote.cosKey = key;
   remote.cosmetics = cos;
@@ -16867,7 +17338,8 @@ function updateRemoteCosmetics(remote, p){
   if (remote.label) remote.parts.group.remove(remote.label);
   var title = cos.title && COSMETICS[cos.title];
   remote.label = makeLabel(remoteLabelText(p),
-    cos.influencer || title ? "#ffd23e" : "#4db2ff", !!cos.influencer,
+    (typeof isTeammate === "function" && isTeammate(p)) ? "#37d67a"
+      : cos.influencer || title ? "#ffd23e" : "#4db2ff", !!cos.influencer,
     cos.nameColor);
   remote.label.scale.set(title ? 4.1 : 3.2, 0.68, 1);
   remote.label.position.y = 3.05;
@@ -16970,7 +17442,7 @@ function updateRemote(bot, dt){
 }
 function onSelfDeath(killerName){
   if (online.dead) return;
-  online.dead = true;
+  online.dead = true; online.downed = false; updateDownedUi();
   cancelMyEmote(false);
   closeEmoteWheel();
   input.firing = false; input.aiming = false;
@@ -17003,7 +17475,7 @@ function onSelfDeath(killerName){
   }, 1000);
 }
 function onSelfRespawn(x, z){
-  online.dead = false;
+  online.dead = false; online.downed = false; updateDownedUi();
   online.lastHp = MAX_HP;
   $("respawnMsg").style.display = "none";
   if (state && player){
@@ -17073,11 +17545,16 @@ function applySnapshot(snap){
       if (online.started && state){
         if (p.alive && online.dead) onSelfRespawn(p.x, p.z);
         else if (!p.alive && !online.dead) onSelfDeath(null);
+        online.downed = !!p.downed;
+        online.downLeft = p.downLeft || 0;
         if (p.alive && !online.dead){
           if (p.hp < online.lastHp - 0.5){ flashDamage(); SFX.hurt(); cancelMyEmote(false); }
           online.lastHp = p.hp;
-          if (state.hp !== p.hp){ state.hp = p.hp; updateHUD(); }
+          var shownHp = p.downed ? Math.max(1, p.bleed || 1) : p.hp;
+          if (state.hp !== shownHp){ state.hp = shownHp; updateHUD(); }
+          if (p.downed){ state.pose = 2; }
         }
+        updateDownedUi();
         if (state.kills !== p.kills){ state.kills = p.kills; updateHUD(); }
         if (p.alive && !online.dead &&
             (state.vest !== (p.vest || 0) || state.helm !== (p.helm || 0) ||
@@ -17098,6 +17575,8 @@ function applySnapshot(snap){
     if (!scene || !online.started) return;
     var remote = ensureRemote(p);
     remote.name = p.name;
+    remote.teamId = p.team || null;
+    remote.downed = !!p.downed;
     updateRemoteCosmetics(remote, p);
     remote.tx = p.x; remote.ty = p.y || 0; remote.tz = p.z; remote.try_ = p.ry || 0;
     remote.tspeed = p.speed || 0; remote.tgrounded = p.grounded !== false;
@@ -17117,7 +17596,13 @@ function applySnapshot(snap){
       remote.backpack = p.bp || 0;
       if (remote.parts.setBackpack) remote.parts.setBackpack(remote.backpack);
     }
-    if (remote.hp !== p.hp){ remote.hp = p.hp; updateBotBar(remote); }
+    /* reconciliacao: hp do servidor menos dano previsto ainda nao
+       confirmado (predicao some quando a resposta chega) */
+    remote.serverHp = p.downed ? (p.bleed || 0) : p.hp;
+    var dispHp = Math.max(0, remote.serverHp - (remote.predDmg || 0));
+    if (remote.hp !== dispHp){ remote.hp = dispHp; updateBotBar(remote); }
+    if (remote.barFg) remote.barFg.material.color.setHex(
+      p.downed ? 0xff4757 : isTeammate(p) ? 0x37d67a : 0x37d67a);
     if (p.em && EMOTE_BY_ID[p.em.id] && p.alive && !newDrop){
       if (remote.parts.emoteId !== p.em.id)
         startEmoteOn(remote.parts, p.em.id, performance.now(),
@@ -17186,6 +17671,65 @@ function applyOnlineEvent(ev){
       feed("🏆 BOOYAH de " + ev.winnerName + "!");
     return;
   }
+  if (ev.kind === "hp"){
+    /* vida na hora (sem esperar snapshot): barra do inimigo/companheiro */
+    for (var hi=0;hi<bots.length;hi++){
+      var hb = bots[hi];
+      if (hb.remote && hb.id === ev.id){
+        hb.serverHp = ev.hp; hb.downed = !!ev.downed;
+        hb.hp = Math.max(0, ev.hp - (hb.predDmg || 0));
+        updateBotBar(hb);
+        if (!ev.alive && hb.alive){ hb.alive = false; hb.deadT = 0; }
+      }
+    }
+    return;
+  }
+  if (ev.kind === "downed"){
+    if (ev.id === online.id){
+      online.downed = true; updateDownedUi();
+      feed("🆘 Você caiu! Teu companheiro pode te levantar!");
+      SFX.hurt();
+    } else {
+      var dn = null;
+      for (var di=0;di<bots.length;di++)
+        if (bots[di].remote && bots[di].id === ev.id) dn = bots[di];
+      if (dn){ dn.downed = true; dn.pose = 2; }
+      if (dn && isTeammate(dn))
+        feed("🆘 " + ev.name + " caiu! Vai lá e toca em LEVANTAR!");
+      else if (ev.killerId === online.id)
+        feed("💥 Você derrubou " + ev.name + "!");
+      else feed("🆘 " + ev.name + " caiu!");
+    }
+    return;
+  }
+  if (ev.kind === "revive_start"){
+    if (ev.id === online.id) feed("🆘 " + ev.byName + " tá te levantando… segura aí!");
+    else if (ev.byId === online.id) feed("🆘 Levantando companheiro… fica perto!");
+    return;
+  }
+  if (ev.kind === "revived"){
+    if (ev.id === online.id){
+      online.downed = false; updateDownedUi();
+      if (state){ state.hp = 80; state.pose = 0; updateHUD(); }
+      feed("✅ " + ev.byName + " te levantou! Volta pra luta!");
+      SFX.heal();
+    } else {
+      for (var ri=0;ri<bots.length;ri++)
+        if (bots[ri].remote && bots[ri].id === ev.id){
+          bots[ri].downed = false; bots[ri].hp = 80; bots[ri].serverHp = 80;
+          updateBotBar(bots[ri]);
+        }
+      feed("✅ " + ev.name + " foi levantado!");
+    }
+    return;
+  }
+  if (ev.kind === "team_wiped"){
+    if (myTeamId() && ev.team === myTeamId())
+      feed("💀 Tua equipe caiu em #" + ev.teamPlace + "…");
+    else feed("👥 Uma equipe foi eliminada! Restam " + ev.teamsAlive + " equipes");
+    return;
+  }
+  if (ev.kind === "bot_loot") return;
   if (ev.kind === "join"){ feed("🌐 " + ev.name + " entrou na sala!"); SFX.pickup(); return; }
   if (ev.kind === "leave"){ feed("👋 " + ev.name + " saiu da sala"); return; }
   if (ev.kind === "death"){
@@ -17283,6 +17827,72 @@ function applyOnlineEvent(ev){
   }
 
 }
+function updateDownedUi(){
+  var b = $("downedBanner");
+  if (!b) return;
+  var show = !!(online.active && online.started && online.downed && !online.dead);
+  b.style.display = show ? "block" : "none";
+  if (show){
+    var secs = Math.max(0, Math.ceil((online.downLeft || 30000) / 1000));
+    $("downedSub").textContent = "Espera teu companheiro te levantar · " + secs + "s";
+    if (state){ state.pose = 2; input.firing = false; input.aiming = false; }
+  }
+}
+function updateReviveBtn(){
+  var btn = $("btnRevive");
+  if (!btn) return;
+  var best = null, bestD = 3.6;
+  if (online.active && online.started && !online.downed && !online.dead && player){
+    bots.forEach(function(b){
+      if (!b.remote || !b.alive || !b.downed || !isTeammate(b)) return;
+      var d = Math.hypot(b.parts.group.position.x - player.position.x,
+                         b.parts.group.position.z - player.position.z);
+      if (d < bestD){ bestD = d; best = b; }
+    });
+  }
+  online.reviveTarget = best ? best.id : null;
+  btn.style.display = best ? "block" : "none";
+  if (best) btn.textContent = "🆘 LEVANTAR " + best.name;
+}
+function updateTeamArrows(){
+  var wrap = $("teamArrows");
+  if (!wrap) return;
+  if (!online.active || !online.started || !player || mapOpen){
+    wrap.innerHTML = ""; return;
+  }
+  var mates = bots.filter(function(b){
+    return b.remote && b.alive && isTeammate(b) && b.drop !== 1; });
+  if (!mates.length){ if (wrap.innerHTML) wrap.innerHTML = ""; return; }
+  var W = innerWidth || 390, H = innerHeight || 760;
+  var html = "";
+  mates.forEach(function(b){
+    var pos = b.parts.group.position;
+    var d = Math.hypot(pos.x - player.position.x, pos.z - player.position.z);
+    var sx = null, sy = null;
+    if (camera){
+      var v = new THREE.Vector3(pos.x, 2.6, pos.z).project(camera);
+      if (v.z < 1 && Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.86){
+        sx = (v.x*0.5 + 0.5) * W; sy = (-v.y*0.5 + 0.5) * H;
+      }
+    }
+    var rot = 0;
+    if (sx == null){
+      var rel = Math.atan2(pos.x - player.position.x,
+                           -(pos.z - player.position.z)) - camYaw;
+      var R = Math.min(W, H) * 0.4;
+      sx = W/2 + Math.sin(rel) * R;
+      sy = H/2 - Math.cos(rel) * R;
+      rot = rel;
+    }
+    html += '<div class="teamArrow' + (b.downed ? " downed" : "") +
+      '" style="display:block;left:' + Math.max(34, Math.min(W-34, sx)) +
+      'px;top:' + Math.max(58, Math.min(H-64, sy)) + 'px">' +
+      '<span class="arr" style="transform:rotate(' + rot + 'rad)">' +
+      (b.downed ? "🆘" : "▲") + '</span>' +
+      escHtml(b.name) + ' · ' + Math.round(d) + 'm</div>';
+  });
+  if (wrap.innerHTML !== html) wrap.innerHTML = html;
+}
 function connectOnline(){
   if (online.es){ try{ online.es.close(); }catch(e){} }
   var url = "/api/events?code=" + encodeURIComponent(online.code) +
@@ -17327,7 +17937,7 @@ function connectOnline(){
               ammoType:ammoTypeOf(state.weapon) || "ar" }
       }
     }).catch(function(){});
-  }, 90);   /* ~11 envios por segundo: leve no celular */
+  }, 60);   /* posicao mais fresca = tiro conta sem delay percebido */
   /* no lobby/espera nao vai estado: ping a cada 15 s pro servidor saber
      que o jogador continua na sala (sem isso ele caia por timeout) */
   if (online.pingTimer) clearInterval(online.pingTimer);
@@ -18561,6 +19171,7 @@ function loadRanking(){
 function openRanked(){
   setGameMode("ranqueada");
   renderRankedScreen();
+  if (teamParty) setRkTeamMode("equipe");
   $("rankedOverlay").style.display = "flex";
   loadRanking();
 }
@@ -18569,7 +19180,11 @@ function updateQueueUi(){
   var r = online.ranked;
   var box = $("rkQueueBox");
   if (!box) return;
-  if (!r || r.state !== "queue"){ box.style.display = "none"; return; }
+  if (!r || r.state !== "queue"){
+    box.style.display = "none";
+    if (rkTeamMode !== "equipe") $("rkPlayBtns").style.display = "";
+    return;
+  }
   box.style.display = "block";
   $("rkPlayBtns").style.display = "none";
   var humans = Object.keys(online.players).filter(function(id){
@@ -18650,12 +19265,16 @@ function showRankedResult(ev){
   }
   var promoted = after.tier > infoBefore.tier ||
     (after.tier === infoBefore.tier && after.div > infoBefore.div);
+  var teamMode = ev.mode === "equipe";
   $("endTitle").textContent = won ? "🏆 BOOYAH!" : "💀 Você caiu";
   $("endSub").textContent = won
-    ? "Último vivo na ranqueada. Mandou bem!"
-    : "Você ficou em #" + place + " de " + (ev.total || 14) + " na ranqueada.";
+    ? (teamMode ? "Tua equipe venceu a ranqueada! 👥" : "Último vivo na ranqueada. Mandou bem!")
+    : teamMode
+      ? "Tua equipe ficou em #" + (ev.teamPlace || place) + " de " +
+        (ev.teamCount || 4) + " equipes na ranqueada."
+      : "Você ficou em #" + place + " de " + (ev.total || 14) + " na ranqueada.";
   $("endKills").textContent = ev.kills != null ? ev.kills : (state ? state.kills : 0);
-  $("endPlace").textContent = "#" + place;
+  $("endPlace").textContent = "#" + (teamMode ? (ev.teamPlace || place) : place);
   if (state) $("endTime").textContent =
     Math.floor((performance.now() - state.startAt) / 60000) + ":" +
     ("0" + Math.floor((performance.now() - state.startAt) / 1000) % 60).slice(-2);
@@ -18681,8 +19300,227 @@ function showRankedResult(ev){
   $("btnSpectate").style.display = won ? "none" : "";
   $("btnAgain").textContent = "🏆 JOGAR OUTRA RANQUEADA";
   $("respawnMsg").style.display = "none";
-  setTimeout(function(){ $("endOverlay").style.display = "flex"; }, won ? 500 : 700);
+  $("endOverlay").style.display = "flex"; /* resultado na hora, sem espera */
   updateCoinHud();
+}
+
+/* ===== RANQUEADA EM EQUIPE: party ate 4, convite DENTRO do jogo =====
+   ➕ CONVIDAR abre a lista de amigos (online primeiro) com CHAMAR do
+   lado de cada um. O amigo ve o aviso na tela dele (lobby) com
+   ACEITAR/RECUSAR e aceitando cai direto na equipe. Codigo/link e
+   so reserva. Lider toca JOGAR e todos entram na mesma partida. */
+var rkTeamMode = "solo";
+var teamParty = null;      /* { code, memberKey, memberToken, party } */
+var teamPollTimer = null;
+var teamFriends = [];
+var pendingInvite = null;  /* convite recebido mostrado no banner */
+var inviteSeenAt = 0;
+function myTeamId(){
+  var me = online.players && online.players[online.id];
+  return me && me.team ? me.team : null;
+}
+function isTeammate(p){
+  if (!p) return false;
+  var mine = myTeamId();
+  var theirs = p.team || (p.remote ? p.teamId : null);
+  return !!(mine && theirs && mine === theirs && p.id !== online.id);
+}
+function teamAuthBody(extra){
+  var body = { code:teamParty ? teamParty.code : null,
+    memberToken:teamParty ? teamParty.memberToken : null,
+    sessionToken:account.token };
+  if (extra) for (var k in extra) body[k] = extra[k];
+  return body;
+}
+function setRkTeamMode(mode){
+  rkTeamMode = mode === "equipe" ? "equipe" : "solo";
+  $("rkModeSolo").classList.toggle("on", rkTeamMode === "solo");
+  $("rkModeTeam").classList.toggle("on", rkTeamMode === "equipe");
+  $("rkTeamBox").style.display = rkTeamMode === "equipe" ? "block" : "none";
+  $("rkPlayBtns").style.display = rkTeamMode === "equipe" ? "none" : "";
+  if (rkTeamMode === "equipe" && !teamParty) createTeam();
+  renderTeamBox();
+}
+function createTeam(){
+  if (location.protocol.indexOf("http") !== 0){
+    rkMsg("🌐 Equipe ranqueada só funciona pelo link do jogo."); return;
+  }
+  rkMsg("Criando tua equipe…");
+  var name = account.profile ? account.profile.name : onlineName();
+  apiPost("/api/team/create", { name:name, color:settings.color,
+      sessionToken:account.token }).then(function(j){
+    if (!j.ok){ rkMsg("❌ Não consegui criar a equipe. Tenta de novo."); return; }
+    teamParty = { code:j.party.code, memberKey:j.memberKey,
+                  memberToken:j.memberToken, party:j.party };
+    rkMsg("👥 Equipe criada! Toca em ➕ CONVIDAR AMIGO e chama ele aqui dentro do jogo.");
+    renderTeamBox(); startTeamPoll();
+  }).catch(function(){ rkMsg("❌ Sem conexão pra criar a equipe."); });
+}
+function joinTeamByCode(code){
+  var name = account.profile ? account.profile.name : onlineName();
+  rkMsg("Entrando na equipe " + code + "…");
+  return apiPost("/api/team/join", { code:code, name:name,
+      color:settings.color, sessionToken:account.token }).then(function(j){
+    if (!j.ok){
+      rkMsg(j.error === "equipe_cheia" ? "❌ Essa equipe já está cheia (4)."
+        : j.error === "equipe_na_fila" ? "❌ Essa equipe já entrou na fila."
+        : "❌ Equipe não encontrada — confere o código.");
+      return false;
+    }
+    teamParty = { code:j.party.code, memberKey:j.memberKey,
+                  memberToken:j.memberToken, party:j.party };
+    setRkTeamMode("equipe");
+    rkMsg("👥 Você entrou na equipe! Espera o líder tocar em JOGAR.");
+    renderTeamBox(); startTeamPoll();
+    return true;
+  }).catch(function(){ rkMsg("❌ Sem conexão."); return false; });
+}
+function renderTeamBox(){
+  var box = $("rkTeamBox");
+  if (!box) return;
+  var party = teamParty && teamParty.party;
+  var members = party ? party.members : [];
+  $("rkTeamCount").textContent = members.length + "/4";
+  $("rkTeamCode").textContent = party ? party.code : "----";
+  var html = "";
+  for (var i = 0; i < 4; i++){
+    var m = members[i];
+    if (m){
+      var rk = m.ranked ? m.ranked.label : "Bronze 1";
+      html += '<div class="teamSlot full"><div class="tn">' +
+        (m.leader ? "👑 " : "") + escHtml(m.name) + '</div>' +
+        '<div class="tr">🏆 ' + escHtml(rk) + '<br>Lv. ' + (m.level || 1) +
+        ' · ' + (m.online ? "🟢 online" : "⚪") + '</div></div>';
+    } else {
+      html += '<div class="teamSlot"><div class="plus">➕</div>' +
+        '<div class="tr">vaga livre<br>chama um amigo</div></div>';
+    }
+  }
+  $("rkTeamSlots").innerHTML = html;
+  var isLeader = party && party.leaderId === (teamParty && teamParty.memberKey);
+  var startBtn = $("btnRkStartTeam");
+  startBtn.disabled = !party || party.state !== "lobby" || !isLeader;
+  startBtn.textContent = !party ? "🏆 JOGAR EM EQUIPE"
+    : party.state !== "lobby" ? "⏳ NA FILA…"
+    : isLeader ? "🏆 JOGAR EM EQUIPE (" + members.length + "/4)"
+    : "⏳ ESPERANDO O LÍDER JOGAR";
+  $("rkTeamHint").textContent = isLeader
+    ? "Tu é o líder 👑: chama os amigos e toca em JOGAR — todo mundo cai na mesma partida. Bots completam a equipe e os adversários."
+    : "O líder toca em JOGAR e todo mundo cai na mesma partida. Sem fogo amigo; quem cair, o companheiro levanta 🆘";
+}
+function startTeamPoll(){
+  if (teamPollTimer) clearInterval(teamPollTimer);
+  teamPollTimer = setInterval(pollTeam, 1200);
+}
+function pollTeam(){
+  if (!teamParty || document.hidden) return;
+  apiPost("/api/team/state", teamAuthBody()).then(function(j){
+    if (!j.ok) return;
+    teamParty.party = j.party;
+    if (j.party.state === "lobby") renderTeamBox();
+    /* lider iniciou: entra na sala da fila junto com a equipe */
+    if (j.join && (!online.active || online.code !== j.join.code ||
+        online.id !== j.join.id)){
+      var name = account.profile ? account.profile.name : onlineName();
+      $("endOverlay").style.display = "none";
+      enterRoom(j.join, name, { ranked:true });
+      updateQueueUi();
+      if (rkQueueTimer) clearInterval(rkQueueTimer);
+      rkQueueTimer = setInterval(updateQueueUi, 500);
+      if (j.join.ranked && j.join.ranked.state === "playing")
+        onRankedStart(j.join.ranked);
+    }
+  }).catch(function(){});
+}
+function loadCallList(){
+  var list = $("rkCallList");
+  list.style.display = "block";
+  if (!account.token){
+    list.innerHTML = '<p class="note" style="text-align:center">👤 Entra na tua conta e adiciona teu amigo em 👥 AMIGOS pra chamar ele aqui.</p>';
+    return;
+  }
+  list.innerHTML = '<p class="note" style="text-align:center">Carregando amigos…</p>';
+  apiPost("/api/amigos/convites", { token:account.token }).then(function(j){
+    if (!j.ok){ list.innerHTML = '<p class="note">❌ Não carregou. Tenta de novo.</p>'; return; }
+    teamFriends = j.friends || [];
+    if (!teamFriends.length){
+      list.innerHTML = '<p class="note" style="text-align:center">👥 Nenhum amigo ainda.<br>Fecha aqui, abre 👥 AMIGOS, adiciona pelo ID e volta pra chamar!</p>';
+      return;
+    }
+    var inTeam = {};
+    ((teamParty && teamParty.party.members) || []).forEach(function(m){
+      if (m.accountId) inTeam[m.accountId] = true; });
+    list.innerHTML = teamFriends.map(function(p){
+      var btn = inTeam[p.id]
+        ? '<span class="frSub">✅ já na equipe</span>'
+        : '<button type="button" class="frBtn invite" data-call="' + p.id +
+          '">📣 CHAMAR</button>';
+      return frRowHtml(p, btn);
+    }).join("");
+  }).catch(function(){
+    list.innerHTML = '<p class="note">❌ Sem conexão. Tenta de novo.</p>'; });
+}
+function callFriendToTeam(playerId, btn){
+  if (!teamParty){ rkMsg("👥 Cria a equipe primeiro."); return; }
+  if (btn){ btn.disabled = true; btn.textContent = "CHAMANDO…"; }
+  apiPost("/api/amigos/convidar", { token:account.token,
+      playerId:playerId, code:teamParty.code, kind:"equipe" })
+  .then(function(j){
+    if (!j.ok){
+      rkMsg(shopErr(j));
+      if (btn){ btn.disabled = false; btn.textContent = "📣 CHAMAR"; }
+      return;
+    }
+    if (btn) btn.textContent = "✅ CHAMADO!";
+    rkMsg("📣 Convite enviado dentro do jogo! Ele aceita na tela dele e cai aqui na equipe 👥");
+  }).catch(function(){
+    rkMsg("❌ Sem conexão pra chamar.");
+    if (btn){ btn.disabled = false; btn.textContent = "📣 CHAMAR"; }
+  });
+}
+/* aviso de convite na tela (lobby): pergunta leve de poucos em poucos
+   segundos, sem gravar no banco. Nao interrompe partida. */
+function pollInvites(){
+  if (!account.token || document.hidden) return;
+  if (location.protocol.indexOf("http") !== 0) return;
+  if (online.started) return;                    /* em partida: nao atrapalha */
+  if ($("menu").style.display === "none" &&
+      $("rankedOverlay").style.display !== "flex") return;
+  apiPost("/api/amigos/convites", { token:account.token }).then(function(j){
+    if (!j.ok) return;
+    if (j.profile) account.profile = j.profile;
+    updateFriendsBadge();
+    var invs = (j.invites || []).filter(function(i){ return i.kind === "equipe"; });
+    if (!invs.length){
+      if (pendingInvite && !pendingInvite._busy){
+        pendingInvite = null;
+        $("inviteBanner").style.display = "none";
+      }
+      return;
+    }
+    var inv = invs[invs.length - 1];
+    if (pendingInvite && pendingInvite.fromId === inv.fromId &&
+        pendingInvite.code === inv.code) return;
+    if (teamParty && teamParty.code === inv.code) return; /* ja estou nela */
+    pendingInvite = inv;
+    inviteSeenAt = Date.now();
+    $("inviteTitle").innerHTML = "👥 <b>" + escHtml(inv.from.name) +
+      "</b> te chamou pra<br>🏆 RANQUEADA EM EQUIPE!";
+    $("inviteBanner").style.display = "block";
+    SFX.pickup();
+  }).catch(function(){});
+}
+setInterval(pollInvites, 2000);
+function answerInvite(accept){
+  var inv = pendingInvite;
+  if (!inv) return;
+  pendingInvite = null;
+  $("inviteBanner").style.display = "none";
+  apiPost("/api/amigos/limpar-convite", { token:account.token,
+      fromId:inv.fromId, kind:"equipe" }).catch(function(){});
+  if (!accept) return;
+  openRanked();
+  joinTeamByCode(inv.code);
 }
 
 var ownerToken = null;
@@ -19408,11 +20246,30 @@ function equipItem(slot, itemId, btn, weapon){
   var prevId = account.profile
     ? (slot === "gun" && weapon ? gunSkinForWeapon(weapon)
                                 : account.profile.equipped[slot]) : null;
-  if (btn){ btn.disabled = true; btn.textContent = itemId ? "⏳ EQUIPANDO…" : "⏳ GUARDANDO…"; }
+  /* equipa NA HORA na tela; servidor confirma atras */
+  if (account.profile){
+    if (slot === "gun" && weapon){
+      account.profile.gunSkins = account.profile.gunSkins || {};
+      if (itemId) account.profile.gunSkins[weapon] = itemId;
+      else delete account.profile.gunSkins[weapon];
+    } else account.profile.equipped[slot] = itemId;
+    applyCosmetics();
+    if ($("vaultOverlay").style.display === "flex") renderVault();
+    if (shopDetailId) renderShopDetail();
+  }
+  if (btn){ btn.disabled = true; btn.textContent = itemId ? "✅ EQUIPADO" : "GUARDADO"; }
   apiPost("/api/loja/equipar", { token:account.token, slot:slot, itemId:itemId,
     weapon:weapon || null }).then(function(j){
     account.busy = false;
     if (!j.ok){
+      if (account.profile){ /* desfaz o equip otimista */
+        if (slot === "gun" && weapon){
+          account.profile.gunSkins = account.profile.gunSkins || {};
+          if (prevId) account.profile.gunSkins[weapon] = prevId;
+          else delete account.profile.gunSkins[weapon];
+        } else account.profile.equipped[slot] = prevId;
+        applyCosmetics();
+      }
       shopMsg(shopErr(j)); vaultMsg(shopErr(j));
       if (shopDetailId) renderShopDetail();
       if ($("vaultOverlay").style.display === "flex") renderVault();
@@ -19607,13 +20464,18 @@ function renderFriends(){
   (frData.invites || []).forEach(function(i){
     if (!i.from) return;
     var d = document.createElement("div");
+    var isTeam = i.kind === "equipe";
     d.innerHTML = frRowHtml(i.from,
-      frBtn("join", i.fromId, "🚪 ENTRAR NA SALA " + escHtml(i.code), "invite") +
-      frBtn("dismiss", i.fromId, "Agora não", "no"))
+      frBtn("join", i.fromId,
+        isTeam ? "✅ ACEITAR — ENTRAR NA EQUIPE" : "🚪 ENTRAR NA SALA " + escHtml(i.code),
+        "invite") +
+      frBtn("dismiss", i.fromId, "Recusar", "no"))
       .replace('class="frRow"', 'class="frRow frInvite"');
     var sub = d.querySelector(".frSub");
-    if (sub) sub.innerHTML = "🎮 Te convidou pra sala <b>" + escHtml(i.code) +
-      "</b> · 🆔 ID " + i.from.id + " · Lv. " + (i.from.level || 1);
+    if (sub) sub.innerHTML = (isTeam
+      ? "👥 Te chamou pra <b>RANQUEADA EM EQUIPE</b>"
+      : "🎮 Te convidou pra sala <b>" + escHtml(i.code) + "</b>") +
+      " · 🆔 ID " + i.from.id + " · Lv. " + (i.from.level || 1);
     inv.appendChild(d.firstChild);
   });
   var list = $("frList"); list.innerHTML = "";
@@ -19625,14 +20487,16 @@ function renderFriends(){
     if (!frData.friends.length)
       list.innerHTML = '<div class="frEmpty">👥 Nenhum amigo ainda.<br>Toca em <b>➕ Adicionar</b> e busca pelo ID do teu amigo!</div>';
     frData.friends.forEach(function(p){
-      var btns = (online.active
+      var btns = (teamParty && teamParty.party.state === "lobby"
+        ? frBtn("callteam", p.id, "📣 CHAMAR PRA EQUIPE", "invite")
+        : online.active
         ? frBtn("invite", p.id, "🎮 CONVIDAR", "invite") : "") +
         frBtn("remove", p.id, "Remover", "no");
       var d = document.createElement("div");
       d.innerHTML = frRowHtml(p, btns);
       list.appendChild(d.firstChild);
     });
-    if (frData.friends.length && !online.active){
+    if (frData.friends.length && !online.active && !teamParty){
       var hint = document.createElement("p");
       hint.className = "note"; hint.style.textAlign = "center";
       hint.textContent = "🎮 Cria uma sala em ONLINE COM AMIGOS e volta aqui pra convidar teus amigos com 1 toque.";
@@ -19762,14 +20626,21 @@ $("frMain").addEventListener("click", function(e){
     frAction("/api/amigos/convidar", { playerId:id, code:online.code }, btn,
       "🎮 Convite enviado! Ele vê ao abrir 👥 Amigos.");
   }
+  else if (act === "callteam") callFriendToTeam(id, btn);
   else if (act === "dismiss")
     frAction("/api/amigos/limpar-convite", { fromId:id }, btn, "Convite dispensado.");
   else if (act === "join"){
     var inv = (frData.invites || []).filter(function(i){ return i.fromId === id; })[0];
     if (!inv) return;
-    btn.disabled = true; frMsg("Entrando na sala " + inv.code + "…");
-    apiPost("/api/amigos/limpar-convite", { token:account.token, fromId:id })
-      .catch(function(){});
+    btn.disabled = true;
+    apiPost("/api/amigos/limpar-convite", { token:account.token, fromId:id,
+        kind:inv.kind || "sala" }).catch(function(){});
+    if (inv.kind === "equipe"){
+      closeFriends(); openRanked();
+      joinTeamByCode(inv.code);
+      return;
+    }
+    frMsg("Entrando na sala " + inv.code + "…");
     var name = onlineName();
     apiPost("/api/join", { code:inv.code, name:name, color:settings.color,
                            sessionToken:account.token })
@@ -21723,18 +22594,102 @@ $("btnRankedBack").addEventListener("click", function(){
 $("btnRkPlay").addEventListener("click", function(){ queueRanked(); });
 $("btnRkJoinFriend").addEventListener("click", function(){
   var code = cleanRoomCode($("rkFriendCode").value);
-  if (code.length !== 4){ rkMsg("✏️ Digita o código de 4 letras da fila do amigo."); return; }
-  queueRanked(code);
+  if (code.length !== 4){ rkMsg("✏️ Digita o código de 4 letras da equipe/fila do amigo."); return; }
+  joinTeamByCode(code).then(function(ok){ if (!ok) queueRanked(code); });
 });
+$("rkModeSolo").addEventListener("click", function(){ audio(); setRkTeamMode("solo"); });
+$("rkModeTeam").addEventListener("click", function(){ audio(); setRkTeamMode("equipe"); });
+$("btnRkInvite").addEventListener("click", function(){
+  audio();
+  var list = $("rkCallList");
+  if (list.style.display === "block"){ list.style.display = "none"; return; }
+  loadCallList();
+});
+$("rkCallList").addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-call]") : null;
+  if (btn) callFriendToTeam(Number(btn.getAttribute("data-call")), btn);
+});
+$("btnRkStartTeam").addEventListener("click", function(){
+  if (!teamParty) return;
+  audio();
+  var btn = $("btnRkStartTeam"); btn.disabled = true;
+  apiPost("/api/team/start", teamAuthBody()).then(function(j){
+    if (!j.ok){
+      rkMsg(j.error === "so_lider_inicia"
+        ? "👑 Só o líder inicia a fila. Espera ele tocar em JOGAR!"
+        : "❌ Não consegui iniciar. Tenta de novo.");
+      renderTeamBox(); return;
+    }
+    teamParty.party = j.party;
+    rkMsg("🏆 Fila em equipe! Todo mundo entra junto…");
+    if (j.join){
+      var name = account.profile ? account.profile.name : onlineName();
+      enterRoom(j.join, name, { ranked:true });
+      updateQueueUi();
+      if (rkQueueTimer) clearInterval(rkQueueTimer);
+      rkQueueTimer = setInterval(updateQueueUi, 500);
+      if (j.join.ranked && j.join.ranked.state === "playing")
+        onRankedStart(j.join.ranked);
+    }
+    renderTeamBox();
+  }).catch(function(){ rkMsg("❌ Sem conexão."); renderTeamBox(); });
+});
+$("btnRkLeaveTeam").addEventListener("click", function(){
+  if (!teamParty){ setRkTeamMode("solo"); return; }
+  apiPost("/api/team/leave", teamAuthBody()).catch(function(){});
+  teamParty = null;
+  if (teamPollTimer){ clearInterval(teamPollTimer); teamPollTimer = null; }
+  $("rkCallList").style.display = "none";
+  setRkTeamMode("solo");
+  rkMsg("Você saiu da equipe.");
+});
+$("btnRkCopyTeam").addEventListener("click", function(){
+  if (!teamParty) return;
+  var link = location.origin + location.pathname + "?equipe=" + teamParty.code;
+  function done(){ rkMsg("📋 Link da equipe copiado! (reserva — o normal é chamar aqui dentro)"); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(link).then(done)
+      .catch(function(){ rkMsg("Código da equipe: " + teamParty.code); });
+  else rkMsg("Código da equipe: " + teamParty.code);
+});
+$("btnRevive").addEventListener("click", function(){
+  if (!online.reviveTarget) return;
+  audio();
+  sendOnlineEvent({ kind:"revive", target:online.reviveTarget });
+  feed("🆘 Levantando companheiro… fica perto dele!");
+});
+$("btnInviteAccept").addEventListener("click", function(){ audio(); answerInvite(true); });
+$("btnInviteDecline").addEventListener("click", function(){ audio(); answerInvite(false); });
+try{
+  var equipeParam = new URLSearchParams(location.search).get("equipe");
+  if (equipeParam && cleanRoomCode(equipeParam).length === 4){
+    setTimeout(function(){
+      openRanked();
+      joinTeamByCode(cleanRoomCode(equipeParam));
+    }, 900);
+  }
+}catch(e){}
 $("btnRkTrain").addEventListener("click", function(){
   setGameMode("classico");
   $("rankedOverlay").style.display = "none";
   beginPlay(false);
 });
 $("btnRkCancel").addEventListener("click", function(){
+  if (teamParty && teamParty.party.state !== "lobby"){
+    var isLeader = teamParty.party.leaderId === teamParty.memberKey;
+    if (isLeader) apiPost("/api/team/reset", teamAuthBody()).then(function(j){
+      if (j.ok){ teamParty.party = j.party; renderTeamBox(); }
+    }).catch(function(){});
+    else {
+      apiPost("/api/team/leave", teamAuthBody()).catch(function(){});
+      teamParty = null;
+      if (teamPollTimer){ clearInterval(teamPollTimer); teamPollTimer = null; }
+    }
+  }
   leaveOnline();
   $("rkQueueBox").style.display = "none";
-  $("rkPlayBtns").style.display = "";
+  if (rkTeamMode === "equipe" && teamParty) renderTeamBox();
+  else { $("rkPlayBtns").style.display = ""; setRkTeamMode("solo"); }
   rkMsg("Você saiu da fila.");
 });
 $("btnRkCopyCode").addEventListener("click", function(){
@@ -21747,7 +22702,10 @@ $("btnRkCopyCode").addEventListener("click", function(){
 setGameMode(gameMode);
 $("btnPlay").addEventListener("click", function(){
   $("btnPlay").classList.add("sel"); $("btnOnline").classList.remove("sel");
-  if (gameMode === "ranqueada"){ queueRanked(); return; }
+  if (gameMode === "ranqueada"){
+    if (rkTeamMode === "equipe" || teamParty){ openRanked(); return; }
+    queueRanked(); return;
+  }
   beginPlay(false);
 });
 $("btnOnline").addEventListener("click", function(){
@@ -21755,9 +22713,11 @@ $("btnOnline").addEventListener("click", function(){
 });
 $("btnAgain").addEventListener("click", function(){
   if (online.ranked){
+    var wasTeam = online.ranked.mode === "equipe" && teamParty;
     $("endOverlay").style.display = "none";
     leaveOnline();
-    queueRanked();
+    if (wasTeam){ openRanked(); pollTeam(); }
+    else queueRanked();
     return;
   }
   if (online.active) startOnlinePlay(); else beginPlay(false);
