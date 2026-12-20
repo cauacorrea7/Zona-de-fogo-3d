@@ -38,6 +38,13 @@ const ITEMS = [
   { id: "arma_caveira", slot: "gun", name: "💀 Caveira",      icon: "💀", price: 800,  color: 0xe8e2d4, desc: "Caveiras desenhadas · bala branca osso" },
   { id: "arma_galaxia", slot: "gun", name: "🌌 Galáxia",      icon: "🌌", price: 1000, color: 0x2a1450, desc: "Estrelas e nebulosa rosa · bala rosa galáxia" },
   { id: "arma_dragao",  slot: "gun", name: "🐉 Dragão",       icon: "🐉", price: 1200, color: 0x0f5a34, desc: "Escamas de dragão douradas · bala verde dragão" },
+  /* 4 skins de arma das fotos dos personagens (v00:20), COM atributo
+     estilo Free Fire: attrs generico {velocidade:+2} = cadencia +10%.
+     Preco editavel no painel; banco antigo ganha no merge automatico. */
+  { id: "arma_dragao_fogo", slot: "gun", name: "🐉 Fuzil Dragão de Fogo", icon: "🐉", price: 1500, color: 0xff3b12, rarity: "lendaria", attrs: { velocidade: 2 }, desc: "Preto com lava vermelha brilhante · bala laranja fogo · ⚡ Velocidade +2" },
+  { id: "arma_caveira_neon", slot: "gun", name: "💀 Fuzil Caveira Neon", icon: "💀", price: 1200, color: 0x9b30ff, rarity: "epica", attrs: { velocidade: 2 }, desc: "Preto com caveira e neon roxo · bala roxa neon · ⚡ Velocidade +2" },
+  { id: "arma_samurai_gelo", slot: "gun", name: "❄️ Fuzil Samurai de Gelo", icon: "❄️", price: 1300, color: 0x7fdcff, rarity: "lendaria", attrs: { velocidade: 2 }, desc: "Gelo azul cristalino · bala azul gelo · ⚡ Velocidade +2" },
+  { id: "arma_rei_galaxia", slot: "gun", name: "👑 Fuzil Rei Galáxia", icon: "👑", price: 2000, color: 0xffc400, rarity: "mitica", attrs: { velocidade: 2 }, desc: "Preto, dourado e galáxia roxa · bala roxa dourada · ⚡ Velocidade +2" },
   { id: "titulo_fogo", slot: "title", name: "Título EM CHAMAS", icon: "🔥", price: 500, color: 0xff6b1e, title: "🔥 EM CHAMAS", desc: "Título + anel de fogo no pé" },
   { id: "titulo_lenda", slot: "title", name: "Título LENDA", icon: "👑", price: 1000, color: 0xffd23e, title: "👑 LENDA", desc: "Título + anel dourado no pé" },
   /* Animacoes (emotes) do boneco: compra 1x, fica na conta pra sempre,
@@ -664,6 +671,7 @@ function createShop(env) {
         return {
           id: i.id, slot: i.slot, name: i.name, icon: i.icon, desc: i.desc,
           color: i.color, title: i.title || null, rarity: i.rarity || null,
+          attrs: i.attrs || null,
           price: pd, priceDiamonds: pd, priceGold: pg,
           currency: pg > 0 && pd <= 0 ? "gold" : "diamonds"
         };
@@ -1047,7 +1055,7 @@ function createShop(env) {
             players: Object.keys(state.players).length
           },
           items: ITEMS.map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot,
-            rarity: i.rarity || null,
+            rarity: i.rarity || null, attrs: i.attrs || null,
             priceDiamonds: state.config.itemPrices[i.id],
             priceGold: state.config.itemGoldPrices ? state.config.itemGoldPrices[i.id] : 0 }))
         };
