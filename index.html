@@ -478,10 +478,20 @@
   .endStats b{display:block;font-size:28px;color:var(--accent2);font-variant-numeric:tabular-nums;}
   .endStats span{font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.08em;}
 
-  #errBox{position:fixed;inset:auto 14px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) 14px;z-index:99;display:none;
-    background:#3a0d12;border:2px solid var(--bad);border-radius:14px;padding:16px;font-size:15px;line-height:1.5;}
-  #errBox button{margin-top:10px;min-height:48px;width:100%;border:0;border-radius:11px;background:var(--bad);
-    color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;}
+  /* Aviso de erro: pequeno no topo e some sozinho (nao tampa JOGAR).
+     So vira caixa grande (.fatal) se o lobby nem abrir. */
+  #errBox{position:fixed;left:50%;transform:translateX(-50%);
+    top:calc(104px + env(safe-area-inset-top,0px));z-index:99;display:none;
+    width:min(420px,calc(100vw - 24px));box-sizing:border-box;
+    background:rgba(58,13,18,.94);border:2px solid var(--bad);border-radius:14px;
+    padding:10px 12px;font-size:13.5px;line-height:1.4;color:#fff;
+    box-shadow:0 12px 30px rgba(0,0,0,.5);}
+  #errBox.fatal{top:auto;bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding:16px;font-size:15px;line-height:1.5;}
+  #errBox .errBtns{display:flex;gap:8px;margin-top:9px;}
+  #errBox button{flex:1;min-height:42px;border:0;border-radius:11px;background:var(--bad);
+    color:#fff;font:inherit;font-weight:900;font-size:14.5px;cursor:pointer;padding:6px 10px;}
+  #errBox #errClose{flex:0 0 auto;background:rgba(255,255,255,.16);}
 
   #btnShop{background:linear-gradient(180deg,#ffd23e,#f5a623);color:#241300;font-size:22px;margin-top:16px;
     box-shadow:0 6px 0 #a86e00, 0 14px 28px rgba(0,0,0,.45);}
@@ -490,7 +500,7 @@
     box-shadow:0 6px 0 #4c1a8a, 0 14px 28px rgba(0,0,0,.45);}
   #btnVault:active{transform:translateY(4px);box-shadow:0 2px 0 #4c1a8a;}
   #btnAccount{background:linear-gradient(180deg,#3ddc84,#159947);color:#06280f;
-    font-size:clamp(18px,5.4vw,22px);margin-top:16px;white-space:nowrap;
+    font-size:clamp(18px,5.4vw,22px);margin-top:16px;white-space:normal;
     box-shadow:0 6px 0 #0b6b32, 0 14px 28px rgba(0,0,0,.45);}
   #btnAccount:active{transform:translateY(4px);box-shadow:0 2px 0 #0b6b32;}
   #btnEmoteLobby{background:linear-gradient(180deg,#ff4d6d,#c21847);color:#fff;
@@ -666,7 +676,8 @@
     text-align:center;z-index:4;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.85);}
   #lobbyPlateName{font-size:23px;font-weight:900;font-style:italic;}
   #lobbyPlateTitle{font-size:15px;font-weight:900;color:#ffd23e;min-height:19px;}
-  #lobbyDragHint{font-size:12px;font-weight:700;color:rgba(255,255,255,.75);}
+  #lobbyDragHint{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:999px;
+    background:rgba(8,16,28,.55);font-size:12px;font-weight:700;color:rgba(255,255,255,.9);}
   .lobbySide{position:absolute;top:max(30%,126px);display:flex;flex-direction:column;gap:12px;z-index:5;}
   #btnFullscreenLobby{background:linear-gradient(180deg,#37b6ff,#1769c9);color:#fff;
     border:2px solid rgba(190,235,255,.85);box-shadow:0 5px 0 #0d4a8f,0 12px 24px rgba(0,0,0,.42);}
@@ -709,7 +720,9 @@
     clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);}
   .lobbySide .bigbtn svg{width:30px;height:30px;display:block;margin:0 auto 2px;
     fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;}
-  .lobbySide .bigbtn .lab{display:block;font-size:13px;letter-spacing:.08em;}
+  .lobbySide .bigbtn .lab{display:block;font-size:13px;letter-spacing:.08em;
+    white-space:normal;overflow-wrap:break-word;line-height:1.2;}
+  #btnAccountLab{font-size:12px;letter-spacing:.02em;}
   .dotNew{position:absolute;top:7px;right:9px;width:13px;height:13px;border-radius:50%;
     background:#ff2e4d;border:2.5px solid #fff;display:none;z-index:2;}
   .dotNew.on{display:block;}
@@ -752,6 +765,8 @@
   @media (max-width:480px){
     #lobbyTitle{font-size:22px;} #lobbyProfile{max-width:42vw;padding:7px 10px;}
     #lobbyXpRow{width:min(150px,34vw);} #lobbyFallback{bottom:27%;}
+    .lobbySide .bigbtn{width:min(108px,28vw);}
+    #btnAccountLab{font-size:11.5px;}
   }
   @media (max-width:380px){
     .lobbySide .bigbtn{width:88px;min-height:74px;font-size:13px !important;}
@@ -971,8 +986,8 @@
     <button class="bigbtn" id="btnEmoteLobby"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="9" r="4.2"/><path d="M24 15 L22 26 L14 36 M22 26 L30 32 L29 42 M23 18 L13 10 M23 18 L34 12"/></svg><span class="lab">EMOTE</span></button>
   </div>
   <div class="lobbySide" id="lobbySideR">
-    <button class="bigbtn" id="btnAccount"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg><span class="lab" id="btnAccountLab">ENTRAR / CRIAR CONTA</span></button>
-    <button class="bigbtn" id="btnSettingsMenu"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="6.5"/><path d="M24 6v7M24 35v7M6 24h7M35 24h7M11 11l5 5M32 32l5 5M37 11l-5 5M16 32l-5 5"/></svg><span class="lab">AJUSTES</span></button>
+    <button class="bigbtn" id="btnAccount"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg><span class="lab" id="btnAccountLab">ENTRAR / CRIAR</span></button>
+    <button class="bigbtn" id="btnSettingsMenu"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="13.5" stroke-width="6"/><path d="M24 3.5v7M24 37.5v7M3.5 24h7M37.5 24h7M9.5 9.5l5 5M33.5 33.5l5 5M38.5 9.5l-5 5M14.5 33.5l-5 5" stroke-width="6.5"/><circle cx="24" cy="24" r="4.6" fill="#fff" stroke="none"/></svg><span class="lab">AJUSTES</span></button>
     <button class="bigbtn" id="btnFullscreenLobby" aria-label="Colocar em tela cheia"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 18V7h11M30 7h11v11M41 30v11H30M18 41H7V30"/></svg><span class="lab">TELA CHEIA</span></button>
   </div>
   <div id="lobbyBottom">
@@ -983,25 +998,65 @@
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v21:41 · lobby leve</div>
+  <div id="buildTag">v21:52 · lobby leve</div>
 </div>
 <script>
-/* Vigia de abertura: se o jogo nao terminar de carregar, avisa na tela
-   em vez de deixar os botoes mortos sem explicacao. */
+/* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
+   vira aviso pequeno no topo que some sozinho; caixa grande so se o
+   lobby nem aparecer (nada funciona). Nunca bloqueia o JOGAR. */
 window.__zfBootError = null;
+window.__zfErrTimer = null;
+window.__zfShowError = function(msg, fatal){
+  var box = document.getElementById("errBox"),
+      txt = document.getElementById("errText"),
+      title = document.getElementById("errTitle");
+  if (!box || !txt) return;
+  if (title) title.textContent = fatal
+    ? "Ops, deu um erro no jogo." : "⚠️ Algo falhou, mas dá pra jogar.";
+  txt.textContent = msg || "";
+  box.className = fatal ? "fatal" : "";
+  box.style.display = "block";
+  var close = document.getElementById("errClose"),
+      reload = document.getElementById("errReload");
+  if (close) close.onclick = function(){ box.style.display = "none"; };
+  if (reload) reload.onclick = function(){ location.reload(); };
+  clearTimeout(window.__zfErrTimer);
+  if (!fatal) window.__zfErrTimer = setTimeout(function(){
+    box.style.display = "none";
+  }, 6000);
+};
 window.addEventListener("error", function(e){
-  if (!window.__zfBooted && !window.__zfBootError)
+  if (!window.__zfBootError)
     window.__zfBootError = (e && e.message) || "erro desconhecido";
+  /* depois que o lobby ligou, erro e so aviso pequeno */
+  if (window.__zfBooted && window.__zfShowError)
+    window.__zfShowError(window.__zfBootError, false);
 });
 setTimeout(function(){
-  if (window.__zfBooted) return;
-  var box = document.getElementById("errBox"), txt = document.getElementById("errText");
-  if (box && txt){
-    txt.textContent = "O jogo demorou pra carregar" +
+  if (window.__zfBooted){
+    /* abriu e funciona: no maximo um aviso pequeno que some sozinho */
+    if (window.__zfBootError) window.__zfShowError(window.__zfBootError, false);
+    return;
+  }
+  var menu = document.getElementById("menu"),
+      play = document.getElementById("btnPlay");
+  var lobbyVisible = false;
+  try{
+    lobbyVisible = !!(menu && play &&
+      getComputedStyle(menu).display !== "none" &&
+      getComputedStyle(play).display !== "none" &&
+      getComputedStyle(play).visibility !== "hidden");
+  }catch(e){ lobbyVisible = !!(menu && play); }
+  if (lobbyVisible){
+    window.__zfShowError("O jogo demorou pra carregar" +
+      (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
+      ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
+      "Confere se no canto do lobby aparece v21:52.", false);
+  } else {
+    window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v21:41.";
-    box.style.display = "block";
+      "e confere se no canto do lobby aparece v21:52.", true);
   }
 }, 7000);
 </script>
@@ -1391,7 +1446,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Desligado = lobby leve (boneco desenhado), abre na hora e não trava. Versão v21:41.</p>
+      <p class="note">Desligado = lobby leve (boneco desenhado), abre na hora e não trava. Versão v21:52.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS</span></div>
@@ -1479,9 +1534,12 @@ setTimeout(function(){
   </div>
 </div>
 
-<div id="errBox">
-  <b>Ops, deu um erro no jogo.</b><br><span id="errText"></span>
-  <button onclick="location.reload()">RECARREGAR</button>
+<div id="errBox" role="alert">
+  <b id="errTitle">Ops, deu um erro no jogo.</b><br><span id="errText"></span>
+  <div class="errBtns">
+    <button id="errReload" type="button">RECARREGAR</button>
+    <button id="errClose" type="button">FECHAR</button>
+  </div>
 </div>
 
 <!-- Three.js guardado como texto: so e lido quando o 3D e necessario
@@ -6170,6 +6228,11 @@ three/build/three.module.js:
 (function(){
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
+/* cores dos niveis de equipamento: definidas aqui no topo porque
+   equipIconSvg("ammo", 0) ja roda na abertura (antes ficavam milhares
+   de linhas abaixo e o acesso LV_CSS[0] quebrava o boot inteiro) */
+var LV_CSS = ["#8a93a1", "#3fae4a", "#2e7bff", "#23232b"];
+var BP_CSS = ["#8a93a1", "#5a7d3c", "#2e6fb0", "#23262b"];
 
 
 /* ===== ICONES DESENHADOS DO HUD (SVG proprio, traco branco) =====
@@ -6191,7 +6254,7 @@ var HUD_ICONS = {
   eye:'<path d="M5 24 Q24 7 43 24 Q24 41 5 24 Z"/><circle cx="24" cy="24" r="6.5"/><circle cx="24" cy="24" r="2.2" fill="#fff" stroke="none"/>',
   dance:'<circle cx="24" cy="9" r="4.2" fill="#fff" stroke="none"/><path d="M24 15 L22 26 L14 36 M22 26 L30 32 L29 42 M23 18 L13 10 M23 18 L34 12"/><path d="M38 30v-9l7-2v9" /><circle cx="35.5" cy="31" r="2.6"/><circle cx="42.5" cy="29" r="2.6"/>',
   map:'<path d="M8 13 L18 9 L30 13 L40 9 V35 L30 39 L18 35 L8 39 Z"/><path d="M18 9v26M30 13v26"/><circle cx="24" cy="22" r="3.6"/><path d="M24 32l-3.4-6.4a3.8 3.8 0 1 1 6.8 0Z"/>',
-  gear:'<circle cx="24" cy="24" r="6.5"/><path d="M24 6v7M24 35v7M6 24h7M35 24h7M11 11l5 5M32 32l5 5M37 11l-5 5M16 32l-5 5" stroke-width="4.6"/>',
+  gear:'<circle cx="24" cy="24" r="13.5" stroke-width="6"/><path d="M24 3.5v7M24 37.5v7M3.5 24h7M37.5 24h7M9.5 9.5l5 5M33.5 33.5l5 5M38.5 9.5l-5 5M14.5 33.5l-5 5" stroke-width="6.5"/><circle cx="24" cy="24" r="4.6" fill="#fff" stroke="none"/>',
   fullscreen:'<path d="M7 18V7h11M30 7h11v11M41 30v11H30M18 41H7V30"/>',
   pickup:'<path d="M24 17V6M17 12l7-7 7 7"/><path d="M11 24 L24 18 L37 24 V40 H11 Z"/><path d="M11 24 L24 30 L37 24 M24 30v10"/>',
   chute:'<path d="M7 22a17 15 0 0 1 34 0"/><path d="M7 22q4.2 4 8.5 0q4.2 4 8.5 0q4.3 4 8.5 0q4.3 4 8.5 0"/><path d="M10 24 L21 36 M38 24 L27 36"/><circle cx="24" cy="39" r="3.4" fill="#241300" stroke="none"/><path d="M24 42v4"/>',
@@ -6218,14 +6281,14 @@ function weaponIconSvg(kind){
 }
 document.querySelectorAll("[data-icon]").forEach(function(el){
   el.insertAdjacentHTML("afterbegin", hudIcon(el.getAttribute("data-icon")));
+});
 var ammoIcoEl = document.getElementById("ammoIco");
 if (ammoIcoEl) ammoIcoEl.innerHTML = equipIconSvg("ammo", 0);
-});
 
 window.addEventListener("error", function(e){
-  if (window.__gameBooted) return;
-  $("errText").textContent = (e.message || "Erro ao carregar.") + " Tente recarregar a página.";
-  $("errBox").style.display = "block";
+  /* erro de fundo vira aviso pequeno; o vigia decide se algo e fatal */
+  if (window.__zfBooted && window.__zfShowError)
+    window.__zfShowError(e.message || "Erro ao carregar.", false);
 });
 
 /* ================= AJUSTES ================= */
@@ -8658,14 +8721,14 @@ function muzzleFlash(){
   flashT = 0.045;
 }
 
-/* ===== ABERTURA LEVE (v21:41) =====
+/* ===== ABERTURA LEVE (v21:52) =====
    O Three.js (845 KB) fica guardado como texto e SO e lido quando o 3D
    e necessario: tocar JOGAR/ONLINE ou lobby 3D em aparelho forte.
    Antes ele era lido na abertura (em base64, 1,15 MB) e o lobby 3D
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v21:41";
+var BUILD_TAG = "v21:52";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -10053,11 +10116,13 @@ var bpSelected = null;
    municao, moeda, roupa, arma, titulo e poses de animacao. Nenhum
    emoji de equipamento nas telas principais. */
 function hexCss(n){ return "#" + ("000000" + (n >>> 0).toString(16)).slice(-6); }
-var LV_CSS = ["#8a93a1", "#3fae4a", "#2e7bff", "#23232b"];
-var BP_CSS = ["#8a93a1", "#5a7d3c", "#2e6fb0", "#23262b"];
+/* LV_CSS/BP_CSS ficam no topo do script (uso ja na abertura) */
 function equipIconSvg(kind, level){
-  var lv = Math.max(0, Math.min(3, level || 0));
-  var col = LV_CSS[lv], trim = lv === 3 ? "#ffc400" : "rgba(0,0,0,.45)";
+  var lvNum = Math.floor(Number(level));
+  var lv = isFinite(lvNum) ? Math.max(0, Math.min(3, lvNum)) : 0;
+  var lvCss = (typeof LV_CSS !== "undefined" && LV_CSS) ||
+              ["#8a93a1", "#3fae4a", "#2e7bff", "#23232b"];
+  var col = lvCss[lv] || lvCss[0], trim = lv === 3 ? "#ffc400" : "rgba(0,0,0,.45)";
   var o = '<svg viewBox="0 0 48 40" aria-hidden="true">';
   if (kind === "vest") return o +
     '<path d="M14 4 L22 4 Q24 10 26 4 L34 4 L38 12 L36 36 L12 36 L10 12 Z" fill="' + col + '"/>' +
@@ -10073,7 +10138,9 @@ function equipIconSvg(kind, level){
     '<rect x="20" y="7" width="8" height="5" rx="2" fill="' + trim + '"/>' +
     '<path d="M12 33.5 L24 38 L36 33.5" stroke="#1c2735" stroke-width="3" fill="none"/></svg>';
   if (kind === "backpack"){
-    var bc = BP_CSS[lv];
+    var bpCss = (typeof BP_CSS !== "undefined" && BP_CSS) ||
+                ["#8a93a1", "#5a7d3c", "#2e6fb0", "#23262b"];
+    var bc = bpCss[lv] || bpCss[0];
     return o +
     '<path d="M15 10 Q15 4 24 4 Q33 4 33 10 L35 34 Q35 37 31 37 L17 37 Q13 37 13 34 Z" fill="' + bc + '"/>' +
     '<rect x="18" y="20" width="12" height="12" rx="3" fill="rgba(0,0,0,.35)"/>' +
@@ -12000,10 +12067,8 @@ function loop(){
       renderer.render(scene, camera);
     }
   }catch(err){
-    if (!window.__gameBooted){
-      $("errText").textContent = err.message || String(err);
-      $("errBox").style.display = "block";
-    }
+    if (window.__zfBooted && window.__zfShowError)
+      window.__zfShowError(err.message || String(err), false);
   }
 }
 
@@ -13151,7 +13216,7 @@ function updateCoinHud(){
     ? "🪙 " + coins.toLocaleString("pt-BR") + " moedas" : "";
   var ba = $("btnAccountLab");
   if (ba) ba.textContent = account.profile ? "MINHA CONTA"
-    : account.token ? "ENTRAR" : "ENTRAR / CRIAR CONTA";
+    : account.token ? "ENTRAR" : "ENTRAR / CRIAR";
   var sc = $("shopCoins"); if (sc) sc.textContent = coins;
   var ln = $("lobbyName"), li = $("lobbyId"), lc = $("lobbyCoins"),
       lp = $("lobbyPlateName");
