@@ -7,7 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
 const crypto = require("crypto");
-const { createShop, rankedDelta, rankFromPoints } = require("./shop");
+const { createShop, rankedDelta, rankFromPoints, rankedQuitPenalty } = require("./shop");
 const shop = createShop(process.env);
 
 const PORT = process.env.PORT || 3000;
@@ -15,7 +15,10 @@ const MAX_PLAYERS = 14; // sala online ate 14 (igual ao solo: maximo 14 no mapa)
 /* RANQUEADA online: fila publica junta players reais ate 14; se
    demorar, completa com bots DO SERVIDOR (iguais pra todos). */
 const RANKED_TOTAL = 14;
-const RANKED_QUEUE_MS = parseInt(process.env.RANKED_QUEUE_MS || "15000", 10);
+const RANKED_QUEUE_MS = parseInt(process.env.RANKED_QUEUE_MS || "10000", 10);
+/* QUITOU da ranqueada: reconectar em ate 60s nao pune; passou disso
+   (ou saiu pelo botao) = colocacao do momento + punicao extra. */
+const RANKED_RECONNECT_MS = parseInt(process.env.RANKED_RECONNECT_MS || "60000", 10);
 const RANKED_BOT_NAMES = ["Rex","Luna","Fox","Nina","Bolt","Maya","Zed","Ivy",
   "Thor","Lia","Kai","Bia","Leo","Mel","Rui","Ana","Davi","Lara"];
 const MAX_ROOMS = 300;
@@ -309,6 +312,7 @@ function newPlayer(room, name, color) {
     scope: 0,
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     bot: false, sessionToken: null, capas: 0, place: 0, rankedAwarded: false,
+    quit: false, disconnectedAt: 0,
     teamId: null, teamPlace: 0, downed: false, bleedHp: 0, downedUntil: 0,
     reviveBy: null, reviveUntil: 0, downedBy: null,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
@@ -690,20 +694,24 @@ function startRanked(room, now) {
   broadcastEvent(room, { kind:"ranked_start", ranked:publicRanked(room, now),
                          plane:publicPlane(room), seed:room.seed });
 }
-function awardRanked(room, p, place, now, teamPlace, teamCount) {
+function awardRanked(room, p, place, now, teamPlace, teamCount, opts) {
   const r = room.ranked;
   if (!r || p.bot || p.rankedAwarded) return;
   p.rankedAwarded = true;
   p.place = place;
   p.teamPlace = teamPlace || place;
   const seconds = Math.max(0, Math.floor((now - (r.startedAt || now)) / 1000));
+  const quit = !!(opts && opts.quit);
+  const penalty = quit ? rankedQuitPenalty(
+    p.cosmetics && p.cosmetics.ranked ? p.cosmetics.ranked.points : 1000) : 0;
   const base = { kind:"ranked_result", place, kills:p.kills, capas:p.capas || 0,
+                 quit, penalty, seconds, quitReason: quit ? (opts.reason || "saiu") : null,
                  total:r.total, real:r.real, bots:r.bots, seconds,
                  matchId:r.matchId, mode:r.mode || "solo",
                  teamPlace:teamPlace || place, teamCount:teamCount || r.total };
   shop.applyRankedOnline(p.sessionToken,
     { matchId:r.matchId, place, kills:p.kills, capas:p.capas || 0, seconds,
-      team:r.mode === "equipe" })
+      team:r.mode === "equipe", quit })
     .then((res) => {
       sseSend(p, { type:"event", ev:Object.assign(base,
         { result:res || null, guest:!res }) });
@@ -717,6 +725,34 @@ function teamEffectivePlace(teamPlace, teamCount) {
   if (teamPlace <= 1) return 1;
   return Math.max(2, Math.min(14, Math.round(teamPlace / Math.max(1, teamCount) * 14)));
 }
+/* QUITOU (botao sair, fechar aba/app ou nao reconectar em 60s):
+   colocacao do momento + punicao extra, 1x, so pra ele. Em equipe
+   a equipe continua; o boneco morre e a caixa de loot fica. */
+function rankedQuit(room, p, now, reason) {
+  const r = room.ranked;
+  if (!r || r.state !== "playing" || p.bot || !p.alive || p.rankedAwarded)
+    return null;
+  p.quit = true;
+  const aliveCount = [...room.players.values()].filter((x) => x.alive).length;
+  let place, teamPlace, teamCount;
+  if (r.mode === "equipe") {
+    teamCount = r.teams || aliveTeams(room).size;
+    teamPlace = Math.max(1, aliveTeams(room).size);
+    place = teamEffectivePlace(teamPlace, teamCount);
+  } else {
+    place = Math.max(1, aliveCount);
+    teamPlace = place; teamCount = r.total;
+  }
+  p.place = place; p.teamPlace = teamPlace;
+  const penalty = rankedQuitPenalty(
+    p.cosmetics && p.cosmetics.ranked ? p.cosmetics.ranked.points : 1000);
+  awardRanked(room, p, place, now, teamPlace, teamCount,
+              { quit:true, reason:reason || "saiu" });
+  broadcastEvent(room, { kind:"ranked_quit", id:p.id, name:p.name,
+                         place, teamPlace, penalty, team:p.teamId || null });
+  killPlayer(room, p, null, "quitou", now);
+  return { place, teamPlace, penalty };
+}
 function rankedOnDeath(room, victim, now) {
   const r = room.ranked;
   if (!r || r.state !== "playing") return;
@@ -724,10 +760,11 @@ function rankedOnDeath(room, victim, now) {
   const teamsNow = aliveTeams(room);
   r.teamsAlive = teamsNow.size;
   if (r.mode !== "equipe") {
-    if (victim.place) return;
-    const place = Math.max(1, r.alive + 1);
-    victim.place = place;
-    awardRanked(room, victim, place, now, place, r.total);
+    if (!victim.place) {
+      const place = Math.max(1, r.alive + 1);
+      victim.place = place;
+      awardRanked(room, victim, place, now, place, r.total);
+    }
     if (r.alive === 1) {
       const winner = [...room.players.values()].find((p) => p.alive);
       winner.place = 1;
@@ -854,11 +891,26 @@ function tickRevives(room, now) {
 function tickRankedBots(room, now) {
   const r = room.ranked;
   if (!r || r.state !== "playing") return;
+  room._botTick = (room._botTick || 0) + 1;
   const zone = zoneAt(room, now);
   tickRevives(room, now);
+  let botIdx = 0;
   for (const bot of room.players.values()) {
     if (!bot.bot || !bot.alive) continue;
     bot.lastSeen = now;
+    botIdx++;
+    /* bot longe de todo humano dorme: atualiza 1 a cada 3 ticks
+       (passo maior compensa, velocidade igual) */
+    if (!bot.downed) {
+      let nearHuman = false;
+      for (const q of room.players.values()) {
+        if (q.bot || !q.alive) continue;
+        const dx = q.x - bot.x, dz = q.z - bot.z;
+        if (dx * dx + dz * dz < 100 * 100) { nearHuman = true; break; }
+      }
+      bot._stepMult = nearHuman ? 1 : 3;
+      if (!nearHuman && ((room._botTick + botIdx) % 3) !== 0) continue;
+    } else bot._stepMult = 1;
     if (bot.downed) { bot.speed = 0; bot.pose = 2; continue; }
     const wpn = BOT_WPN[bot.weapon] || BOT_WPN.rifle;
 
@@ -1096,7 +1148,7 @@ function tickRankedBots(room, now) {
     if (healingNow) speed = Math.min(speed, 2.2);
     const mLen = Math.hypot(mx, mz);
     if (mLen > 0.01 && speed > 0) {
-      const step = speed * 0.1; /* tick de 100ms */
+      const step = speed * 0.1 * (bot._stepMult || 1); /* tick 100ms (x3 se dormindo longe) */
       const moved = botMove(room, bot,
         clamp(bot.x + mx / mLen * step, -MAP_HALF + 4, MAP_HALF - 4),
         clamp(bot.z + mz / mLen * step, -MAP_HALF + 4, MAP_HALF - 4));
@@ -1203,7 +1255,7 @@ function damage(room, victim, amount, killer, cause, now, opts) {
     const mateStanding = room.ranked && room.ranked.mode === "equipe" &&
       [...room.players.values()].some((p) => p.id !== victim.id && p.alive &&
         !p.downed && teamKeyOf(p) === teamKeyOf(victim));
-    if (mateStanding && cause !== "saiu") {
+    if (mateStanding && cause !== "saiu" && cause !== "quitou") {
       victim.hp = 0; victim.downed = true; victim.bleedHp = 100;
       victim.downedUntil = now + 30000;
       victim.downedBy = killer && killer.id !== victim.id ? killer.id : null;
@@ -1253,10 +1305,13 @@ setInterval(() => {
     // timeout: jogador sumiu (trocou de app / perdeu conexao). No lobby a
     // carencia e bem maior; na partida, menor mas com reconexao.
     for (const p of [...room.players.values()]) {
-      const limit = p.started ? PLAYER_TIMEOUT_MS : LOBBY_TIMEOUT_MS;
+      const rankedLive = room.ranked && room.ranked.state === "playing" &&
+                         p.alive && !p.bot;
+      const limit = rankedLive ? RANKED_RECONNECT_MS
+                    : p.started ? PLAYER_TIMEOUT_MS : LOBBY_TIMEOUT_MS;
       if (now - p.lastSeen > limit) {
-        if (room.ranked && room.ranked.state === "playing" && p.alive && !p.bot)
-          killPlayer(room, p, null, "saiu", now); // caiu = colocacao definida
+        if (rankedLive)
+          rankedQuit(room, p, now, "desconectou"); // nao voltou em 60s = quitou
         if (p.sse) { try { p.sse.end(); } catch (e) {} }
         room.players.delete(p.id);
         if (room.marks) room.marks.delete(p.id);
@@ -1450,11 +1505,18 @@ const server = http.createServer((req, res) => {
     if (p.sse) { try { p.sse.end(); } catch (e) {} }
     p.sse = res;
     p.lastSeen = now;
+    p.disconnectedAt = 0;
     sseSend(p, snapshot(room, now));
     const hb = setInterval(() => { try { res.write(": ping\n\n"); } catch (e) {} }, 15000);
     req.on("close", () => {
       clearInterval(hb);
-      if (p.sse === res) p.sse = null;
+      if (p.sse === res) {
+        p.sse = null;
+        /* caiu a conexao: comeca a contar os 60s pra reconectar
+           sem punicao (o lastSeen para de atualizar sem estado) */
+        if (room.ranked && room.ranked.state === "playing" && p.alive && !p.bot)
+          p.disconnectedAt = Date.now();
+      }
     });
     return;
   }
@@ -1516,6 +1578,10 @@ const server = http.createServer((req, res) => {
                              ranked:publicRanked(room, t) }, p.id);
       const humansNow = [...room.players.values()].filter((x) => !x.bot).length;
       if (humansNow >= RANKED_TOTAL) startRanked(room, t); // lotou: comeca ja
+      else if (humansNow >= 8)
+        room.ranked.queueEndsAt = Math.min(room.ranked.queueEndsAt, t + 3000);
+      else if (humansNow >= 4)
+        room.ranked.queueEndsAt = Math.min(room.ranked.queueEndsAt, t + 5000);
       return sendJson(res, 200, joinResponse(room, p));
     }
 
@@ -1566,6 +1632,7 @@ const server = http.createServer((req, res) => {
       const existing = authPlayer(room, body);
       if (existing) {
         existing.lastSeen = t;
+        existing.disconnectedAt = 0; // voltou a tempo: sem punicao
         room.emptySince = 0;
         return sendJson(res, 200, joinResponse(room, existing, { reconnected: true }));
       }
@@ -1639,7 +1706,12 @@ const server = http.createServer((req, res) => {
       }
       if (url.pathname === "/api/team/leave") {
         const room = party.roomCode ? rooms.get(party.roomCode) : null;
-        if (room && member.roomPlayerId &&
+        if (room && member.roomPlayerId && room.ranked &&
+            room.ranked.state === "playing") {
+          const rp = room.players.get(member.roomPlayerId);
+          if (rp) rankedQuit(room, rp, t, "saiu"); // quitou: so ele perde
+          room.players.delete(member.roomPlayerId);
+        } else if (room && member.roomPlayerId &&
             room.ranked && room.ranked.state === "queue")
           room.players.delete(member.roomPlayerId);
         party.members.delete(member.key);
@@ -1705,6 +1777,10 @@ const server = http.createServer((req, res) => {
           name:member.name, ranked:publicRanked(room, t) });
         const humansNow = [...room.players.values()].filter((x) => !x.bot).length;
         if (humansNow >= RANKED_TOTAL) startRanked(room, t);
+        else if (humansNow >= 8)
+          room.ranked.queueEndsAt = Math.min(room.ranked.queueEndsAt, t + 3000);
+        else if (humansNow >= 4)
+          room.ranked.queueEndsAt = Math.min(room.ranked.queueEndsAt, t + 5000);
         const me = room.players.get(member.roomPlayerId);
         return sendJson(res, 200, { ok: true, party: publicParty(party),
           memberKey: member.key,
@@ -1717,6 +1793,7 @@ const server = http.createServer((req, res) => {
     const p = authPlayer(room, body);
     if (!room || !p) return sendJson(res, 404, { ok: false, error: "sala_ou_jogador_nao_encontrado" });
     p.lastSeen = t;
+    p.disconnectedAt = 0;
 
     if (url.pathname === "/api/ping") {
       // sinal de vida do lobby/espera (lastSeen ja atualizado acima)
@@ -1790,8 +1867,9 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === "/api/leave") {
+      let quitInfo = null;
       if (room.ranked && room.ranked.state === "playing" && p.alive && !p.bot)
-        killPlayer(room, p, null, "saiu", t); // sair vivo = colocacao definida
+        quitInfo = rankedQuit(room, p, t, "saiu"); // quitou vivo = perde ponto
       if (p.sse) { try { p.sse.end(); } catch (e) {} }
       room.players.delete(p.id);
       if (room.marks) room.marks.delete(p.id);
@@ -1799,7 +1877,9 @@ const server = http.createServer((req, res) => {
       // sala vazia fica viva por EMPTY_ROOM_TTL_MS (amigo ainda pode entrar
       // com o codigo / dono pode reconectar); a limpeza expira depois
       if (room.players.size === 0 && !room.emptySince) room.emptySince = t;
-      return sendJson(res, 200, { ok: true });
+      return sendJson(res, 200, { ok: true, quit: !!quitInfo,
+        place: quitInfo ? quitInfo.place : null,
+        penalty: quitInfo ? quitInfo.penalty : 0 });
     }
 
     if (url.pathname === "/api/event") {

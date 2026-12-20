@@ -382,6 +382,19 @@ function cleanRankRewards(cfg) {
   }
   return out;
 }
+/* QUITOU da ranqueada: punicao extra alem da colocacao do momento.
+   Sobe com a patente (Bronze/Prata 10, Ouro 15, Platina 20,
+   Diamante 25, Heroico 30, Mestre 40). Quem quita nao ganha ponto
+   de colocacao/kill: o total e sempre perda (protecao nao vale). */
+function rankedQuitPenalty(points) {
+  const pts = Math.max(RANK_START_POINTS, Math.floor(Number(points) || RANK_START_POINTS));
+  if (pts >= 3600) return 40;
+  if (pts >= 3200) return 30;
+  if (pts >= 2600) return 25;
+  if (pts >= 2100) return 20;
+  if (pts >= 1600) return 15;
+  return 10;
+}
 function rankedDelta(points, st) {
   st = st || {};
   const ci = (v, a, b) => { const n = Math.floor(Number(v));
@@ -405,7 +418,10 @@ function rankedDelta(points, st) {
     else if (pts >= 2600) delta = Math.round(delta * 1.4);
   }
   if (seconds < 10 && delta > 0) delta = 0; // partida relampago nao rende
-  return { delta, place, kills, capas };
+  const quit = !!(st && st.quit);
+  const penalty = quit ? rankedQuitPenalty(pts) : 0;
+  if (quit) delta = Math.min(delta, 0) - penalty;
+  return { delta, place, kills, capas, quit, penalty };
 }
 function ensureRankedPlayer(p) {
   let changed = false;
@@ -415,11 +431,12 @@ function ensureRankedPlayer(p) {
   if (!Number.isFinite(pts) || pts < RANK_START_POINTS) {
     r.points = RANK_START_POINTS; changed = true;
   } else if (r.points !== pts) { r.points = pts; changed = true; }
-  for (const k of ["matches", "booyahs", "bestPlace"]) {
+  for (const k of ["matches", "booyahs", "bestPlace", "quits"]) {
     const v = Math.max(0, Math.floor(Number(r[k]) || 0));
     if (r[k] !== v) { r[k] = v; changed = true; }
   }
   if (!Array.isArray(r.reports)) { r.reports = []; changed = true; }
+  if (!Array.isArray(r.history)) { r.history = []; changed = true; }
   if (p.localRankedImported == null) { p.localRankedImported = false; changed = true; }
   return changed;
 }
@@ -427,7 +444,9 @@ function rankedPublic(p) {
   ensureRankedPlayer(p);
   const info = rankFromPoints(p.ranked.points);
   return Object.assign(info, { matches:p.ranked.matches,
-    booyahs:p.ranked.booyahs, bestPlace:p.ranked.bestPlace });
+    booyahs:p.ranked.booyahs, bestPlace:p.ranked.bestPlace,
+    quits:p.ranked.quits || 0,
+    history:(p.ranked.history || []).slice(-10) });
 }
 
 function defaultState() {
@@ -671,6 +690,7 @@ function createShop(env) {
       }
       p.ranked.points = RANK_START_POINTS;
       p.ranked.matches = 0; p.ranked.booyahs = 0; p.ranked.bestPlace = 0;
+      p.ranked.quits = 0; p.ranked.history = [];
       p.ranked.reports = [];
     }
     c.season += 1;
@@ -706,16 +726,23 @@ function createShop(env) {
     player.ranked.points = Math.max(RANK_START_POINTS,
       player.ranked.points + r.delta);
     player.ranked.matches += 1;
-    if (r.place === 1) player.ranked.booyahs += 1;
-    if (!player.ranked.bestPlace || r.place < player.ranked.bestPlace)
+    if (r.quit) player.ranked.quits = (player.ranked.quits || 0) + 1;
+    if (r.place === 1 && !r.quit) player.ranked.booyahs += 1;
+    if (!r.quit && (!player.ranked.bestPlace || r.place < player.ranked.bestPlace))
       player.ranked.bestPlace = r.place;
+    player.ranked.history.push({ matchId:matchId || null, place:r.place,
+      kills:r.kills, capas:r.capas, delta:r.delta, quit:!!r.quit,
+      penalty:r.penalty || 0, team:!!st.team, at:Date.now() });
+    if (player.ranked.history.length > 20)
+      player.ranked.history = player.ranked.history.slice(-20);
     if (matchId) {
       player.ranked.reports.push(matchId);
       if (player.ranked.reports.length > 80)
         player.ranked.reports = player.ranked.reports.slice(-80);
     }
     const after = rankFromPoints(player.ranked.points);
-    return { already:false, delta:r.delta, place:r.place, kills:r.kills,
+    return { already:false, delta:r.delta, quit:!!r.quit,
+             penalty:r.penalty || 0, place:r.place, kills:r.kills,
              capas:r.capas, pointsBefore:before.points,
              pointsAfter:after.points, rankBefore:before, rankAfter:after,
              promoted:after.tier > before.tier ||
@@ -2045,8 +2072,8 @@ function createShop(env) {
         });
       } catch (e) { return null; }
     },
-    _internals: { pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, rankFromPoints, rankedDelta }
+    _internals: { pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, rankFromPoints, rankedDelta, rankedQuitPenalty }
   };
 }
 
-module.exports = { createShop, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, RANK_START_POINTS, rankFromPoints, rankedDelta };
+module.exports = { createShop, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, RANK_START_POINTS, rankFromPoints, rankedDelta, rankedQuitPenalty };

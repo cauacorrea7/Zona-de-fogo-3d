@@ -552,6 +552,10 @@
     background:rgba(58,13,18,.94);border:2px solid var(--bad);border-radius:14px;
     padding:10px 12px;font-size:13.5px;line-height:1.4;color:#fff;
     box-shadow:0 12px 30px rgba(0,0,0,.5);}
+  #errBox.mini{top:auto;bottom:calc(18% + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:auto;max-width:min(78vw,340px);padding:6px 10px;font-size:11.5px;
+    border-width:1.5px;border-radius:999px;opacity:.92;pointer-events:none;}
+  #errBox.mini .errBtns{display:none;}
   #errBox.fatal{top:auto;bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     padding:16px;font-size:15px;line-height:1.5;}
   #errBox .errBtns{display:flex;gap:8px;margin-top:9px;}
@@ -1699,6 +1703,61 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,0,.8);display:none;}
   .teamArrow .arr{display:block;font-size:21px;line-height:1;color:#37d67a;}
   .teamArrow.downed{color:#ffb3ab;} .teamArrow.downed .arr{color:#ff4757;}
+
+  /* ===== LOBBY ORGANIZADO (v19:40): nada no meio da tela =====
+     Boneco inteiro livre no centro; ONLINE + modos + patente + JOGAR
+     numa barra embaixo; LOJA/COFRE/AMIGOS/EMOTE numa coluna a
+     esquerda, conta/ajustes/tela cheia a direita, sem sobrepor. */
+  #menu #lobbyBottom{flex-direction:row;align-items:stretch;justify-content:center;
+    left:8px;right:8px;gap:8px;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  #menu #lobbyBottom .bigbtn{width:auto;margin-top:0 !important;}
+  #menu #btnOnline{flex:1.05 1 0;min-height:56px;font-size:18px;}
+  #menu #modePick{flex:1.35 1 0;width:auto;}
+  #menu #modePick button{min-height:56px;}
+  #menu #rankChip{flex:0 1 auto;align-self:center;min-height:44px;}
+  #menu #btnPlay{flex:1.15 1 0;min-height:64px;font-size:26px;}
+  #menu #lobbyBottom .hint{display:none;}
+  #menu #loadMsg{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(100% + 8px);white-space:nowrap;}
+  #menu #loadBarWrap{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(100% + 44px);}
+  #menu #buildTag{left:8px;bottom:calc(80px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  @media (orientation:landscape) and (max-height:560px){
+    #menu #lobbyTitle{display:none;}
+    #menu #lobbyTop{top:calc(6px + env(safe-area-inset-top,0px));}
+    #menu #lobbyProfile{max-width:36vw;padding:5px 10px;}
+    #menu #lobbyWallet{flex-direction:row;align-items:center;gap:6px;}
+    #menu #lobbyCoins,#menu #lobbyGold{padding:6px 11px;font-size:15px;}
+    #menu .lobbySide{top:76px;gap:5px;}
+    #menu .lobbySide .bigbtn{width:86px;min-height:42px;padding:4px 2px;}
+    #menu .lobbySide .bigbtn svg{width:20px;height:20px;margin-bottom:0;}
+    #menu .lobbySide .bigbtn .lab{font-size:10.5px;}
+    #menu #lobbyStage canvas{width:min(30vw,280px);
+      height:calc(100dvh - 190px);bottom:112px;}
+    #menu #lobbyFallback{bottom:112px;}
+    #menu #lobbyFallbackChar svg,#menu #lobbyFallbackChar img.skinPhotoBig{
+      height:min(46vh,190px);}
+    #menu #lobbyPlate{bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    #menu #btnOnline{font-size:16px;}
+    #menu #btnPlay{font-size:24px;}
+  }
+  @media (orientation:portrait){
+    #menu #lobbyBottom{flex-wrap:wrap;}
+    #menu #btnOnline{flex:1 1 100%;min-height:48px;}
+    #menu #modePick{flex:1 1 56%;}
+    #menu #modePick button{min-height:48px;}
+    #menu #btnPlay{flex:1 1 100%;min-height:62px;}
+    #menu #lobbyStage canvas{width:min(46vw,340px);
+      height:calc(100dvh - 470px);min-height:230px;bottom:252px;}
+    #menu #lobbyFallback{bottom:252px;}
+    #menu #lobbyFallbackChar svg,#menu #lobbyFallbackChar img.skinPhotoBig{
+      height:min(34vh,280px);}
+    #menu #lobbyPlate{bottom:calc(224px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    #menu .lobbySide{top:138px;gap:8px;}
+    #menu .lobbySide .bigbtn{width:84px;min-height:56px;}
+    #menu #buildTag{top:calc(112px + env(safe-area-inset-top,0px));bottom:auto;}
+  }
 </style>
 </head>
 <body>
@@ -2081,7 +2140,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v19:25 · bots inteligentes + equipe + sem delay + kit FF</div>
+  <div id="buildTag">v19:40 · quitar perde ponto + mapa leve</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2089,7 +2148,12 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
    lobby nem aparecer (nada funciona). Nunca bloqueia o JOGAR. */
 window.__zfBootError = null;
 window.__zfErrTimer = null;
+window.__zfLastErr = { msg:"", at:0 };
 window.__zfShowError = function(msg, fatal){
+  var nowMs = Date.now();
+  if (!fatal && msg === window.__zfLastErr.msg &&
+      nowMs - window.__zfLastErr.at < 20000) return; /* nao repete/tampa */
+  window.__zfLastErr = { msg:msg, at:nowMs };
   var box = document.getElementById("errBox"),
       txt = document.getElementById("errText"),
       title = document.getElementById("errTitle");
@@ -2097,7 +2161,11 @@ window.__zfShowError = function(msg, fatal){
   if (title) title.textContent = fatal
     ? "Ops, deu um erro no jogo." : "⚠️ Algo falhou, mas dá pra jogar.";
   txt.textContent = msg || "";
-  box.className = fatal ? "fatal" : "";
+  var gameEl = document.getElementById("game");
+  var inMatch = !fatal && gameEl &&
+    getComputedStyle(gameEl).display !== "none";
+  box.className = fatal ? "fatal" : inMatch ? "mini" : "";
+  if (title && inMatch) title.textContent = "⚠️ ";
   box.style.display = "block";
   var close = document.getElementById("errClose"),
       reload = document.getElementById("errReload");
@@ -2106,7 +2174,7 @@ window.__zfShowError = function(msg, fatal){
   clearTimeout(window.__zfErrTimer);
   if (!fatal) window.__zfErrTimer = setTimeout(function(){
     box.style.display = "none";
-  }, 6000);
+  }, box.className === "mini" ? 3500 : 6000);
 };
 window.addEventListener("error", function(e){
   if (!window.__zfBootError)
@@ -2249,11 +2317,16 @@ setTimeout(function(){
       <div class="shopMsg" id="rkMsg"></div>
       <p class="note">Como funciona: <b>14 no mapa, sem respawn</b> — morreu, tua colocação fecha na hora.
       BOOYAH e eliminação sobem teus pontos; morrer cedo nas patentes altas perde ponto.
-      Bronze e Prata têm proteção (não perdem). No fim da temporada, recompensa em 🪙 ouro pela patente.</p>
+      Bronze e Prata têm proteção (não perdem morrendo). <b>🚪 Quitou da partida, perdeu ponto</b>:
+      sair no meio (botão, fechar o app ou cair e não voltar em 60s) perde a colocação do momento
+      <b>mais punição extra</b> (10 a 40 pontos, maior nas patentes altas). Voltar em até 60s não pune.
+      No fim da temporada, recompensa em 🪙 ouro pela patente.</p>
       <div class="rkSec">🏅 PATENTES E PONTOS</div>
       <table class="rkTable" id="rkTable"></table>
       <div class="rkSec">🎁 RECOMPENSA DA TEMPORADA (🪙 ouro)</div>
       <div id="rkRewards"></div>
+      <div class="rkSec">🧾 ÚLTIMAS PARTIDAS</div>
+      <div id="rkHistory"><p class="note">Nenhuma partida ranqueada ainda.</p></div>
       <div class="rkSec">🏆 RANKING — TOP PLAYERS</div>
       <div id="rkRanking"><p class="note">Carregando ranking…</p></div>
     </div>
@@ -2420,7 +2493,7 @@ setTimeout(function(){
             <div class="pfXpRow"><span class="pfLvBadge" id="pfLevel">Lv. 1</span>
               <span class="pfXpBar"><span class="pfXpFill" id="pfXpFill" style="display:block"></span></span>
               <span class="pfXpTxt" id="pfXpTxt">0/40 XP</span></div>
-            <div id="pfRankRow"></div>
+            <div id="pfRankRow"></div><div id="pfRankHist" class="rkNext"></div>
           </div>
         </div>
         <div class="pfWallet">
@@ -3086,6 +3159,17 @@ setTimeout(function(){
       <button class="btnMain" id="btnAgain">JOGAR DE NOVO</button>
       <button class="btnGhost" id="btnSpectate" style="display:none">👀 ASSISTIR</button>
       <button class="btnGhost" id="btnEndMenu">MENU</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="quitOverlay" style="z-index:70">
+  <div class="panel">
+    <h2>🚪 Sair da ranqueada?</h2>
+    <p id="quitWarn" style="font-size:17px;font-weight:800;line-height:1.45"></p>
+    <div class="panelBtns">
+      <button class="btnGhost" id="btnQuitStay" type="button">🏆 FICAR NA PARTIDA</button>
+      <button class="btnMain" id="btnQuitConfirm" type="button" style="background:linear-gradient(180deg,#ff5a5a,#c81e2b);color:#fff">SAIR E PERDER PONTO</button>
     </div>
   </div>
 </div>
@@ -7901,7 +7985,7 @@ var DYN_STEPS = [1, 0.85, 0.72, 0.6, 0.5];
 function perfAdapt(dt){
   perf.dynT += dt;
   if (perf.dynCool > 0) perf.dynCool -= dt;
-  if (perf.dynT < 0.5) return null;      /* avalia a cada 0,5s: reage rapido */
+  if (perf.dynT < 0.35) return null;     /* avalia a cada 0,35s: reage rapido */
   perf.dynT = 0;
   var ema = perf.ema, act = null;
   if (ema > 20 && perf.dynCool <= 0){    /* abaixo de ~50 FPS: alivia */
@@ -7913,10 +7997,10 @@ function perfAdapt(dt){
     } else if (settings.quality === "auto" && perf.tier > 0){
       perf.tier--; act = "tierDown";     /* mantem resolucao baixa, sem oscilar */
     }
-    if (act){ perf.dynCool = ema > 34 ? 0.6 : 1.6; perf.ema = Math.min(ema, 19); }
+    if (act){ perf.dynCool = ema > 34 ? 0.4 : 1.0; perf.ema = Math.min(ema, 19); }
   } else if (ema < 17.4){                /* 60 FPS estavel: pode subir */
     perf.upStreak++;
-    if (perf.dynIdx > 0 && perf.upStreak >= 6 && perf.dynCool <= 0){
+    if (perf.dynIdx > 0 && perf.upStreak >= 4 && perf.dynCool <= 0){
       perf.dynIdx--; act = "dynUp"; perf.upStreak = 0;
     } else if (settings.quality === "auto" && perf.dynIdx === 0 &&
                perf.tier < 2 && perf.upStreak >= 14){
@@ -7937,16 +8021,40 @@ function effectiveQuality(){
 function qualityKnobs(){
   var q = effectiveQuality(), dpr = devicePixelRatio || 1;
   /* 🎨 Suave: mais FPS · Medio: equilibrado · Ultra: bonito */
+  /* MAPA LEVE (v19:40): desenho so do que da pra ver — casa/estrutura
+     ate viewBig, arvore/muro/caixa ate viewSmall, detalhe (janela/
+     porta/movel/copa) so ate detail, sombra so ate shadowDist e
+     nevoa fechando em fogFar (some no fundo, sem pop seco). De perto
+     o visual e o mesmo; o que some e o que estava longe/atras. */
   var k = q === "ultra"
-    ? { pr:Math.min(dpr, 1.6), shadow:2048, cull:1, particles:90,
-        bots:95, detail:80, lod:48, pickup:52 }
+    ? { pr:Math.min(dpr, 1.6), shadow:1536, cull:0.96, particles:64,
+        bots:88, detail:64, lod:40, pickup:44,
+        viewBig:108, viewSmall:80, shadowDist:58, fogFar:178 }
     : q === "medio"
-    ? { pr:Math.min(dpr, 1.05), shadow:1024, cull:0.8, particles:48,
-        bots:72, detail:46, lod:30, pickup:36 }
-    : { pr:0.75, shadow:0, cull:0.6, particles:24,
-        bots:58, detail:34, lod:22, pickup:28 };
+    ? { pr:Math.min(dpr, 1.05), shadow:768, cull:0.77, particles:36,
+        bots:68, detail:42, lod:27, pickup:34,
+        viewBig:86, viewSmall:62, shadowDist:42, fogFar:148 }
+    : { pr:0.75, shadow:0, cull:0.61, particles:18,
+        bots:54, detail:30, lod:20, pickup:26,
+        viewBig:68, viewSmall:48, shadowDist:0, fogFar:118 };
   k.pr = Math.max(0.5, k.pr * perf.dyn);   /* resolucao dinamica */
   return k;
+}
+/* Casa/arvore/muro atras da camera nao desenha (cone largo de
+   ~100 graus + perto sempre visivel + histerese: girar rapido nao
+   pisca). dx/dz = objeto-jogador, fx/fz = pra onde a camera olha. */
+function mapObjectVisible(dx, dz, fx, fz, kind, knobs, was, dropping, altK){
+  var d2 = dx*dx + dz*dz, cr;
+  if (dropping) cr = kind === "big" ? 128 + 30 * altK : 78 * (1 - altK);
+  else cr = kind === "big" ? knobs.viewBig : knobs.viewSmall;
+  if (cr <= 0) return false;
+  var lim = was ? cr * 1.15 : cr;
+  if (d2 >= lim * lim) return false;
+  if (dropping) return true;
+  var d = Math.sqrt(d2);
+  if (d < 20) return true;
+  var dot = (dx * fx + dz * fz) / d;
+  return dot > (was ? -0.35 : -0.18);
 }
 var COLORS = [0xff8a1e, 0x2e9bff, 0x37d67a, 0xff4757, 0xb45cff, 0xffd23e, 0x17c3c3, 0xf2f2f2];
 /* ===== TABELA DE ARMAS ESTILO FREE FIRE (vida 200) =====
@@ -8302,8 +8410,33 @@ $("btnSettingsMenu").addEventListener("click", function(){ openSettings(false); 
 tapButton("btnPause", function(){ openSettings(true); });
 $("btnSettingsClose").addEventListener("click", closeSettings);
 $("btnQuitToMenu").addEventListener("click", function(){
-  closeSettings(); endToMenu();
+  closeSettings();
+  var est = (typeof rankedQuitEstimate === "function")
+    ? rankedQuitEstimate() : null;
+  if (!est){ endToMenu(); return; }
+  $("quitWarn").innerHTML =
+    "Se sair agora tu perde <b style='color:#ff5a5a'>" + Math.abs(est.delta) +
+    " pontos</b> (colocação #" + est.place + " + punição de -" + est.penalty +
+    " por quitar).<br>Em equipe, só tu perde — tua equipe continua.";
+  $("quitOverlay").style.display = "flex";
 });
+function rankedQuitEstimate(){
+  if (!online.active || !online.ranked ||
+      online.ranked.state !== "playing" || !state || state.over ||
+      state.hp <= 0) return null;
+  var pts = myRankedInfo().points;
+  var place;
+  if (online.ranked.mode === "equipe"){
+    var teamsAlive = Math.max(1, online.ranked.teamsAlive || 1);
+    var teams = Math.max(teamsAlive, online.ranked.teams || teamsAlive);
+    place = teams <= 1 ? 1
+      : Math.round(1 + (teamsAlive - 1) * 13 / (teams - 1));
+  } else place = Math.max(1, aliveCount());
+  var delta = rankedDeltaClient(pts, { place:place, kills:state.kills || 0,
+    capas:state.capas || 0, seconds:999, quit:true });
+  return { place:place, delta:delta,
+           penalty:rankedQuitPenaltyClient(pts) };
+}
 
 /* ================= TELA CHEIA =================
    Botao no lobby, nos AJUSTES/pausa e no HUD da partida (editavel).
@@ -8816,6 +8949,7 @@ var iceWalls = [], iceWallSeq = 0;
 var flight = { route:null, elapsed:0, mesh:null, props:[], done:true };
 var ICE_HP = 300, ICE_TTL = 30;
 var currentPickup = null, shownPickup = null;
+var nearPickups = [], pickupScanT = 0; /* loot: varredura 8x/s, animacao so perto */
 var zoneMesh, zone = null;
 var MAP_HALF = 264;   /* mapa gigante: 528 x 528 (dobro de largura, 4x a area de 264) */
 var state = null;
@@ -11398,6 +11532,18 @@ function applyQuality(){
       if (sunLight.shadow.map){ sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
     }
   }
+  if (scene && scene.fog && !flightLight.on){
+    scene.fog.far = k.fogFar;
+    scene.fog.near = Math.round(k.fogFar * 0.46);
+  }
+  if (sunLight && k.shadow > 0){
+    var sh = k.shadowDist + 10;
+    if (sunLight.shadow.camera.right !== sh){
+      sunLight.shadow.camera.left = -sh; sunLight.shadow.camera.right = sh;
+      sunLight.shadow.camera.top = sh; sunLight.shadow.camera.bottom = -sh;
+      sunLight.shadow.camera.updateProjectionMatrix();
+    }
+  }
   if (scene && texSize() !== lastTexSize) refreshTextures();
   /* needsUpdate em tudo recompila material e engasga: so quando a
      sombra liga/desliga de verdade */
@@ -11414,6 +11560,8 @@ function applyQuality(){
 var particles = [], flashMesh = null, flashLight = null, flashT = 0;
 var particleGeo = null;
 function spawnParticles(pos, normal, color, count, speed, life, size){
+  if (!pos || !normal || !isFinite(pos.x) || !isFinite(pos.z)) return;
+  if (player && pos.distanceToSquared(player.position) > 55 * 55) return;
   var cap = qualityKnobs().particles;
   for (var i=0;i<count;i++){
     var pt = null;
@@ -11603,9 +11751,13 @@ function initThree(){
 
 function lobbyCanvasSize(){
   var land = innerWidth > innerHeight && innerHeight <= 560;
+  if (land) return {
+    w: Math.max(170, Math.min(innerWidth * 0.30, 280)),
+    h: Math.max(150, innerHeight - 190)
+  };
   return {
-    w: Math.max(180, Math.min(innerWidth * (land ? 0.40 : 0.56), land ? 360 : 400)),
-    h: Math.max(220, Math.min(innerHeight * (land ? 0.82 : 0.60), land ? 360 : 480))
+    w: Math.max(170, Math.min(innerWidth * 0.46, 340)),
+    h: Math.max(230, innerHeight - 470)
   };
 }
 function onResize(){
@@ -11936,7 +12088,7 @@ function updateFlight(dt){
     mesh.visible = false;
     if (!isDropping() || state.dropPhase !== "plane"){
       flight.route = null; flight.done = true;
-      if (scene && scene.fog && !isDropping()){ scene.fog.near = 82; scene.fog.far = 210; }
+      if (!isDropping()) applyQuality();
     }
     return;
   }
@@ -11967,6 +12119,7 @@ function jumpFromPlane(auto){
 /* fisica compartilhada da queda (jogador e bots): guia, desliza do telhado
    e devolve a altura do chao quando pousa (senao null) */
 function stepDropPhysics(pos, vel, holder, phase, targetVel, dt){
+  if (!pos || !vel || !targetVel) return null;
   if (phase === "fall"){
     holder.dropVy = Math.max(-30, holder.dropVy - 27 * dt + holder.dropVy * 0.12 * dt); /* arrasto do ar */
     vel.lerp(targetVel, dampK(1.5, dt));
@@ -12061,7 +12214,7 @@ function landDrop(){
   state.vel.multiplyScalar(0.2); state.vy = 0;
   resetDropPose(playerParts);
   player.rotation.x = 0;
-  if (scene && scene.fog){ scene.fog.near = 82; scene.fog.far = 210; }
+  applyQuality();
   spawnParticles(player.position.clone().setY(player.position.y + 0.1),
     new THREE.Vector3(0,1,0), 0xc9b896, 10, 2.0, 0.55, 1.2);
   applyFirstPersonVisibility();
@@ -12654,7 +12807,8 @@ function endMatch(won, killerName){
   input.firing = false;
   var secs = Math.floor((performance.now() - state.startAt)/1000);
   var mm = Math.floor(secs/60), ss = ("0"+(secs%60)).slice(-2);
-  $("endTitle").textContent = won ? "🏆 BOOYAH!" : "💀 Você caiu";
+  $("endTitle").textContent = ev.quit ? "🚪 Você quitou"
+    : won ? "🏆 BOOYAH!" : "💀 Você caiu";
   $("endSub").textContent = won
     ? "Você foi o último vivo. Mandou bem!"
     : (killerName === "__granada" ? "Sua própria granada te pegou. Tenta de novo!"
@@ -12711,7 +12865,7 @@ function endToMenu(){
   setFlightLight(false);
   if (playerParts) resetDropPose(playerParts);
   if (player) player.visible = true;
-  if (scene && scene.fog){ scene.fog.near = 82; scene.fog.far = 210; }
+  applyQuality();
   setDropHud();
   inGame = false; paused = false;
   $("hud").style.display = "none";
@@ -13042,6 +13196,7 @@ function updateCasings(dt){
   });
 }
 function spawnBullet(origin, dir, weaponKey, skinId){
+  if (!origin || !dir || !WEAPONS[weaponKey]) return null;
   if (!bulletGeo) bulletGeo = new THREE.BoxGeometry(0.035, 0.035, 0.55);
   var b = null;
   for (var i=0;i<bullets.length;i++) if (!bullets[i].active){ b = bullets[i]; break; }
@@ -13161,7 +13316,7 @@ function bulletImpact(b, point, object, faceNormal){
      em parede/metal as vezes ricocheteia com um risco de luz */
   spawnParticles(point, normal, bc, 6, 4.2, 0.32, 0.85);
   spawnParticles(point, normal, 0xc9b896, normal.y > 0.7 ? 10 : 7, 1.7, 0.6, 1.25);
-  if (normal.y < 0.45 && Math.random() < 0.14 && b.vel.lengthSq() > 900){
+  if (normal.y < 0.45 && Math.random() < 0.14 && b.vel && b.vel.lengthSq() > 900){
     var rv = b.vel.clone().reflect(normal).multiplyScalar(0.35);
     rv.y = Math.abs(rv.y) * 0.6 + 1.5;
     addTracer(point, point.clone().addScaledVector(rv.normalize(),
@@ -13173,7 +13328,7 @@ function updateBullets(dt){
   if (!raycaster) raycaster = new THREE.Raycaster();
   var targets = null;
   bullets.forEach(function(b){
-    if (!b.active) return;
+    if (!b.active || !b.vel || !b.mesh) { b.active = false; return; }
     b.ttl -= dt;
     if (b.ttl <= 0 || b.traveled > 260){
       b.active = false; b.mesh.visible = false; return;
@@ -15331,6 +15486,7 @@ function explodeGrenade(pos, visualOnly, fromBot){
   }
 }
 function updateGrenades(dt){
+  grenades = grenades.filter(function(gr){ return gr && gr.vel && gr.group; });
   for (var i=grenades.length-1; i>=0; i--){
     var gr = grenades[i];
     gr.ttl -= dt;
@@ -15482,16 +15638,17 @@ function allMarks(){
   out.forEach(function(m){ m.mine = online.active ? m.id === online.id : true; });
   return out;
 }
-function drawWorldMap(c, S, big, view){
-  /* view (minimapa): {cx,cz,half} recorte em volta do jogador;
-     sem view = mapa inteiro (mapa grande) */
-  var vHalf = view ? view.half : MAP_HALF;
-  var vCx = view ? view.cx : 0, vCz = view ? view.cz : 0;
-  var scale = S / (vHalf*2);
-  c.clearRect(0,0,S,S);
+/* fundo do mapa (grama/ruas/estruturas/casas) desenhado 1x numa
+   imagem e reaproveitado: minimapa so recorta + desenha o vivo */
+var mapStaticCache = null;
+function drawMapStatic(){
+  if (mapStaticCache) return mapStaticCache;
+  var cv = document.createElement("canvas");
+  cv.width = cv.height = 1056; /* 2px por metro do mapa 528 */
+  var c = cv.getContext("2d"), S = 1056, scale = S / (MAP_HALF*2);
+  function px(x){ return (x + MAP_HALF)*scale; }
+  function pz(z){ return (z + MAP_HALF)*scale; }
   c.fillStyle = "rgba(46,94,52,0.95)"; c.fillRect(0,0,S,S);
-  function px(x){ return (x - vCx + vHalf)*scale; }
-  function pz(z){ return (z - vCz + vHalf)*scale; }
   c.fillStyle = "rgba(60,65,72,0.9)";
   var rw = Math.max(4, 10*scale);
   c.fillRect(S/2-rw/2,0,rw,S); c.fillRect(0,S/2-rw/2,S,rw);
@@ -15501,17 +15658,34 @@ function drawWorldMap(c, S, big, view){
     c.fillStyle = st.color;
     c.fillRect(px(st.x) - st.w*scale/2, pz(st.z) - st.d*scale/2,
                Math.max(3, st.w*scale), Math.max(3, st.d*scale));
-    if (big && st.name){
-      c.font = "900 " + Math.max(13, S*0.026) + "px system-ui, sans-serif";
-      c.textAlign = "center"; c.textBaseline = "bottom";
-      c.lineWidth = 4; c.strokeStyle = "rgba(0,0,0,.75)";
-      c.strokeText(st.name, px(st.x), pz(st.z) - st.d*scale/2 - 3);
-      c.fillStyle = "#fff"; c.fillText(st.name, px(st.x), pz(st.z) - st.d*scale/2 - 3);
-    }
   });
   c.fillStyle = "rgba(245,225,180,0.95)";
-  var hs = big ? Math.max(7, 11*scale) : 6;
-  housesInfo.forEach(function(h){ c.fillRect(px(h.x)-hs/2, pz(h.z)-hs/2, hs, hs); });
+  housesInfo.forEach(function(h){ c.fillRect(px(h.x)-5, pz(h.z)-5, 10, 10); });
+  mapStaticCache = cv;
+  return cv;
+}
+function drawWorldMap(c, S, big, view){
+  /* view (minimapa): {cx,cz,half} recorte em volta do jogador;
+     sem view = mapa inteiro (mapa grande) */
+  var vHalf = view ? view.half : MAP_HALF;
+  var vCx = view ? view.cx : 0, vCz = view ? view.cz : 0;
+  var scale = S / (vHalf*2);
+  c.clearRect(0,0,S,S);
+  function px(x){ return (x - vCx + vHalf)*scale; }
+  function pz(z){ return (z - vCz + vHalf)*scale; }
+  var bg = drawMapStatic(), bgScale = bg.width / (MAP_HALF*2);
+  c.fillStyle = "rgba(46,94,52,0.95)"; c.fillRect(0,0,S,S);
+  c.drawImage(bg,
+    (vCx - vHalf + MAP_HALF)*bgScale, (vCz - vHalf + MAP_HALF)*bgScale,
+    vHalf*2*bgScale, vHalf*2*bgScale, 0, 0, S, S);
+  if (big) structuresInfo.forEach(function(st){
+    if (!st.name) return;
+    c.font = "900 " + Math.max(13, S*0.026) + "px system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "bottom";
+    c.lineWidth = 4; c.strokeStyle = "rgba(0,0,0,.75)";
+    c.strokeText(st.name, px(st.x), pz(st.z) - st.d*scale/2 - 3);
+    c.fillStyle = "#fff"; c.fillText(st.name, px(st.x), pz(st.z) - st.d*scale/2 - 3);
+  });
   if (zone){
     /* GAS FORA do circulo seguro igual FF: azul/roxo transparente
        fora, dentro limpo (evenodd: retangulo menos o circulo) */
@@ -15974,6 +16148,11 @@ function botThrowGrenade(bot, tx, tz){
     feed("💣 " + bot.name + " jogou uma granada!");
 }
 function updateBot(bot, dt){
+  if (!bot || !bot.parts || !bot.parts.group) return;
+  if (!bot.vel) bot.vel = new THREE.Vector3();
+  if (!bot.target) bot.target = bot.parts.group.position.clone();
+  if (!Array.isArray(bot.path)) bot.path = [];
+  bot.path = bot.path.filter(function(pt){ return pt && isFinite(pt.x); });
   if (bot.remote){ updateRemote(bot, dt); return; }
   if (bot.alive && bot.dropPhase && bot.dropPhase !== "landed"){
     updateBotDrop(bot, dt); return;
@@ -16335,6 +16514,7 @@ function moveTargetSpeed(shaped, sprint, toggle){
   return base * shaped;
 }
 function updatePlayer(dt){
+  if (state && !state.vel) state.vel = new THREE.Vector3();
   var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
   var right = new THREE.Vector3(Math.cos(camYaw), 0, Math.sin(camYaw));
   var mx = input.joyX, mz = -input.joyY;
@@ -16526,38 +16706,53 @@ function updatePlayer(dt){
 
   var nearest = null, nearestD = 2.9;
   var nowMs = performance.now();
-  var pickupDist = qualityKnobs().pickup;
-  pickups.forEach(function(p){
-    if (p.taken) return;
-    var dx = p.group.position.x - player.position.x;
-    var dz = p.group.position.z - player.position.z;
-    if (Math.abs(dx) > pickupDist || Math.abs(dz) > pickupDist){
-      p.group.visible = false; return;   /* longe: nem calcula distancia */
-    }
-    var dist = Math.hypot(dx, dz);
-    p.group.visible = dist < pickupDist;         /* longe = nao desenha */
-    if (dist >= pickupDist) return;
-    if (p.labelSprite){
-      /* nome do loot: so ate 32m (sprite transparente longe e so
-         custo); de perto encolhe e colado na camera some */
-      var camDist = camera ? camera.position.distanceTo(p.group.position) : dist + 6;
-      p.labelSprite.visible = camDist > 2.3 && camDist < 32;
-      if (p.labelSprite.visible){
-        var ls = Math.max(0.36, Math.min(1, camDist / 10));
-        p.labelSprite.scale.set(1.55 * ls, 0.39 * ls, 1);
+  /* varredura dos ~390 loots so 8x por segundo (antes era 60x/s);
+     entre varreduras so anima o loot perto ja conhecido */
+  pickupScanT -= dt;
+  if (pickupScanT <= 0){
+    pickupScanT = 0.12;
+    var pickupDist = qualityKnobs().pickup;
+    nearPickups.length = 0;
+    for (var pi=0; pi<pickups.length; pi++){
+      var p = pickups[pi];
+      if (p.taken){ p.group.visible = false; continue; }
+      var dx = p.group.position.x - player.position.x;
+      var dz = p.group.position.z - player.position.z;
+      if (Math.abs(dx) > pickupDist || Math.abs(dz) > pickupDist){
+        p.group.visible = false; continue;
+      }
+      var dist = Math.hypot(dx, dz);
+      p.group.visible = dist < pickupDist;
+      if (dist >= pickupDist) continue;
+      p._dist = dist;
+      nearPickups.push(p);
+      if (p.labelSprite){
+        var camDist = camera ? camera.position.distanceTo(p.group.position) : dist + 6;
+        p.labelSprite.visible = camDist > 2.3 && camDist < 26;
+        if (p.labelSprite.visible){
+          var ls = Math.max(0.36, Math.min(1, camDist / 10));
+          p.labelSprite.scale.set(1.55 * ls, 0.39 * ls, 1);
+        }
       }
     }
-    if (dist < 26){   /* girar/flutuar/pulsar so de perto */
-      p.model.rotation.y += dt * 1.5;
-      p.model.position.y = 0.62 + Math.sin(nowMs*0.0035 + p.phase) * 0.13;
-      var pulse = 1 + Math.sin(nowMs*0.005 + p.phase) * 0.16;
-      p.ring.scale.set(pulse, pulse, pulse);
+  }
+  for (var ni=0; ni<nearPickups.length; ni++){
+    var np = nearPickups[ni];
+    if (np.taken){ np.group.visible = false; continue; }
+    var ndx = np.group.position.x - player.position.x;
+    var ndz = np.group.position.z - player.position.z;
+    var ndist = Math.hypot(ndx, ndz);
+    if (ndist < 22){
+      np.model.rotation.y += dt * 1.5;
+      np.model.position.y = 0.62 + Math.sin(nowMs*0.0035 + np.phase) * 0.13;
+      var pulse = 1 + Math.sin(nowMs*0.005 + np.phase) * 0.16;
+      np.ring.scale.set(pulse, pulse, pulse);
     }
-    if (dist < nearestD && player.position.y < 2.2 && !state.over &&
-        performance.now() >= (p.graceUntil || 0)){
-      nearest = p; nearestD = dist;
+    if (ndist < nearestD && player.position.y < 2.2 && !state.over &&
+        nowMs >= (np.graceUntil || 0)){
+      nearest = np; nearestD = ndist;
     }
-  });
+  }
   if (nearest && nearestD < 1.55 && nearest.type !== "weapon" &&
       (nearest.type === "ammo" ||
        (nearest.type === "kit" && state.kits < lootCap()) ||
@@ -16747,7 +16942,18 @@ if (inGame && !paused && state){
   if (isDropping()) updateDropPlayer(dt);
   else updatePlayer(dt);
   bots.forEach(function(b){
-    if (b.remote){ updateBot(b, dt); return; }
+    if (b.remote){
+      var rdx = b.parts.group.position.x - player.position.x;
+      var rdz = b.parts.group.position.z - player.position.z;
+      var rd2 = rdx*rdx + rdz*rdz;
+      if (rd2 > 45*45){
+        b._acc = (b._acc || 0) + dt;
+        var rStep = rd2 > 90*90 ? 0.16 : 0.066;
+        if (b._acc < rStep) return;
+        updateBot(b, b._acc); b._acc = 0; return;
+      }
+      updateBot(b, dt); return;
+    }
     if (b.dropPhase && b.dropPhase !== "landed"){
       var ddx = b.parts.group.position.x - player.position.x;
       var ddz = b.parts.group.position.z - player.position.z;
@@ -16779,24 +16985,19 @@ if (inGame && !paused && state){
   loopTimers.cull -= dt;
   if (loopTimers.cull <= 0){
     var knobs = qualityKnobs();
-    var cullScale = knobs.cull;
     var droppingNow = isDropping();
-    loopTimers.cull = droppingNow ? 0.25 : 0.2;
+    loopTimers.cull = droppingNow ? 0.25 : 0.15;
     var py = player.position.y;
+    var altK = Math.max(0, Math.min(1, (py - 8) / 40));
+    var cfx = Math.sin(camYaw), cfz = -Math.cos(camYaw);
     for (var ci2=0; ci2<cullables.length; ci2++){
       var cu = cullables[ci2];
       var cdx = cu.x - player.position.x, cdz = cu.z - player.position.z;
       var cd2 = cdx*cdx + cdz*cdz;
-      var cr;
-      if (droppingNow){
-        /* voo leve sem piscar: raio muda SUAVE com a altura (sem
-           degrau que liga/desliga objeto) + histerese abaixo */
-        var altK = Math.max(0, Math.min(1, (py - 8) / 40));
-        cr = cu.kind === "big" ? 128 + 30 * altK : 78 * (1 - altK);
-      } else cr = cu.r * cullScale;
-      /* histerese: mostra em cr, so esconde 18% alem (nao pisca) */
-      var lim = cu.obj.visible ? cr * 1.18 : cr;
-      cu.obj.visible = cr > 0 && cd2 < lim * lim;
+      /* distancia + direcao: atras da camera nao desenha */
+      cu.obj.visible = mapObjectVisible(cdx, cdz, cfx, cfz, cu.kind,
+                                        knobs, cu.obj.visible,
+                                        droppingNow, altK);
       if (cu.details){
         /* janela/porta/movel/copa de arvore: so de perto (LOD).
            De longe a casa continua casa, sem 13 desenhos a mais. */
@@ -16808,6 +17009,22 @@ if (inGame && !paused && state){
             cu.details[di].visible = detOn;
         }
       }
+      /* sombra so de perto: longe nao entra no passe de sombra */
+      if (knobs.shadowDist > 0){
+        var shOn = cu.obj.visible && !droppingNow &&
+                   cd2 < knobs.shadowDist * knobs.shadowDist;
+        if (cu._shadowOn !== shOn){
+          cu._shadowOn = shOn;
+          if (!cu._shadowMeshes){
+            cu._shadowMeshes = [];
+            cu.obj.traverse(function(o){
+              if (o.isMesh && o.castShadow) cu._shadowMeshes.push(o);
+            });
+          }
+          for (var si=0; si<cu._shadowMeshes.length; si++)
+            cu._shadowMeshes[si].castShadow = shOn;
+        }
+      }
     }
     var botDist = knobs.bots;
     bots.forEach(function(b){
@@ -16817,9 +17034,14 @@ if (inGame && !paused && state){
       var fallingB = (b.dropPhase && b.dropPhase !== "landed") ||
                      b.drop === 2 || b.drop === 3;
       var bDistNow = b.parts.group.position.distanceTo(player.position);
+      var bDot = bDistNow > 0.01
+        ? ((b.parts.group.position.x - player.position.x) * cfx +
+           (b.parts.group.position.z - player.position.z) * cfz) / bDistNow
+        : 1;
       b.parts.group.visible = fallingB
         ? (!isDropping() || bDistNow < 150)
-        : bDistNow < botDist;
+        : bDistNow < botDist && (bDistNow < 24 || bDot > -0.3 ||
+            (b.remote && typeof isTeammate === "function" && isTeammate(b)));
       if (b.parts.group.visible){
         applyBotLod(b.parts, bDistNow > knobs.lod);
         if (b.barBg) b.barBg.visible = bDistNow < 45 && b.alive !== false;
@@ -16864,7 +17086,13 @@ function loop(){
       physAcc += Math.min(rawDt, 0.12);
       var steps = 0;
       while (physAcc >= PHYS_STEP && steps < 4){
-        simStep(PHYS_STEP, PHYS_STEP);
+        try{ simStep(PHYS_STEP, PHYS_STEP); }
+        catch(simErr){
+          physAcc = 0;
+          if (window.__zfBooted && window.__zfShowError)
+            window.__zfShowError(simErr.message || String(simErr), false);
+          break;
+        }
         physAcc -= PHYS_STEP; steps++;
         if (!inGame || paused || !state) break;
       }
@@ -17263,6 +17491,7 @@ function remoteLabelText(p){
   return mate + "Lv." + lv + " " + rk + (title ? title.title + " " : "") + p.name;
 }
 function ensureRemote(p){
+  if (!p || p.id == null || !isFinite(p.x) || !isFinite(p.z)) return null;
   for (var i=0;i<bots.length;i++) if (bots[i].remote && bots[i].id === p.id) return bots[i];
   var cos0 = p.cosmetics || {};
   var skin0 = cos0.skin && COSMETICS[cos0.skin];
@@ -17348,6 +17577,10 @@ function updateRemoteCosmetics(remote, p){
   if (title){ remote.ring = makeRing(title.color); remote.parts.group.add(remote.ring); }
 }
 function updateRemote(bot, dt){
+  if (!bot || !bot.parts || !bot.parts.group) return;
+  if (!isFinite(bot.tx)) bot.tx = bot.parts.group.position.x;
+  if (!isFinite(bot.tz)) bot.tz = bot.parts.group.position.z;
+  if (!isFinite(bot.ty)) bot.ty = 0;
   var pos = bot.parts.group.position;
   if (player) setGunDetail(bot.parts,
     Math.hypot(pos.x - player.position.x, pos.z - player.position.z) < 38);
@@ -17574,11 +17807,15 @@ function applySnapshot(snap){
     }
     if (!scene || !online.started) return;
     var remote = ensureRemote(p);
+    if (!remote) return;
     remote.name = p.name;
     remote.teamId = p.team || null;
     remote.downed = !!p.downed;
     updateRemoteCosmetics(remote, p);
-    remote.tx = p.x; remote.ty = p.y || 0; remote.tz = p.z; remote.try_ = p.ry || 0;
+    remote.tx = isFinite(p.x) ? p.x : remote.tx;
+    remote.ty = isFinite(p.y) ? p.y : 0;
+    remote.tz = isFinite(p.z) ? p.z : remote.tz;
+    remote.try_ = isFinite(p.ry) ? p.ry : 0;
     remote.tspeed = p.speed || 0; remote.tgrounded = p.grounded !== false;
     var newDrop = p.ds === 1 || p.ds === 2 || p.ds === 3 ? p.ds : 0;
     if (newDrop === 1 && remote.drop !== 1)
@@ -17664,6 +17901,12 @@ function applySnapshot(snap){
 function applyOnlineEvent(ev){
   if (!online.active || !ev) return;
   if (ev.kind === "ranked_start"){ onRankedStart(ev.ranked); return; }
+  if (ev.kind === "ranked_quit"){
+    if (ev.id !== online.id)
+      feed("🚪 " + (ev.name || "Um player") + " quitou da ranqueada (-" +
+           (ev.penalty || 0) + " pts pra ele)");
+    return;
+  }
   if (ev.kind === "ranked_result"){ showRankedResult(ev); return; }
   if (ev.kind === "ranked_end"){
     if (online.ranked) online.ranked.state = "finished";
@@ -17801,6 +18044,7 @@ function applyOnlineEvent(ev){
   for (var i=0;i<bots.length;i++) if (bots[i].remote && bots[i].id === ev.id) remote = bots[i];
   if (ev.kind === "shot"){
     if (remote) remote.firingUntil = performance.now() + 450;
+    if (!Array.isArray(ev.from)) return;
     var from = new THREE.Vector3(ev.from[0], ev.from[1], ev.from[2]);
     (ev.to || []).forEach(function(q){
       addTracer(from, new THREE.Vector3(q[0], q[1], q[2]),
@@ -19015,6 +19259,15 @@ function rankFromPointsClient(points){
     points:pts, floor:cur.floor, nextAt:nextAt, into:pts - cur.floor,
     span:nextAt ? nextAt - cur.floor : 0 };
 }
+function rankedQuitPenaltyClient(points){
+  var pts = Math.max(1000, Math.floor(Number(points) || 1000));
+  if (pts >= 3600) return 40;
+  if (pts >= 3200) return 30;
+  if (pts >= 2600) return 25;
+  if (pts >= 2100) return 20;
+  if (pts >= 1600) return 15;
+  return 10;
+}
 function rankedDeltaClient(points, st){
   function ci(v,a,b){ var n = Math.floor(Number(v));
     return isFinite(n) ? Math.max(a, Math.min(b, n)) : a; }
@@ -19034,8 +19287,21 @@ function rankedDeltaClient(points, st){
     else if (pts >= 2600) delta = Math.round(delta * 1.4);
   }
   if ((st.seconds || 0) < 10 && delta > 0) delta = 0;
+  if (st.quit) delta = Math.min(delta, 0) - rankedQuitPenaltyClient(pts);
   return delta;
 }
+tapButton("btnQuitStay", function(){
+  $("quitOverlay").style.display = "none";
+});
+tapButton("btnQuitConfirm", function(){
+  $("quitOverlay").style.display = "none";
+  online.quitConfirmed = true;
+  endToMenu();
+  setTimeout(function(){
+    openRanked();
+    feed("🚪 Tu quitou da ranqueada e perdeu ponto. Tá no histórico aí embaixo.");
+  }, 900);
+});
 /* icone de patente desenhado (escudo proprio, cor por patente) */
 function rankIconSvg(info){
   var c = (info && info.color) || "#c47b4a";
@@ -19087,6 +19353,26 @@ function updateRankedUi(){
     plate.style.display = "inline-block";
     plate.textContent = "🏆 " + info.label;
     plate.style.borderColor = info.color; plate.style.color = info.color;
+  }
+  var hist = (account.profile && account.profile.ranked &&
+              account.profile.ranked.history) ||
+             (localLevel && localLevel.rankedHistory) || [];
+  var histEl = $("rkHistory");
+  if (histEl){
+    histEl.innerHTML = hist.length ? hist.slice(-6).reverse().map(function(h){
+      return '<div class="rkRow"><span class="pos">#' + h.place + '</span>' +
+        '<span class="grow">' + (h.quit ? "🚪 quitou" : "🏆 jogou") +
+        (h.team ? " em equipe" : "") + " · " + h.kills + " eliminações</span>" +
+        '<span class="pts" style="color:' + (h.delta >= 0 ? "#3ddc74" : "#ff5a5a") +
+        '">' + (h.delta >= 0 ? "+" : "") + h.delta + " pts</span></div>";
+    }).join("") : '<p class="note">Nenhuma partida ranqueada ainda.</p>';
+  }
+  var pfHist = $("pfRankHist");
+  if (pfHist && hist.length){
+    var lastH = hist[hist.length - 1];
+    pfHist.textContent = "Última ranqueada: #" + lastH.place + " · " +
+      (lastH.quit ? "quitou " : "") +
+      (lastH.delta >= 0 ? "+" : "") + lastH.delta + " pontos";
   }
   var pf = $("pfRankRow");
   if (pf) pf.innerHTML = rankIconSvg(info) + "<span style=\"color:" +
@@ -19259,6 +19545,12 @@ function showRankedResult(ev){
       localLevel.rankedReports.push(ev.matchId);
       if (localLevel.rankedReports.length > 80)
         localLevel.rankedReports = localLevel.rankedReports.slice(-80);
+      if (!Array.isArray(localLevel.rankedHistory)) localLevel.rankedHistory = [];
+      localLevel.rankedHistory.push({ place:place, kills:ev.kills || 0,
+        capas:ev.capas || 0, delta:delta, quit:!!ev.quit,
+        penalty:ev.penalty || 0, team:ev.mode === "equipe", at:Date.now() });
+      if (localLevel.rankedHistory.length > 20)
+        localLevel.rankedHistory = localLevel.rankedHistory.slice(-20);
       saveLocalLevel();
       after = rankFromPointsClient(localLevel.rankedPoints);
     }
@@ -19280,10 +19572,15 @@ function showRankedResult(ev){
     ("0" + Math.floor((performance.now() - state.startAt) / 1000) % 60).slice(-2);
   var box = $("endRanked"); box.style.display = "block";
   var dEl = $("endRankDelta");
-  dEl.textContent = (delta > 0 ? "+" : "") + delta + " pontos";
+  dEl.textContent = ev.quit ? "quitou " + delta + " pontos"
+    : (delta > 0 ? "+" : "") + delta + " pontos";
   dEl.className = delta >= 0 ? "plus" : "minus";
   var promo = $("endRankPromo");
-  if (promoted){
+  if (ev.quit){
+    promo.textContent = "Punição por quitar: -" + (ev.penalty || 0) +
+      " pontos (além da colocação #" + place + ")";
+    promo.style.display = "block"; promo.className = "";
+  } else if (promoted){
     promo.textContent = "🎉 SUBIU DE PATENTE: " + after.label + "!";
     promo.style.display = "block";
     promo.className = "pop";
