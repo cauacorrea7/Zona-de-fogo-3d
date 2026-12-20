@@ -43,11 +43,28 @@ const WEAPON_RATE_MS = { pistola: 300, rifle: 110, escopeta: 850, fuzil: 300,
 function gunSkinFor(p, weapon) {
   const cos = (p && p.cosmetics) || {};
   const id = (cos.guns && weapon && cos.guns[weapon]) || cos.gun || null;
-  return GUN_SKIN_IDS.includes(id) ? id : null;
+  if (!id) return null;
+  if (GUN_SKIN_IDS.includes(id)) return id;   // legado
+  /* skin criada pelo dono: definicao vem da conta (shop), com a arma
+     dela; skin de outra arma nao vale */
+  const def = cos.gunDefs && cos.gunDefs[id];
+  return def && def.weapon === weapon ? id : null;
+}
+function gunAttrsFor(p, weapon) {
+  const id = gunSkinFor(p, weapon);
+  if (!id) return {};
+  if (GUN_ATTRS[id]) return GUN_ATTRS[id];
+  const def = p.cosmetics && p.cosmetics.gunDefs && p.cosmetics.gunDefs[id];
+  const out = {};
+  for (const k of ["velocidade", "dano", "recarga", "precisao"]) {
+    const v = Math.round(Number(def && def.attrs && def.attrs[k]) || 0);
+    if (v >= 1 && v <= 2) out[k] = v;
+  }
+  return out;
 }
 function shotMinIntervalMs(p, weapon) {
   const base = WEAPON_RATE_MS[weapon] || 110;
-  const attrs = GUN_ATTRS[gunSkinFor(p, weapon)] || {};
+  const attrs = gunAttrsFor(p, weapon);
   const mult = 1 + 0.05 * (attrs.velocidade || 0);
   return Math.max(35, base / mult - 12); // -12ms de tolerancia de rede
 }
@@ -932,7 +949,8 @@ const server = http.createServer((req, res) => {
         if (p.hitWindow.length >= 22) // Uzi/MP40 atiram rapido de verdade
           return sendJson(res, 200, { ok: true, throttled: true });
         p.hitWindow.push(t);
-        const maxDmg = WEAPON_MAX_DMG[ev.weapon] || 88;
+        const maxDmg = (WEAPON_MAX_DMG[ev.weapon] || 88) *
+          (1 + 0.05 * (gunAttrsFor(p, ev.weapon).dano || 0));
         const dmg = clamp(ev.dmg, 1, maxDmg);
         const applied = damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t,
                                { head: !!ev.head });

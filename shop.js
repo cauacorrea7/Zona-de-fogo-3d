@@ -57,10 +57,104 @@ const ITEMS = [
   { id: "emote_danca_fogo", slot: "emote", name: "Dança do Fogo", icon: "💃", price: 650, color: 0xff3b30, desc: "Animação: dança do fogo com giro e balanço" },
   { id: "emote_sentar", slot: "emote", name: "Sentar", icon: "🪑", price: 800, color: 0xb45cff, desc: "Animação: senta no chão relaxando" }
 ];
+
+/* ===== SKIN DE ARMA CRIADA PELO DONO (v17:50) =====
+   Vice cria as skins no Painel do dono: cada skin nasce pra UMA arma
+   (nome, emoji, cores, desenho, raridade, preco, atributo) e fica
+   guardada no banco (config.customGunSkins), sem sumir no deploy.
+   Nada de encher todas as armas com todas as skins: arma sem skin
+   criada mostra so o legado de quem ja tinha. As 12 antigas acima
+   sao LEGADO (4 fuzis de foto dele continuam nos fuzis). */
+const GUN_WEAPON_NAMES = { pistola: "Pistola", rifle: "Rifle Rápido",
+  escopeta: "Escopeta", fuzil: "Fuzil Pesado", mp40: "MP40", ump: "UMP",
+  awm: "AWM", scar: "SCAR", uzi: "Mini Uzi" };
+const GUN_THEMES = {
+  ouro:       { label: "Dourada",       icon: "🔫", color: 0xffc400, desc: "Ouro desenhado brilhante · bala dourada" },
+  neon:       { label: "Neon",          icon: "✨", color: 0x00e6b0, desc: "Circuito neon brilhante · bala verde neon" },
+  chamas:     { label: "Chamas",        icon: "🔥", color: 0xff6b1e, desc: "Desenho de fogo brilhante · bala laranja fogo" },
+  gelo:       { label: "Gelo Cristal",  icon: "❄️", color: 0x9fe4ff, desc: "Cristais de gelo brilhantes · bala azul gelo" },
+  raio:       { label: "Raio Neon",     icon: "⚡", color: 0x7a3cff, desc: "Raio neon brilhante · bala roxa elétrica" },
+  caveira:    { label: "Caveira",       icon: "💀", color: 0xe8e2d4, desc: "Caveiras desenhadas · bala branca osso" },
+  galaxia:    { label: "Galáxia",       icon: "🌌", color: 0x2a1450, desc: "Estrelas e nebulosa rosa · bala rosa galáxia" },
+  dragao:     { label: "Dragão",        icon: "🐉", color: 0x0f5a34, desc: "Escamas de dragão douradas · bala verde dragão" },
+  lava:       { label: "Lava Viva",     icon: "🌋", color: 0xff3b12, desc: "Preto com lava vermelha brilhante · bala laranja fogo" },
+  neoncaveira:{ label: "Caveira Neon",  icon: "💀", color: 0x9b30ff, desc: "Preto com caveira e neon roxo · bala roxa neon" },
+  cristal:    { label: "Cristal de Gelo", icon: "❄️", color: 0x7fdcff, desc: "Gelo azul cristalino · bala azul gelo" },
+  reigalaxia: { label: "Rei Galáxia",   icon: "👑", color: 0xffc400, desc: "Preto, dourado e galáxia roxa · bala roxa dourada" }
+};
+const LEGACY_GUN_IDS = ITEMS.filter((i) => i.slot === "gun" && !i.weapon)
+  .map((i) => i.id);
 /* Itens SO por diamantes. Ouro e moeda ganha jogando (sem troca). */
 const ITEM_GOLD_PRICE = {}; /* itens so por diamantes */
 const ITEM_BY_ID = {};
 ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
+const GUN_DESIGNS = Object.keys(GUN_THEMES);
+const GUN_ATTR_KEYS = ["velocidade", "dano", "recarga", "precisao"];
+function customGunSkins(state) {
+  const list = state && state.config && state.config.customGunSkins;
+  return Array.isArray(list) ? list : [];
+}
+function allItems(state) { return ITEMS.concat(customGunSkins(state)); }
+/* registro dinamico: skin criada/apagada continua valida pra quem
+   comprou/equipou (apagar so tira da loja, nao do jogador) */
+function syncCustomSkins(state) {
+  for (const id of Object.keys(ITEM_BY_ID))
+    if (ITEM_BY_ID[id].custom) delete ITEM_BY_ID[id];
+  for (const it of customGunSkins(state)) ITEM_BY_ID[it.id] = it;
+}
+function cleanColor(v, fallback) {
+  if (typeof v === "number" && isFinite(v)) return v & 0xffffff;
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(String(v || "").trim());
+  return m ? parseInt(m[1], 16) : fallback;
+}
+function cleanCustomGunSkin(body, existing) {
+  const weapon = GUN_WEAPONS.includes(String(body.weapon || ""))
+    ? String(body.weapon) : (existing && existing.weapon) || null;
+  if (!weapon) fail(400, "Escolhe a arma da skin.");
+  const name = String(body.name || (existing && existing.name) || "")
+    .trim().slice(0, 40);
+  if (name.length < 2) fail(400, "Dá um nome pra skin (2 a 40 letras).");
+  const design = GUN_DESIGNS.includes(String(body.design || ""))
+    ? String(body.design) : (existing && existing.design) || "chamas";
+  const theme = GUN_THEMES[design];
+  const icon = String(body.icon || (existing && existing.icon) || theme.icon)
+    .trim().slice(0, 8) || theme.icon;
+  const color = cleanColor(body.color, existing ? existing.color : theme.color);
+  const glow = cleanColor(body.glow != null ? body.glow : body.bullet,
+    existing ? existing.glow : color);
+  const bullet = cleanColor(body.bullet != null ? body.bullet : body.glow,
+    existing ? existing.bullet : glow);
+  const rarity = ["comum", "rara", "epica", "lendaria", "mitica"]
+    .includes(String(body.rarity || ""))
+    ? (body.rarity === "comum" ? null : body.rarity)
+    : (existing ? existing.rarity : null);
+  let price = Math.round(Number(body.price != null ? body.price
+    : existing ? existing.price : 650));
+  if (!isFinite(price) || price < 0 || price > 1000000)
+    fail(400, "Preço inválido (0 a 1.000.000 de diamantes).");
+  let attrs = null;
+  const attrKey = String(body.attrKey || "");
+  const attrVal = Math.round(Number(body.attrVal) || 0);
+  if (attrKey && attrKey !== "nenhum") {
+    if (!GUN_ATTR_KEYS.includes(attrKey) || attrVal < 1 || attrVal > 2)
+      fail(400, "Atributo inválido (Velocidade/Dano/Recarga/Precisão +1 ou +2).");
+    attrs = { [attrKey]: attrVal };
+  } else if (body.attrs && typeof body.attrs === "object") {
+    for (const k of GUN_ATTR_KEYS) {
+      const v = Math.round(Number(body.attrs[k]) || 0);
+      if (v >= 1 && v <= 2) { attrs = { [k]: v }; break; }
+    }
+  } else if (!("attrKey" in body) && existing) attrs = existing.attrs || null;
+  const attrLabel = { velocidade: "⚡ Velocidade", dano: "💥 Dano",
+    recarga: "🔄 Recarga", precisao: "🎯 Precisão" };
+  const desc = String(body.desc || "").trim().slice(0, 140) ||
+    (theme.desc + (attrs
+      ? " · " + attrLabel[Object.keys(attrs)[0]] + " +" +
+        attrs[Object.keys(attrs)[0]] : "") +
+     " · só pra " + GUN_WEAPON_NAMES[weapon]);
+  return { weapon, name, icon, color, glow, bullet, design, rarity,
+           price, attrs, desc };
+}
 
 /* ===== SKIN PROPRIA POR ARMA (igual Free Fire) =====
    Cada arma tem seu slot: equipped.guns = { rifle:skinId, scar:... }.
@@ -76,8 +170,18 @@ function cleanGunWeapon(w) {
 }
 function ownsGunSkin(player, itemId, weapon) {
   if (!player || !Array.isArray(player.items)) return false;
-  if (player.items.includes(itemId)) return true;      // compra antiga: vale em todas
+  const item = ITEM_BY_ID[itemId];
+  // skin individual de uma arma: so vale nela (nem posse pura antiga)
+  if (item && item.weapon) return weapon === item.weapon &&
+    (player.items.includes(itemId) ||
+     player.items.includes(itemId + "@" + weapon));
+  if (player.items.includes(itemId)) return true;      // legado: compra antiga vale em todas
   return !!weapon && player.items.includes(itemId + "@" + weapon);
+}
+function gunSkinWeaponError(item, weapon) {
+  if (item && item.weapon && weapon !== item.weapon)
+    return "Essa skin é só da " + GUN_WEAPON_NAMES[item.weapon] + ".";
+  return null;
 }
 function normalizeEquipped(player) {
   if (!player.equipped || typeof player.equipped !== "object")
@@ -92,7 +196,9 @@ function normalizeEquipped(player) {
   for (const w of Object.keys(eq.guns)) {
     const id = eq.guns[w];
     if (!GUN_WEAPONS.includes(w) || !id || !ITEM_BY_ID[id] ||
-        ITEM_BY_ID[id].slot !== "gun" || !ownsGunSkin(player, id, w))
+        ITEM_BY_ID[id].slot !== "gun" ||
+        (ITEM_BY_ID[id].weapon && ITEM_BY_ID[id].weapon !== w) ||
+        !ownsGunSkin(player, id, w))
       delete eq.guns[w];
   }
   eq.gun = eq.guns.rifle || null;
@@ -229,7 +335,7 @@ function defaultState() {
         { id: "p1200", coins: 1200, priceCents: 2000 },
         { id: "p3200", coins: 3200, priceCents: 5000 }
       ],
-      itemPrices, itemGoldPrices,
+      itemPrices, itemGoldPrices, customGunSkins: [],
       goldRewards: Object.assign({}, GOLD_REWARDS_DEFAULT),
       levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT)
     },
@@ -387,15 +493,18 @@ function createShop(env) {
   function ensureCatalogDefaults(state) {
     if (!state.config) state.config = defaultState().config;
     if (!state.config.itemPrices) state.config.itemPrices = {};
+    if (!Array.isArray(state.config.customGunSkins))
+      state.config.customGunSkins = [];
+    syncCustomSkins(state);
     let changed = false;
-    for (const item of ITEMS) {
+    for (const item of allItems(state)) {
       if (state.config.itemPrices[item.id] == null) {
         state.config.itemPrices[item.id] = item.price;
         changed = true;
       }
     }
     if (!state.config.itemGoldPrices) { state.config.itemGoldPrices = {}; changed = true; }
-    for (const item of ITEMS) {
+    for (const item of allItems(state)) {
       if (state.config.itemGoldPrices[item.id] !== 0) {
         state.config.itemGoldPrices[item.id] = 0; // itens so por diamantes
         changed = true;
@@ -709,17 +818,22 @@ function createShop(env) {
     return {
       packages: state.config.packages.map((p) => ({ id: p.id, coins: p.coins,
         diamonds: p.coins, priceCents: p.priceCents })),
-      items: ITEMS.map((i) => {
+      items: allItems(state).map((i) => {
         const pd = state.config.itemPrices[i.id] != null ? state.config.itemPrices[i.id] : i.price;
         const pg = state.config.itemGoldPrices && state.config.itemGoldPrices[i.id] != null
           ? state.config.itemGoldPrices[i.id] : (ITEM_GOLD_PRICE[i.id] || 0);
         return {
           id: i.id, slot: i.slot, name: i.name, icon: i.icon, desc: i.desc,
           color: i.color, title: i.title || null, rarity: i.rarity || null,
-          attrs: i.attrs || null,
+          attrs: i.attrs || null, weapon: i.weapon || null,
+          design: i.design || null, legacy: i.slot === "gun" && !i.weapon,
+          custom: !!i.custom, deleted: !!i.deleted,
+          glow: i.glow != null ? i.glow : null,
+          bullet: i.bullet != null ? i.bullet : null,
           price: pd, priceDiamonds: pd, priceGold: pg,
           priceByWeapon: i.slot === "gun" ? Object.fromEntries(
-            GUN_WEAPONS.map((w) => [w, gunPriceFor(state, i, w)])) : null,
+            (i.weapon ? [i.weapon] : GUN_WEAPONS)
+              .map((w) => [w, gunPriceFor(state, i, w)])) : null,
           currency: pg > 0 && pd <= 0 ? "gold" : "diamonds"
         };
       }),
@@ -728,12 +842,21 @@ function createShop(env) {
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null };
+    if (!p) return { skin: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null };
     normalizeEquipped(p);
+    const gunDefs = {};
+    for (const id of Object.values(p.equipped.guns)) {
+      const it = ITEM_BY_ID[id];
+      if (it && it.custom) gunDefs[id] = { weapon: it.weapon,
+        design: it.design, color: it.color, glow: it.glow,
+        bullet: it.bullet, attrs: it.attrs || null,
+        name: it.name, icon: it.icon };
+    }
     return {
       skin: p.equipped.skin || null,
       gun: p.equipped.gun || null,
       guns: Object.assign({}, p.equipped.guns),
+      gunDefs,
       title: p.equipped.title || null,
       influencer: !!p.influencer,
       nameColor: p.nameColor || null,
@@ -936,6 +1059,10 @@ function createShop(env) {
         const weapon = item.slot === "gun" ? cleanGunWeapon(body.weapon) : null;
         if (item.slot === "gun" && body.weapon && !weapon)
           fail(400, "Arma inválida.");
+        const wErr = gunSkinWeaponError(item, weapon);
+        if (wErr) fail(400, wErr);
+        if (item.deleted && !ownsGunSkin(player, item.id, weapon))
+          fail(400, "Essa skin saiu da loja.");
         if (item.slot === "gun" ? ownsGunSkin(player, item.id, weapon)
                                 : player.items.includes(item.id))
           return { __noSave: true, value: { ok: true, already: true, profile: publicProfile(player) } };
@@ -984,6 +1111,8 @@ function createShop(env) {
       if (slot === "gun" && body.weapon && !weapon) fail(400, "Arma inválida.");
       if (itemId) {
         const item = ITEM_BY_ID[itemId];
+        const wErr = slot === "gun" ? gunSkinWeaponError(item, weapon) : null;
+        if (wErr) fail(400, wErr);
         const owned = slot === "gun" ? ownsGunSkin(player, itemId, weapon)
                                      : player.items.includes(itemId);
         if (!item || item.slot !== slot || !owned)
@@ -1133,11 +1262,17 @@ function createShop(env) {
             diamondsSold: paid.reduce((s, o) => s + o.coins, 0),
             players: Object.keys(state.players).length
           },
-          items: ITEMS.map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot,
+          items: allItems(state).map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot,
             rarity: i.rarity || null, attrs: i.attrs || null,
+            weapon: i.weapon || null, design: i.design || null,
+            legacy: i.slot === "gun" && !i.weapon,
+            custom: !!i.custom, deleted: !!i.deleted,
+            color: i.color, glow: i.glow != null ? i.glow : null,
+            bullet: i.bullet != null ? i.bullet : null,
             priceDiamonds: state.config.itemPrices[i.id],
             priceByWeapon: i.slot === "gun" ? Object.fromEntries(
-              GUN_WEAPONS.map((w) => [w, gunPriceFor(state, i, w)])) : null,
+              (i.weapon ? [i.weapon] : GUN_WEAPONS)
+                .map((w) => [w, gunPriceFor(state, i, w)])) : null,
             priceGold: state.config.itemGoldPrices ? state.config.itemGoldPrices[i.id] : 0 }))
         };
         return changed ? out : { __noSave: true, value: out };
@@ -1217,7 +1352,7 @@ function createShop(env) {
             Object.assign({}, cfg.goldRewards, body.goldRewards));
         }
         if (body.itemPrices && typeof body.itemPrices === "object") {
-          for (const item of ITEMS) {
+          for (const item of allItems(state)) {
             if (body.itemPrices[item.id] != null) {
               const price = Math.round(Number(body.itemPrices[item.id]));
               if (!(price >= 0 && price <= 1000000)) fail(400, "Preço de item inválido.");
@@ -1236,6 +1371,50 @@ function createShop(env) {
         }
         delete cfg.goldExchange;
         return { ok: true, config: JSON.parse(JSON.stringify(cfg)) };
+      });
+    },
+
+
+    "/api/dono/skin-arma": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        if (!Array.isArray(state.config.customGunSkins))
+          state.config.customGunSkins = [];
+        const list = state.config.customGunSkins;
+        const action = String(body.action || "create");
+        if (action === "delete") {
+          const it = list.find((i) => i.id === String(body.id || ""));
+          if (!it) fail(404, "Skin não encontrada.");
+          it.deleted = true;   // sai da loja; quem comprou mantem
+          it.updatedAt = Date.now();
+          syncCustomSkins(state);
+          return { ok: true, item: it, customGunSkins: list };
+        }
+        if (action === "edit") {
+          const it = list.find((i) => i.id === String(body.id || ""));
+          if (!it) fail(404, "Skin não encontrada.");
+          Object.assign(it, cleanCustomGunSkin(body, it));
+          if (body.deleted != null) it.deleted = !!body.deleted;
+          it.updatedAt = Date.now();
+          state.config.itemPrices[it.id] = it.price;
+          syncCustomSkins(state);
+          return { ok: true, item: it, customGunSkins: list };
+        }
+        if (list.filter((i) => !i.deleted).length >= 200)
+          fail(400, "Limite de 200 skins criadas. Apaga alguma primeiro.");
+        const clean = cleanCustomGunSkin(body, null);
+        const it = Object.assign({
+          id: "custom_" + clean.weapon + "_" +
+              crypto.randomBytes(4).toString("hex"),
+          slot: "gun", custom: true, deleted: false,
+          createdAt: Date.now(), updatedAt: Date.now()
+        }, clean);
+        list.push(it);
+        state.config.itemPrices[it.id] = it.price;
+        if (!state.config.itemGoldPrices) state.config.itemGoldPrices = {};
+        state.config.itemGoldPrices[it.id] = 0;
+        syncCustomSkins(state);
+        return { ok: true, item: it, customGunSkins: list };
       });
     },
 
@@ -1536,4 +1715,4 @@ function createShop(env) {
   };
 }
 
-module.exports = { createShop, pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT };
+module.exports = { createShop, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT };
