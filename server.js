@@ -1,5 +1,5 @@
 "use strict";
-/* Zona de Fogo 3D — servidor online (salas com codigo, ate 20 jogadores)
+/* Zona de Fogo 3D — servidor online (salas com codigo, ate 14 jogadores)
    Node puro, zero dependencias: HTTP + SSE (servidor -> jogador) + POST (jogador -> servidor).
    Salas ficam na memoria; sem banco de dados. Porta pela variavel PORT. */
 const http = require("http");
@@ -11,7 +11,7 @@ const { createShop } = require("./shop");
 const shop = createShop(process.env);
 
 const PORT = process.env.PORT || 3000;
-const MAX_PLAYERS = 20; // sala online ate 20 (igual ao solo: 20 no mapa)
+const MAX_PLAYERS = 14; // sala online ate 14 (igual ao solo: maximo 14 no mapa)
 const MAX_ROOMS = 300;
 /* Carencias: quem cria a sala troca pro WhatsApp pra mandar o codigo e o
    navegador do celular suspende a pagina. No lobby/espera o jogador so cai

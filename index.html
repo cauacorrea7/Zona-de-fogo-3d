@@ -119,11 +119,8 @@
     background:rgba(255,255,255,.95);box-shadow:0 0 3px rgba(0,0,0,.9);}
   #crosshair.on-target i,#crosshair.on-target::after{background:#ff4757;}
   #hitmark.head i{background:#ff4757;box-shadow:0 0 6px rgba(255,210,62,.95);}
-  /* luneta da AWM mirando: circulo + vinheta, sem custo fora do ADS */
-  #crosshair.scope::before{content:"";position:absolute;left:50%;top:50%;
-    width:min(74vmin,540px);height:min(74vmin,540px);border-radius:50%;
-    transform:translate(-50%,-50%);border:2px solid rgba(10,14,20,.9);
-    box-shadow:0 0 0 999px rgba(4,8,14,.48);pointer-events:none;}
+  /* luneta mirando SEM borda preta: tela toda visivel com zoom,
+     so o reticulo fino do overlay (pedido do Vice) */
   #hitmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);
     width:20px;height:20px;opacity:0;}
   #hitmark i{position:absolute;background:#ffd23e;}
@@ -172,6 +169,15 @@
   #btnMap{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:68px;width:48px;height:48px;
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
     pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
+  /* minimapa fixo na tela igual FF: canto esquerdo, toque abre o grande */
+  #miniMap{position:absolute;top:calc(118px + env(safe-area-inset-top,0px));left:10px;
+    width:118px;height:118px;border-radius:14px;overflow:hidden;z-index:11;
+    border:2px solid rgba(255,255,255,.55);background:#2e5e34;pointer-events:auto;
+    cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);padding:0;}
+  #miniMap canvas{width:100%;height:100%;display:block;}
+  @media (orientation:landscape) and (max-height:500px){
+    #miniMap{top:calc(104px + env(safe-area-inset-top,0px));width:104px;height:104px;}
+  }
   #btnFullscreen{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:124px;width:48px;height:48px;
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
     pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
@@ -954,9 +960,8 @@
   /* luneta 2x/4x: reticulo proprio por cima da tela */
   #scopeOverlay{position:fixed;inset:0;z-index:14;display:none;pointer-events:none;}
   #scopeOverlay.on{display:block;}
-  #scopeOverlay .vig{position:absolute;inset:0;
-    background:radial-gradient(circle at 50% 50%, transparent 0 34vmin, rgba(0,0,0,.55) 42vmin, rgba(0,0,0,.93) 52vmin);}
-  #scopeOverlay.s4 .vig{background:radial-gradient(circle at 50% 50%, transparent 0 30vmin, rgba(0,0,0,.6) 38vmin, rgba(0,0,0,.95) 48vmin);}
+  /* sem vinheta/borda preta: o .vig nao escurece nada */
+  #scopeOverlay .vig{position:absolute;inset:0;background:none;pointer-events:none;}
   #scopeOverlay svg{position:absolute;left:50%;top:50%;width:78vmin;height:78vmin;
     transform:translate(-50%,-50%);}
   #scopeTag{position:absolute;left:50%;bottom:calc(15% + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -1067,6 +1072,15 @@
     filter:drop-shadow(0 14px 16px rgba(0,0,0,.6));}
   .vaultSlot .ic img.skinPhoto{height:46px;width:auto;max-width:100%;}
 img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65));}
+svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65));}
+.ffCard .prev svg.gunArt{height:92px;}
+.ffDetPrev svg.gunArt{height:170px;}
+.bPrev svg.gunArt{height:96px;max-width:52vw;}
+.vaultSlot .ic svg.gunArt{height:58px;}
+#vaultSelName svg.gunArt{display:inline-block;height:34px;width:86px;vertical-align:-10px;}
+.cfgItemIco svg.gunArt{display:inline-block;height:30px;width:76px;vertical-align:-9px;}
+.pfSlot .ic svg.gunArt{height:44px;}
+.pvIcon svg.gunArt{height:56px;width:110px;}
 .ffCard .prev img.gunPhoto{height:92px;width:100%;}
 .ffDetPrev img.gunPhoto{height:170px;width:100%;}
 .bPrev img.gunPhoto{height:96px;width:100%;max-width:52vw;}
@@ -1567,15 +1581,16 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
       </div>
     </div>
     <div id="stats">
-      <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
+      <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/14</b></div>
     </div>
     <div id="fpsChip" style="margin-top:7px;width:max-content;background:rgba(10,18,28,.6);color:#b8ecff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;pointer-events:none;font-variant-numeric:tabular-nums">-- FPS</div>
   </div>
   <div id="ffCounter" aria-label="Jogadores vivos e eliminações">
-    <span class="ffCount alive" title="Vivos"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">20</b></span>
+    <span class="ffCount alive" title="Vivos"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">14</b></span>
     <span class="ffCount kill" title="Eliminações"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><path d="M21 38v-5M27 38v-5"/></svg><b id="killNum">0</b></span>
   </div>
   <button id="btnMap" data-icon="map" aria-label="Abrir o mapa"></button>
+  <button id="miniMap" aria-label="Minimapa — tocar abre o mapa grande"><canvas id="miniMapCanvas" width="236" height="236"></canvas></button>
   <button id="btnFullscreen" data-icon="fullscreen" aria-label="Colocar em tela cheia" title="Tela cheia"></button>
   <button id="btnPause" data-icon="gear" aria-label="Pausar e ajustes"></button>
   <div id="zoneMsg">⚠ A zona está fechando! Fique no círculo</div>
@@ -1913,7 +1928,7 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v17:55 · câmera livre no avião</div>
+  <div id="buildTag">v18:20 · gráfico Suave/Médio/Ultra</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2000,7 +2015,7 @@ setTimeout(function(){
     <div id="onlineLobbyView" style="display:none">
       <div class="lab" style="text-align:center;font-size:14px;font-weight:800;letter-spacing:.08em">CÓDIGO DA SALA</div>
       <div id="lobbyCode">----</div>
-      <div id="lobbyInfo">Manda esse código pros amigos entrarem.<br>Na sala: <b id="lobbyCount">1/8</b></div>
+      <div id="lobbyInfo">Manda esse código pros amigos entrarem.<br>Na sala: <b id="lobbyCount">1/14</b></div>
       <p class="note" style="text-align:center">⚠️ Fica nessa tela enquanto o amigo entra.<br>Se sair pro WhatsApp, volta aqui que a sala te espera por 15 minutos.</p>
       <div class="panelBtns">
         <button class="btnMain" id="btnStartOnline">▶ JOGAR ONLINE</button>
@@ -2633,7 +2648,7 @@ setTimeout(function(){
     </div>
     <div id="bigMapWrap"><canvas id="bigMap" width="720" height="720"></canvas></div>
     <div class="mapFoot">
-      <div id="mapHint">📍 Toca no mapa pra marcar o lugar.<br>🔵 Zona atual · ⚪ Próxima zona</div>
+      <div id="mapHint">📍 Toca no mapa pra marcar o lugar.<br>🔵 Zona atual · ⚪ Próxima zona · 🟦 Gás fora do círculo</div>
       <button id="btnClearMark">TIRAR 📍</button>
     </div>
   </div>
@@ -2695,14 +2710,14 @@ setTimeout(function(){
       </div>
     </div>
     <div class="setRow">
-      <div class="lab"><span>Qualidade / FPS 🚀</span></div>
+      <div class="lab"><span>🎨 Gráfico</span></div>
       <div class="seg" id="qualitySeg">
-        <button data-v="baixa">🚀<br>Desempenho</button>
-        <button data-v="media">⚖️<br>Equilibrado</button>
-        <button data-v="alta">✨<br>Qualidade</button>
+        <button data-v="suave">🟢<br>Suave<br><small>mais FPS</small></button>
+        <button data-v="medio">🟡<br>Médio<br><small>equilibrado</small></button>
+        <button data-v="ultra">🔴<br>Ultra<br><small>bonito</small></button>
         <button data-v="auto" class="on">🤖<br>Automático</button>
       </div>
-      <p class="note">Automático mede o FPS e ajusta sozinho mirando 60. Desempenho = mais FPS. Fica salvo no celular.</p>
+      <p class="note">🟢 Suave = mais FPS (resolução menor, sem sombra). 🟡 Médio = equilibrado. 🔴 Ultra = gráfico bonito (resolução alta, sombra e detalhe longe). Automático ajusta sozinho. Aplica na hora e fica salvo.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Lobby 3D</span></div>
@@ -2731,11 +2746,20 @@ setTimeout(function(){
     <div class="setRow">
       <div class="lab"><span>👥 Players na partida (solo)</span></div>
       <div class="seg" id="playersSeg">
-        <button data-v="12">12<br>mais liso</button>
-        <button data-v="16">16</button>
-        <button data-v="20" class="on">20<br>padrão</button>
+        <button data-v="8">8<br>mais liso</button>
+        <button data-v="10">10</button>
+        <button data-v="12">12</button>
+        <button data-v="14" class="on">14<br>máximo</button>
       </div>
-      <p class="note">Padrão 20: bot longe dorme (não desenha nem anima) e acorda ao aproximar. Se ainda travar no teu celular, escolhe 16 ou 12. Vale na próxima partida e fica salvo.</p>
+      <p class="note">Máximo 14 na partida: bot longe dorme (não desenha nem anima) e acorda ao aproximar. Se ainda travar no teu celular, escolhe 12, 10 ou 8. Vale na próxima partida e fica salvo.</p>
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>🗺️ Minimapa na tela</span></div>
+      <div class="seg" id="minimapSeg">
+        <button data-v="on" class="on">Ligado</button>
+        <button data-v="off">Desligado</button>
+      </div>
+      <p class="note">Mapa pequeno no canto igual Free Fire: tua setinha, zona, gás fora do círculo, marcação 📍 e drop 📦. Toca nele pra abrir o mapa grande.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Cor do personagem</span></div>
@@ -7575,8 +7599,8 @@ window.addEventListener("error", function(e){
 
 /* ================= AJUSTES ================= */
 var settings = { sens:1.0, aimSens:0.6, fireSens:0.8, aimAssist:1, vibrate:true,
-                 camMode:"tpp", quality:"auto", diff:"normal", players:20,
-                 color:0xff8a1e, sound:true, showFps:true, dynAim:true, fireDrag:true };
+                 camMode:"tpp", quality:"auto", diff:"normal", players:14,
+                 color:0xff8a1e, sound:true, showFps:true, dynAim:true, fireDrag:true, minimap:true };
 try{
   var savedCam = localStorage.getItem("zf3d-cam");
   if (savedCam === "fpp" || savedCam === "tpp") settings.camMode = savedCam;
@@ -7590,13 +7614,19 @@ try{
   if (savedAssist >= 0 && savedAssist <= 2) settings.aimAssist = savedAssist;
   if (localStorage.getItem("zf3d-vibrate") === "off") settings.vibrate = false;
   var savedQ = localStorage.getItem("zf3d-quality");
-  if (savedQ === "auto" || savedQ === "baixa" || savedQ === "media" ||
-      savedQ === "alta") settings.quality = savedQ;
+  /* migracao: Desempenho->Suave, Equilibrado->Medio, Qualidade->Ultra */
+  var qMig = { baixa:"suave", media:"medio", alta:"ultra" };
+  if (qMig[savedQ]) savedQ = qMig[savedQ];
+  if (["auto","suave","medio","ultra"].indexOf(savedQ) >= 0)
+    settings.quality = savedQ;
   if (localStorage.getItem("zf3d-fps") === "off") settings.showFps = false;
   if (localStorage.getItem("zf3d-dynaim") === "off") settings.dynAim = false;
   if (localStorage.getItem("zf3d-firedrag") === "off") settings.fireDrag = false;
+  if (localStorage.getItem("zf3d-minimap") === "off") settings.minimap = false;
   var savedPlayers = parseInt(localStorage.getItem("zf3d-players"), 10);
-  if ([12,16,20].indexOf(savedPlayers) >= 0) settings.players = savedPlayers;
+  /* maximo 14: quem tinha 16/20 salvo cai pra 14 */
+  if ([8,10,12,14].indexOf(savedPlayers) >= 0) settings.players = savedPlayers;
+  else if (savedPlayers > 14) settings.players = 14;
 }catch(e){}
 function saveSetting(key, value){
   try{ localStorage.setItem(key, String(value)); }catch(e){}
@@ -7644,17 +7674,18 @@ function fpsColor(fps){
 }
 function effectiveQuality(){
   return settings.quality === "auto"
-    ? ["baixa","media","alta"][perf.tier] : settings.quality;
+    ? ["suave","medio","ultra"][perf.tier] : settings.quality;
 }
 function qualityKnobs(){
   var q = effectiveQuality(), dpr = devicePixelRatio || 1;
-  var k = q === "alta"
-    ? { pr:Math.min(dpr, 1.35), shadow:1024, cull:1, particles:70,
-        bots:85, detail:60, lod:38, pickup:44 }
-    : q === "media"
+  /* 🎨 Suave: mais FPS · Medio: equilibrado · Ultra: bonito */
+  var k = q === "ultra"
+    ? { pr:Math.min(dpr, 1.6), shadow:2048, cull:1, particles:90,
+        bots:95, detail:80, lod:48, pickup:52 }
+    : q === "medio"
     ? { pr:Math.min(dpr, 1.05), shadow:1024, cull:0.8, particles:48,
         bots:72, detail:46, lod:30, pickup:36 }
-    : { pr:0.8, shadow:0, cull:0.6, particles:28,
+    : { pr:0.75, shadow:0, cull:0.6, particles:24,
         bots:58, detail:34, lod:22, pickup:28 };
   k.pr = Math.max(0.5, k.pr * perf.dyn);   /* resolucao dinamica */
   return k;
@@ -7832,10 +7863,10 @@ var POSE_TARGET_Y = [1.3, 0.95, 0.45];
 var POSE_HIT = [1, 0.68, 0.45];
 var POSE_SPREAD = [1, 0.75, 0.55];
 var DIFFS = {
-  /* 20 no mapa sempre (tu + 19 bots); dificuldade muda hp/dano/mira */
-  facil:   { bots:19, botHp:200, botDmg:7,  botAim:0.30, botRate:1.5 },
-  normal:  { bots:19, botHp:200, botDmg:12, botAim:0.45, botRate:1.15 },
-  dificil: { bots:19, botHp:200, botDmg:19, botAim:0.62, botRate:0.85 }
+  /* maximo 14 no mapa (tu + 13 bots); dificuldade muda hp/dano/mira */
+  facil:   { bots:13, botHp:200, botDmg:7,  botAim:0.30, botRate:1.5 },
+  normal:  { bots:13, botHp:200, botDmg:12, botAim:0.45, botRate:1.15 },
+  dificil: { bots:13, botHp:200, botDmg:19, botAim:0.62, botRate:0.85 }
 };
 
 var swWrap = $("colorSwatches");
@@ -7894,10 +7925,16 @@ syncSeg("fpsSeg", settings.showFps ? "on" : "off");
 $("fpsChip").style.display = settings.showFps ? "block" : "none";
 segWire("diffSeg", function(v){ settings.diff = v; });
 segWire("playersSeg", function(v){
-  settings.players = parseInt(v, 10) || 20;
+  settings.players = Math.min(14, parseInt(v, 10) || 14);
   saveSetting("zf3d-players", settings.players);
 });
 syncSeg("playersSeg", String(settings.players));
+segWire("minimapSeg", function(v){
+  settings.minimap = v === "on";
+  saveSetting("zf3d-minimap", v);
+  updateMiniMapVisibility();
+});
+syncSeg("minimapSeg", settings.minimap ? "on" : "off");
 segWire("cameraSeg", function(v){ setCamMode(v); });
 function syncCameraSeg(){
   $("cameraSeg").querySelectorAll("button").forEach(function(b){
@@ -8131,6 +8168,7 @@ var HUD_ITEMS = [
   { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:304, h:58 },
   { id:"btnPickup",label:"Pegar",       icon:"pickup", w:170, h:60 },
   { id:"btnMap",   label:"Mapa",        icon:"map", w:48,  h:48 },
+  { id:"miniMap",  label:"Minimapa",    icon:"map", w:118, h:118 },
   { id:"btnFullscreen", label:"Tela cheia", icon:"fullscreen", w:48,  h:48 },
   { id:"btnPause", label:"Pausa",       icon:"gear", w:48,  h:48 },
   { id:"ffCounter",label:"Vivos/Kills", icon:"person", w:150, h:42 }
@@ -8151,8 +8189,6 @@ try{
     }
   }
 }catch(e){ hudLayouts = { portrait:{}, landscape:{} }; }
-delete hudLayouts.portrait.minimap;
-delete hudLayouts.landscape.minimap;
 var hudLayout = hudLayouts[hudOrientation()];
 function clampHudCfg(item, cfg){
   var W = innerWidth || 390, H = innerHeight || 760;
@@ -8445,7 +8481,7 @@ function boxM(w,h,d,material,x,y,z,parent){
 /* ===== Texturas desenhadas no proprio jogo (leves, sem baixar imagem) =====
    Qualidade baixa usa 128px, alta usa 256px. A cor do material tinge a textura. */
 var texMats = [], lastTexSize = 0;
-function texSize(){ return effectiveQuality() === "alta" ? 256 : 128; }
+function texSize(){ return effectiveQuality() === "ultra" ? 256 : 128; }
 function seeded(seed){ var a = seed >>> 0; return function(){
   a |= 0; a = a + 0x6D2B79F5 | 0;
   var t = Math.imul(a ^ a >>> 15, 1 | a);
@@ -8600,7 +8636,7 @@ function makeTexture(kind, rx, ry){
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(rx||1, ry||1);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = effectiveQuality() === "alta" ? 4 : 1;
+  t.anisotropy = effectiveQuality() === "ultra" ? 4 : 1;
   return t;
 }
 var texMatCache = {};
@@ -11798,7 +11834,7 @@ function startMatch(){
   applyFirstPersonVisibility();
   renderWeaponBar();
 
-  for (var i=0;i<(online.active ? 0 : Math.min(d.bots, (settings.players || 20) - 1));i++){   /* online: sem bots; solo: players dos Ajustes (padrao 20) */
+  for (var i=0;i<(online.active ? 0 : Math.min(d.bots, Math.min(14, settings.players || 14) - 1));i++){   /* online: sem bots; solo: players dos Ajustes (padrao/maximo 14) */
     var parts = makeCharacter(BOT_COLORS[i%BOT_COLORS.length], 0x333a44);
     var rv = Math.random(), rh = Math.random();
     var botVest = rv < 0.45 ? 0 : rv < 0.78 ? 1 : rv < 0.95 ? 2 : 3;
@@ -12485,7 +12521,7 @@ function scopeReticleSvg(level){
     });
   }
   return '<svg viewBox="0 0 400 400" aria-hidden="true">' +
-    '<circle cx="200" cy="200" r="196" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="7"/>' +
+    '<circle cx="200" cy="200" r="196" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>' +
     '<line x1="4" y1="200" x2="396" y2="200" stroke="#111" stroke-width="' + (level === 4 ? 2.4 : 3) + '"/>' +
     '<line x1="200" y1="4" x2="200" y2="396" stroke="#111" stroke-width="' + (level === 4 ? 2.4 : 3) + '"/>' +
     (level === 2
@@ -13167,13 +13203,90 @@ document.querySelectorAll("[data-menu-icon]").forEach(function(el){
   el.innerHTML = menuIconSvg(el.getAttribute("data-menu-icon"));
 });
 /* icone desenhado de um item da loja/cofre/painel (por id/slot) */
-function itemIconSvg(it){
+
+/* ===== SKIN COM A CARA DA ARMA CERTA (pedido do Vice) =====
+   Pistola com cara de pistola, escopeta de escopeta etc.: silhueta
+   daquela arma pintada com cor/desenho/brilho da skin. Foto de fuzil
+   so aparece em arma de fuzil; nas outras, arte da arma certa.
+   Nome certo tambem: nada de "Fuzil Rei Galaxia" na pistola. */
+var WEAPON_SILHOUETTES = {
+  pistola:'<path d="M8 9h34l3 4H22l-2 9H11l2-9H8Z"/><rect x="42" y="10" width="7" height="4"/><rect x="13" y="5" width="4" height="5"/>',
+  rifle:'<path d="M3 15 L16 10h26l4 3h13v4H44l-3 3h-9l-3 7h-6l2-7H14l-2 5H7l2-6-6 2Z"/><rect x="27" y="5" width="4" height="6"/><rect x="18" y="17" width="5" height="6" transform="rotate(14 20 20)"/>',
+  escopeta:'<path d="M2 17 L17 9h24l3 3h18v5H42l-2 3H28l-3 6h-6l2-6H13l-3 5H5l2-5-5 1Z"/><rect x="30" y="17" width="13" height="6" rx="2"/>',
+  fuzil:'<path d="M2 16 L15 10h30l4 3h13v4H47l-3 3h-8l-3 7h-6l2-7H14l-2 5H7l2-6-7 2Z"/><rect x="24" y="3" width="15" height="6" rx="3"/><circle cx="36" cy="6" r="2.2" fill="#7fdcff"/><path d="M44 20l4 7M52 20l-2 7" stroke="#fff" stroke-width="2.4" fill="none"/>',
+  mp40:'<path d="M4 12h34l4 3h14v4H42l-2 2h-8l-1 8h-6l-1-8H12l-2 5H5l2-7-4 1Z"/><rect x="26" y="18" width="6" height="10"/><rect x="10" y="7" width="4" height="6"/>',
+  ump:'<path d="M3 11h36l5 4h13v5H44l-3 3h-9l-2 6h-6l1-6H13l-3 4H4l2-8-4 1Z"/><rect x="25" y="19" width="7" height="9"/><rect x="14" y="6" width="12" height="4"/>',
+  awm:'<path d="M2 16 L14 11h34l5 3h9v3h-9l-3 3h-8l-2 6h-6l1-6H15l-3 5H5l2-6-6 2Z"/><rect x="24" y="4" width="17" height="6" rx="3"/><circle cx="38" cy="7" r="2.2" fill="#7fdcff"/><path d="M46 20l4 7M54 20l-2 7" stroke="#fff" stroke-width="2.2" fill="none"/>',
+  scar:'<path d="M3 13 L15 9h32l4 3h11v4H48l-3 3h-8l-3 7h-6l2-7H15l-3 5H5l2-7-5 2Z"/><rect x="18" y="5" width="20" height="4"/><rect x="30" y="18" width="6" height="9" transform="rotate(10 33 22)"/>',
+  uzi:'<path d="M14 9h30l3 4h9v5h-9l-2 2h-7l-1 9h-7l-1-9h-9l-2 4h-6l2-8-4 1Z"/><rect x="27" y="4" width="5" height="6"/><rect x="15" y="19" width="6" height="9"/>'
+};
+var WEAPON_DISPLAY = { pistola:"Pistola", rifle:"Rifle Rápido",
+  escopeta:"Escopeta", fuzil:"Fuzil Pesado", mp40:"MP40", ump:"UMP",
+  awm:"AWM", scar:"SCAR", uzi:"Mini Uzi" };
+function gunDisplayName(it, weapon){
+  if (!it) return "";
+  var name = String(it.name || "");
+  if (it.slot !== "gun" || !weapon || !WEAPON_DISPLAY[weapon]) return name;
+  var wname = WEAPON_DISPLAY[weapon];
+  /* separa emoji inicial */
+  var m = name.match(/^(\S+)\s+(.*)$/);
+  var emoji = "", rest = name;
+  if (m && /[^\wÀ-ÿ]/.test(m[1])){ emoji = m[1] + " "; rest = m[2]; }
+  if (rest.indexOf(wname) === 0) return name;      /* ja ta certo */
+  if (it.custom){
+    /* skin criada por ele: respeita o nome, so troca "Fuzil" errado */
+    if (weapon !== "fuzil" && weapon !== "rifle" && weapon !== "scar")
+      rest = rest.replace(/^Fuzil\s+/i, wname + " ");
+    return emoji + rest;
+  }
+  rest = rest.replace(/^(Fuzil Pesado|Fuzil|Arma)\s+/i, "");
+  return emoji + wname + " " + rest;
+}
+function gunSkinArtHtml(it, weapon){
+  var id = it && it.id;
+  var gd = gunSkinDef(id) || {};
+  var w = weapon || (it && it.weapon) || "rifle";
+  if (!WEAPON_SILHOUETTES[w]) w = "rifle";
+  var col = gd.color != null ? hexCss(gd.color) : "#ffc400";
+  var glow = gd.glow != null ? hexCss(gd.glow) : col;
+  var bullet = gd.bullet != null ? hexCss(gd.bullet) : glow;
+  var gid = "ga_" + w + "_" + String(id || "x").replace(/[^\w]/g, "");
+  var pat = {
+    chamas:'<path d="M14 24 Q10 12 18 6 Q20 14 24 16 Q24 8 32 5 Q34 13 40 15 Q42 9 48 12 L48 24Z" fill="#ffb02e" opacity=".85"/>',
+    lava:'<path d="M8 24 Q18 10 28 20 Q38 8 50 20 L52 24Z" fill="#ff5a1e" opacity=".9"/>',
+    gelo:'<path d="M20 4 L20 26 M10 8 L30 22 M30 8 L10 22 M42 6 L42 24" stroke="#ffffff" stroke-width="2.4" opacity=".8"/>',
+    cristal:'<path d="M24 3 L32 15 L24 27 L16 15Z M44 6 L50 15 L44 24 L38 15Z" fill="#dff6ff" opacity=".85"/>',
+    raio:'<path d="M34 3 L20 17 L29 17 L24 28 L42 13 L32 13Z" fill="#ffe93e"/>',
+    caveira:'<circle cx="30" cy="15" r="8" fill="#f2ede2"/><circle cx="27" cy="15" r="2.2" fill="#14100c"/><circle cx="33" cy="15" r="2.2" fill="#14100c"/>',
+    neoncaveira:'<circle cx="30" cy="15" r="8" fill="#2a1450"/><circle cx="27" cy="15" r="2.2" fill="#ff4dd2"/><circle cx="33" cy="15" r="2.2" fill="#35c4ff"/>',
+    galaxia:'<circle cx="16" cy="12" r="2.4" fill="#ff6ee0"/><circle cx="30" cy="18" r="1.8" fill="#fff"/><circle cx="44" cy="10" r="2.2" fill="#7fdcff"/><circle cx="52" cy="20" r="1.6" fill="#ffe9a3"/>',
+    reigalaxia:'<path d="M20 24 L24 9 L31 16 L38 7 L41 24Z" fill="#ffd23e"/><circle cx="50" cy="11" r="2" fill="#ff6ee0"/>',
+    dragao:'<path d="M10 22 A8 8 0 0 1 26 22 M24 22 A8 8 0 0 1 40 22" stroke="#ffd23e" stroke-width="2.6" fill="none"/>',
+    ouro:'<path d="M12 25 L26 8 M26 25 L40 8 M40 25 L52 10" stroke="rgba(122,74,0,.55)" stroke-width="3"/>',
+    neon:'<path d="M8 18 L24 18 L24 10 L44 10" stroke="#a8ffe9" stroke-width="2.6" fill="none"/><circle cx="8" cy="18" r="2.4" fill="#a8ffe9"/>'
+  }[gd.design] || "";
+  return '<svg class="gunArt" data-weapon="' + w + '" viewBox="0 0 64 32" aria-hidden="true" style="filter:drop-shadow(0 0 5px ' + bullet + ')">' +
+    '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="' + glow + '"/><stop offset=".55" stop-color="' + col + '"/>' +
+    '<stop offset="1" stop-color="' + bullet + '"/></linearGradient></defs>' +
+    '<g fill="url(#' + gid + ')" stroke="rgba(0,0,0,.55)" stroke-width="1">' +
+    WEAPON_SILHOUETTES[w] + '</g>' + pat + '</svg>';
+}
+function gunArtForItem(it, weapon){
+  /* foto de fuzil so em arma de fuzil; resto = silhueta da arma certa */
+  var w = weapon || (it && it.weapon) ||
+    (typeof gunPickWeapon !== "undefined" ? gunPickWeapon : "rifle");
+  if (it && typeof GUN_PHOTOS !== "undefined" && GUN_PHOTOS[it.id] &&
+      ["rifle","fuzil","scar"].indexOf(w) >= 0) return gunPhotoHtml(it.id);
+  return gunSkinArtHtml(it, w);
+}
+function itemIconSvg(it, weapon){
   if (!it) return equipIconSvg("coin");
   var id = it.id || "", slot = it.slot || "";
   if (slot === "emote" || id.indexOf("emote_") === 0)
     return emoteIconSvg(it.emoteId || id.replace("emote_", ""));
   if (slot === "gun" || id.indexOf("arma_") === 0){
-    if (typeof GUN_PHOTOS !== "undefined" && GUN_PHOTOS[id]) return gunPhotoHtml(id);
+    return gunArtForItem(it, weapon);
     var gd = gunSkinDef(id);
     var gc = gd ? hexCss(gd.color) : "#ffc400";
     var bc2 = gd ? hexCss(gd.bullet) : "#ffd23e";
@@ -14766,44 +14879,56 @@ function allMarks(){
   out.forEach(function(m){ m.mine = online.active ? m.id === online.id : true; });
   return out;
 }
-function drawWorldMap(c, S, big){
-  var scale = S / (MAP_HALF*2);
+function drawWorldMap(c, S, big, view){
+  /* view (minimapa): {cx,cz,half} recorte em volta do jogador;
+     sem view = mapa inteiro (mapa grande) */
+  var vHalf = view ? view.half : MAP_HALF;
+  var vCx = view ? view.cx : 0, vCz = view ? view.cz : 0;
+  var scale = S / (vHalf*2);
   c.clearRect(0,0,S,S);
   c.fillStyle = "rgba(46,94,52,0.95)"; c.fillRect(0,0,S,S);
-  function px(x){ return (x+MAP_HALF)*scale; }
+  function px(x){ return (x - vCx + vHalf)*scale; }
+  function pz(z){ return (z - vCz + vHalf)*scale; }
   c.fillStyle = "rgba(60,65,72,0.9)";
   var rw = Math.max(4, 10*scale);
   c.fillRect(S/2-rw/2,0,rw,S); c.fillRect(0,S/2-rw/2,S,rw);
   c.fillRect(px(-72)-rw*0.4,0,rw*0.8,S); c.fillRect(px(72)-rw*0.4,0,rw*0.8,S);
-  c.fillRect(0,px(-72)-rw*0.4,S,rw*0.8); c.fillRect(0,px(72)-rw*0.4,S,rw*0.8);
+  c.fillRect(0,pz(-72)-rw*0.4,S,rw*0.8); c.fillRect(0,pz(72)-rw*0.4,S,rw*0.8);
   structuresInfo.forEach(function(st){
     c.fillStyle = st.color;
-    c.fillRect(px(st.x) - st.w*scale/2, px(st.z) - st.d*scale/2,
+    c.fillRect(px(st.x) - st.w*scale/2, pz(st.z) - st.d*scale/2,
                Math.max(3, st.w*scale), Math.max(3, st.d*scale));
     if (big && st.name){
       c.font = "900 " + Math.max(13, S*0.026) + "px system-ui, sans-serif";
       c.textAlign = "center"; c.textBaseline = "bottom";
       c.lineWidth = 4; c.strokeStyle = "rgba(0,0,0,.75)";
-      c.strokeText(st.name, px(st.x), px(st.z) - st.d*scale/2 - 3);
-      c.fillStyle = "#fff"; c.fillText(st.name, px(st.x), px(st.z) - st.d*scale/2 - 3);
+      c.strokeText(st.name, px(st.x), pz(st.z) - st.d*scale/2 - 3);
+      c.fillStyle = "#fff"; c.fillText(st.name, px(st.x), pz(st.z) - st.d*scale/2 - 3);
     }
   });
   c.fillStyle = "rgba(245,225,180,0.95)";
   var hs = big ? Math.max(7, 11*scale) : 6;
-  housesInfo.forEach(function(h){ c.fillRect(px(h.x)-hs/2, px(h.z)-hs/2, hs, hs); });
+  housesInfo.forEach(function(h){ c.fillRect(px(h.x)-hs/2, pz(h.z)-hs/2, hs, hs); });
   if (zone){
+    /* GAS FORA do circulo seguro igual FF: azul/roxo transparente
+       fora, dentro limpo (evenodd: retangulo menos o circulo) */
     c.beginPath();
-    c.arc(px(zone.x), px(zone.z), zone.r*scale, 0, Math.PI*2);
+    c.rect(0, 0, S, S);
+    c.arc(px(zone.x), pz(zone.z), Math.max(0, zone.r*scale), 0, Math.PI*2);
+    c.fillStyle = "rgba(64,84,255,0.42)";
+    c.fill("evenodd");
+    c.beginPath();
+    c.arc(px(zone.x), pz(zone.z), zone.r*scale, 0, Math.PI*2);
     c.strokeStyle = "#4db2ff"; c.lineWidth = big ? 5 : 3; c.stroke();
     c.beginPath();
-    c.arc(px(zone.toX), px(zone.toZ), zone.toR*scale, 0, Math.PI*2);
-    c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = big ? 4 : 2; c.stroke();
+    c.arc(px(zone.toX), pz(zone.toZ), zone.toR*scale, 0, Math.PI*2);
+    c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineWidth = big ? 4 : 2; c.stroke();
   }
   if (flight.route){                 /* rota do aviao */
     c.save();
     c.beginPath();
-    c.moveTo(px(flight.route.x1), px(flight.route.z1));
-    c.lineTo(px(flight.route.x2), px(flight.route.z2));
+    c.moveTo(px(flight.route.x1), pz(flight.route.z1));
+    c.lineTo(px(flight.route.x2), pz(flight.route.z2));
     c.strokeStyle = "#ffffff"; c.lineWidth = big ? 5 : 3;
     if (c.setLineDash) c.setLineDash([9,7]);
     c.stroke();
@@ -14812,21 +14937,21 @@ function drawWorldMap(c, S, big){
       Math.max(0, Math.min(1, flight.elapsed / flight.route.dur)));
     c.font = "900 " + (big ? 34 : 17) + "px system-ui, sans-serif";
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText("✈️", px(fpp.x), px(fpp.z));
+    c.fillText("✈️", px(fpp.x), pz(fpp.z));
   }
   if (airdrop.active){                 /* rota + caixa do drop */
     var aa = airdrop.active;
     c.save();
     c.beginPath();
-    c.moveTo(px(aa.x1), px(aa.z1));
-    c.lineTo(px(aa.x2), px(aa.z2));
+    c.moveTo(px(aa.x1), pz(aa.z1));
+    c.lineTo(px(aa.x2), pz(aa.z2));
     c.strokeStyle = "#ff5a1e"; c.lineWidth = big ? 5 : 3;
     if (c.setLineDash) c.setLineDash([9,7]);
     c.stroke();
     c.restore();
     c.font = "900 " + (big ? 38 : 19) + "px system-ui, sans-serif";
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(aa.landed ? "📦" : "✈️", px(aa.tx), px(aa.tz));
+    c.fillText(aa.landed ? "📦" : "✈️", px(aa.tx), pz(aa.tz));
   }
   bots.forEach(function(b){
     if (!b.alive) return;
@@ -14835,7 +14960,7 @@ function drawWorldMap(c, S, big){
     if (!b.remote && !falling &&
         b.parts.group.position.distanceTo(player.position) > 55) return;
     c.beginPath();
-    c.arc(px(b.parts.group.position.x), px(b.parts.group.position.z),
+    c.arc(px(b.parts.group.position.x), pz(b.parts.group.position.z),
           big ? 8 : 5, 0, Math.PI*2);
     c.fillStyle = b.remote ? "#4db2ff" : "#ff4757"; c.fill();
     c.lineWidth = 2; c.strokeStyle = "#fff"; c.stroke();
@@ -14844,26 +14969,26 @@ function drawWorldMap(c, S, big){
       c.textAlign = "center"; c.textBaseline = "bottom";
       c.lineWidth = 4; c.strokeStyle = "rgba(0,0,0,.75)";
       c.strokeText(b.name, px(b.parts.group.position.x),
-                   px(b.parts.group.position.z) - 10);
+                   pz(b.parts.group.position.z) - 10);
       c.fillStyle = "#bfe3ff";
       c.fillText(b.name, px(b.parts.group.position.x),
-                 px(b.parts.group.position.z) - 10);
+                 pz(b.parts.group.position.z) - 10);
     }
   });
   /* marcacoes 📍 (minha dourada, dos amigos azul) */
   allMarks().forEach(function(m){
     c.font = "900 " + (big ? 36 : 19) + "px system-ui, sans-serif";
     c.textAlign = "center"; c.textBaseline = "bottom";
-    c.fillText("📍", px(m.x), px(m.z) + (big ? 6 : 3));
+    c.fillText("📍", px(m.x), pz(m.z) + (big ? 6 : 3));
     if (big && !m.mine && m.name){
       c.font = "800 15px system-ui, sans-serif";
       c.lineWidth = 4; c.strokeStyle = "rgba(0,0,0,.75)";
-      c.strokeText(m.name, px(m.x), px(m.z) - 32);
-      c.fillStyle = "#ffd23e"; c.fillText(m.name, px(m.x), px(m.z) - 32);
+      c.strokeText(m.name, px(m.x), pz(m.z) - 32);
+      c.fillStyle = "#ffd23e"; c.fillText(m.name, px(m.x), pz(m.z) - 32);
     }
   });
   c.save();
-  c.translate(px(player.position.x), px(player.position.z));
+  c.translate(px(player.position.x), pz(player.position.z));
   c.rotate(camYaw);
   var as = big ? 17 : 9;
   c.beginPath();
@@ -14882,6 +15007,20 @@ function drawBigMap(){
   var cv = $("bigMap");
   drawWorldMap(cv.getContext("2d"), cv.width, true);
 }
+/* minimapa na tela igual FF: recorte em volta do jogador, setinha
+   virando com a camera, zona + gas fora + marca + drop.
+   Atualiza em ritmo baixo (~3-4x/s) pra nao pesar o FPS. */
+function updateMiniMapVisibility(){
+  var el = $("miniMap");
+  if (el) el.style.display = settings.minimap ? "" : "none";
+}
+function drawMiniMap(){
+  if (!settings.minimap || !inGame || !player || mapOpen) return;
+  var cv = $("miniMapCanvas");
+  if (!cv) return;
+  drawWorldMap(cv.getContext("2d"), cv.width, false,
+    { cx: player.position.x, cz: player.position.z, half: 95 });
+}
 function openMap(){
   if (!inGame || !state) return;
   mapOpen = true;
@@ -14899,8 +15038,8 @@ function markDist(m){
 }
 function updateMapHint(){
   $("mapHint").innerHTML = myMark
-    ? "📍 Marcado a <b>" + markDist(myMark) + "m</b> — toca em outro lugar pra trocar.<br>🔵 Zona atual · ⚪ Próxima zona"
-    : "📍 Toca no mapa pra marcar o lugar.<br>🔵 Zona atual · ⚪ Próxima zona";
+    ? "📍 Marcado a <b>" + markDist(myMark) + "m</b> — toca em outro lugar pra trocar.<br>🔵 Zona atual · ⚪ Próxima zona · 🟦 Gás fora do círculo"
+    : "📍 Toca no mapa pra marcar o lugar.<br>🔵 Zona atual · ⚪ Próxima zona · 🟦 Gás fora do círculo";
   $("btnClearMark").style.display = myMark ? "" : "none";
 }
 function setMark(x, z){
@@ -14972,6 +15111,8 @@ function updateMarkPin(){
     (!best.mine && best.name ? " · " + best.name : "");
 }
 tapButton("btnMap", openMap);
+tapButton("miniMap", openMap);   /* tocar no minimapa abre o grande */
+updateMiniMapVisibility();
 $("btnMapClose").addEventListener("click", closeMap);
 $("btnClearMark").addEventListener("click", function(){ clearMark(false); });
 $("bigMap").addEventListener("pointerdown", function(e){
@@ -15867,6 +16008,8 @@ if (inGame && !paused && state){
   if (loopTimers.mark <= 0){
     loopTimers.mark = 0.1; updateMarkPin();
     if (mapOpen){ drawBigMap(); updateMapHint(); }
+    loopTimers.mini = (loopTimers.mini || 0) + 1;
+    if (loopTimers.mini % 3 === 0) drawMiniMap();   /* ~3-4x/s, leve */
   }
   updateAimAssist(dt);
   updateCrosshair();
@@ -16652,8 +16795,8 @@ function applySnapshot(snap){
     });
   }
   var count = snap.players.length;
-  $("lobbyCount").textContent = count + "/20";
-  $("roomCountHud").textContent = count + "/20";
+  $("lobbyCount").textContent = count + "/14";
+  $("roomCountHud").textContent = count + "/14";
   if (online.started && state) updateHUD();
 }
 function applyOnlineEvent(ev){
@@ -16835,7 +16978,7 @@ function reconnectRoom(){
       online.serverOffset = (j.serverNow || Date.now()) - Date.now();
       online.players = {};
       (j.players || []).forEach(function(pl){ online.players[pl.id] = pl; });
-      $("lobbyCount").textContent = (j.players || []).length + "/20";
+      $("lobbyCount").textContent = (j.players || []).length + "/14";
       $("lobbyCode").textContent = online.code;
       saveRoomSession();
       connectOnline();
@@ -16864,7 +17007,7 @@ function enterRoom(data, name){
   online.serverOffset = (data.serverNow || Date.now()) - Date.now();
   online.players = {};
   (data.players || []).forEach(function(p){ online.players[p.id] = p; });
-  $("lobbyCount").textContent = (data.players || []).length + "/20";
+  $("lobbyCount").textContent = (data.players || []).length + "/14";
   saveRoomSession();
   connectOnline();
   showLobby();
@@ -16876,7 +17019,7 @@ function onlineName(){
 }
 function roomError(j){
   if (j && j.error === "sala_nao_encontrada") return "❌ Sala não encontrada — confere o código ou pede pro amigo criar de novo e ficar na tela da sala.";
-  if (j && j.error === "sala_cheia") return "❌ Essa sala já está cheia (20 jogadores).";
+  if (j && j.error === "sala_cheia") return "❌ Essa sala já está cheia (14 jogadores).";
   return "❌ Não consegui conectar. Espera um pouquinho e tenta de novo.";
 }
 $("btnOnline").addEventListener("click", function(){
@@ -17273,7 +17416,7 @@ function renderGunPick(elId, current, onPick, allowAll){
     var skinId = w ? guns[w] : null;
     var skinIt = skinId ? shopItemById(skinId) : null;
     b.innerHTML = escHtml(w ? WEAPONS[w].name : "Todas") +
-      "<small>" + escHtml(w ? (skinIt ? skinIt.name : "sem skin")
+      "<small>" + escHtml(w ? (skinIt ? gunDisplayName(skinIt, w) : "sem skin")
                             : "preço geral") + "</small>";
     b.addEventListener("click", function(){
       if (el.dataset.suppressClick){ el.dataset.suppressClick = ""; return; }
@@ -18050,8 +18193,7 @@ function itemPreviewHtml(it){
   var eq = equippedCosmetics();
   if (it.slot === "skin" && SKIN_PHOTOS[it.id]) return skinPhotoHtml(it.id);
   if (it.slot === "skin") return shopCharSvg(it.id, eq.gun);
-  if (it.slot === "gun" && GUN_PHOTOS[it.id]) return gunPhotoHtml(it.id);
-  if (it.slot === "gun") return shopCharSvg(eq.skin, it.id);
+  if (it.slot === "gun") return gunArtForItem(it, gunPickWeapon);
   if (it.slot === "emote") return emoteIconSvg(it.id.replace("emote_", ""));
   return itemIconSvg(it); /* titulo: coroa/chama grande */
 }
@@ -18106,7 +18248,7 @@ function renderShop(){
       banner.style.display = "";
       banner.innerHTML = '<span class="bPrev">' + itemPreviewHtml(feat) + '</span>' +
         '<span><span class="bTag">🔥 DESTAQUE</span>' +
-        '<div class="bName">' + escHtml(feat.name) + '</div>' +
+        '<div class="bName">' + escHtml(feat.slot === "gun" ? gunDisplayName(feat, gunPickWeapon) : feat.name) + '</div>' +
         '<div class="bDesc">' + escHtml(feat.desc) + '</div>' +
         (attrText(gunAttrsOf(feat.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(feat.id)) + ' ▲▲</span>' : '') +
         '<div class="bPrice">' + (fOwned ? "✅ Já é teu — toca pra ver"
@@ -18150,7 +18292,7 @@ function renderShop(){
       (owned ? '<span class="ownMark">✓</span>' : "") +
       '<span class="prev' + (it.slot === "skin" || it.slot === "gun" ? " big" : "") + '">' +
         itemPreviewHtml(it) + '</span>' +
-      '<span class="nm">' + escHtml(it.name) + '</span>' +
+      '<span class="nm">' + escHtml(it.slot === "gun" ? gunDisplayName(it, gunPickWeapon) : it.name) + '</span>' +
       '<span class="rar">' + rar.label + '</span>' +
       (attrText(gunAttrsOf(it.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id)) + ' ▲▲</span>' : '') +
       (it.slot === "gun" ? '<span class="rar">pra ' + escHtml(WEAPONS[gunPickWeapon].name) + '</span>' : '') + foot;
@@ -18197,9 +18339,9 @@ function renderShopDetail(){
   } else if (it.slot === "skin" && SKIN_PHOTOS[it.id])
     prev.innerHTML = skinPhotoHtml(it.id);
   else if (it.slot === "skin") prev.innerHTML = shopCharSvg(it.id, eq.gun);
-  else if (it.slot === "gun" && GUN_PHOTOS[it.id]) prev.innerHTML = gunPhotoHtml(it.id);
+  else if (it.slot === "gun") prev.innerHTML = gunArtForItem(it, gunPickWeapon);
   else prev.innerHTML = shopCharSvg(eq.skin, it.id);
-  $("ffDetName").textContent = it.name;
+  $("ffDetName").textContent = it.slot === "gun" ? gunDisplayName(it, gunPickWeapon) : it.name;
   $("ffDetRar").textContent = rar.label + " · " +
     (it.slot === "gun" ? "SKIN DA " + WEAPONS[gunPickWeapon].name.toUpperCase()
      : ({ skin:"ROUPA", gun:"ARMA", title:"TÍTULO", emote:"ANIMAÇÃO" }[it.slot] || ""));
@@ -18655,9 +18797,9 @@ function renderProfile(){
     b.type = "button";
     b.className = "pfSlot" + (sl.item ? "" : " empty");
     b.innerHTML = '<span class="ic">' +
-      (sl.item ? itemIconSvg(sl.item) : equipIconSvg("lock", 0)) + '</span>' +
+      (sl.item ? itemIconSvg(sl.item, sl.slot === "gun" ? "rifle" : null) : equipIconSvg("lock", 0)) + '</span>' +
       '<span class="lb">' + sl.label + '</span>' +
-      '<span class="nm">' + (sl.item ? escHtml(sl.item.name) : "Nada equipado") + '</span>';
+      '<span class="nm">' + (sl.item ? escHtml(sl.slot === "gun" ? gunDisplayName(sl.item, "rifle") : sl.item.name) : "Nada equipado") + '</span>';
     b.addEventListener("click", function(){
       closeProfile(); openVault(sl.slot);
     });
@@ -19125,7 +19267,7 @@ function vaultDemoEmote(it){
   wrap.className = "vaultCharWrap";
   void wrap.offsetWidth;                 /* reinicia a animacao CSS */
   wrap.className = "vaultCharWrap emo-" + it.emoteId;
-  vaultMsg(it.name + " — assim que fica no jogo!");
+  vaultMsg((it.slot === "gun" ? gunDisplayName(it, gunPickWeapon) : it.name) + " — assim que fica no jogo!");
   SFX.emote(it.emoteId);
 }
 function vaultStopDemo(){
@@ -19256,7 +19398,7 @@ function renderVault(){
     b.setAttribute("data-item", it.id);
     b.innerHTML = (owned ? "" : '<span class="lock">' + equipIconSvg("lock", 0) + '</span>') +
       '<span class="ic">' + itemIconSvg(it) + '</span>' +
-      '<span class="nm">' + escHtml(it.name) + '</span>' +
+      '<span class="nm">' + escHtml(it.slot === "gun" ? gunDisplayName(it, gunPickWeapon) : it.name) + '</span>' +
       (it.free ? '<span class="pr" style="color:#37d67a">GRÁTIS</span>'
        : owned ? "" : '<span class="pr">💎 ' + itemPriceFor(it, gunPickWeapon).toLocaleString("pt-BR") + '</span>') +
       (attrText(gunAttrsOf(it.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id)) + '</span>' : '') +
@@ -19285,7 +19427,7 @@ function renderVault(){
   if (sel){
     var owned2 = vaultOwned(sel);
     var equipped2 = vaultEquipped(sel);
-    $("vaultSelName").innerHTML = itemIconSvg(sel) + " " + escHtml(sel.name);
+    $("vaultSelName").innerHTML = itemIconSvg(sel, sel.slot === "gun" ? gunPickWeapon : null) + " " + escHtml(sel.slot === "gun" ? gunDisplayName(sel, gunPickWeapon) : sel.name);
     $("vaultSelDesc").innerHTML = escHtml(sel.desc) +
       (sel.slot === "gun" ? attrPanelHtml(sel.id) : "") +
       (sel.free ? " · grátis pra todo mundo"
@@ -19720,7 +19862,7 @@ function renderCfgItemPrices(){
     var val = j.config.itemPrices[key] != null ? j.config.itemPrices[key]
             : j.config.itemPrices[it.id] != null ? j.config.itemPrices[it.id] : 0;
     var row = document.createElement("div"); row.className = "cfgGrid";
-    row.innerHTML = '<div style="align-self:center;font-weight:800"><span class="cfgItemIco">' + itemIconSvg(it) + '</span> ' + escHtml(it.name) +
+    row.innerHTML = '<div style="align-self:center;font-weight:800"><span class="cfgItemIco">' + itemIconSvg(it, it.slot === "gun" ? (cfgGunWeapon || it.weapon) : null) + '</span> ' + escHtml(it.slot === "gun" && cfgGunWeapon ? gunDisplayName(it, cfgGunWeapon) : it.name) +
       (it.slot === "gun" && cfgGunWeapon
         ? ' <small style="color:#ffd23e">(' + escHtml(WEAPONS[cfgGunWeapon].name) + ')</small>' : '') + '</div>' +
       '<input class="cfgInput cfgItemPrice" data-id="' + key + '" type="number" min="0" value="' + val +
@@ -19760,7 +19902,7 @@ function creatorPreview(){
   var rar = rarityOf(price, { rarity: $("creatorRarity").value === "comum"
     ? null : $("creatorRarity").value });
   box.innerHTML = '<div class="pvIcon">' +
-    itemIconSvg({ id:"__creator_preview", slot:"gun" }) + '</div>' +
+    itemIconSvg({ id:"__creator_preview", slot:"gun", weapon:creatorWeapon }, creatorWeapon) + '</div>' +
     '<div><div class="pvName">' + escHtml(icon + " " + name) + '</div>' +
     '<div class="pvSub">Só pra ' + escHtml(WEAPONS[creatorWeapon].name) +
     ' · ' + rar.label + ' · 💎 ' + price.toLocaleString("pt-BR") + '<br>' +
@@ -19801,7 +19943,7 @@ function renderCreatorList(){
   box.innerHTML = "";
   items.forEach(function(it){
     var row = document.createElement("div"); row.className = "orderRow";
-    row.innerHTML = "<b>" + escHtml(it.icon + " " + it.name) + "</b> · " +
+    row.innerHTML = "<b>" + escHtml(it.icon + " " + gunDisplayName(it, it.weapon)) + "</b> · " +
       escHtml(WEAPONS[it.weapon] ? WEAPONS[it.weapon].name : it.weapon) +
       " · 💎 " + Number(it.priceDiamonds != null ? it.priceDiamonds : it.price || 0)
         .toLocaleString("pt-BR") +
