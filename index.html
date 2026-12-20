@@ -68,8 +68,8 @@
   #stats .chip{background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:5px 10px;}
   #stats .chip b{color:var(--accent2);font-variant-numeric:tabular-nums;}
   #btnPause{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;
-    border-radius:12px;border:1px solid var(--line);background:var(--plate);color:var(--ink);
-    font-size:17px;font-weight:900;pointer-events:auto;cursor:pointer;}
+    border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
+    pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
   #zoneMsg{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
     background:rgba(160,20,30,.88);border:1px solid rgba(255,255,255,.4);border-radius:9px;padding:7px 14px;
     font-size:14px;font-weight:800;white-space:nowrap;max-width:94vw;display:none;}
@@ -129,11 +129,13 @@
     color:#ffd23e;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:900;
     font-variant-numeric:tabular-nums;}
   #btnMap{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:68px;width:48px;height:48px;
-    border-radius:12px;border:1px solid var(--line);background:var(--plate);color:var(--ink);
-    font-size:21px;pointer-events:auto;cursor:pointer;padding:0;}
+    border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
+    pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
   #btnFullscreen{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:124px;width:48px;height:48px;
-    border-radius:12px;border:1px solid var(--line);background:var(--plate);color:var(--ink);
-    font-size:23px;font-weight:900;pointer-events:auto;cursor:pointer;padding:0;line-height:1;}
+    border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
+    pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
+  #btnMap svg,#btnFullscreen svg,#btnPause svg{width:27px;height:27px;fill:none;stroke:#fff;
+    stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
   #btnFullscreen.fsOn{background:rgba(255,138,30,.72);border-color:#ffd23e;color:#fff;}
   #fsMsg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);
     z-index:90;max-width:92vw;background:rgba(8,16,28,.92);border:2px solid #ffb02e;color:#fff;
@@ -158,47 +160,60 @@
     background:rgba(255,255,255,.1);color:#fff;font:inherit;font-weight:900;font-size:15px;
     padding:0 16px;cursor:pointer;flex:none;}
 
+  /* ===== HUD estilo battle royale: circulo escuro translucido +
+     icone branco desenhado (SVG proprio), sem emoji nos botoes ===== */
   #joyBase{position:absolute;left:22px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:132px;height:132px;
-    border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,18,30,.35);pointer-events:auto;touch-action:none;}
+    border-radius:50%;border:2px solid rgba(255,255,255,.4);
+    background:radial-gradient(circle,rgba(255,255,255,.06) 0 58%,rgba(8,14,22,.38) 60% 100%);
+    box-shadow:inset 0 0 0 10px rgba(255,255,255,.05);
+    pointer-events:auto;touch-action:none;}
   #joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;
-    background:rgba(255,255,255,.32);border:2px solid rgba(255,255,255,.75);transform:translate(-50%,-50%);}
-  .cbtn{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:var(--plate);
-    color:var(--ink);pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:none;padding:0;}
-  .cbtn svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-  .cbtn:active{background:rgba(255,138,30,.55);}
+    background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.5),rgba(255,255,255,.22) 70%);
+    border:2px solid rgba(255,255,255,.8);transform:translate(-50%,-50%);
+    box-shadow:0 4px 14px rgba(0,0,0,.45);}
+  .cbtn{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);
+    background:rgba(8,14,22,.45);color:#fff;pointer-events:auto;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    touch-action:none;padding:0;-webkit-tap-highlight-color:transparent;}
+  .cbtn svg{width:60%;height:60%;fill:none;stroke:#fff;stroke-width:3.1;
+    stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));}
+  #hudStage svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round;}
+  #hudStage svg[viewBox="0 0 64 30"]{fill:#fff;stroke:none;}
+  .cbtn .lbl{font-size:8px;font-weight:900;letter-spacing:.09em;line-height:1;
+    margin-top:1px;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.8);
+    pointer-events:none;}
+  .cbtn:active{background:rgba(255,138,30,.6);}
+  .cbtn.on{background:rgba(255,122,26,.82);border-color:#ffd23e;
+    box-shadow:0 0 0 3px rgba(255,176,46,.45),0 6px 18px rgba(0,0,0,.45);}
   #btnFire{right:20px;bottom:calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:104px;height:104px;
-    background:rgba(200,60,20,.55);border-color:rgba(255,190,120,.85);}
-  #btnFire svg{width:62%;height:62%;}
+    background:radial-gradient(circle at 50% 42%,rgba(255,150,60,.75),rgba(205,55,18,.62) 72%);
+    border:2.5px solid rgba(255,205,150,.9);
+    box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 7px rgba(255,255,255,.08);}
+  #btnFire svg{width:64%;height:64%;stroke-width:3.4;}
+  #btnJump svg{width:58%;height:58%;}
+  #btnReload svg{width:56%;height:56%;}
   #btnJump{right:138px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:68px;height:68px;}
   #btnReload{right:34px;bottom:calc(152px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
   #weaponName{font-size:16px;font-weight:900;font-style:italic;color:var(--accent2);letter-spacing:.03em;}
-  .invbtn{flex-direction:column;font-size:27px;line-height:1;}
-  .invbtn .cnt{font-size:15px;font-weight:900;margin-top:1px;}
+  .invbtn svg{width:58%;height:58%;}
+  .invbtn .cnt{position:absolute;right:-3px;bottom:-3px;min-width:24px;height:24px;
+    padding:0 5px;border-radius:999px;background:rgba(8,14,22,.92);
+    border:1.5px solid rgba(255,255,255,.75);color:#ffd23e;
+    font-size:14px;font-weight:900;line-height:21px;text-align:center;
+    font-variant-numeric:tabular-nums;pointer-events:none;}
   .invbtn.dim{opacity:.42;}
-  #btnKit{left:26px;bottom:calc(182px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:70px;height:70px;
-    background:rgba(20,110,60,.55);border-color:rgba(140,255,190,.8);}
-  #btnGrenade{right:124px;bottom:calc(116px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;
-    background:rgba(90,80,20,.55);border-color:rgba(255,230,140,.8);}
-  .posebtn{flex-direction:column;font-size:25px;line-height:1;background:rgba(20,50,80,.55);
-    border-color:rgba(150,210,255,.8);}
-  .posebtn span{font-size:9.5px;font-weight:900;letter-spacing:.04em;margin-top:2px;}
-  .posebtn.on{background:rgba(37,184,92,.75);border-color:#7dffb0;box-shadow:0 0 0 3px rgba(125,255,176,.45);}
+  #btnKit{left:26px;bottom:calc(182px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:70px;height:70px;}
+  #btnGrenade{right:124px;bottom:calc(116px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
+  .posebtn svg{width:56%;height:56%;}
   #btnCrouch{left:26px;bottom:calc(256px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
   #btnProne{left:26px;bottom:calc(330px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
-  #btnIce{right:124px;bottom:calc(192px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;
-    background:rgba(30,110,170,.55);border-color:rgba(170,235,255,.9);}
-  #btnAim{right:16px;bottom:calc(330px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:72px;height:72px;
-    background:rgba(120,40,90,.55);border-color:rgba(255,170,225,.9);}
-  #btnCamera{right:100px;bottom:calc(338px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;
-    background:rgba(40,60,90,.55);border-color:rgba(170,210,255,.9);}
-  #btnBackpack{left:26px;bottom:calc(404px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;
-    background:rgba(90,60,20,.55);border-color:rgba(255,210,140,.9);}
-  #btnRun{left:168px;bottom:calc(40px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;
-    background:rgba(20,90,50,.55);border-color:rgba(140,255,190,.9);}
-  #btnEmote{right:16px;bottom:calc(412px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;
-    background:rgba(150,40,120,.55);border-color:rgba(255,170,235,.9);}
-  #btnEmote.on{background:rgba(255,77,109,.8);border-color:#ffd23e;
-    box-shadow:0 0 0 3px rgba(255,210,62,.5);}
+  #btnIce{right:124px;bottom:calc(192px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
+  #btnAim{right:16px;bottom:calc(330px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:72px;height:72px;}
+  #btnCamera{right:100px;bottom:calc(338px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
+  #btnBackpack{left:26px;bottom:calc(404px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
+  #btnRun{left:168px;bottom:calc(40px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
+  #btnEmote{right:16px;bottom:calc(412px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
   /* rodinha/grade rapida de animacoes (partida e lobby) */
   #emoteWheel{position:fixed;left:50%;bottom:calc(16% + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translateX(-50%);z-index:62;width:min(540px,95vw);display:none;
@@ -237,18 +252,40 @@
     background:rgba(10,18,30,.62);color:var(--ink);font:inherit;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:0;padding:3px 1px;touch-action:none;line-height:1.15;}
-  .wslot .wic{font-size:19px;line-height:1.1;}
+  .wslot .wic{line-height:1;display:flex;align-items:center;justify-content:center;}
+  .wslot .wic svg{width:46px;height:21px;fill:#fff;stroke:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));}
+  .wslot.empty .wic svg{fill:rgba(255,255,255,.5);}
   .wslot .wnm{font-size:9px;font-weight:900;letter-spacing:.02em;max-width:54px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .wslot .wam{font-size:11px;font-weight:900;color:var(--accent2);font-variant-numeric:tabular-nums;}
   .wslot.empty{opacity:.45;}
   .wslot.on{border-color:#ffd23e;background:rgba(140,80,0,.78);
     box-shadow:0 0 0 2px rgba(255,210,62,.65),0 6px 16px rgba(0,0,0,.5);}
+  /* PAISAGEM (celular deitado, igual ao print do Vice): padrao FF —
+     esquerda joystick+agachar/deitar/correr/mochila/kit, direita
+     atirar grande+pular+mirar+recarregar+granada/gelo+emote/camera */
   @media (orientation:landscape) and (max-height:560px){
     #weaponBar{bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
     .wslot{width:62px;min-height:52px;}
-    #btnRun{left:160px;bottom:calc(78px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
-    #btnEmote{right:16px;bottom:auto;top:calc(66px + env(safe-area-inset-top,0px));}
+    #joyBase{left:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:118px;height:118px;}
+    #joyKnob{width:52px;height:52px;}
+    #btnBackpack{left:20px;bottom:calc(146px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnKit{left:20px;bottom:calc(212px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnCrouch{left:146px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:58px;height:58px;}
+    #btnProne{left:146px;bottom:calc(86px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:58px;height:58px;}
+    #btnRun{left:146px;bottom:calc(154px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:58px;height:58px;}
+    #btnFire{right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:98px;height:98px;}
+    #btnJump{right:128px;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+    #btnReload{right:36px;bottom:calc(128px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnAim{right:122px;bottom:calc(98px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
+    #btnGrenade{right:192px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnIce{right:192px;bottom:calc(98px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnEmote{right:16px;bottom:auto;top:calc(68px + env(safe-area-inset-top,0px));width:56px;height:56px;}
+    #btnCamera{right:84px;bottom:auto;top:calc(68px + env(safe-area-inset-top,0px));width:56px;height:56px;}
+    #ammo{right:20px;bottom:auto;top:calc(134px + env(safe-area-inset-top,0px));}
+    #lookHint{display:none !important;}
+    #hpWrap{width:min(190px,30vw);}
+    #stats{font-size:12.5px;gap:6px;} #stats .chip{padding:4px 8px;}
   }
 
   /* ===== MOCHILA estilo inventario battle royale (visual proprio) =====
@@ -274,7 +311,24 @@
   .bpEqSlot .num{position:absolute;top:3px;left:5px;font-size:12px;font-weight:900;color:#fff;
     text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;}
   .bpEqSlot .ic{font-size:30px;line-height:1.15;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));}
-  .bpEqSlot .ic svg{width:40px;height:34px;display:block;}
+  .bpEqSlot .ic svg{width:44px;height:37px;display:block;}
+  .bpEqSlot.lv1{border-color:rgba(63,174,74,.75);}
+  .bpEqSlot.lv2{border-color:rgba(46,123,255,.85);}
+  .bpEqSlot.lv3{border-color:#ffc400;box-shadow:inset 0 0 14px rgba(255,196,0,.25);}
+  .bpAcc svg{width:24px;height:20px;display:block;}
+  .bpAcc:not(.full) svg{opacity:.32;filter:grayscale(1);}
+  .vaultSlot .ic svg{width:54px;height:45px;display:block;margin:0 auto;}
+  .vaultSlot .lock svg{width:17px;height:15px;display:block;}
+  .vaultSlot.rare{border-color:rgba(46,123,255,.7);}
+  .vaultSlot.epic{border-color:rgba(180,92,255,.8);}
+  .vaultSlot.legend{border-color:#ffc400;box-shadow:inset 0 0 14px rgba(255,196,0,.22);}
+  .shopCard .ic svg{width:56px;height:47px;display:block;margin:0 auto;}
+  .emoteCell .ic svg{width:50px;height:42px;display:block;margin:0 auto;}
+  .emoteCell .lock svg{width:16px;height:14px;display:block;}
+  .chip svg{width:19px;height:16px;vertical-align:-3px;}
+  #vaultSelName svg{width:30px;height:25px;vertical-align:-6px;}
+  .cfgItemIco svg{width:30px;height:25px;vertical-align:-6px;}
+  #ammo .ammoIco svg{width:22px;height:18px;vertical-align:-3px;}
   .bpEqSlot .nm{font-size:11px;font-weight:800;line-height:1.15;}
   .bpEqSlot .sub{font-size:10px;font-weight:700;color:#ffd23e;line-height:1.1;}
   .bpWpn{position:relative;border:1px solid rgba(255,255,255,.3);background:rgba(18,28,40,.5);
@@ -360,7 +414,10 @@
     min-height:60px;padding:10px 26px;border-radius:999px;border:3px solid #ffd23e;
     background:rgba(120,64,0,.88);color:#fff;font:inherit;font-size:19px;font-weight:900;font-style:italic;
     pointer-events:auto;cursor:pointer;display:none;white-space:nowrap;touch-action:none;
+    align-items:center;gap:9px;
     box-shadow:0 6px 18px rgba(0,0,0,.5);}
+  #btnPickup svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;flex:none;}
   #btnPickup:active{background:rgba(200,110,0,.95);}
   #btnJumpPlane{position:absolute;left:50%;transform:translateX(-50%);
     bottom:calc(120px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -368,7 +425,10 @@
     border:4px solid #fff;background:linear-gradient(180deg,#ffb02e,#ff7a1e);color:#241300;
     font:inherit;font-size:32px;font-weight:900;font-style:italic;letter-spacing:.03em;
     pointer-events:auto;cursor:pointer;display:none;white-space:nowrap;touch-action:none;
+    align-items:center;justify-content:center;gap:12px;
     box-shadow:0 8px 0 #a85a00,0 18px 34px rgba(0,0,0,.55);z-index:16;}
+  #btnJumpPlane svg{width:46px;height:46px;fill:none;stroke:#241300;stroke-width:3.2;
+    stroke-linecap:round;stroke-linejoin:round;flex:none;}
   #btnJumpPlane:active{transform:translateX(-50%) translateY(5px);box-shadow:0 3px 0 #a85a00;}
   #planeMsg{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:50%;
     transform:translateX(-50%);background:rgba(10,24,42,.85);border:2px solid #ffb02e;
@@ -547,6 +607,36 @@
   #lobbyName{font-size:19px;font-weight:900;font-style:italic;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;max-width:38vw;}
   #lobbyId{font-size:13px;font-weight:800;color:var(--accent2);}
+  /* barra de XP / level (lobby, loja, fim de partida) */
+  .xpRow{display:flex;align-items:center;gap:7px;margin-top:5px;}
+  .xpBadge{background:linear-gradient(180deg,#ffb02e,#ff7a1e);color:#241300;
+    font-size:12.5px;font-weight:900;font-style:italic;border-radius:7px;
+    padding:2px 8px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4);}
+  .xpBar{flex:1;min-width:74px;height:10px;border-radius:999px;overflow:hidden;
+    background:rgba(0,0,0,.6);border:1.5px solid rgba(255,255,255,.55);}
+  .xpFill{height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#37d67a,#ffd23e);
+    transition:width .9s cubic-bezier(.2,.8,.25,1);}
+  .xpTxt{font-size:11px;font-weight:800;color:var(--dim);white-space:nowrap;
+    font-variant-numeric:tabular-nums;}
+  #lobbyXpRow{width:min(210px,40vw);}
+  #endXp{margin:14px 0 4px;background:rgba(255,210,62,.1);
+    border:2px solid rgba(255,210,62,.5);border-radius:14px;padding:12px 14px;}
+  #endXpGain{font-size:19px;font-weight:900;font-style:italic;color:#ffd23e;}
+  #endLevelUp{display:none;font-size:24px;font-weight:900;font-style:italic;
+    color:#7dffb0;text-shadow:0 3px 0 rgba(0,0,0,.4);margin-top:6px;
+    animation:levelPop .7s ease-out;}
+  @keyframes levelPop{0%{transform:scale(.5);opacity:0}55%{transform:scale(1.18)}
+    100%{transform:scale(1);opacity:1}}
+  #levelUpFx{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);
+    z-index:95;text-align:center;pointer-events:none;opacity:0;
+    font-size:clamp(28px,8vw,46px);font-weight:900;font-style:italic;color:#ffd23e;
+    text-shadow:0 3px 0 #b3540a,0 8px 22px rgba(0,0,0,.85);white-space:nowrap;}
+  #levelUpFx.show{animation:levelFx 2.6s ease-out forwards;}
+  @keyframes levelFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+    14%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+    26%{transform:translate(-50%,-50%) scale(1)}
+    80%{opacity:1}100%{opacity:0;transform:translate(-50%,-78%) scale(1.03)}}
   #lobbyTitle{font-size:clamp(26px,6.5vw,44px);font-weight:900;font-style:italic;text-align:center;
     line-height:.95;text-shadow:0 3px 0 rgba(0,0,0,.45);padding-top:2px;}
   #lobbyTitle span{color:var(--accent);}
@@ -641,13 +731,13 @@
       <div class="chip">Vivos <b id="aliveNum">9</b></div>
       <div class="chip">Eliminações <b id="killNum">0</b></div>
       <div class="chip">🪙 <b id="coinNum">0</b></div>
-      <div class="chip" id="armorChip" style="display:none">🛡️ <b id="armorNum"></b></div>
+      <div class="chip" id="armorChip" style="display:none"><b id="armorNum"></b></div>
       <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
     </div>
   </div>
-  <button id="btnMap" aria-label="Abrir o mapa">🗺️</button>
-  <button id="btnFullscreen" aria-label="Colocar em tela cheia" title="Tela cheia">⛶</button>
-  <button id="btnPause" aria-label="Pausar e ajustes">❚❚</button>
+  <button id="btnMap" data-icon="map" aria-label="Abrir o mapa"></button>
+  <button id="btnFullscreen" data-icon="fullscreen" aria-label="Colocar em tela cheia" title="Tela cheia"></button>
+  <button id="btnPause" data-icon="gear" aria-label="Pausar e ajustes"></button>
   <div id="zoneMsg">⚠ A zona está fechando! Fique no círculo</div>
   <div id="fpsChip" style="display:none;position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(10,18,28,.65);color:#7fdcff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;pointer-events:none;z-index:30">FPS --</div>
   <div id="killFeed"></div>
@@ -659,35 +749,30 @@
   <div id="markPin"><div class="pin">📍</div><span class="dist" id="markDist">0m</span></div>
   <div id="reloadMsg">RECARREGANDO…</div>
   <div id="respawnMsg">💀 Você caiu!<br><span id="respawnCount" style="font-size:16px;color:var(--dim)">Voltando em 4…</span></div>
-  <div id="ammo"><div id="weaponName">Pistola</div><span class="mag" id="magNum">12</span> <span class="res" id="ammoRes">/ 36</span></div>
-  <button class="cbtn invbtn dim" id="btnKit" aria-label="Usar kit médico">💊<span class="cnt" id="kitNum">0</span></button>
-  <button class="cbtn invbtn dim" id="btnGrenade" aria-label="Jogar granada">💣<span class="cnt" id="grenNum">0</span></button>
-  <button class="cbtn posebtn" id="btnCrouch" aria-label="Agachar">🧎<span>AGACHAR</span></button>
-  <button class="cbtn posebtn" id="btnProne" aria-label="Deitar">🛌<span>DEITAR</span></button>
-  <button class="cbtn invbtn" id="btnIce" aria-label="Colocar parede de gelo">❄️<span class="cnt" id="iceNum">2</span></button>
-  <button class="cbtn posebtn" id="btnAim" aria-label="Mirar">🎯<span>MIRAR</span></button>
-  <button class="cbtn posebtn" id="btnCamera" aria-label="Trocar câmera 1ª ou 3ª pessoa">📷<span id="camModeLabel">3ª PESSOA</span></button>
-  <button class="cbtn posebtn" id="btnBackpack" aria-label="Abrir mochila">🎒<span>MOCHILA</span></button>
-  <button class="cbtn posebtn" id="btnRun" aria-label="Correr">🏃<span>CORRER</span></button>
-  <button class="cbtn posebtn" id="btnEmote" aria-label="Fazer animação">💃<span>EMOTE</span></button>
+  <div id="ammo"><div id="weaponName">Pistola</div><span class="ammoIco" id="ammoIco"></span> <span class="mag" id="magNum">12</span> <span class="res" id="ammoRes">/ 36</span></div>
+  <button class="cbtn invbtn dim" id="btnKit" data-icon="kit" aria-label="Usar kit médico"><span class="cnt" id="kitNum">0</span></button>
+  <button class="cbtn invbtn dim" id="btnGrenade" data-icon="grenade" aria-label="Jogar granada"><span class="cnt" id="grenNum">0</span></button>
+  <button class="cbtn posebtn" id="btnCrouch" data-icon="crouch" aria-label="Agachar"><span class="lbl">AGACHAR</span></button>
+  <button class="cbtn posebtn" id="btnProne" data-icon="prone" aria-label="Deitar"><span class="lbl">DEITAR</span></button>
+  <button class="cbtn invbtn" id="btnIce" data-icon="icewall" aria-label="Colocar parede de gelo"><span class="cnt" id="iceNum">2</span></button>
+  <button class="cbtn posebtn" id="btnAim" data-icon="scope" aria-label="Mirar"><span class="lbl">MIRAR</span></button>
+  <button class="cbtn posebtn" id="btnCamera" data-icon="eye" aria-label="Trocar câmera 1ª ou 3ª pessoa"><span class="lbl" id="camModeLabel">3ª</span></button>
+  <button class="cbtn posebtn" id="btnBackpack" data-icon="backpack" aria-label="Abrir mochila"><span class="lbl">MOCHILA</span></button>
+  <button class="cbtn posebtn" id="btnRun" data-icon="run" aria-label="Correr"><span class="lbl">CORRER</span></button>
+  <button class="cbtn posebtn" id="btnEmote" data-icon="dance" aria-label="Fazer animação"><span class="lbl">EMOTE</span></button>
   <div id="weaponBar" aria-label="Barra de armas"></div>
-  <button id="btnPickup">PEGAR</button>
+  <button id="btnPickup" data-icon="pickup"><span id="pickupTxt">PEGAR</span></button>
   <div id="planeMsg">✈️ Você está no avião!</div>
-  <button id="btnJumpPlane">🪂 PULAR</button>
+  <button id="btnJumpPlane" data-icon="chute"><span>PULAR</span></button>
   <div id="lookHint">Arraste na tela pra girar a câmera</div>
   <div id="joyBase"><div id="joyKnob"></div></div>
-  <button class="cbtn" id="btnFire" aria-label="Atirar">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
-  </button>
-  <button class="cbtn" id="btnJump" aria-label="Pular">
-    <svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg>
-  </button>
-  <button class="cbtn" id="btnReload" aria-label="Recarregar">
-    <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>
-  </button>
+  <button class="cbtn" id="btnFire" data-icon="fire" aria-label="Atirar"></button>
+  <button class="cbtn" id="btnJump" data-icon="jump" aria-label="Pular"></button>
+  <button class="cbtn" id="btnReload" data-icon="reload" aria-label="Recarregar"></button>
 </div>
 
 <div id="emoteFx" aria-hidden="true"></div>
+<div id="levelUpFx" aria-hidden="true"></div>
 <div id="emoteWheel" role="dialog" aria-label="Animações do boneco">
   <div class="ewHead"><span>💃 Animações</span><button id="btnEmoteClose" aria-label="Fechar animações">✕</button></div>
   <div id="emoteGrid"></div>
@@ -699,6 +784,7 @@
     <button id="lobbyProfile" aria-label="Minha conta">
       <span id="lobbyName">👤 Visitante</span>
       <span id="lobbyId">Toca pra criar tua conta</span>
+      <span class="xpRow" id="lobbyXpRow"><span class="xpBadge" id="lobbyLevel">Lv. 1</span><span class="xpBar"><span class="xpFill" id="lobbyXpFill" style="display:block"></span></span><span class="xpTxt" id="lobbyXpTxt">0/40 XP</span></span>
     </button>
     <div id="lobbyTitle">ZONA DE<br><span>FOGO 3D</span></div>
     <button id="lobbyCoins" aria-label="Abrir a loja de moedas">🪙 0</button>
@@ -788,6 +874,8 @@
     <div id="shopMainView" style="display:none">
       <div class="shopBal"><span>👤 <span id="shopAccName"></span></span><span class="coins">🪙 <span id="shopCoins">0</span></span></div>
       <div class="shopBal" style="margin-top:-6px"><span>🆔 ID: <b id="shopAccId">—</b></span><button class="btnGhost" id="btnCopyId" style="min-height:40px;padding:6px 14px;font-size:14px">📋 COPIAR ID</button></div>
+      <div class="shopBal" style="margin-top:-6px"><span class="xpRow" style="flex:1;margin-top:0"><span class="xpBadge" id="shopLevel">Lv. 1</span><span class="xpBar"><span class="xpFill" id="shopXpFill" style="display:block"></span></span><span class="xpTxt" id="shopXpTxt">0/40 XP</span></span></div>
+      <p class="note" style="margin-top:-4px">⭐ Joga pra ganhar XP: eliminação, capa, sobreviver e BOOYAH. Subir de level (máx. 100) paga moedas bônus!</p>
       <div class="panelBtns" style="margin-top:10px">
         <button class="btnGhost" id="btnAccLogoutTop" style="min-height:50px;font-size:16px">🔁 SAIR / TROCAR DE CONTA</button>
       </div>
@@ -817,7 +905,7 @@
       <button id="btnVaultBack" aria-label="Voltar">←</button>
       <div class="vaultTitle">🔐 COFRE<small>ROUPAS, ARMAS, TÍTULOS E ANIMAÇÕES</small></div>
       <div class="vaultTopBal">
-        <div class="who">👤 <span id="vaultAccName">—</span> · 🆔 <span id="vaultAccId">—</span></div>
+        <div class="who">👤 <span id="vaultAccName">—</span> · 🆔 <span id="vaultAccId">—</span> · <span class="xpBadge" id="vaultLevel">Lv. 1</span></div>
         <div class="coins">🪙 <span id="vaultCoins">0</span></div>
       </div>
     </div>
@@ -919,7 +1007,7 @@
       <div class="vaultSide">
         <div class="vaultTabs" id="vaultTabs">
           <button type="button" data-slot="skin">👕 Roupas</button>
-          <button type="button" data-slot="gun">🔫 Armas</button>
+          <button type="button" data-slot="gun">Armas</button>
           <button type="button" data-slot="title">🏷️ Títulos</button>
           <button type="button" data-slot="emote">💃 Animações</button>
         </div>
@@ -962,6 +1050,21 @@
       <div id="cfgPackages"></div>
       <div class="shopH">🎨 Preço dos itens (moedas)</div>
       <div id="cfgItemPrices"></div>
+      <div class="shopH">⭐ Recompensa ao subir de level (moedas)</div>
+      <p class="note">Vale pros próximos level ups. Coloca <b>0</b> pra desligar. O que já foi pago não muda.</p>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Base (todo level)</div><input class="cfgInput" id="cfgRewBase" type="number" min="0" placeholder="20"></div>
+        <div><div class="cfgLab">+ por level</div><input class="cfgInput" id="cfgRewPer" type="number" min="0" placeholder="1"></div>
+      </div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Bônus Lv.10</div><input class="cfgInput" id="cfgRew10" type="number" min="0" placeholder="200"></div>
+        <div><div class="cfgLab">Bônus Lv.25</div><input class="cfgInput" id="cfgRew25" type="number" min="0" placeholder="500"></div>
+      </div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Bônus Lv.50</div><input class="cfgInput" id="cfgRew50" type="number" min="0" placeholder="1000"></div>
+        <div><div class="cfgLab">Bônus Lv.100</div><input class="cfgInput" id="cfgRew100" type="number" min="0" placeholder="3000"></div>
+      </div>
+      <p class="note" id="rewExample"></p>
       <div class="panelBtns">
         <button class="btnMain" id="btnOwnerSaveCfg">💾 SALVAR PIX E PREÇOS</button>
       </div>
@@ -974,8 +1077,25 @@
       <div class="panelBtns">
         <button class="btnMain" id="btnDonate">🎁 DOAR MOEDAS</button>
       </div>
+      <div class="shopH">⭐ Modificar level de um jogador</div>
+      <div class="cfgLab">ID ou nome do jogador</div>
+      <input class="cfgInput" id="levelQuery" placeholder="Ex.: 100001 ou caua" autocomplete="off">
+      <div class="cfgLab">Novo level (1 a 100)</div>
+      <input class="cfgInput" id="levelValue" type="number" min="1" max="100" placeholder="Ex.: 50">
+      <div class="rowBtns" style="margin-top:8px">
+        <button class="btnOk" data-lvlquick="+1">+1</button>
+        <button class="btnOk" data-lvlquick="+10">+10</button>
+        <button class="btnOk" data-lvlquick="100">Lv.100</button>
+        <button class="btnNo" data-lvlquick="1">Voltar pro 1</button>
+      </div>
+      <p class="note" id="levelPreview">Digita o ID ou o nome pra ver quem vai mudar de level. Ajuste pelo painel NÃO paga recompensa de level up.</p>
+      <div class="panelBtns">
+        <button class="btnMain" id="btnSetLevel">⭐ MODIFICAR LEVEL</button>
+      </div>
       <div class="shopH">👥 Jogadores (ajustar saldo)</div>
       <div id="ownerPlayers"></div>
+      <div class="shopH">⭐ Ajustes de level feitos</div>
+      <div id="ownerLevelChanges"></div>
       <div class="shopH">🎁 Doações feitas</div>
       <div id="ownerDonations"></div>
       <div class="shopH">🧾 Histórico de pedidos</div>
@@ -1003,7 +1123,7 @@
         <div id="bpWeapons"></div>
       </div>
       <div class="bpCol" id="bpColCap">
-        <div class="bpHead">CAPACIDADE <span class="bpWeight" id="bpWeight">🎒 0 / 200</span></div>
+        <div class="bpHead">CAPACIDADE <span class="bpWeight" id="bpWeight">0 / 200</span></div>
         <div class="bpGrid" id="bpGrid"></div>
       </div>
     </div>
@@ -1144,6 +1264,12 @@
       <div><b id="endPlace">#1</b><span>POSIÇÃO</span></div>
       <div><b id="endTime">0:00</b><span>TEMPO</span></div>
     </div>
+    <div id="endXp">
+      <div id="endXpGain">⭐ +0 XP</div>
+      <div class="xpRow"><span class="xpBadge" id="endLevel">Lv. 1</span><span class="xpBar"><span class="xpFill" id="endXpFill" style="display:block"></span></span><span class="xpTxt" id="endXpTxt">0/40 XP</span></div>
+      <div id="endLevelUp"></div>
+      <p class="note" id="endXpNote" style="margin:8px 0 0"></p>
+    </div>
     <div class="panelBtns">
       <button class="btnMain" id="btnAgain">JOGAR DE NOVO</button>
       <button class="btnGhost" id="btnEndMenu">MENU</button>
@@ -1161,6 +1287,57 @@
 (function(){
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
+
+
+/* ===== ICONES DESENHADOS DO HUD (SVG proprio, traco branco) =====
+   Estilo battle royale: circulo escuro + desenho branco, sem emoji.
+   Fonte unica: botoes com data-icon recebem o desenho aqui; barra de
+   armas e editor de HUD usam o mesmo conjunto. */
+var HUD_ICONS = {
+  fire:'<circle cx="24" cy="24" r="12.5"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8"/><circle cx="24" cy="24" r="3" fill="#fff" stroke="none"/>',
+  jump:'<circle cx="27" cy="8" r="4.2" fill="#fff" stroke="none"/><path d="M26 14 L21 24 L14 30 M21 24 L29 28 L31 37 M25 17 L16 12 M25 17 L34 21"/><path d="M8 43h32" stroke-dasharray="4 5"/>',
+  crouch:'<circle cx="31" cy="10" r="4.2" fill="#fff" stroke="none"/><path d="M29 15 L20 25 L31 29 L31 41 M20 25 L13 33 L13 41 M27 19 L35 27"/><path d="M6 44h36"/>',
+  prone:'<circle cx="39" cy="27" r="4.2" fill="#fff" stroke="none"/><path d="M35 30 L17 33 L7 38 M17 35 L9 42 M31 32 L37 40"/><path d="M4 45h40"/>',
+  run:'<circle cx="33" cy="8" r="4.2" fill="#fff" stroke="none"/><path d="M30 14 L24 24 L15 31 L8 30 M24 24 L32 30 L40 29 M28 17 L19 21 L14 16 M28 17 L36 22"/><path d="M4 18h7M3 26h6"/>',
+  backpack:'<path d="M18 13a6 6 0 0 1 12 0"/><rect x="13" y="13" width="22" height="29" rx="7"/><rect x="19" y="27" width="10" height="10" rx="3"/><path d="M13 21h22"/>',
+  kit:'<rect x="8" y="15" width="32" height="25" rx="5"/><path d="M18 15v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3"/><path d="M24 20v15M16.5 27.5h15" stroke-width="5"/>',
+  grenade:'<ellipse cx="23" cy="30" rx="11" ry="13"/><path d="M19 17v-6h8v6M27 11q10-3 9 8"/><circle cx="34" cy="7" r="3.4"/><path d="M14 27h18M15 35h16"/>',
+  icewall:'<path d="M7 42 L11 15 L21 10 L24 42 Z M24 42 L28 12 L39 16 L42 42 Z"/><path d="M15 24l4 6M33 22l-3 7M4 44h40"/>',
+  scope:'<circle cx="24" cy="25" r="13"/><path d="M24 5v9M24 36v7M4 25h9M35 25h9"/><circle cx="24" cy="25" r="2.4" fill="#fff" stroke="none"/><path d="M20 8h8"/>',
+  reload:'<path d="M39 24a15 15 0 1 1-4.4-10.6"/><path d="M39 5v9h-9"/><path d="M21 31V20l3-6 3 6v11Z" fill="#fff" stroke="none"/>',
+  eye:'<path d="M5 24 Q24 7 43 24 Q24 41 5 24 Z"/><circle cx="24" cy="24" r="6.5"/><circle cx="24" cy="24" r="2.2" fill="#fff" stroke="none"/>',
+  dance:'<circle cx="24" cy="9" r="4.2" fill="#fff" stroke="none"/><path d="M24 15 L22 26 L14 36 M22 26 L30 32 L29 42 M23 18 L13 10 M23 18 L34 12"/><path d="M38 30v-9l7-2v9" /><circle cx="35.5" cy="31" r="2.6"/><circle cx="42.5" cy="29" r="2.6"/>',
+  map:'<path d="M8 13 L18 9 L30 13 L40 9 V35 L30 39 L18 35 L8 39 Z"/><path d="M18 9v26M30 13v26"/><circle cx="24" cy="22" r="3.6"/><path d="M24 32l-3.4-6.4a3.8 3.8 0 1 1 6.8 0Z"/>',
+  gear:'<circle cx="24" cy="24" r="6.5"/><path d="M24 6v7M24 35v7M6 24h7M35 24h7M11 11l5 5M32 32l5 5M37 11l-5 5M16 32l-5 5" stroke-width="4.6"/>',
+  fullscreen:'<path d="M7 18V7h11M30 7h11v11M41 30v11H30M18 41H7V30"/>',
+  pickup:'<path d="M24 17V6M17 12l7-7 7 7"/><path d="M11 24 L24 18 L37 24 V40 H11 Z"/><path d="M11 24 L24 30 L37 24 M24 30v10"/>',
+  chute:'<path d="M7 22a17 15 0 0 1 34 0"/><path d="M7 22q4.2 4 8.5 0q4.2 4 8.5 0q4.3 4 8.5 0q4.3 4 8.5 0"/><path d="M10 24 L21 36 M38 24 L27 36"/><circle cx="24" cy="39" r="3.4" fill="#241300" stroke="none"/><path d="M24 42v4"/>',
+  joystick:'<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7.5" fill="#fff" stroke="none"/>',
+  vest:'<path d="M17 8h14l4 8v24H13V16Z"/><path d="M17 8a7 6 0 0 0 14 0M13 24h22M13 32h22"/>',
+  helm:'<path d="M9 31a15 14 0 0 1 30 0"/><path d="M6 31h36v5H6Z"/><path d="M24 17v14"/>',
+  ammo:'<path d="M14 38V20l3-7 3 7v18Z M27 38V20l3-7 3 7v18Z" fill="#fff" stroke="none"/><path d="M9 42h30"/>'
+};
+function hudIcon(name){
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+         (HUD_ICONS[name] || "") + "</svg>";
+}
+/* desenho de cada arma pra barra (silhueta branca, visual proprio) */
+function weaponIconSvg(kind){
+  var b = {
+    pistola:'<path d="M8 9h34l3 4H22l-2 9H11l2-9H8Z"/><rect x="42" y="10" width="7" height="4"/><rect x="13" y="5" width="4" height="5"/>',
+    rifle:'<path d="M3 15 L16 10h26l4 3h13v4H44l-3 3h-9l-3 7h-6l2-7H14l-2 5H7l2-6-6 2Z"/><rect x="27" y="5" width="4" height="6"/><rect x="18" y="17" width="5" height="6" transform="rotate(14 20 20)"/>',
+    escopeta:'<path d="M2 17 L17 9h24l3 3h18v5H42l-2 3H28l-3 6h-6l2-6H13l-3 5H5l2-5-5 1Z"/><rect x="30" y="17" width="13" height="6" rx="2"/>',
+    fuzil:'<path d="M2 16 L15 10h30l4 3h13v4H47l-3 3h-8l-3 7h-6l2-7H14l-2 5H7l2-6-7 2Z"/><rect x="24" y="3" width="15" height="6" rx="3"/><circle cx="36" cy="6" r="2.2" fill="#7fdcff"/><path d="M44 20l4 7M52 20l-2 7" stroke="#fff" stroke-width="2.4" fill="none"/>',
+    bastao:'<path d="M10 24 L42 5q6-3 9 1t-2 8L24 27Z"/><rect x="5" y="20" width="12" height="6" rx="2" transform="rotate(-32 11 23)"/>',
+    vazio:'<rect x="10" y="7" width="44" height="15" rx="3" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="5 4"/>'
+  }[kind] || "";
+  return '<svg viewBox="0 0 64 30" aria-hidden="true">' + b + "</svg>";
+}
+document.querySelectorAll("[data-icon]").forEach(function(el){
+  el.insertAdjacentHTML("afterbegin", hudIcon(el.getAttribute("data-icon")));
+var ammoIcoEl = document.getElementById("ammoIco");
+if (ammoIcoEl) ammoIcoEl.innerHTML = equipIconSvg("ammo", 0);
+});
 
 window.addEventListener("error", function(e){
   if (window.__gameBooted) return;
@@ -1307,7 +1484,7 @@ function syncCameraSeg(){
   $("cameraSeg").querySelectorAll("button").forEach(function(b){
     b.classList.toggle("on", b.getAttribute("data-v") === settings.camMode);
   });
-  $("camModeLabel").textContent = settings.camMode === "fpp" ? "1ª PESSOA" : "3ª PESSOA";
+  $("camModeLabel").textContent = settings.camMode === "fpp" ? "1ª" : "3ª";
 }
 function setCamMode(mode){
   settings.camMode = mode === "fpp" ? "fpp" : "tpp";
@@ -1328,8 +1505,7 @@ function applyFirstPersonVisibility(){
   if (!playerParts || !playerParts.body) return;
   var fp = isFirstPerson();
   playerParts.body.children.forEach(function(child){
-    if (child === playerParts.armL || child === playerParts.armR) child.visible = true;
-    else child.visible = !fp;
+    child.visible = !fp;
   });
 }
 segWire("soundSeg", function(v){ settings.sound = (v === "on"); });
@@ -1382,7 +1558,6 @@ function syncFullscreenUI(){
   }
   if (setBtn) setBtn.textContent = on ? "⛶ SAIR DA TELA CHEIA" : "⛶ TELA CHEIA";
   if (hudBtn){
-    hudBtn.textContent = "⛶";
     hudBtn.classList.toggle("fsOn", on);
     hudBtn.setAttribute("aria-label", on ? "Sair da tela cheia" : "Colocar em tela cheia");
     hudBtn.title = on ? "Sair da tela cheia" : "Tela cheia";
@@ -1475,25 +1650,25 @@ window.__zfFullscreen = { toggle:toggleFullscreen, isFullscreen:isFullscreen,
    Posicoes em % da tela (centro do botao), salvas no celular. Sem edicao,
    o HUD fica exatamente como o padrao. */
 var HUD_ITEMS = [
-  { id:"joyBase",  label:"Joystick",    icon:"🕹️", w:132, h:132 },
-  { id:"btnFire",  label:"Atirar",      icon:"🎯", w:104, h:104 },
-  { id:"btnJump",  label:"Pular",       icon:"⬆️", w:68,  h:68 },
-  { id:"btnReload",label:"Recarregar",  icon:"🔄", w:60,  h:60 },
-  { id:"btnKit",   label:"Kit médico",  icon:"💊", w:70,  h:70 },
-  { id:"btnGrenade",label:"Granada",    icon:"💣", w:64,  h:64 },
-  { id:"btnCrouch",label:"Agachar",     icon:"🧎", w:66,  h:66 },
-  { id:"btnProne", label:"Deitar",      icon:"🛌", w:66,  h:66 },
-  { id:"btnIce",   label:"Gelo",        icon:"❄️", w:64,  h:64 },
-  { id:"btnAim",   label:"Mirar",       icon:"🎯", w:72,  h:72 },
-  { id:"btnCamera",label:"Câmera",      icon:"📷", w:60,  h:60 },
-  { id:"btnBackpack",label:"Mochila",   icon:"🎒", w:66,  h:66 },
-  { id:"btnRun",     label:"Correr",     icon:"🏃", w:66,  h:66 },
-  { id:"btnEmote",   label:"Emote",      icon:"💃", w:66,  h:66 },
-  { id:"weaponBar",label:"Barra de armas", icon:"🔫", w:304, h:58 },
-  { id:"btnPickup",label:"Pegar",       icon:"🖐️", w:170, h:60 },
-  { id:"btnMap",   label:"Mapa",        icon:"🗺️", w:48,  h:48 },
-  { id:"btnFullscreen", label:"Tela cheia", icon:"⛶", w:48, h:48 },
-  { id:"btnPause", label:"Pausa",       icon:"❚❚", w:48,  h:48 }
+  { id:"joyBase",  label:"Joystick",    icon:"joystick", w:132, h:132 },
+  { id:"btnFire",  label:"Atirar",      icon:"fire", w:104, h:104 },
+  { id:"btnJump",  label:"Pular",       icon:"jump", w:68,  h:68 },
+  { id:"btnReload",label:"Recarregar",  icon:"reload", w:60,  h:60 },
+  { id:"btnKit",   label:"Kit médico",  icon:"kit", w:70,  h:70 },
+  { id:"btnGrenade",label:"Granada",    icon:"grenade", w:64,  h:64 },
+  { id:"btnCrouch",label:"Agachar",     icon:"crouch", w:66,  h:66 },
+  { id:"btnProne", label:"Deitar",      icon:"prone", w:66,  h:66 },
+  { id:"btnIce",   label:"Gelo",        icon:"icewall", w:64,  h:64 },
+  { id:"btnAim",   label:"Mirar",       icon:"scope", w:72,  h:72 },
+  { id:"btnCamera",label:"Câmera",      icon:"eye", w:60,  h:60 },
+  { id:"btnBackpack",label:"Mochila",   icon:"backpack", w:66,  h:66 },
+  { id:"btnRun",     label:"Correr",     icon:"run", w:66,  h:66 },
+  { id:"btnEmote",   label:"Emote",      icon:"dance", w:66,  h:66 },
+  { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:304, h:58 },
+  { id:"btnPickup",label:"Pegar",       icon:"pickup", w:170, h:60 },
+  { id:"btnMap",   label:"Mapa",        icon:"map", w:48,  h:48 },
+  { id:"btnFullscreen", label:"Tela cheia", icon:"fullscreen", w:48,  h:48 },
+  { id:"btnPause", label:"Pausa",       icon:"gear", w:48,  h:48 }
 ];
 var hudLayout = {};
 try{
@@ -1538,7 +1713,7 @@ function hudDefaultPos(item){
   var wasDisplay = hud.style.display, wasVis = hud.style.visibility;
   var wasPickup = el.style.display;
   hud.style.display = "block"; hud.style.visibility = "hidden";
-  if (item.id === "btnPickup") el.style.display = "block";
+  if (item.id === "btnPickup") el.style.display = "flex";
   var r = el.getBoundingClientRect();
   hud.style.display = wasDisplay; hud.style.visibility = wasVis;
   el.style.display = wasPickup;
@@ -1572,7 +1747,7 @@ function selectHudItem(id){
   var item = HUD_ITEMS.filter(function(i){ return i.id === id; })[0];
   if (!item) return;
   var cfg = hudDraftCfg(item);
-  $("hudSelName").textContent = item.icon + " " + item.label;
+  $("hudSelName").textContent = item.label;
   $("hudSizeRange").value = Math.round(cfg.s * 100);
   $("hudSizeOut").textContent = Math.round(cfg.s * 100) + "%";
   $("hudOpacityRange").value = Math.round(cfg.o * 100);
@@ -1595,8 +1770,10 @@ function openHudEditor(){
   HUD_ITEMS.forEach(function(item){
     var proxy = document.createElement("button");
     proxy.type = "button";
-    proxy.innerHTML = "<span style='font-size:26px;line-height:1'>" + item.icon +
-      "</span><span style='font-size:11px;font-weight:900'>" + item.label + "</span>";
+    proxy.innerHTML = "<span style='width:34px;height:34px;display:flex'>" +
+      (item.id === "weaponBar" ? weaponIconSvg("rifle") : hudIcon(item.icon)) +
+      "</span><span style='font-size:11px;font-weight:900'>" + item.label + "</span>" +
+      "<style></style>";
     proxy.style.cssText = "position:absolute;display:flex;flex-direction:column;align-items:center;" +
       "justify-content:center;gap:2px;border-radius:" + (item.id === "btnPickup" ? "16px" : "50%") +
       ";border:2px solid rgba(255,255,255,.75);background:rgba(10,22,36,.62);color:#fff;" +
@@ -2040,6 +2217,186 @@ function buildBackpack(parent, level, mainMat, trimMat, accentMat){
   }
   return g;
 }
+
+/* ===== ARMAS 3D DETALHADAS (modelos proprios em primitivas) =====
+   Cada arma reconhecivel: pistola com ferrolho/mira/gatilho, rifle com
+   carregador curvo e red dot, escopeta com pump de madeira, fuzil com
+   luneta e bipe, bastao de madeira com fitas. A skin da loja pinta as
+   pecas principais (skinMat); metal escuro/madeira/lente ficam, entao
+   nunca vira um bloco de uma cor so. Geometria/material compartilhados
+   (unitBox + cache de cilindros/materiais). Pecas finas marcadas com
+   userData.fine somem de longe (setGunDetail). Origem = mao no cabo,
+   cano apontando pra +Z. userData: sightY (altura da mira), muzzleZ,
+   foreZ (onde a mao esquerda segura), meshes (contagem). */
+var GUN_LENS = null;
+function gunLensMat(){
+  if (!GUN_LENS) GUN_LENS = new THREE.MeshStandardMaterial({
+    color:0x1d4e5e, roughness:0.12, metalness:0.3,
+    emissive:0x0e5a74, emissiveIntensity:0.85 });
+  return GUN_LENS;
+}
+function buildGunModel(kind, skinMat){
+  var g = new THREE.Group();
+  var dark = cMat(0x1b1f26, 0.38, 0.55);       /* metal escuro fosco */
+  var gray = cMat(0x59626e, 0.35, 0.6);        /* detalhe em cinza */
+  var poly = cMat(0x262b33, 0.72, 0.08);       /* polimero preto */
+  var wood = cMat(0x7a4a28, 0.8, 0);           /* madeira */
+  var woodD = cMat(0x57331b, 0.85, 0);
+  var lens = gunLensMat();
+  function F(m){ m.userData.fine = true; return m; }
+  function rail(z0, z1, y, w){
+    cBox(g, w || 0.055, 0.022, z1 - z0, dark, 0, y, (z0 + z1) / 2);
+    for (var z = z0 + 0.05; z < z1 - 0.02; z += 0.14)
+      F(cBox(g, (w || 0.055) + 0.012, 0.026, 0.016, gray, 0, y, z));
+  }
+  function trigger(z, y){
+    cBox(g, 0.02, 0.018, 0.11, dark, 0, y - 0.075, z);          /* guarda-mato */
+    cBox(g, 0.02, 0.07, 0.018, dark, 0, y - 0.04, z + 0.055);
+    F(cBox(g, 0.016, 0.06, 0.02, gray, 0, y - 0.045, z - 0.01, 0.3, 0, 0)); /* gatilho */
+  }
+  function grip(z, y, len, matGrip){
+    var gr = cBox(g, 0.058, len, 0.085, matGrip || poly, 0, y - len/2, z, 0.3, 0, 0);
+    for (var i = 0; i < 3; i++)
+      F(cBox(g, 0.062, 0.014, 0.09, dark, 0, y - 0.045 - i * (len/3.4),
+             z - 0.014 - i * 0.016, 0.3, 0, 0));                 /* textura do cabo */
+    return gr;
+  }
+  var sightY = 0.14, muzzleZ = 0.6, foreZ = 0.3;
+  if (kind === "pistola"){
+    sightY = 0.105; muzzleZ = 0.27; foreZ = -0.02;
+    cBox(g, 0.056, 0.072, 0.31, skinMat, 0, 0.045, 0.07);        /* ferrolho */
+    cBox(g, 0.06, 0.02, 0.31, dark, 0, 0.008, 0.07);             /* trilho do ferrolho */
+    cBox(g, 0.052, 0.055, 0.27, poly, 0, -0.028, 0.05);          /* armacao */
+    cCyl(g, 0.017, 0.017, 0.07, gray, 0, 0.045, 0.245, Math.PI/2, 0, 0, 10); /* cano */
+    cCyl(g, 0.011, 0.011, 0.012, dark, 0, 0.045, 0.282, Math.PI/2, 0, 0, 8); /* boca */
+    for (var si = 0; si < 3; si++)                                /* serrilhado */
+      F(cBox(g, 0.06, 0.05, 0.012, dark, 0, 0.045, -0.055 + si * 0.028));
+    F(cBox(g, 0.014, 0.035, 0.02, dark, -0.018, 0.095, -0.075)); /* mira tras */
+    F(cBox(g, 0.014, 0.035, 0.02, dark, 0.018, 0.095, -0.075));
+    F(cBox(g, 0.012, 0.04, 0.016, dark, 0, 0.098, 0.205));       /* mira frente */
+    F(cBox(g, 0.01, 0.012, 0.012, cMat(0x7dffb0, 0.4), 0, 0.112, 0.205));
+    trigger(0.045, -0.045);
+    grip(-0.055, -0.045, 0.19);
+    cBox(g, 0.062, 0.03, 0.1, dark, 0, -0.245, -0.085, 0.3, 0, 0); /* base do carregador */
+    F(cBox(g, 0.012, 0.025, 0.07, gray, 0.033, 0.0, -0.01));     /* trava/seguranca */
+    F(cBox(g, 0.04, 0.018, 0.09, dark, 0, -0.062, 0.15));        /* trilho de acessorio */
+    cBox(g, 0.05, 0.045, 0.05, skinMat, 0, 0.03, -0.1);          /* rabo de castor */
+  } else if (kind === "escopeta"){
+    sightY = 0.13; muzzleZ = 0.78; foreZ = 0.4;
+    cBox(g, 0.075, 0.12, 0.34, skinMat, 0, 0, 0.02);             /* caixa da culatra */
+    cBox(g, 0.08, 0.035, 0.3, skinMat, 0, 0.075, 0.02);          /* faixa da skin */
+    cCyl(g, 0.033, 0.033, 0.52, dark, 0, 0.045, 0.5, Math.PI/2, 0, 0, 12); /* cano grosso */
+    cCyl(g, 0.038, 0.038, 0.07, gray, 0, 0.045, 0.76, Math.PI/2, 0, 0, 12); /* boca */
+    cCyl(g, 0.024, 0.024, 0.46, gray, 0, -0.035, 0.47, Math.PI/2, 0, 0, 10); /* tubo do carregador */
+    var pump = cBox(g, 0.088, 0.088, 0.25, wood, 0, -0.01, 0.42); /* pump de madeira */
+    for (var pi = 0; pi < 4; pi++)
+      F(cBox(g, 0.094, 0.094, 0.018, woodD, 0, -0.01, 0.33 + pi * 0.06));
+    F(cSph(g, 0.016, cMat(0xffd23e, 0.35, 0.4), 0, 0.105, 0.72)); /* ponto de mira */
+    cBox(g, 0.07, 0.13, 0.3, wood, 0, -0.035, -0.3, -0.1, 0, 0);  /* coronha de madeira */
+    cBox(g, 0.075, 0.19, 0.045, poly, 0, -0.06, -0.46, -0.1, 0, 0); /* soleira */
+    grip(-0.13, -0.06, 0.17, woodD);
+    trigger(-0.02, -0.06);
+    F(cBox(g, 0.012, 0.07, 0.16, dark, 0.042, 0.01, 0.05));      /* janela de ejecao */
+    for (var ci = 0; ci < 2; ci++){                               /* cartuchos na lateral */
+      F(cCyl(g, 0.02, 0.02, 0.07, cMat(0xe02b3a, 0.5), -0.048, -0.02, -0.02 + ci * 0.09, 0, 0, 0, 8));
+      F(cCyl(g, 0.021, 0.021, 0.02, cMat(0xd8a83a, 0.4, 0.5), -0.048, 0.025, -0.02 + ci * 0.09, 0, 0, 0, 8));
+    }
+  } else if (kind === "fuzil"){
+    sightY = 0.21; muzzleZ = 0.92; foreZ = 0.48;
+    cBox(g, 0.088, 0.145, 0.42, skinMat, 0, 0, 0.05);            /* corpo robusto */
+    cBox(g, 0.082, 0.1, 0.36, skinMat, 0, 0.005, 0.42);          /* guarda-mao longo */
+    for (var hi = 0; hi < 3; hi++)
+      F(cBox(g, 0.088, 0.05, 0.02, dark, 0, 0.005, 0.3 + hi * 0.085));
+    rail(-0.12, 0.58, 0.085, 0.06);
+    cCyl(g, 0.024, 0.024, 0.34, dark, 0, 0.03, 0.74, Math.PI/2, 0, 0, 12); /* cano */
+    cCyl(g, 0.04, 0.04, 0.13, gray, 0, 0.03, 0.9, Math.PI/2, 0, 0, 12);    /* compensador */
+    for (var mi = 0; mi < 2; mi++)
+      F(cBox(g, 0.085, 0.03, 0.018, dark, 0, 0.03, 0.86 + mi * 0.04));
+    /* luneta: tubo, lente, torres e montagem */
+    cBox(g, 0.05, 0.06, 0.16, dark, 0, 0.125, 0.08);
+    cCyl(g, 0.036, 0.036, 0.24, dark, 0, 0.185, 0.1, Math.PI/2, 0, 0, 14);
+    cCyl(g, 0.043, 0.04, 0.06, dark, 0, 0.185, 0.23, Math.PI/2, 0, 0, 14);
+    F(cCyl(g, 0.034, 0.034, 0.012, lens, 0, 0.185, 0.263, Math.PI/2, 0, 0, 14));
+    F(cCyl(g, 0.03, 0.03, 0.05, dark, 0, 0.185, -0.03, Math.PI/2, 0, 0, 12));
+    F(cCyl(g, 0.022, 0.022, 0.045, gray, 0, 0.235, 0.1, 0, 0, 0, 10));   /* torre */
+    F(cCyl(g, 0.02, 0.02, 0.04, gray, 0.05, 0.185, 0.1, 0, 0, Math.PI/2, 10));
+    var magF = cBox(g, 0.07, 0.3, 0.13, dark, 0, -0.2, 0.16, 0.14, 0, 0); /* carregador grande */
+    F(cBox(g, 0.075, 0.03, 0.14, gray, 0, -0.35, 0.2, 0.14, 0, 0));
+    grip(-0.1, -0.07, 0.19);
+    trigger(0.0, -0.07);
+    cBox(g, 0.08, 0.15, 0.32, skinMat, 0, -0.01, -0.32, -0.06, 0, 0); /* coronha de precisao */
+    cBox(g, 0.085, 0.06, 0.2, poly, 0, 0.085, -0.34);             /* apoio de bochecha */
+    cBox(g, 0.085, 0.22, 0.045, poly, 0, -0.03, -0.49, -0.06, 0, 0);
+    F(cCyl(g, 0.012, 0.012, 0.09, gray, 0.07, 0.02, -0.02, 0, 0, Math.PI/2.4, 8)); /* ferrolho */
+    F(cSph(g, 0.028, dark, 0.105, -0.015, -0.02));
+    /* bipe */
+    F(cCyl(g, 0.011, 0.011, 0.3, dark, -0.07, -0.17, 0.56, 0.25, 0, 0.4, 8));
+    F(cCyl(g, 0.011, 0.011, 0.3, dark, 0.07, -0.17, 0.56, 0.25, 0, -0.4, 8));
+    cBox(g, 0.06, 0.05, 0.08, dark, 0, -0.045, 0.56);
+  } else { /* rifle rapido */
+    sightY = 0.155; muzzleZ = 0.84; foreZ = 0.42;
+    cBox(g, 0.072, 0.115, 0.36, skinMat, 0, 0, 0.04);            /* caixa da culatra */
+    cBox(g, 0.078, 0.09, 0.36, skinMat, 0, 0.005, 0.4);          /* guarda-mao */
+    for (var ri = 0; ri < 4; ri++)
+      F(cBox(g, 0.084, 0.045, 0.018, dark, 0, 0.005, 0.28 + ri * 0.085));
+    rail(-0.12, 0.56, 0.07, 0.055);
+    cCyl(g, 0.019, 0.019, 0.3, dark, 0, 0.028, 0.68, Math.PI/2, 0, 0, 10); /* cano longo */
+    cCyl(g, 0.03, 0.03, 0.1, gray, 0, 0.028, 0.82, Math.PI/2, 0, 0, 10);   /* freio de boca */
+    for (var bi = 0; bi < 2; bi++)
+      F(cBox(g, 0.064, 0.024, 0.016, dark, 0, 0.028, 0.8 + bi * 0.04));
+    cBox(g, 0.045, 0.055, 0.07, dark, 0, 0.055, 0.58);           /* bloco de gas */
+    F(cBox(g, 0.014, 0.055, 0.02, dark, 0, 0.105, 0.58));        /* mira da frente */
+    /* red dot */
+    cBox(g, 0.04, 0.035, 0.09, dark, 0, 0.1, 0.08);
+    cBox(g, 0.055, 0.075, 0.1, dark, 0, 0.15, 0.08);
+    F(cCyl(g, 0.026, 0.026, 0.012, lens, 0, 0.155, 0.132, Math.PI/2, 0, 0, 12));
+    F(cCyl(g, 0.016, 0.016, 0.03, gray, 0, 0.2, 0.08, 0, 0, 0, 8));
+    /* carregador curvo em 2 trechos */
+    cBox(g, 0.065, 0.2, 0.11, dark, 0, -0.14, 0.15, 0.16, 0, 0);
+    cBox(g, 0.065, 0.18, 0.105, dark, 0, -0.3, 0.2, 0.42, 0, 0);
+    F(cBox(g, 0.07, 0.028, 0.12, gray, 0, -0.385, 0.245, 0.42, 0, 0));
+    grip(-0.09, -0.055, 0.19);
+    trigger(0.01, -0.055);
+    cBox(g, 0.068, 0.12, 0.3, skinMat, 0, -0.015, -0.3, -0.08, 0, 0); /* coronha */
+    cBox(g, 0.072, 0.19, 0.045, poly, 0, -0.045, -0.46, -0.08, 0, 0); /* soleira */
+    F(cBox(g, 0.012, 0.06, 0.14, dark, 0.04, 0.015, 0.08));      /* janela de ejecao */
+    F(cBox(g, 0.05, 0.03, 0.07, gray, 0, 0.045, -0.16));         /* alavanca de manejo */
+  }
+  var meshes = 0, fine = [];
+  g.traverse(function(o){ if (o.isMesh){ meshes++; if (o.userData.fine) fine.push(o); } });
+  g.userData = { kind:kind, sightY:sightY, muzzleZ:muzzleZ, foreZ:foreZ,
+                 meshes:meshes, fine:fine };
+  return g;
+}
+function buildBatModel(){
+  var g = new THREE.Group();
+  var wood = cMat(0xb98a55, 0.62, 0), woodD = cMat(0x8a5f36, 0.75, 0);
+  cCyl(g, 0.032, 0.042, 0.34, woodD, 0, 0.08, 0, 0, 0, 0, 10);   /* cabo */
+  cCyl(g, 0.045, 0.082, 0.62, wood, 0, 0.55, 0, 0, 0, 0, 12);    /* corpo */
+  cSph(g, 0.082, wood, 0, 0.86, 0, 1, 0.55, 1);                  /* ponta */
+  cCyl(g, 0.052, 0.052, 0.035, woodD, 0, -0.1, 0, 0, 0, 0, 10);  /* pomo */
+  var tapeCols = [0x22262c, 0xff8a1e, 0x22262c];
+  for (var i = 0; i < 3; i++){                                   /* fitas do cabo */
+    var t = cCyl(g, 0.045, 0.045, 0.045, cMat(tapeCols[i], 0.7), 0, 0.02 + i * 0.075, 0, 0, 0, 0, 10);
+    t.userData.fine = true;
+  }
+  var band = cCyl(g, 0.084, 0.08, 0.07, cMat(0xff8a1e, 0.55), 0, 0.74, 0, 0, 0, 0, 12);
+  band.userData.fine = true;
+  var meshes = 0, fine = [];
+  g.traverse(function(o){ if (o.isMesh){ meshes++; if (o.userData.fine) fine.push(o); } });
+  g.userData = { kind:"bastao", sightY:0, muzzleZ:0.9, foreZ:0.1,
+                 meshes:meshes, fine:fine };
+  return g;
+}
+/* longe: esconde as pecas finas da arma atual (menos desenho) */
+function setGunDetail(parts, near){
+  if (!parts || !parts.gunModel) return;
+  var fine = parts.gunModel.userData.fine || [];
+  if (parts._gunNear === near) return;
+  parts._gunNear = near;
+  for (var i = 0; i < fine.length; i++) fine[i].visible = near;
+}
+
 function makeCharacter(shirt, pants, skin){
   var g = new THREE.Group();
   g.rotation.order = "YXZ";
@@ -2193,37 +2550,19 @@ function makeCharacter(shirt, pants, skin){
   var legLParts = makeLeg(-1), legRParts = makeLeg(1);
   cBox(legRParts.hip, 0.09, 0.26, 0.16, darkMat, 0.17, -0.18, 0.04);  /* coldre na coxa */
 
-  /* ----- arma detalhada na mao direita (cor muda com a skin de arma) ----- */
+  /* ----- arma detalhada na mao direita: modelo por arma (cache por
+     tipo, so monta o que usa), skin da loja pinta as pecas principais */
   var gun = new THREE.Group();
   var gunMat = new THREE.MeshStandardMaterial({ color:0x2a2e35, roughness:0.42, metalness:0.55 });
-  var gunMat2 = cMat(0x171a1f, 0.5, 0.4);
-  cBox(gun, 0.09, 0.16, 0.62, gunMat, 0, 0, 0.08);                    /* corpo */
-  cBox(gun, 0.11, 0.13, 0.34, gunMat, 0, -0.01, 0.42);                /* guarda-mao */
-  cCyl(gun, 0.028, 0.028, 0.3, gunMat2, 0, 0.02, 0.72, Math.PI/2, 0, 0, 8); /* cano */
-  cCyl(gun, 0.045, 0.045, 0.1, gunMat2, 0, 0.02, 0.86, Math.PI/2, 0, 0, 8); /* freio de boca */
-  cBox(gun, 0.1, 0.05, 0.5, gunMat, 0, 0.1, 0.18);                    /* trilho superior */
-  cBox(gun, 0.07, 0.11, 0.12, gunMat2, 0, 0.17, 0.05);                /* mira red dot */
-  cBox(gun, 0.04, 0.1, 0.04, gunMat2, 0, 0.15, 0.55);                 /* mira da frente */
-  var magTop = cBox(gun, 0.075, 0.24, 0.12, gunMat2, 0, -0.19, 0.14, 0.18, 0, 0); /* carregador */
-  cBox(gun, 0.075, 0.16, 0.11, gunMat2, 0, -0.34, 0.2, 0.42, 0, 0);
-  cBox(gun, 0.08, 0.22, 0.1, gunMat2, 0, -0.16, -0.12, 0.35, 0, 0);   /* cabo */
-  cBox(gun, 0.085, 0.14, 0.3, gunMat, 0, -0.01, -0.36);               /* coronha */
-  cBox(gun, 0.1, 0.2, 0.05, gunMat2, 0, -0.03, -0.52);
-  cBox(gun, 0.095, 0.045, 0.56, gunMat, 0, 0.045, 0.1);               /* faixa da skin */
   gun.position.set(0, -0.36, 0.04);
   gun.rotation.x = 1.35;
   armRParts.elbow.add(gun);
-  /* bastao corpo a corpo na mao direita (aparece quando equipado) */
-  var bat = new THREE.Group();
-  var batWood = cMat(0xb98a55, 0.65), batDark = cMat(0x6b4a2c, 0.8);
-  cCyl(bat, 0.035, 0.05, 0.55, batDark, 0, 0.1, 0, 0, 0, 0, 8);       /* cabo */
-  cCyl(bat, 0.05, 0.085, 0.62, batWood, 0, 0.66, 0, 0, 0, 0, 10);     /* corpo */
-  cCyl(bat, 0.088, 0.088, 0.09, cMat(0xff8a1e, 0.6), 0, 0.93, 0, 0, 0, 0, 10); /* faixa */
+  var bat = buildBatModel();
   bat.position.set(0, -0.36, 0.04);
   bat.rotation.x = 0.5;
   bat.visible = false;
   armRParts.elbow.add(bat);
-  var muzzle = new THREE.Object3D(); muzzle.position.set(0, 0.02, 0.94); gun.add(muzzle);
+  var muzzle = new THREE.Object3D(); muzzle.position.set(0, 0.03, 0.84); gun.add(muzzle);
 
   var parts = { group:g, body:body, head:head,
     armL:armLParts.shoulder, armR:armRParts.shoulder,
@@ -2231,9 +2570,34 @@ function makeCharacter(shirt, pants, skin){
     legL:legLParts.hip, legR:legRParts.hip,
     shinL:legLParts.knee, shinR:legRParts.knee,
     shirtMat:shirtMat, muzzle:muzzle, gun:gun, gunMat:gunMat, bat:bat,
+    gunModels:{}, gunModel:null, gunKind:null, _gunNear:null,
     backpackMesh:backpackMesh, backpackLevel:0, defaultPack:defaultPack,
     armorVest:armorVest, helmet:helmet, cap:cap, skull:skull, faceGear:faceGear,
     vestLevel:0, helmLevel:0, tintMats:tintMats, lastTint:-1, skinStyle:null };
+  /* troca o modelo da arma na mao (monta 1x por tipo e guarda) */
+  parts.setWeapon = function(kind){
+    if (kind === "bastao"){
+      gun.visible = false; bat.visible = true; parts.gunKind = kind;
+      parts.gunModel = bat; parts._gunNear = null;
+      return;
+    }
+    if (!WEAPONS[kind]) kind = "rifle";
+    if (!parts.gunModels[kind]){
+      var model = buildGunModel(kind, gunMat);
+      model.visible = false;
+      gun.add(model);
+      parts.gunModels[kind] = model;
+    }
+    for (var k in parts.gunModels)
+      parts.gunModels[k].visible = (k === kind);
+    parts.gunModel = parts.gunModels[kind];
+    parts.gunKind = kind;
+    parts._gunNear = null;
+    muzzle.position.set(0, 0.03, parts.gunModel.userData.muzzleZ);
+    gun.visible = true; bat.visible = false;
+  };
+  parts.setGunSkin = function(colorHex){ gunMat.color.setHex(colorHex); };
+  parts.setWeapon("rifle");
   /* equipa colete/capacete pegaveis: cor pelo nivel, bone some com capacete */
   function updateHeadGear(){
     helmet.visible = parts.helmLevel > 0;
@@ -2538,17 +2902,17 @@ function makeLabel(text, cssColor){
   return sp;
 }
 function makeWeaponModel(kind){
-  var g = new THREE.Group();
+  /* loot no chao: MESMO modelo detalhado da mao, maior e deitado */
   var accent = kind === "escopeta" ? 0xe02b3a : kind === "fuzil" ? 0xb45cff : 0xff8a1e;
-  var len = kind === "pistola" ? 0.6 : kind === "escopeta" ? 1.25 : 1.15;
-  boxM(len,0.17,0.13,iMat(0x23272e,0.45),0,0,0,g);                       /* corpo */
-  boxM(len*0.42,0.07,0.07,iMat(0x14171c,0.4),len*0.66,0.03,0,g);         /* cano */
-  boxM(0.3,0.2,0.11,iMat(0x3a2c1c,0.8),-len*0.62,-0.03,0,g);             /* coronha */
-  var mag = boxM(0.11,0.34,0.09,iMat(0x14171c,0.5),0.08,-0.2,0,g);       /* carregador */
-  mag.rotation.z = 0.25;
-  boxM(0.1,0.24,0.09,iMat(0x2c313a,0.6),-len*0.3,-0.16,0,g);             /* cabo */
-  boxM(len*0.7,0.06,0.15,iMat(accent,0.5),0,0.12,0,g);                   /* faixa colorida */
-  boxM(0.06,0.14,0.05,iMat(accent,0.5),len*0.34,0.16,0,g);               /* mira */
+  var g = new THREE.Group();
+  var model = kind === "bastao" ? buildBatModel()
+    : buildGunModel(kind, cMat(accent, 0.42, 0.55));
+  model.rotation.y = Math.PI / 2;
+  if (kind === "bastao") model.rotation.z = 1.25;
+  var sc = kind === "pistola" ? 2.1 : 1.45;
+  model.scale.set(sc, sc, sc);
+  model.position.y = 0.08;
+  g.add(model);
   return g;
 }
 function makePickup(type, weaponKey, x, z, level){
@@ -2641,14 +3005,7 @@ function makePickup(type, weaponKey, x, z, level){
       tip.position.set(bx,0.67,0); model.add(tip);
     });
   } else if (type === "bat"){
-    var batBody = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.12,1.15,10),
-      iMat(0xb98a55,0.65));
-    batBody.rotation.z = 0.7; model.add(batBody);
-    var batGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.06,0.5,8),
-      iMat(0x6b4a2c,0.8));
-    batGrip.rotation.z = 0.7;
-    batGrip.position.set(-0.5,-0.62,0); model.add(batGrip);
-    boxM(0.3,0.14,0.14,iMat(0xff8a1e,0.6),0.42,0.52,0,model);
+    model.add(makeWeaponModel("bastao"));
   } else {
     var body = new THREE.Mesh(new THREE.SphereGeometry(0.34,14,11), iMat(0x3d5a2a,0.55));
     body.scale.y = 1.12; model.add(body);
@@ -3418,6 +3775,7 @@ function initThree(){
   buildWorld();
   playerParts = makeCharacter(settings.color, 0x2c3e57);
   player = playerParts.group;
+  initFpView();
   playerShirtMat = playerParts.shirtMat;
   scene.add(player);
   if (typeof applyCosmetics === "function") applyCosmetics();
@@ -3638,7 +3996,7 @@ function setDropHud(){
     var el = $(id); if (el) el.style.display = dropping ? "none" : "";
   });
   $("joyBase").style.display = phase === "plane" ? "none" : "";
-  $("btnJumpPlane").style.display = phase === "plane" && flight.elapsed >= 0 ? "block" : "none";
+  $("btnJumpPlane").style.display = phase === "plane" && flight.elapsed >= 0 ? "flex" : "none";
   var msg = $("planeMsg");
   if (!dropping){ msg.style.display = "none"; return; }
   msg.style.display = "block";
@@ -3929,6 +4287,7 @@ function startMatch(){
     vel:new THREE.Vector3(), recoil:0, squash:0, landDip:0,
     coyote:0, jumpBuffer:0, lean:0,
     startAt:performance.now(), over:false, zoneDmgTick:0,
+    matchId:newMatchId(online.active ? "on" : "solo"), headKills:0,
     dropPhase:"landed", dropVy:0,
     bloom:0, kickPitch:0, aim:0, swapT:0, reloadDur:0, bobPhase:0,
     backpack:0, hasBat:false, swingT:0, reserve:startReserve(),
@@ -4077,8 +4436,9 @@ function updateHUD(){
   if (armorChip){
     if (state.vest > 0 || state.helm > 0){
       armorChip.style.display = "";
-      $("armorNum").textContent = (state.vest > 0 ? "🦺" + state.vest + " " : "") +
-        (state.helm > 0 ? "🪖" + state.helm + " " : "") +
+      $("armorNum").innerHTML =
+        (state.vest > 0 ? equipIconSvg("vest", state.vest) + "Nv." + state.vest + " " : "") +
+        (state.helm > 0 ? equipIconSvg("helm", state.helm) + "Nv." + state.helm + " " : "") +
         "· -" + Math.round(armorReduction(state.vest, state.helm) * 100) + "% dano";
     } else armorChip.style.display = "none";
   }
@@ -4261,6 +4621,7 @@ function killBot(bot, killerBot, capa){
     feed("💥 " + killerBot.name + " eliminou " + bot.name);
   } else {
     state.kills++;
+    if (capa) state.headKills = (state.headKills || 0) + 1;
     SFX.kill();
     feed(capa ? "💀 CAPA! Você eliminou " + bot.name + "!"
               : "💥 Você eliminou " + bot.name + "!");
@@ -4296,6 +4657,33 @@ function endMatch(won, killerName){
   $("endPlace").textContent = "#" + (won ? 1 : aliveCount() + 1);
   $("endTime").textContent = mm + ":" + ss;
   if (won) SFX.win(); else SFX.lose();
+  /* XP da partida: servidor valida/credita 1x (ou local sem conta) */
+  var place = won ? 1 : aliveCount() + 1;
+  var infoBefore = myLevelInfo();
+  $("endXpGain").textContent = "⭐ Calculando XP…";
+  $("endLevelUp").style.display = "none";
+  $("endXpNote").textContent = "";
+  paintXpBar("endLevel", "endXpFill", "endXpTxt", infoBefore);
+  reportMatchXp({ matchId:state.matchId || newMatchId("solo"), mode:"solo",
+                  kills:state.kills, capas:state.headKills || 0,
+                  seconds:secs, place:place, won:won })
+    .then(function(r){
+      $("endXpGain").textContent = "⭐ +" + (r.xpGained || 0) + " XP" +
+        (r.bonusCoins > 0 ? "  ·  bônus +🪙 " + r.bonusCoins.toLocaleString("pt-BR") : "");
+      paintXpBar("endLevel", "endXpFill", "endXpTxt",
+        { level:r.level, into:r.xpInto || 0, next:r.xpNext, maxed:r.maxed });
+      if (r.leveledUp){
+        var lu = $("endLevelUp");
+        lu.textContent = "🎉 LEVEL UP! Lv. " + r.level +
+          (r.bonusCoins > 0 ? " +🪙 " + r.bonusCoins.toLocaleString("pt-BR") + " moedas" : "");
+        lu.style.display = "block";
+        showLevelUpFx(r.level, r.bonusCoins || 0);
+      }
+      $("endXpNote").textContent = r.local
+        ? "⭐ Level guardado só neste celular. Cria uma conta pra guardar no servidor e ganhar moedas ao subir de level!"
+        : (r.maxed ? "🏆 Level máximo (100) alcançado!" : "");
+      updateCoinHud();
+    });
   setTimeout(function(){ $("endOverlay").style.display = "flex"; }, won ? 500 : 900);
 }
 
@@ -4542,7 +4930,14 @@ function playerShoot(){
   SFX.shoot(state.weapon);
   if (!raycaster) raycaster = new THREE.Raycaster();
   var from = new THREE.Vector3();
-  playerParts.muzzle.getWorldPosition(from);
+  if (isFirstPerson() && camera){
+    var camFwd = new THREE.Vector3();
+    camera.getWorldDirection(camFwd);
+    var camRight = new THREE.Vector3().crossVectors(camFwd, camera.up).normalize();
+    from.copy(camera.position).addScaledVector(camFwd, 0.55)
+        .addScaledVector(camRight, 0.16);
+    from.y -= 0.1;
+  } else playerParts.muzzle.getWorldPosition(from);
   var spread = currentSpread();
   var shotEnds = [];
   for (var pellet=0; pellet<w.pellets; pellet++){
@@ -4594,7 +4989,7 @@ function renderWeaponBar(){
       var ammoTxt = !wk ? "vazio"
         : wk === "bastao" ? "∞"
         : (state.currentSlot === slot ? state.mag : state.ammo[wk]) + "/" + reserveOf(wk);
-      btn.innerHTML = "<span class='wic'>" + (wk ? WEAPONS[wk].icon : slot === 4 ? "🏏" : "▢") +
+      btn.innerHTML = "<span class='wic'>" + weaponIconSvg(wk || (slot === 4 ? "bastao" : "vazio")) +
         "</span><span class='wnm'>" + (wk ? WEAPONS[wk].name : slot === 4 ? "Bastão" : "—") +
         "</span><span class='wam'>" + ammoTxt + "</span>";
       btn.addEventListener("pointerdown", function(e){
@@ -4646,6 +5041,137 @@ function dropPickupAt(type, weaponKey, level, amount){
    item ate a area de descartar solta no chao. Colunas rolam com o dedo. */
 var backpackWasPaused = false;
 var bpSelected = null;
+
+/* ===== ICONES DESENHADOS DE EQUIPAMENTO (SVG proprio estilo FF) =====
+   Colete/capacete/mochila com a cor do nivel, gelo, kit, granada,
+   municao, moeda, roupa, arma, titulo e poses de animacao. Nenhum
+   emoji de equipamento nas telas principais. */
+function hexCss(n){ return "#" + ("000000" + (n >>> 0).toString(16)).slice(-6); }
+var LV_CSS = ["#8a93a1", "#3fae4a", "#2e7bff", "#23232b"];
+var BP_CSS = ["#8a93a1", "#5a7d3c", "#2e6fb0", "#23262b"];
+function equipIconSvg(kind, level){
+  var lv = Math.max(0, Math.min(3, level || 0));
+  var col = LV_CSS[lv], trim = lv === 3 ? "#ffc400" : "rgba(0,0,0,.45)";
+  var o = '<svg viewBox="0 0 48 40" aria-hidden="true">';
+  if (kind === "vest") return o +
+    '<path d="M14 4 L22 4 Q24 10 26 4 L34 4 L38 12 L36 36 L12 36 L10 12 Z" fill="' + col + '"/>' +
+    '<path d="M14 4 L22 4 Q24 10 26 4 L34 4 L35 9 L13 9 Z" fill="' + trim + '"/>' +
+    '<rect x="15" y="15" width="18" height="9" rx="2" fill="rgba(0,0,0,.35)"/>' +
+    '<rect x="15" y="26" width="8" height="7" rx="1.5" fill="rgba(0,0,0,.4)"/>' +
+    '<rect x="25" y="26" width="8" height="7" rx="1.5" fill="rgba(0,0,0,.4)"/>' +
+    '<rect x="21.5" y="11" width="5" height="23" fill="' + trim + '" opacity=".85"/></svg>';
+  if (kind === "helm") return o +
+    '<path d="M8 26 Q8 7 24 7 Q40 7 40 26 L42 30 L6 30 Z" fill="' + col + '"/>' +
+    '<rect x="6" y="29" width="36" height="4.5" rx="2" fill="' + trim + '"/>' +
+    '<path d="M14 24 Q16 12 24 11" stroke="rgba(255,255,255,.55)" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+    '<rect x="20" y="7" width="8" height="5" rx="2" fill="' + trim + '"/>' +
+    '<path d="M12 33.5 L24 38 L36 33.5" stroke="#1c2735" stroke-width="3" fill="none"/></svg>';
+  if (kind === "backpack"){
+    var bc = BP_CSS[lv];
+    return o +
+    '<path d="M15 10 Q15 4 24 4 Q33 4 33 10 L35 34 Q35 37 31 37 L17 37 Q13 37 13 34 Z" fill="' + bc + '"/>' +
+    '<rect x="18" y="20" width="12" height="12" rx="3" fill="rgba(0,0,0,.35)"/>' +
+    '<rect x="18" y="20" width="12" height="4" rx="2" fill="' + trim + '"/>' +
+    '<path d="M19 9 Q24 5 29 9" stroke="' + trim + '" stroke-width="3" fill="none"/>' +
+    (lv === 3 ? '<rect x="14.5" y="12" width="19" height="2.6" fill="#ffc400"/>' : "") +
+    '<rect x="9" y="22" width="5" height="10" rx="2" fill="' + bc + '"/>' +
+    '<rect x="34" y="22" width="5" height="10" rx="2" fill="' + bc + '"/></svg>';
+  }
+  if (kind === "icewall") return o +
+    '<path d="M5 36 L8 12 L16 7 L16 36 Z" fill="#7fd4f7"/>' +
+    '<path d="M17 36 L17 6 L25 3 L31 6 L31 36 Z" fill="#b8ecff"/>' +
+    '<path d="M32 36 L32 7 L40 12 L43 36 Z" fill="#7fd4f7"/>' +
+    '<path d="M8 12 L16 7 L25 3 L40 12 L31 15 L17 13 Z" fill="#ffffff"/>' +
+    '<path d="M21 30 L26 16 M36 30 L34 18" stroke="#e8fbff" stroke-width="2.4"/></svg>';
+  if (kind === "kit") return o +
+    '<rect x="6" y="11" width="36" height="24" rx="4" fill="#e8edf2"/>' +
+    '<path d="M17 11 Q17 5 24 5 Q31 5 31 11" stroke="#c9ced6" stroke-width="3.4" fill="none"/>' +
+    '<rect x="20.5" y="15" width="7" height="16" fill="#e02b3a"/>' +
+    '<rect x="16" y="19.5" width="16" height="7" fill="#e02b3a"/></svg>';
+  if (kind === "grenade") return o +
+    '<ellipse cx="22" cy="25" rx="12" ry="11" fill="#3d5a2a"/>' +
+    '<path d="M13 19 Q22 15 31 19 M12 27 Q22 23 32 27" stroke="rgba(0,0,0,.4)" stroke-width="2.6" fill="none"/>' +
+    '<rect x="18" y="8" width="9" height="8" rx="1.5" fill="#8a8f96"/>' +
+    '<path d="M27 9 Q39 5 37 16" stroke="#c9ced6" stroke-width="3" fill="none"/>' +
+    '<circle cx="37" cy="18" r="3.4" stroke="#c9ced6" stroke-width="2.4" fill="none"/></svg>';
+  if (kind === "coin") return o +
+    '<circle cx="24" cy="20" r="14" fill="#ffc400" stroke="#d99a00" stroke-width="3"/>' +
+    '<circle cx="24" cy="20" r="9.5" fill="none" stroke="#d99a00" stroke-width="2"/>' +
+    '<path d="M24 13 L26 18 L31 18 L27 21.5 L28.5 27 L24 23.5 L19.5 27 L21 21.5 L17 18 L22 18 Z" fill="#fff3c4"/></svg>';
+  if (kind === "ammo") return o +
+    [10, 21, 32].map(function(x){
+      return '<rect x="' + x + '" y="15" width="7" height="16" fill="#d8a83a"/>' +
+             '<path d="M' + x + ' 15 L' + (x + 3.5) + ' 5 L' + (x + 7) + ' 15 Z" fill="#b87333"/>';
+    }).join("") + '<rect x="5" y="30" width="38" height="5" rx="2" fill="#2e7bff"/></svg>';
+  if (kind === "lock") return o +
+    '<rect x="13" y="18" width="22" height="17" rx="3.5" fill="#39424f"/>' +
+    '<path d="M18 18 Q18 7 24 7 Q30 7 30 18" stroke="#c9ced6" stroke-width="4" fill="none"/>' +
+    '<circle cx="24" cy="25.5" r="3.2" fill="#ffd23e"/>' +
+    '<rect x="22.8" y="27" width="2.4" height="5" fill="#ffd23e"/></svg>';
+  return o + '<rect x="10" y="10" width="28" height="20" rx="4" fill="#39424f"/></svg>';
+}
+/* pose desenhada de cada animacao (boneco articulado) */
+function emoteIconSvg(id){
+  var poses = {
+    acenar:'<path d="M24 15 L24 27 M24 18 L15 24 M24 18 L33 8 M24 27 L18 37 M24 27 L30 37"/>' +
+           '<path d="M36 4 Q39 8 36 12" stroke="#ffd23e"/>',
+    passinho:'<path d="M23 15 L25 26 M24 18 L14 15 M24 18 L34 22 M25 26 L16 33 L13 38 M25 26 L33 31 L37 28"/>' +
+           '<path d="M9 8 L9 15 M9 8 Q13 8 13 12" stroke="#ffd23e"/>',
+    comemorar:'<path d="M24 16 L24 27 M24 19 L13 9 M24 19 L35 9 M24 27 L17 38 M24 27 L31 38"/>' +
+           '<path d="M8 16 L10 19 M40 16 L38 19" stroke="#ffd23e"/>',
+    rir:'<path d="M22 16 L26 26 M24 19 L14 25 M24 19 L33 24 M26 26 L19 37 M26 26 L32 36"/>' +
+           '<circle cx="35" cy="10" r="4.5" fill="#ffd23e" stroke="none"/>',
+    forte:'<path d="M24 16 L24 27 M24 19 L13 16 L11 10 M24 19 L35 16 L37 10 M24 27 L17 38 M24 27 L31 38"/>',
+    coracao:'<path d="M24 17 L24 28 M24 20 L14 12 M24 20 L34 12 M24 28 L18 38 M24 28 L30 38"/>' +
+           '<path d="M24 11 C20 5 12 8 14 13 C15.5 17 24 20 24 20 C24 20 32.5 17 34 13 C36 8 28 5 24 11Z" fill="#ff4d6d" stroke="none"/>',
+    danca_fogo:'<path d="M24 15 L22 26 M23 18 L12 12 M23 18 L35 15 M22 26 L14 34 L10 32 M22 26 L30 33 L36 31"/>' +
+           '<path d="M38 6 Q41 11 38 15 Q35 11 38 6Z" fill="#ff8a1e" stroke="none"/>',
+    sentar:'<path d="M20 14 L20 25 M20 17 L12 23 M20 17 L29 21 M20 25 L31 25 L33 36 M20 25 L28 31"/>' +
+           '<path d="M8 37 L40 37" stroke="#8a93a1"/>'
+  };
+  return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+    '<circle cx="24" cy="9" r="5" fill="#e8b48a"/>' +
+    '<g stroke="#e8edf2" stroke-width="4" stroke-linecap="round" fill="none">' +
+    (poses[id] || poses.acenar) + '</g></svg>';
+}
+/* icone desenhado de um item da loja/cofre/painel (por id/slot) */
+function itemIconSvg(it){
+  if (!it) return equipIconSvg("coin");
+  var id = it.id || "", slot = it.slot || "";
+  if (slot === "emote" || id.indexOf("emote_") === 0)
+    return emoteIconSvg(it.emoteId || id.replace("emote_", ""));
+  if (slot === "gun" || id.indexOf("arma_") === 0){
+    var gc = id === "arma_neon" ? "#00e6b0" : "#ffc400";
+    return '<svg viewBox="0 0 48 40" aria-hidden="true"><g fill="' + gc + '">' +
+      '<rect x="4" y="15" width="26" height="7" rx="2"/>' +
+      '<rect x="28" y="16.5" width="15" height="3.6"/>' +
+      '<path d="M6 22 L13 22 L11 31 L5 31 Z"/>' +
+      '<path d="M17 22 L22 22 L24 33 L19 33 Z" fill="#1b1f26"/>' +
+      '<rect x="14" y="9" width="9" height="6" rx="2" fill="#1b1f26"/>' +
+      '<circle cx="21" cy="12" r="2" fill="#7fdcff"/></g></svg>';
+  }
+  if (slot === "title" || id.indexOf("titulo_") === 0){
+    if (id === "titulo_lenda") return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+      '<path d="M8 30 L6 14 L16 21 L24 9 L32 21 L42 14 L40 30 Z" fill="#ffc400"/>' +
+      '<rect x="8" y="30" width="32" height="4.5" rx="2" fill="#d99a00"/>' +
+      '<circle cx="24" cy="24" r="3" fill="#e02b3a"/></svg>';
+    return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+      '<path d="M24 3 Q33 14 31 22 Q37 18 36 27 Q35 37 24 37 Q13 37 12 27 Q11 18 17 22 Q15 14 24 3Z" fill="#ff6b1e"/>' +
+      '<path d="M24 18 Q29 24 27 29 Q26 34 24 34 Q22 34 21 29 Q19 24 24 18Z" fill="#ffd23e"/></svg>';
+  }
+  /* roupa/skin: camiseta na cor do item (caveira = mascara) */
+  var col = (COSMETICS[id] && hexCss(COSMETICS[id].color)) || "#2e7bff";
+  if (id === "skin_caveira") return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+    '<path d="M13 8 Q24 2 35 8 L37 24 Q37 31 30 32 L30 37 L18 37 L18 32 Q11 31 11 24 Z" fill="#eef3f8"/>' +
+    '<ellipse cx="18" cy="19" rx="4.4" ry="5.2" fill="#10151d"/>' +
+    '<ellipse cx="30" cy="19" rx="4.4" ry="5.2" fill="#10151d"/>' +
+    '<path d="M24 23 L21.5 28 L26.5 28 Z" fill="#10151d"/>' +
+    '<path d="M19 33 L19 37 M24 33 L24 37 M29 33 L29 37" stroke="#10151d" stroke-width="2"/></svg>';
+  return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+    '<path d="M17 6 L8 12 L13 20 L16 17 L16 35 L32 35 L32 17 L35 20 L40 12 L31 6 Q24 11 17 6Z" fill="' + col + '"/>' +
+    '<path d="M16 27 L32 27" stroke="rgba(0,0,0,.35)" stroke-width="3"/></svg>';
+}
+
 function bpGunSvg(kind){
   var body = "#2b3038", dark = "#171b21", wood = "#8a5a33";
   var accent = kind === "escopeta" ? "#e02b3a" : kind === "fuzil" ? "#b45cff" : "#ff8a1e";
@@ -4702,19 +5228,38 @@ function bpItemSvg(type){
     '<path d="M14 8 L30 3 L44 12 L30 14 Z" fill="#ffffff"/>' +
     '<path d="M20 28 L28 14" stroke="#e8fbff" stroke-width="3"/></svg>';
 }
+function bpAccIconSvg(i){
+  var o = '<svg viewBox="0 0 48 40" aria-hidden="true">';
+  if (i === 0) return o + /* mira telescopica */
+    '<rect x="6" y="16" width="30" height="9" rx="4" fill="#1b1f26"/>' +
+    '<rect x="34" y="14" width="9" height="13" rx="3" fill="#1b1f26"/>' +
+    '<circle cx="41" cy="20.5" r="3.4" fill="#7fdcff"/>' +
+    '<rect x="18" y="9" width="7" height="8" rx="2" fill="#59626e"/>' +
+    '<path d="M15 25 L15 33 M29 25 L29 33" stroke="#59626e" stroke-width="4"/></svg>';
+  if (i === 1) return o + /* coronha */
+    '<path d="M6 14 L30 12 L42 20 L42 30 L18 28 L8 34 L4 32 Z" fill="#8a5a33"/>' +
+    '<rect x="38" y="19" width="6" height="12" fill="#262b33"/></svg>';
+  if (i === 2) return o + /* carregador curvo */
+    '<path d="M18 5 L30 5 L34 26 Q34 34 26 35 L20 35 Q15 20 18 5Z" fill="#1b1f26"/>' +
+    '<path d="M18 13 L31 13 M19 21 L32 21" stroke="#59626e" stroke-width="3"/></svg>';
+  return o + /* boca do cano / compensador */
+    '<rect x="4" y="16" width="18" height="8" fill="#59626e"/>' +
+    '<rect x="22" y="12" width="20" height="16" rx="3" fill="#1b1f26"/>' +
+    '<path d="M28 12 L28 28 M34 12 L34 28" stroke="#59626e" stroke-width="3.4"/></svg>';
+}
 function bpAccessories(kind){
-  var all = [["🎯","mira"],["🪵","coronha"],["🧲","carreg."],["🔥","boca"]];
+  var labels = ["mira", "coronha", "carreg.", "boca"];
   var full = { pistola:[1,0,1], rifle:[1,1,1,0], escopeta:[0,1,0,1],
                fuzil:[1,1,1,1], bastao:[] }[kind] || [];
   if (kind === "bastao")
-    return '<div class="bpAccs"><div class="bpAcc full"><span>✊</span></div></div>' +
-           '<div class="bpAccLab"><i>Melee</i></div>';
+    return '<div class="bpAccs"><div class="bpAcc full">' + weaponIconSvg("bastao") +
+           '</div></div><div class="bpAccLab"><i>Melee</i></div>';
   var accs = "", labs = "";
   var n = kind === "pistola" ? 3 : 4;
   for (var i=0;i<n;i++){
-    accs += '<div class="bpAcc' + (full[i] ? " full" : "") + '"><span>' +
-            (full[i] ? all[i][0] : "") + '</span></div>';
-    labs += '<i>' + all[i][1] + '</i>';
+    accs += '<div class="bpAcc' + (full[i] ? " full" : "") + '">' +
+            bpAccIconSvg(i) + '</div>';
+    labs += '<i>' + labels[i] + '</i>';
   }
   return '<div class="bpAccs">' + accs + '</div><div class="bpAccLab">' + labs + '</div>';
 }
@@ -4735,19 +5280,23 @@ function renderBackpack(){
   /* --- EQUIPAMENTO --- */
   var eq = [
     { num:state.vest ? Math.round(armorReduction(state.vest, 0) * 100) : "",
-      ic:"🦺", nm:state.vest ? "Colete à prova de bala" : "Sem colete",
+      ic:equipIconSvg("vest", state.vest), lv:state.vest,
+      nm:state.vest ? "Colete à prova de bala" : "Sem colete",
       sub:state.vest ? "Nv." + state.vest : "pega nas casas", empty:!state.vest },
     { num:state.helm ? Math.round(armorReduction(0, state.helm) * 100) : "",
-      ic:"🪖", nm:state.helm ? "Capacete Nv." + state.helm : "Sem capacete",
+      ic:equipIconSvg("helm", state.helm), lv:state.helm,
+      nm:state.helm ? "Capacete Nv." + state.helm : "Sem capacete",
       sub:state.helm ? "proteção da cabeça" : "pega nas casas", empty:!state.helm },
-    { num:backpackWeightCap(), ic:"🎒",
+    { num:backpackWeightCap(), ic:equipIconSvg("backpack", state.backpack),
+      lv:state.backpack,
       nm:state.backpack ? "Mochila Lv" + state.backpack : "Sem mochila",
       sub:"cabe " + cap + " de cada loot", empty:!state.backpack },
-    { num:state.ice, ic:"❄️", nm:"Cover",
+    { num:state.ice, ic:equipIconSvg("icewall", 0), lv:0, nm:"Cover",
       sub:"gelo " + state.ice + " / " + cap, empty:!state.ice }
   ];
   $("bpEquip").innerHTML = eq.map(function(e){
-    return '<div class="bpEqSlot' + (e.empty ? " empty" : "") + '">' +
+    return '<div class="bpEqSlot' + (e.empty ? " empty" : "") +
+      (e.lv ? " lv" + e.lv : "") + '">' +
       '<span class="num">' + e.num + '</span><span class="ic">' + e.ic + '</span>' +
       '<span class="nm">' + e.nm + '</span><span class="sub">' + e.sub + '</span></div>';
   }).join("");
@@ -4777,15 +5326,15 @@ function renderBackpack(){
       }
       div.addEventListener("click", function(){
         if (!wk){ $("bpMsg").textContent = slot === 4
-          ? "🏏 Sem bastão! Pega um dentro de uma casa 🏠"
-          : "▢ Espaço vazio — pega uma arma nas casas 🏠"; return; }
+          ? "Sem bastão! Pega um dentro de uma casa"
+          : "Espaço vazio — pega uma arma nas casas"; return; }
         if (slot === state.currentSlot){
-          $("bpMsg").textContent = WEAPONS[wk].icon + " " + WEAPONS[wk].name + " já está na mão";
+          $("bpMsg").textContent = WEAPONS[wk].name + " já está na mão";
           return;
         }
         equipWeapon(wk, slot);
         SFX.reload();
-        $("bpMsg").textContent = WEAPONS[wk].icon + " Equipou " + WEAPONS[wk].name;
+        $("bpMsg").textContent = "Equipou " + WEAPONS[wk].name;
         renderBackpack();
       });
       wpnWrap.appendChild(div);
@@ -4807,7 +5356,7 @@ function renderBackpack(){
   });
   var weight = backpackWeight(), wcap = backpackWeightCap();
   var wEl = $("bpWeight");
-  wEl.textContent = "🎒 " + weight + " / " + wcap;
+  wEl.textContent = weight + " / " + wcap;
   wEl.style.color = weight > wcap ? "#ff8a94" : "";
   /* --- rodape HP/EP --- */
   var hp = Math.max(0, Math.ceil(state.hp));
@@ -4919,18 +5468,115 @@ function updateBotBar(bot){
   bot.barFg.position.x = -(1-f) * 0.525;
   bot.barFg.material.color.setHex(f > 0.35 ? 0x37d67a : 0xff4757);
 }
+
+/* ===== 1a PESSOA: viewmodel (arma + maos na camera) =====
+   Arma menor, pra direita e pra baixo como no FF, sem tampar o centro.
+   Mirando (ADS) ela vem pro centro com a mira alinhada na tela.
+   Recuo/recarregar/trocar/bobanco mexem no viewmodel. */
+var fpView = null, fpModels = {}, fpKind = null, fpSkinMat = null,
+    fpSleeveMat = null, fpHandL = null, fpHandR = null;
+var FP_HIP = { pistola:[0.23,-0.23,-0.52], rifle:[0.26,-0.26,-0.64],
+               escopeta:[0.27,-0.27,-0.66], fuzil:[0.27,-0.28,-0.68],
+               bastao:[0.3,-0.34,-0.55] };
+var FP_SCALE = { pistola:0.92, rifle:0.88, escopeta:0.88, fuzil:0.88, bastao:0.9 };
+function buildFpHand(side){
+  var h = new THREE.Group();
+  var glove = cMat(0x2e333b, 0.85), skin = cMat(0xe8b48a, 0.6);
+  cSph(h, 0.052, glove, 0, 0, 0, 1, 0.85, 1.25);                 /* mao/luva */
+  for (var i = 0; i < 3; i++)
+    cBox(h, 0.028, 0.028, 0.075, glove, -0.03 + i * 0.03, -0.035, 0.035, 0.7, 0, 0);
+  cCyl(h, 0.045, 0.055, 0.34, fpSleeveMat, 0.1 * side, -0.16, 0.14,
+       0.9, 0, 0.55 * side, 10);                                  /* antebraco/manga */
+  cCyl(h, 0.04, 0.045, 0.12, skin, 0.045 * side, -0.07, 0.06,
+       0.9, 0, 0.5 * side, 10);                                   /* punho */
+  return h;
+}
+function initFpView(){
+  if (fpView || !camera || !scene) return;
+  scene.add(camera);
+  fpSkinMat = new THREE.MeshStandardMaterial({
+    color:0x2a2e35, roughness:0.42, metalness:0.55 });
+  fpSleeveMat = new THREE.MeshStandardMaterial({
+    color:settings.color, roughness:0.8, metalness:0 });
+  fpView = new THREE.Group();
+  fpView.visible = false;
+  camera.add(fpView);
+  fpHandR = buildFpHand(1); fpView.add(fpHandR);
+  fpHandL = buildFpHand(-1); fpView.add(fpHandL);
+  updateFpWeapon();
+}
+function updateFpWeapon(){
+  if (!fpView || !state) return;
+  var kind = state.weapon;
+  if (!fpModels[kind]){
+    var model = kind === "bastao" ? buildBatModel()
+      : buildGunModel(kind, fpSkinMat);
+    model.visible = false;
+    fpView.add(model);
+    fpModels[kind] = model;
+  }
+  for (var k in fpModels) fpModels[k].visible = (k === kind);
+  fpKind = kind;
+  var w = WEAPONS[kind];
+  var gunSkin = (typeof account !== "undefined" && account.profile &&
+    account.profile.equipped.gun && COSMETICS[account.profile.equipped.gun]) || null;
+  fpSkinMat.color.setHex(gunSkin ? gunSkin.color : w.gunColor);
+  if (fpSleeveMat) fpSleeveMat.color.setHex(
+    (typeof account !== "undefined" && account.profile &&
+     account.profile.equipped.skin && COSMETICS[account.profile.equipped.skin])
+      ? COSMETICS[account.profile.equipped.skin].color : settings.color);
+  /* maos nos lugares certos: direita no cabo, esquerda na frente */
+  var ud = fpModels[kind].userData;
+  if (kind === "bastao"){
+    fpHandR.position.set(0, 0.02, 0);
+    fpHandL.position.set(0, -0.34, -0.06);
+  } else if (kind === "pistola"){
+    fpHandR.position.set(0, -0.17, -0.055);
+    fpHandL.position.set(-0.015, -0.2, -0.03);
+  } else {
+    fpHandR.position.set(0, -0.16, kind === "escopeta" ? -0.13 : -0.1);
+    fpHandL.position.set(0, -0.075, ud.foreZ);
+  }
+}
+function updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK){
+  if (!fpView) return;
+  var show = inGame && isFirstPerson() && state && !state.over &&
+             !(playerParts && playerParts.emoteId);
+  fpView.visible = !!show;
+  if (!show) return;
+  if (fpKind !== state.weapon) updateFpWeapon();
+  var kind = state.weapon, model = fpModels[kind];
+  var hip = FP_HIP[kind] || FP_HIP.rifle;
+  var sc = FP_SCALE[kind] || 0.88;
+  var aim = kind === "bastao" ? 0 : state.aim;
+  var sightY = model.userData.sightY || 0.14;
+  /* ADS: mira da arma exatamente no centro da tela */
+  var ax = 0, ay = -sightY * sc, az = -0.52;
+  var x = hip[0] + (ax - hip[0]) * aim + bobX * (1 - aim);
+  var y = hip[1] + (ay - hip[1]) * aim - bobY * (1 - aim) -
+          reloadDip * 0.14 - swapDip * 0.22;
+  var z = hip[2] + (az - hip[2]) * aim + state.recoil * 0.035;
+  var k = dampK(18, dt);
+  fpView.position.x += (x - fpView.position.x) * k;
+  fpView.position.y += (y - fpView.position.y) * k;
+  fpView.position.z += (z - fpView.position.z) * k;
+  fpView.scale.set(sc, sc, sc);
+  fpView.rotation.set(
+    (kind === "bastao" ? -0.5 - swingK * 2.0 : 0.02 * (1 - aim)) +
+      state.recoil * 0.09 + reloadDip * 0.55 + swapDip * 0.6,
+    (kind === "bastao" ? -0.25 - swingK * 0.5 : 0.07 * (1 - aim)),
+    bobX * 1.2 + reloadDip * 0.3 - swingK * 0.6);
+}
+
 function updateGunVisual(){
   if (!playerParts || !state) return;
   var w = WEAPONS[state.weapon];
-  var isBat = state.weapon === "bastao";
-  playerParts.gun.visible = !isBat;
-  if (playerParts.bat) playerParts.bat.visible = isBat;
-  playerParts.gun.scale.set(w.gunScale[0], w.gunScale[1], w.gunScale[2]);
-  if (playerParts.gunMat){
-    var gunSkin = (typeof account !== "undefined" && account.profile &&
-      account.profile.equipped.gun && COSMETICS[account.profile.equipped.gun]) || null;
-    playerParts.gunMat.color.setHex(gunSkin ? gunSkin.color : w.gunColor);
-  }
+  if (playerParts.setWeapon) playerParts.setWeapon(state.weapon);
+  var gunSkin = (typeof account !== "undefined" && account.profile &&
+    account.profile.equipped.gun && COSMETICS[account.profile.equipped.gun]) || null;
+  if (playerParts.setGunSkin)
+    playerParts.setGunSkin(gunSkin ? gunSkin.color : w.gunColor);
+  if (typeof updateFpWeapon === "function") updateFpWeapon();
 }
 function pickupItem(p){
   if (!p || p.taken || !state || state.over) return;
@@ -5755,6 +6401,7 @@ function updateBot(bot, dt){
   var d = DIFFS[settings.diff];
   var toPlayer = player.position.clone().sub(pos); toPlayer.y = 0;
   var distP = toPlayer.length();
+  setGunDetail(bot.parts, distP < 38);
   var eyeBot = pos.clone(); eyeBot.y = 1.6;
   var eyePlayer = player.position.clone();
   eyePlayer.y = player.position.y + POSE_TARGET_Y[state.pose || 0];
@@ -6028,14 +6675,7 @@ function updatePlayer(dt){
   if (playerParts.foreR) playerParts.foreR.rotation.x += state.recoil * 0.16;
   if (playerParts.foreL)
     playerParts.foreL.rotation.x += state.recoil * 0.08 - reloadDip * 0.7;
-  /* 1a pessoa mirando: arma vem pro centro da tela */
-  if (playerParts.armR.position){
-    var fpAim = isFirstPerson() ? state.aim : 0;
-    playerParts.armR.position.x = 0.38 - 0.24 * fpAim;
-    playerParts.armR.position.y = 1.44 + 0.1 * fpAim;
-    playerParts.armL.position.x = -0.38 + 0.24 * fpAim;
-    playerParts.armL.position.y = 1.44 + 0.1 * fpAim;
-  }
+  updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK);
 
   if (playerParts.emoteId){
     if (!updateEmotePose(playerParts)){ updateGunVisual(); syncEmoteBtn(); }
@@ -6101,16 +6741,16 @@ function updatePlayer(dt){
     shownPickup = nearest;
     var btn = $("btnPickup");
     if (nearest){
-      var icon = nearest.type === "weapon" ? WEAPONS[nearest.weapon].icon
-               : nearest.type === "kit" ? "💊"
-               : nearest.type === "vest" ? "🦺"
-               : nearest.type === "helm" ? "🪖"
-               : nearest.type === "backpack" ? "🎒"
-               : nearest.type === "bat" ? "🏏"
-               : nearest.type === "ice" ? "❄️"
-               : nearest.type === "ammo" ? "🔫" : "💣";
-      btn.textContent = "PEGAR " + icon + " " + nearest.label;
-      btn.style.display = "block";
+      var iconSvg = nearest.type === "weapon" ? weaponIconSvg(nearest.weapon)
+               : hudIcon(nearest.type === "kit" ? "kit"
+               : nearest.type === "vest" ? "vest"
+               : nearest.type === "helm" ? "helm"
+               : nearest.type === "backpack" ? "backpack"
+               : nearest.type === "ice" ? "icewall"
+               : nearest.type === "ammo" ? "ammo" : "grenade");
+      if (nearest.type === "bat") iconSvg = weaponIconSvg("bastao");
+      btn.innerHTML = iconSvg + "<span>PEGAR " + nearest.label + "</span>";
+      btn.style.display = "flex";
     } else {
       btn.style.display = "none";
     }
@@ -6535,7 +7175,30 @@ function clearRemotes(){
     return true;
   });
 }
+var onlineXp = null;   /* { matchId, segment, kills, capas, startAt } */
+function resetOnlineXp(){
+  onlineXp = { matchId:newMatchId("on"), segment:0, kills:0, capas:0,
+               startAt:Date.now() };
+}
+function reportOnlineXp(finalReport){
+  if (!onlineXp) return;
+  var seconds = Math.floor((Date.now() - onlineXp.startAt) / 1000);
+  var stats = { matchId:onlineXp.matchId + "-s" + onlineXp.segment,
+                mode:"online", kills:onlineXp.kills, capas:onlineXp.capas,
+                seconds:seconds, place:0, won:false };
+  var had = onlineXp.kills > 0 || seconds >= 45;
+  onlineXp.segment++; onlineXp.kills = 0; onlineXp.capas = 0;
+  onlineXp.startAt = Date.now();
+  if (!had) return;
+  reportMatchXp(stats).then(function(r){
+    if (r.leveledUp) showLevelUpFx(r.level, r.bonusCoins || 0);
+    else if (finalReport && r.xpGained > 0)
+      feed("⭐ +" + r.xpGained + " XP da partida online! Lv. " + r.level);
+    updateCoinHud();
+  });
+}
 function leaveOnline(){
+  if (online.active && online.started) reportOnlineXp(true);
   stopEmoteOn(playerParts);
   syncEmoteBtn();
   clearRoomSession();
@@ -6580,6 +7243,13 @@ function applyOnlineZone(z){
   updateZoneMesh();
   updateZoneMsg();
 }
+function remoteLabelText(p){
+  var cos = p.cosmetics || {};
+  var title = cos.title && COSMETICS[cos.title];
+  var lv = Math.max(1, Math.min(100,
+    Math.floor(Number(p.level != null ? p.level : cos.level) || 1)));
+  return "Lv." + lv + " " + (title ? title.title + " " : "") + p.name;
+}
 function ensureRemote(p){
   for (var i=0;i<bots.length;i++) if (bots[i].remote && bots[i].id === p.id) return bots[i];
   var cos0 = p.cosmetics || {};
@@ -6602,9 +7272,8 @@ function ensureRemote(p){
   barFg.position.set(0,0,0.01); barFg.renderOrder = 21;
   barBg.add(barFg); parts.group.add(barBg);
   var title0 = cos0.title && COSMETICS[cos0.title];
-  var label = makeLabel(title0 ? title0.title + " " + p.name : p.name,
-                        title0 ? "#ffd23e" : "#4db2ff");
-  label.scale.set(title0 ? 3.6 : 2.7, 0.68, 1);
+  var label = makeLabel(remoteLabelText(p), title0 ? "#ffd23e" : "#4db2ff");
+  label.scale.set(title0 ? 4.1 : 3.2, 0.68, 1);
   label.position.y = 3.05;
   parts.group.add(label);
   attachChute(parts, p.color);
@@ -6626,16 +7295,14 @@ function ensureRemote(p){
 }
 function updateRemoteGun(remote){
   var w = WEAPONS[remote.weapon] || WEAPONS.pistola;
-  var isBat = remote.weapon === "bastao";
-  remote.parts.gun.visible = !isBat;
-  if (remote.parts.bat) remote.parts.bat.visible = isBat;
-  remote.parts.gun.scale.set(w.gunScale[0], w.gunScale[1], w.gunScale[2]);
+  if (remote.parts.setWeapon) remote.parts.setWeapon(remote.weapon);
   var gunSkin = remote.cosmetics && remote.cosmetics.gun && COSMETICS[remote.cosmetics.gun];
-  if (remote.parts.gunMat) remote.parts.gunMat.color.setHex(gunSkin ? gunSkin.color : w.gunColor);
+  if (remote.parts.setGunSkin)
+    remote.parts.setGunSkin(gunSkin ? gunSkin.color : w.gunColor);
 }
 function updateRemoteCosmetics(remote, p){
   var cos = p.cosmetics || {};
-  var key = JSON.stringify(cos);
+  var key = JSON.stringify(cos) + "|" + (p.level || 1) + "|" + p.name;
   if (remote.cosKey === key) return;
   remote.cosKey = key;
   remote.cosmetics = cos;
@@ -6645,9 +7312,8 @@ function updateRemoteCosmetics(remote, p){
   updateRemoteGun(remote);
   if (remote.label) remote.parts.group.remove(remote.label);
   var title = cos.title && COSMETICS[cos.title];
-  remote.label = makeLabel(title ? title.title + " " + p.name : p.name,
-                           title ? "#ffd23e" : "#4db2ff");
-  remote.label.scale.set(title ? 3.6 : 2.7, 0.68, 1);
+  remote.label = makeLabel(remoteLabelText(p), title ? "#ffd23e" : "#4db2ff");
+  remote.label.scale.set(title ? 4.1 : 3.2, 0.68, 1);
   remote.label.position.y = 3.05;
   remote.parts.group.add(remote.label);
   if (remote.ring){ remote.parts.group.remove(remote.ring); remote.ring = null; }
@@ -6655,6 +7321,8 @@ function updateRemoteCosmetics(remote, p){
 }
 function updateRemote(bot, dt){
   var pos = bot.parts.group.position;
+  if (player) setGunDetail(bot.parts,
+    Math.hypot(pos.x - player.position.x, pos.z - player.position.z) < 38);
   if (!bot.alive){
     bot.deadT += dt;
     bot.parts.group.rotation.x = Math.max(-Math.PI/2, bot.parts.group.rotation.x - dt*5);
@@ -6904,6 +7572,8 @@ function applySnapshot(snap){
     if (b.remote && !seen[b.id]){ scene.remove(b.parts.group); return false; }
     return true;
   });
+  if (online.started && onlineXp && Date.now() - onlineXp.startAt >= 300000)
+    reportOnlineXp(false);
   var count = snap.players.length;
   $("lobbyCount").textContent = count + "/8";
   $("roomCountHud").textContent = count + "/8";
@@ -6916,6 +7586,8 @@ function applyOnlineEvent(ev){
   if (ev.kind === "death"){
     if (ev.victimId === online.id) onSelfDeath(ev.killerName);
     else if (ev.killerId === online.id){
+      if (onlineXp){ onlineXp.kills++;
+        if (ev.head || ev.cause === "cabeca") onlineXp.capas++; }
       if (ev.head || ev.cause === "cabeca"){
         showCapaFx(true);
         feed("💀 CAPA! Você eliminou " + ev.victimName + "!");
@@ -7154,6 +7826,7 @@ $("btnJoinRoom").addEventListener("click", function(){
     .catch(function(){ onlineMsg(roomError(null)); });
 });
 function startOnlinePlay(){
+  resetOnlineXp();
   /* pede a rota do aviao: o primeiro a jogar liga o relogio da sala,
      os outros pegam a MESMA rota; quem chega depois do voo nasce no chao */
   apiPost("/api/plane-start", { code:online.code, id:online.id, token:online.token })
@@ -7251,6 +7924,162 @@ var COSMETICS = {
 };
 var account = { token:null, profile:null, catalog:null, maintenance:false, pollTimer:null };
 try{ account.token = localStorage.getItem("zf3d-session") || null; }catch(e){}
+
+/* ================= LEVEL DO JOGADOR (maximo 100) =================
+   Mesma curva do servidor (shop.js): comeco rapido, depois devagar.
+   Com conta: XP/level/bonus ficam no servidor. Sem conta: XP local no
+   celular (importa pra conta 1x ao criar/entrar). So progresso: sem
+   vantagem de dano/vida. */
+var LEVEL_MAX = 100;
+function xpForNextClient(level){
+  if (level >= LEVEL_MAX) return null;
+  var k = Math.max(0, Math.floor(level) - 1);
+  return Math.round(40 + 6*k + 0.18*k*k);
+}
+function xpThresholdClient(level){
+  var total = 0;
+  for (var l = 1; l < Math.min(level, LEVEL_MAX); l++) total += xpForNextClient(l);
+  return total;
+}
+function levelFromXpClient(xp){
+  var total = Math.max(0, Math.floor(Number(xp) || 0));
+  var level = 1, rest = total;
+  while (level < LEVEL_MAX){
+    var need = xpForNextClient(level);
+    if (rest < need) break;
+    rest -= need; level++;
+  }
+  return { level:level, xp:total, into:(level >= LEVEL_MAX ? 0 : rest),
+           next:xpForNextClient(level), maxed:level >= LEVEL_MAX };
+}
+/* mesma conta do servidor, so pra mostrar/prever e pro XP local */
+function xpForMatchClient(st){
+  function ci(v,a,b){ var n = Math.floor(Number(v));
+    return isFinite(n) ? Math.max(a, Math.min(b, n)) : a; }
+  var kills = ci(st.kills,0,20), capas = ci(st.capas,0,kills),
+      seconds = ci(st.seconds,0,3600), onlineMode = st.mode === "online",
+      place = onlineMode ? 0 : ci(st.place,0,11),
+      won = !onlineMode && !!st.won && place === 1, xp = kills*25 + capas*15;
+  if (seconds >= 30) xp += Math.min(60, Math.floor(seconds/5));
+  if (seconds >= 45) xp += 20;
+  if (won) xp += 120;
+  else if (place >= 2 && place <= 3) xp += 60;
+  else if (place >= 4 && place <= 5) xp += 30;
+  return Math.min(400, xp);
+}
+var localLevel = { xp:0, reported:[] };
+try{
+  var savedLocalLevel = JSON.parse(localStorage.getItem("zf3d-level") || "null");
+  if (savedLocalLevel && isFinite(savedLocalLevel.xp)){
+    localLevel.xp = Math.max(0, Math.floor(savedLocalLevel.xp));
+    localLevel.reported = Array.isArray(savedLocalLevel.reported)
+      ? savedLocalLevel.reported.slice(-60) : [];
+  }
+}catch(e){}
+function saveLocalLevel(){
+  try{ localStorage.setItem("zf3d-level", JSON.stringify(localLevel)); }catch(e){}
+}
+function myLevelInfo(){
+  if (account.profile && account.profile.level)
+    return { level:account.profile.level, xp:account.profile.xp || 0,
+             into:account.profile.xpInto || 0, next:account.profile.xpNext,
+             maxed:!!account.profile.maxed, local:false };
+  var lv = levelFromXpClient(localLevel.xp);
+  lv.local = true;
+  return lv;
+}
+function paintXpBar(badgeId, fillId, txtId, info){
+  var badge = $(badgeId), fill = $(fillId), txt = $(txtId);
+  if (badge) badge.textContent = "Lv. " + info.level + (info.maxed ? " MÁX" : "");
+  if (fill) fill.style.width = info.maxed ? "100%"
+    : Math.max(0, Math.min(100, info.next ? info.into / info.next * 100 : 0)) + "%";
+  if (txt) txt.textContent = info.maxed ? "MÁX ⭐"
+    : info.into.toLocaleString("pt-BR") + "/" + info.next.toLocaleString("pt-BR") + " XP";
+}
+function updateLevelUi(){
+  var info = myLevelInfo();
+  paintXpBar("lobbyLevel", "lobbyXpFill", "lobbyXpTxt", info);
+  paintXpBar("shopLevel", "shopXpFill", "shopXpTxt", info);
+  var vl = $("vaultLevel");
+  if (vl) vl.textContent = "Lv. " + info.level + (info.maxed ? " MÁX" : "");
+  var li = $("lobbyId");
+  if (li && !account.profile)
+    li.textContent = "⭐ Level local — cria conta pra guardar";
+}
+var levelUpFxTimer = null;
+function showLevelUpFx(level, bonusCoins){
+  var el = $("levelUpFx");
+  if (!el) return;
+  el.textContent = "🎉 LEVEL UP! Lv. " + level +
+    (bonusCoins > 0 ? "  +🪙 " + bonusCoins.toLocaleString("pt-BR") : "");
+  el.className = "";
+  void el.offsetWidth;
+  el.className = "show";
+  SFX.win();
+  clearTimeout(levelUpFxTimer);
+  levelUpFxTimer = setTimeout(function(){ el.className = ""; }, 2700);
+}
+function newMatchId(prefix){
+  return prefix + "-" + Date.now().toString(36) + "-" +
+         Math.random().toString(36).slice(2, 10);
+}
+/* Reporta o XP da partida: conta = servidor valida e credita 1x pelo
+   matchId; sem conta = XP local (tambem 1x por matchId). Devolve
+   Promise com { xpGained, level, leveledUp, bonusCoins, ... }. */
+function reportMatchXp(stats){
+  if (account.token && account.profile &&
+      (location.protocol === "http:" || location.protocol === "https:")){
+    return apiPost("/api/loja/xp", Object.assign({ token:account.token }, stats))
+      .then(function(j){
+        if (!j || !j.ok) throw new Error("xp");
+        if (j.profile) account.profile = j.profile;
+        updateCoinHud();
+        return j;
+      })
+      .catch(function(){ return reportLocalXp(stats); });
+  }
+  return Promise.resolve(reportLocalXp(stats));
+}
+function reportLocalXp(stats){
+  var before = levelFromXpClient(localLevel.xp);
+  if (localLevel.reported.indexOf(stats.matchId) >= 0)
+    return { ok:true, already:true, xpGained:0, level:before.level,
+             leveledUp:false, bonusCoins:0, xpInto:before.into,
+             xpNext:before.next, maxed:before.maxed, local:true };
+  var gained = xpForMatchClient(stats);
+  var room = Math.max(0, xpThresholdClient(LEVEL_MAX) - localLevel.xp);
+  gained = Math.min(gained, room);
+  localLevel.xp += gained;
+  localLevel.reported.push(stats.matchId);
+  if (localLevel.reported.length > 60)
+    localLevel.reported = localLevel.reported.slice(-60);
+  saveLocalLevel();
+  var after = levelFromXpClient(localLevel.xp);
+  updateLevelUi();
+  return { ok:true, already:false, xpGained:gained, levelBefore:before.level,
+           level:after.level, leveledUp:after.level > before.level,
+           bonusCoins:0, xpInto:after.into, xpNext:after.next,
+           maxed:after.maxed, local:true };
+}
+/* XP local entra na conta 1 unica vez ao criar/entrar (teto no servidor) */
+function importLocalXp(){
+  if (!account.token || !account.profile || !(localLevel.xp > 0))
+    return Promise.resolve();
+  var amount = localLevel.xp;
+  return apiPost("/api/loja/xp-import", { token:account.token, xp:amount })
+    .then(function(j){
+      if (j && j.ok){
+        if (j.profile) account.profile = j.profile;
+        localLevel = { xp:0, reported:localLevel.reported };
+        saveLocalLevel();
+        updateCoinHud(); renderShop();
+        if (j.imported > 0)
+          shopMsg("⭐ Teu XP local entrou na conta! Agora tu é Lv. " +
+                  account.profile.level + ".");
+      }
+    }).catch(function(){});
+}
+
 var ownerToken = null;
 try{ ownerToken = sessionStorage.getItem("zf3d-owner") || null; }catch(e){}
 
@@ -7311,6 +8140,7 @@ function updateCoinHud(){
     ? "🆔 ID " + (account.profile.id || "—") : "Toca pra criar tua conta";
   if (lc) lc.textContent = "🪙 " + coins.toLocaleString("pt-BR");
   if (lp) lp.textContent = account.profile ? account.profile.name : "Visitante";
+  updateLevelUi();
 }
 function setAccount(token, profile, catalog){
   account.token = token || null;
@@ -7340,7 +8170,7 @@ function renderShop(){
   var pg = $("packGrid"); pg.innerHTML = "";
   cat.packages.forEach(function(p){
     var card = document.createElement("div"); card.className = "shopCard";
-    card.innerHTML = '<div class="ic">🪙</div><div class="nm">' + p.coins.toLocaleString("pt-BR") +
+    card.innerHTML = '<div class="ic">' + equipIconSvg("coin", 0) + '</div><div class="nm">' + p.coins.toLocaleString("pt-BR") +
       ' moedas</div><div class="ds">pagando no Pix</div>';
     var b = document.createElement("button");
     b.textContent = cat.pixReady ? brl(p.priceCents) : "Em breve";
@@ -7353,7 +8183,7 @@ function renderShop(){
     var owned = account.profile.items.indexOf(it.id) >= 0;
     var equipped = account.profile.equipped[it.slot] === it.id;
     var card = document.createElement("div"); card.className = "shopCard";
-    card.innerHTML = '<div class="ic">' + escHtml(it.icon) + '</div><div class="nm">' +
+    card.innerHTML = '<div class="ic">' + itemIconSvg(it) + '</div><div class="nm">' +
       escHtml(it.name) + '</div><div class="ds">' + escHtml(it.desc) + '</div>';
     var b = document.createElement("button");
     if (it.slot === "emote" && owned){ b.textContent = "💃 JÁ É TUA — VER NO COFRE"; b.className = "owned"; }
@@ -7431,6 +8261,7 @@ function accAuth(pathName){
     if (!j.ok){ shopMsg(shopErr(j)); return; }
     $("accPinInput").value = "";
     setAccount(j.token, j.profile, j.catalog);
+    importLocalXp();
     shopMsg("✅ Bem-vindo, " + j.profile.name + "!" +
       (j.profile.id ? " Teu ID de jogador é 🆔 " + j.profile.id + " — guarda ele!" : ""));
     refreshAccount(false);
@@ -7534,7 +8365,7 @@ function vaultDemoEmote(it){
   wrap.className = "vaultCharWrap";
   void wrap.offsetWidth;                 /* reinicia a animacao CSS */
   wrap.className = "vaultCharWrap emo-" + it.emoteId;
-  vaultMsg(it.icon + " " + it.name + " — assim que fica no jogo!");
+  vaultMsg(it.name + " — assim que fica no jogo!");
   SFX.emote(it.emoteId);
 }
 function vaultStopDemo(){
@@ -7642,10 +8473,11 @@ function renderVault(){
     var b = document.createElement("button");
     b.type = "button";
     b.className = "vaultSlot" + (owned ? " owned" : " locked") +
-      (equipped ? " equipped" : "") + (vaultSel[vaultTab] === it.id ? " selected" : "");
+      (equipped ? " equipped" : "") + (vaultSel[vaultTab] === it.id ? " selected" : "") +
+      (it.price >= 800 ? " legend" : it.price >= 500 ? " epic" : it.price >= 300 ? " rare" : "");
     b.setAttribute("data-item", it.id);
-    b.innerHTML = (owned ? "" : '<span class="lock">🔒</span>') +
-      '<span class="ic">' + escHtml(it.icon) + '</span>' +
+    b.innerHTML = (owned ? "" : '<span class="lock">' + equipIconSvg("lock", 0) + '</span>') +
+      '<span class="ic">' + itemIconSvg(it) + '</span>' +
       '<span class="nm">' + escHtml(it.name) + '</span>' +
       (it.free ? '<span class="pr" style="color:#37d67a">GRÁTIS</span>'
        : owned ? "" : '<span class="pr">🪙 ' + it.price.toLocaleString("pt-BR") + '</span>') +
@@ -7674,7 +8506,7 @@ function renderVault(){
   if (sel){
     var owned2 = vaultOwned(sel);
     var equipped2 = sel.slot !== "emote" && account.profile.equipped[sel.slot] === sel.id;
-    $("vaultSelName").textContent = sel.icon + " " + sel.name;
+    $("vaultSelName").innerHTML = itemIconSvg(sel) + " " + escHtml(sel.name);
     $("vaultSelDesc").textContent = sel.desc +
       (sel.free ? " · grátis pra todo mundo"
        : owned2 ? (sel.slot === "emote" ? " · já é tua, usa no botão 💃 EMOTE"
@@ -7772,8 +8604,8 @@ function renderEmoteWheel(){
     b.type = "button";
     b.className = "emoteCell" + (owned ? "" : " locked");
     b.setAttribute("data-emote", e.id);
-    b.innerHTML = (owned ? "" : '<span class="lock">🔒</span>') +
-      '<span class="ic">' + e.icon + '</span>' +
+    b.innerHTML = (owned ? "" : '<span class="lock">' + equipIconSvg("lock", 0) + '</span>') +
+      '<span class="ic">' + emoteIconSvg(e.id) + '</span>' +
       '<span class="nm">' + escHtml(e.name) + '</span>' +
       (!e.item ? '<span class="free">GRÁTIS</span>'
        : owned ? '<span class="free">✅ TUA</span>'
@@ -7922,6 +8754,53 @@ function renderDonatePreview(){
     " · saldo agora 🪙 " + t.coins.toLocaleString("pt-BR") +
     (amount > 0 ? " → depois da doação 🪙 " + (t.coins + amount).toLocaleString("pt-BR") : "");
 }
+var levelArmed = false;
+function findLevelTarget(){
+  var q = $("levelQuery").value.trim();
+  if (!q) return null;
+  var digits = q.replace(/[^0-9]/g, "");
+  if (digits && Number(digits) >= 100001){
+    for (var i = 0; i < ownerPlayersCache.length; i++)
+      if (ownerPlayersCache[i].id === Number(digits)) return ownerPlayersCache[i];
+  }
+  var low = q.toLowerCase();
+  for (var j = 0; j < ownerPlayersCache.length; j++)
+    if (ownerPlayersCache[j].name.toLowerCase() === low) return ownerPlayersCache[j];
+  return null;
+}
+function renderLevelPreview(){
+  levelArmed = false;
+  var btn = $("btnSetLevel");
+  if (btn) btn.textContent = "⭐ MODIFICAR LEVEL";
+  var q = $("levelQuery").value.trim();
+  var t = findLevelTarget();
+  var lv = parseInt($("levelValue").value, 10);
+  if (!q){ $("levelPreview").textContent =
+    "Digita o ID ou o nome pra ver quem vai mudar de level. Ajuste pelo painel NÃO paga recompensa de level up."; return; }
+  if (!t){ $("levelPreview").textContent =
+    "❌ Jogador não encontrado. Confere o ID ou o nome."; return; }
+  $("levelPreview").innerHTML = "👤 <b>" + escHtml(t.name) + "</b> · 🆔 ID: " + t.id +
+    " · agora <b>Lv. " + (t.level || 1) + "</b>" +
+    (lv >= 1 && lv <= 100 ? " → vai ficar <b>Lv. " + lv + "</b>" +
+      (lv === 100 ? " (máximo!)" : "") : " · digita o novo level (1 a 100)") +
+    "<br>Ajuste pelo painel NÃO paga recompensa de level up.";
+}
+function rewardExampleText(){
+  function v(id){ var n = parseInt($(id).value, 10); return isFinite(n) && n >= 0 ? n : 0; }
+  var base = v("cfgRewBase"), per = v("cfgRewPer");
+  function bonus(lv){
+    if (lv >= 100) return v("cfgRew100");
+    if (lv === 50) return v("cfgRew50");
+    if (lv === 25) return v("cfgRew25");
+    if (lv === 10) return v("cfgRew10");
+    return base + per * lv;
+  }
+  return "Exemplo: subir pro Lv.2 = 🪙 " + bonus(2) +
+         " · Lv.10 = 🪙 " + bonus(10) + " · Lv.25 = 🪙 " + bonus(25) +
+         " · Lv.50 = 🪙 " + bonus(50) + " · Lv.100 = 🪙 " + bonus(100) +
+         ". Toca em SALVAR PIX E PREÇOS pra valer.";
+}
+function renderRewardExample(){ $("rewExample").textContent = rewardExampleText(); }
 function openOwner(){
   $("shopOverlay").style.display = "none";
   $("ownerOverlay").style.display = "flex";
@@ -7957,7 +8836,7 @@ function loadOwnerPanel(){
     var ci = $("cfgItemPrices"); ci.innerHTML = "";
     j.items.forEach(function(it){
       var row = document.createElement("div"); row.className = "cfgGrid";
-      row.innerHTML = '<div style="align-self:center;font-weight:800">' + escHtml(it.icon) + ' ' + escHtml(it.name) + '</div>' +
+      row.innerHTML = '<div style="align-self:center;font-weight:800"><span class="cfgItemIco">' + itemIconSvg(it) + '</span> ' + escHtml(it.name) + '</div>' +
         '<input class="cfgInput cfgItemPrice" data-id="' + it.id + '" type="number" min="0" value="' +
         (j.config.itemPrices[it.id] != null ? j.config.itemPrices[it.id] : 0) + '">';
       ci.appendChild(row);
@@ -7980,11 +8859,21 @@ function loadOwnerPanel(){
     });
     ownerPlayersCache = j.players || [];
     renderDonatePreview();
+    renderLevelPreview();
+    var lr = (j.config && j.config.levelRewards) || {};
+    $("cfgRewBase").value = lr.base != null ? lr.base : 20;
+    $("cfgRewPer").value = lr.perLevel != null ? lr.perLevel : 1;
+    $("cfgRew10").value = lr.m10 != null ? lr.m10 : 200;
+    $("cfgRew25").value = lr.m25 != null ? lr.m25 : 500;
+    $("cfgRew50").value = lr.m50 != null ? lr.m50 : 1000;
+    $("cfgRew100").value = lr.m100 != null ? lr.m100 : 3000;
+    renderRewardExample();
     var pl = $("ownerPlayers"); pl.innerHTML = "";
     if (!j.players.length) pl.innerHTML = '<p class="note">Nenhum jogador com conta ainda.</p>';
     j.players.forEach(function(p){
       var d = document.createElement("div"); d.className = "orderRow";
       d.innerHTML = "👤 <b>" + escHtml(p.name) + "</b> · 🆔 ID: " + (p.id || "—") +
+        " · <span class='xpBadge'>Lv. " + (p.level || 1) + "</span>" +
         " · 🪙 " + p.coins.toLocaleString("pt-BR") + " · " + p.items + " itens";
       var row = document.createElement("div"); row.className = "cfgGrid"; row.style.marginTop = "8px";
       var inp = document.createElement("input");
@@ -8020,6 +8909,18 @@ function loadOwnerPanel(){
       });
       d.appendChild(quick);
       pl.appendChild(d);
+    });
+    var lcs = $("ownerLevelChanges"); lcs.innerHTML = "";
+    if (!j.levelChanges || !j.levelChanges.length)
+      lcs.innerHTML = '<p class="note">Nenhum ajuste de level ainda.</p>';
+    (j.levelChanges || []).forEach(function(lc){
+      var dd = document.createElement("div"); dd.className = "orderRow";
+      var when = new Date(lc.createdAt);
+      dd.textContent = "⭐ " + lc.playerName + " (ID " + lc.playerId + "): Lv. " +
+        lc.from + " → Lv. " + lc.to + " · " +
+        when.toLocaleDateString("pt-BR") + " " +
+        when.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+      lcs.appendChild(dd);
     });
     var dons = $("ownerDonations"); dons.innerHTML = "";
     if (!j.donations || !j.donations.length)
@@ -8093,6 +8994,47 @@ $("btnDonate").addEventListener("click", function(){
       });
     }).catch(function(){ btn.disabled = false; ownerMsg("❌ Sem conexão."); });
 });
+$("levelQuery").addEventListener("input", renderLevelPreview);
+$("levelValue").addEventListener("input", renderLevelPreview);
+["cfgRewBase","cfgRewPer","cfgRew10","cfgRew25","cfgRew50","cfgRew100"]
+  .forEach(function(id){ $(id).addEventListener("input", renderRewardExample); });
+document.querySelectorAll("[data-lvlquick]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var v = b.getAttribute("data-lvlquick");
+    var t = findLevelTarget();
+    var cur = t ? (t.level || 1) : (parseInt($("levelValue").value, 10) || 1);
+    var next = v === "+1" ? cur + 1 : v === "+10" ? cur + 10 : parseInt(v, 10);
+    $("levelValue").value = Math.max(1, Math.min(100, next));
+    renderLevelPreview();
+  });
+});
+$("btnSetLevel").addEventListener("click", function(){
+  var t = findLevelTarget();
+  var lv = parseInt($("levelValue").value, 10);
+  if (!t){ ownerMsg("❌ Jogador não encontrado. Confere o ID ou o nome.");
+           renderLevelPreview(); return; }
+  if (!(lv >= 1 && lv <= 100)){
+    ownerMsg("❌ Level precisa ser de 1 a 100."); return; }
+  if (!levelArmed){
+    levelArmed = true;
+    $("btnSetLevel").textContent = "✅ CONFIRMAR: " + t.name + " (ID " + t.id +
+      ") Lv. " + (t.level || 1) + " → Lv. " + lv;
+    ownerMsg("Confere aí em cima e toca de novo pra confirmar. Não paga recompensa. ⭐");
+    return;
+  }
+  var btn = $("btnSetLevel"); btn.disabled = true;
+  apiPost("/api/dono/level", { ownerToken:ownerToken,
+      query:$("levelQuery").value.trim(), level:lv })
+    .then(function(r){
+      btn.disabled = false;
+      if (!r.ok){ ownerMsg(shopErr(r)); renderLevelPreview(); return; }
+      loadOwnerPanel().then(function(){
+        ownerMsg("⭐ Level modificado: " + r.name + " (ID " + r.id + ") Lv. " +
+                 r.from + " → Lv. " + r.level + ". Sem recompensa paga.");
+        renderLevelPreview();
+      });
+    }).catch(function(){ btn.disabled = false; ownerMsg("❌ Sem conexão."); });
+});
 $("btnOwnerRefresh").addEventListener("click", loadOwnerPanel);
 $("btnOwnerSaveCfg").addEventListener("click", function(){
   var coinsEls = document.querySelectorAll(".cfgPackCoins");
@@ -8111,10 +9053,18 @@ $("btnOwnerSaveCfg").addEventListener("click", function(){
     pixKey:$("cfgPixKey").value.trim(),
     pixName:$("cfgPixName").value.trim(),
     city:$("cfgCity").value.trim(),
-    packages:packages, itemPrices:itemPrices
-  }).then(function(j){
+      packages:packages, itemPrices:itemPrices,
+      levelRewards:{
+        base:parseInt($("cfgRewBase").value, 10),
+        perLevel:parseInt($("cfgRewPer").value, 10),
+        m10:parseInt($("cfgRew10").value, 10),
+        m25:parseInt($("cfgRew25").value, 10),
+        m50:parseInt($("cfgRew50").value, 10),
+        m100:parseInt($("cfgRew100").value, 10)
+      }
+    }).then(function(j){
     if (!j.ok){ ownerMsg(shopErr(j)); return; }
-    ownerMsg("💾 Salvo! A loja já está usando o novo Pix e preços.");
+    ownerMsg("💾 Salvo! A loja já está usando o novo Pix, preços e recompensa de level.");
     loadOwnerPanel();
   }).catch(function(){ ownerMsg("❌ Sem conexão."); });
 });
@@ -8246,8 +9196,8 @@ function applyLobbyCosmetics(){
   lobby.parts.shirtMat.color.setHex(skin ? skin.color : settings.color);
   if (lobby.parts.setSkinStyle) lobby.parts.setSkinStyle(skin && skin.style);
   var gunSkin = eq.gun && COSMETICS[eq.gun];
-  if (lobby.parts.gunMat)
-    lobby.parts.gunMat.color.setHex(gunSkin ? gunSkin.color : 0x2a2e35);
+  if (lobby.parts.setGunSkin)
+    lobby.parts.setGunSkin(gunSkin ? gunSkin.color : 0x2a2e35);
   if (lobby.parts.ring) lobby.parts.group.remove(lobby.parts.ring);
   lobby.parts.ring = null;
   var title = eq.title && COSMETICS[eq.title];

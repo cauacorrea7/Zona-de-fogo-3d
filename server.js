@@ -211,7 +211,7 @@ function newPlayer(room, name, color) {
     hp: 100, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
     vest: 0, helm: 0, backpack: 0, armorResetUntil: 0,
-    cosmetics: { skin: null, gun: null, title: null },
+    cosmetics: { skin: null, gun: null, title: null, level: 1 },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
@@ -231,7 +231,8 @@ function publicPlayer(p, now) {
     bp: p.backpack || 0,
     em: emoteLeft > 0 ? { id: p.emote, left: emoteLeft } : null,
     kills: p.kills, deaths: p.deaths,
-    cosmetics: p.cosmetics || { skin: null, gun: null, title: null }
+    level: Math.max(1, Math.min(100, Math.floor(Number(p.cosmetics && p.cosmetics.level) || 1))),
+    cosmetics: p.cosmetics || { skin: null, gun: null, title: null, level: 1 }
   };
 }
 function snapshot(room, now) {
@@ -522,7 +523,7 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/room-cosmetics") {
       const cos = await shop.cosmeticsForSession(body.sessionToken);
-      p.cosmetics = cos || { skin: null, gun: null, title: null };
+      p.cosmetics = cos || { skin: null, gun: null, title: null, level: 1 };
       return sendJson(res, 200, { ok: true, cosmetics: p.cosmetics });
     }
 

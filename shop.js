@@ -36,6 +36,80 @@ const ITEMS = [
 const ITEM_BY_ID = {};
 ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
 
+/* ================= LEVEL DO JOGADOR (maximo 100) =================
+   XP total guardado na conta; level derivado da curva (comeco rapido,
+   depois devagar). Subir de level paga moedas bonus 1 unica vez por
+   level (levelBonusPaidUpTo). So progresso/cosmetico: sem vantagem. */
+const LEVEL_MAX = 100;
+const XP_MATCH_CAP = 400;          // teto de XP por partida reportada
+const XP_IMPORT_CAP = 5000;        // teto do XP local importado ao criar conta
+function xpForNext(level) {        // XP pra sair do level atual pro proximo
+  if (level >= LEVEL_MAX) return null;
+  const k = Math.max(0, Math.floor(level) - 1);
+  return Math.round(40 + 6 * k + 0.18 * k * k);
+}
+function xpThreshold(level) {      // XP total pra ESTAR neste level
+  let total = 0;
+  for (let l = 1; l < Math.min(level, LEVEL_MAX); l++) total += xpForNext(l);
+  return total;
+}
+function levelFromXp(xp) {
+  let total = Math.max(0, Math.floor(Number(xp) || 0));
+  let level = 1, rest = total;
+  while (level < LEVEL_MAX) {
+    const need = xpForNext(level);
+    if (rest < need) break;
+    rest -= need; level++;
+  }
+  const next = xpForNext(level);
+  return { level, xp: total, into: level >= LEVEL_MAX ? 0 : rest,
+           next, maxed: level >= LEVEL_MAX };
+}
+/* Recompensa de level EDITAVEL pelo dono no painel (config.levelRewards):
+   base + porLevel x level; marcos 10/25/50/100 tem valor proprio.
+   0 desliga. Vale pros proximos level ups, sem mexer no ja pago. */
+const LEVEL_REWARDS_DEFAULT = { base: 20, perLevel: 1, m10: 200, m25: 500, m50: 1000, m100: 3000 };
+function cleanLevelRewards(cfg) {
+  const d = LEVEL_REWARDS_DEFAULT, out = {};
+  for (const k of Object.keys(d)) {
+    const n = Math.round(Number(cfg && cfg[k]));
+    out[k] = Number.isFinite(n) && n >= 0 && n <= 100000 ? n : d[k];
+  }
+  return out;
+}
+function levelBonus(level, rewardsCfg) {  // moedas ao alcancar este level
+  const r = cleanLevelRewards(rewardsCfg);
+  if (level >= 100) return r.m100;
+  if (level === 50) return r.m50;
+  if (level === 25) return r.m25;
+  if (level === 10) return r.m10;
+  return r.base + r.perLevel * level;
+}
+/* XP de uma partida calculado NO SERVIDOR a partir das estatisticas
+   (cliente nao manda o valor): eliminacao 25, capa +15, sobreviver
+   1 XP/5s (teto 60), participacao 20 (partida de 45s+), posicao no
+   solo (BOOYAH 120, top3 60, top5 30). Teto total por partida. */
+function xpForMatch(st) {
+  st = st || {};
+  const clampInt = (v, a, b) => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : a;
+  };
+  const kills = clampInt(st.kills, 0, 20);
+  const capas = clampInt(st.capas, 0, kills);
+  const seconds = clampInt(st.seconds, 0, 3600);
+  const online = st.mode === "online";
+  const place = online ? 0 : clampInt(st.place, 0, 11);
+  const won = !online && !!st.won && place === 1;
+  let xp = kills * 25 + capas * 15;
+  if (seconds >= 30) xp += Math.min(60, Math.floor(seconds / 5));
+  if (seconds >= 45) xp += 20;
+  if (won) xp += 120;
+  else if (place >= 2 && place <= 3) xp += 60;
+  else if (place >= 4 && place <= 5) xp += 30;
+  return Math.min(XP_MATCH_CAP, xp);
+}
+
 function defaultState() {
   const itemPrices = {};
   ITEMS.forEach((i) => { itemPrices[i.id] = i.price; });
@@ -49,11 +123,13 @@ function defaultState() {
         { id: "p1200", coins: 1200, priceCents: 2000 },
         { id: "p3200", coins: 3200, priceCents: 5000 }
       ],
-      itemPrices
+      itemPrices,
+      levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT)
     },
     players: {},   // nomeMinusculo -> jogador (cada um com id unico)
     nextPlayerId: 100001, // proximo ID de jogador (estilo Free Fire)
     donations: [], // doacoes do dono: { playerId, playerName, coins, createdAt }
+    levelChanges: [], // ajustes de level pelo dono: { playerId, playerName, from, to, createdAt }
     sessions: {},  // sha256(token) -> { player, exp }
     orders: {}     // codigo -> pedido
   };
@@ -209,6 +285,10 @@ function createShop(env) {
         changed = true;
       }
     }
+    const lr = cleanLevelRewards(state.config.levelRewards);
+    if (JSON.stringify(lr) !== JSON.stringify(state.config.levelRewards || null)) {
+      state.config.levelRewards = lr; changed = true;
+    }
     return changed;
   }
   /* ID unico e permanente por conta: contas antigas (sem id) recebem o
@@ -218,6 +298,7 @@ function createShop(env) {
   function ensurePlayerIds(state) {
     let changed = false;
     if (!Array.isArray(state.donations)) { state.donations = []; changed = true; }
+    if (!Array.isArray(state.levelChanges)) { state.levelChanges = []; changed = true; }
     const players = Object.values(state.players || {});
     const used = new Set();
     let maxId = 100000;
@@ -236,10 +317,49 @@ function createShop(env) {
     if (state.nextPlayerId !== next) { state.nextPlayerId = next; changed = true; }
     return changed;
   }
+  /* Conta antiga (sem level): comeca Lv.1 com 0 XP, sem perder saldo,
+     itens nem ID. Bonus de level ja alcancado nao e pago de novo. */
+  function ensurePlayerLevels(state) {
+    let changed = false;
+    for (const p of Object.values(state.players || {})) {
+      if (!Number.isFinite(Number(p.xp)) || Number(p.xp) < 0) { p.xp = 0; changed = true; }
+      p.xp = Math.floor(Number(p.xp));
+      const lv = levelFromXp(p.xp).level;
+      if (!Number.isFinite(Number(p.levelBonusPaidUpTo))) {
+        p.levelBonusPaidUpTo = lv; changed = true;
+      }
+      if (!Array.isArray(p.matchReports)) { p.matchReports = []; changed = true; }
+      if (p.localXpImported == null) { p.localXpImported = false; changed = true; }
+    }
+    return changed;
+  }
   function ensureDefaults(state) {
     const a = ensureCatalogDefaults(state);
     const b = ensurePlayerIds(state);
-    return a || b;
+    const c = ensurePlayerLevels(state);
+    return a || b || c;
+  }
+  /* Credita XP (ja validado) e paga bonus dos levels novos, 1x cada.
+     Devolve o resumo pra tela de fim de partida / lobby. */
+  function grantXp(player, amount, rewardsCfg) {
+    const before = levelFromXp(player.xp || 0);
+    /* no Lv.100 (maximo) o XP para de subir */
+    const room = Math.max(0, xpThreshold(LEVEL_MAX) -
+                            Math.max(0, Math.floor(Number(player.xp) || 0)));
+    amount = Math.min(Math.max(0, Math.floor(amount)), room);
+    player.xp = Math.max(0, Math.floor(Number(player.xp) || 0)) + amount;
+    const after = levelFromXp(player.xp);
+    let bonusCoins = 0;
+    const paidUpTo = Math.max(1, Math.floor(Number(player.levelBonusPaidUpTo) || 1));
+    for (let l = Math.max(2, paidUpTo + 1); l <= after.level; l++)
+      bonusCoins += levelBonus(l, rewardsCfg);
+    if (after.level > paidUpTo) player.levelBonusPaidUpTo = after.level;
+    if (bonusCoins > 0) player.coins += bonusCoins;
+    return { xpGained: amount,
+             levelBefore: before.level, level: after.level,
+             leveledUp: after.level > before.level, bonusCoins,
+             xp: after.xp, xpInto: after.into, xpNext: after.next,
+             maxed: after.maxed };
   }
   async function mutate(fn) {
     if (!adapter) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
@@ -314,10 +434,13 @@ function createShop(env) {
     return { key: s.player, player: p };
   }
   function publicProfile(p) {
+    const lv = levelFromXp(p.xp || 0);
     return {
       id: p.id || null, name: p.name, coins: p.coins,
       items: p.items.slice(),
-      equipped: Object.assign({}, p.equipped)
+      equipped: Object.assign({}, p.equipped),
+      level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
+      levelMax: LEVEL_MAX, maxed: lv.maxed
     };
   }
   function catalog(state) {
@@ -332,11 +455,12 @@ function createShop(env) {
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { skin: null, gun: null, title: null };
+    if (!p) return { skin: null, gun: null, title: null, level: 1 };
     return {
       skin: p.equipped.skin || null,
       gun: p.equipped.gun || null,
-      title: p.equipped.title || null
+      title: p.equipped.title || null,
+      level: levelFromXp(p.xp || 0).level
     };
   }
 
@@ -374,6 +498,7 @@ function createShop(env) {
         const p = {
           id: state.nextPlayerId++, name, salt, pinHash, coins: 0, items: [],
           equipped: { skin: null, gun: null, title: null, emote: null },
+          xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           createdAt: Date.now(), failCount: 0, lockUntil: 0
         };
         state.players[key] = p;
@@ -507,6 +632,54 @@ function createShop(env) {
       return { ok: true, profile: publicProfile(player) };
     }),
 
+    /* Fim de partida (solo ou trecho online): servidor calcula o XP das
+       estatisticas com teto por partida; o id da partida impede creditar
+       2x recarregando/repetindo o report. */
+    "/api/loja/xp": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "xp", 40, 10 * 60 * 1000);
+      const matchId = String(body.matchId || "").trim();
+      if (!/^[A-Za-z0-9_-]{8,64}$/.test(matchId))
+        fail(400, "Partida inválida.");
+      return mutate((state) => {
+        const { player } = authPlayer(state, body.token);
+        if (player.matchReports.includes(matchId)) {
+          const lv = levelFromXp(player.xp || 0);
+          return { __noSave: true, value: { ok: true, already: true, xpGained: 0,
+            level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
+            maxed: lv.maxed, bonusCoins: 0, profile: publicProfile(player) } };
+        }
+        const gained = xpForMatch(body);
+        player.matchReports.push(matchId);
+        if (player.matchReports.length > 60)
+          player.matchReports = player.matchReports.slice(-60);
+        const r = grantXp(player, gained, state.config.levelRewards);
+        return Object.assign({ ok: true, already: false }, r,
+                             { profile: publicProfile(player) });
+      });
+    },
+
+    /* XP jogado sem conta (guardado no celular) entra na conta 1 unica
+       vez, com teto e sem pagar bonus dos levels importados. */
+    "/api/loja/xp-import": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "xp-import", 10, 10 * 60 * 1000);
+      return mutate((state) => {
+        const { player } = authPlayer(state, body.token);
+        if (player.localXpImported)
+          return { __noSave: true, value: { ok: true, already: true,
+                                            profile: publicProfile(player) } };
+        const amount = Math.max(0, Math.min(XP_IMPORT_CAP,
+          Math.floor(Number(body.xp) || 0)));
+        player.localXpImported = true;
+        player.xp = Math.max(0, Math.floor(Number(player.xp) || 0)) + amount;
+        const lv = levelFromXp(player.xp).level;
+        player.levelBonusPaidUpTo = Math.max(
+          Math.floor(Number(player.levelBonusPaidUpTo) || 1), lv);
+        return { ok: true, imported: amount, profile: publicProfile(player) };
+      });
+    },
+
     /* ----- painel do dono ----- */
     "/api/dono/login": async (body, ip) => {
       rateLimit(ip, "dono", 10, 10 * 60 * 1000);
@@ -532,7 +705,12 @@ function createShop(env) {
           history: all.slice(0, 60).map(orderPublic),
           players: Object.values(state.players)
             .sort((a, b) => (a.id || 0) - (b.id || 0))
-            .map((p) => ({ id: p.id || null, name: p.name, coins: p.coins, items: p.items.length, createdAt: p.createdAt })),
+            .map((p) => ({ id: p.id || null, name: p.name, coins: p.coins, items: p.items.length,
+                            level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0),
+                            createdAt: p.createdAt })),
+          levelChanges: (state.levelChanges || []).slice(-30).reverse()
+            .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
+                           from: d.from, to: d.to, createdAt: d.createdAt })),
           donations: (state.donations || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName, coins: d.coins, createdAt: d.createdAt })),
           totals: {
@@ -598,6 +776,16 @@ function createShop(env) {
             return { id: "p" + (i + 1) + "_" + coins, coins, priceCents };
           });
         }
+        if (body.levelRewards && typeof body.levelRewards === "object") {
+          for (const k of Object.keys(LEVEL_REWARDS_DEFAULT)) {
+            if (body.levelRewards[k] == null) continue;
+            const v = Math.round(Number(body.levelRewards[k]));
+            if (!Number.isFinite(v) || v < 0 || v > 100000)
+              fail(400, "Recompensa de level inválida (0 a 100.000 moedas).");
+          }
+          cfg.levelRewards = cleanLevelRewards(
+            Object.assign({}, cfg.levelRewards, body.levelRewards));
+        }
         if (body.itemPrices && typeof body.itemPrices === "object") {
           for (const item of ITEMS) {
             if (body.itemPrices[item.id] == null) continue;
@@ -649,6 +837,36 @@ function createShop(env) {
           state.donations = state.donations.slice(-200);
         return { ok: true, donation, id: p.id || null, name: p.name, coins: p.coins };
       });
+    },
+
+    /* dono ajusta o level de um jogador (1..100): XP vai pro inicio do
+       level escolhido, sem pagar bonus dos levels pulados */
+    "/api/dono/level": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const raw = String(body.query != null ? body.query
+          : (body.playerId != null ? body.playerId : (body.name || ""))).trim();
+        const digits = raw.replace(/[^0-9]/g, "");
+        let p = null;
+        if (digits && /^\D*\d+\D*$/.test(raw) && Number(digits) >= 100001)
+          p = Object.values(state.players).find((x) => x.id === Number(digits)) || null;
+        if (!p && raw) p = state.players[raw.toLowerCase()] || null;
+        if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
+        const level = Math.floor(Number(body.level));
+        if (!Number.isFinite(level) || level < 1 || level > LEVEL_MAX)
+          fail(400, "Level precisa ser de 1 a " + LEVEL_MAX + ".");
+        const from = levelFromXp(p.xp || 0).level;
+        p.xp = xpThreshold(level);
+        p.levelBonusPaidUpTo = Math.max(
+          Math.floor(Number(p.levelBonusPaidUpTo) || 1), level);
+        const change = { playerId: p.id || null, playerName: p.name,
+                         from, to: level, createdAt: Date.now() };
+        state.levelChanges.push(change);
+        if (state.levelChanges.length > 200)
+          state.levelChanges = state.levelChanges.slice(-200);
+        return { ok: true, id: p.id || null, name: p.name,
+                 from, level, xp: p.xp, coins: p.coins, change };
+      });
     }
   };
 
@@ -669,8 +887,8 @@ function createShop(env) {
         });
       } catch (e) { return null; }
     },
-    _internals: { pixCode, crc16, ITEMS, defaultState }
+    _internals: { pixCode, crc16, ITEMS, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch }
   };
 }
 
-module.exports = { createShop, pixCode, crc16, ITEMS };
+module.exports = { createShop, pixCode, crc16, ITEMS, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch };
