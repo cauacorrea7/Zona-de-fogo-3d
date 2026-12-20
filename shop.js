@@ -1,5 +1,5 @@
 "use strict";
-/* Zona de Fogo 3D — LOJA DE MOEDAS (contas, pedidos Pix, painel do dono)
+/* Zona de Fogo 3D — LOJA / DIAMANTES E OURO (contas, pedidos Pix, painel do dono)
    Persistencia: Upstash Redis (REST/HTTPS) com documento JSON versionado +
    CAS via Lua (atomico). Sem banco configurado = loja em manutencao,
    nenhum pedido e aceito. Adaptador de arquivo SO para teste local
@@ -33,12 +33,14 @@ const ITEMS = [
   { id: "emote_danca_fogo", slot: "emote", name: "Dança do Fogo", icon: "💃", price: 650, color: 0xff3b30, desc: "Animação: dança do fogo com giro e balanço" },
   { id: "emote_sentar", slot: "emote", name: "Sentar", icon: "🪑", price: 800, color: 0xb45cff, desc: "Animação: senta no chão relaxando" }
 ];
+/* Itens SO por diamantes. Ouro (ganho jogando) troca por diamantes. */
+const ITEM_GOLD_PRICE = {}; /* itens so por diamantes; ouro troca por diamantes */
 const ITEM_BY_ID = {};
 ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
 
 /* ================= LEVEL DO JOGADOR (maximo 100) =================
    XP total guardado na conta; level derivado da curva (comeco rapido,
-   depois devagar). Subir de level paga moedas bonus 1 unica vez por
+   depois devagar). Subir de level paga ouro bonus 1 unica vez por
    level (levelBonusPaidUpTo). So progresso/cosmetico: sem vantagem. */
 const LEVEL_MAX = 100;
 const XP_MATCH_CAP = 400;          // teto de XP por partida reportada
@@ -77,7 +79,7 @@ function cleanLevelRewards(cfg) {
   }
   return out;
 }
-function levelBonus(level, rewardsCfg) {  // moedas ao alcancar este level
+function levelBonus(level, rewardsCfg) {  // ouro ao alcancar este level
   const r = cleanLevelRewards(rewardsCfg);
   if (level >= 100) return r.m100;
   if (level === 50) return r.m50;
@@ -110,9 +112,52 @@ function xpForMatch(st) {
   return Math.min(XP_MATCH_CAP, xp);
 }
 
+/* OURO ganho jogando (editavel no painel: config.goldRewards).
+   Creditado junto do XP, 1x por partida (mesmo matchId/teto). */
+const GOLD_REWARDS_DEFAULT = { kill: 10, capa: 5, survive: 20, participation: 10,
+                               win: 100, top3: 50, top5: 25, cap: 300 };
+const GOLD_IMPORT_CAP = 5000;
+const GOLD_EXCHANGE_DEFAULT = { gold: 100, diamonds: 10 };
+function cleanGoldExchange(cfg) {
+  const g = Math.round(Number(cfg && cfg.gold));
+  const d = Math.round(Number(cfg && cfg.diamonds));
+  return { gold: Number.isFinite(g) && g >= 1 && g <= 1000000 ? g : GOLD_EXCHANGE_DEFAULT.gold,
+           diamonds: Number.isFinite(d) && d >= 1 && d <= 1000000 ? d : GOLD_EXCHANGE_DEFAULT.diamonds };
+}
+function cleanGoldRewards(cfg) {
+  const d = GOLD_REWARDS_DEFAULT, out = {};
+  for (const k of Object.keys(d)) {
+    const n = Math.round(Number(cfg && cfg[k]));
+    out[k] = Number.isFinite(n) && n >= 0 && n <= 100000 ? n : d[k];
+  }
+  return out;
+}
+function goldForMatch(st, rewardsCfg) {
+  const r = cleanGoldRewards(rewardsCfg);
+  st = st || {};
+  const clampInt = (v, a, b) => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : a;
+  };
+  const kills = clampInt(st.kills, 0, 20);
+  const capas = clampInt(st.capas, 0, kills);
+  const seconds = clampInt(st.seconds, 0, 3600);
+  const online = st.mode === "online";
+  const place = online ? 0 : clampInt(st.place, 0, 11);
+  const won = !online && !!st.won && place === 1;
+  let gold = kills * r.kill + capas * r.capa;
+  if (seconds >= 30) gold += Math.min(r.survive, Math.floor(seconds / 5));
+  if (seconds >= 45) gold += r.participation;
+  if (won) gold += r.win;
+  else if (place >= 2 && place <= 3) gold += r.top3;
+  else if (place >= 4 && place <= 5) gold += r.top5;
+  return Math.min(r.cap, gold);
+}
+
 function defaultState() {
-  const itemPrices = {};
-  ITEMS.forEach((i) => { itemPrices[i.id] = i.price; });
+  const itemPrices = {}, itemGoldPrices = {};
+  ITEMS.forEach((i) => { itemPrices[i.id] = i.price;
+                         itemGoldPrices[i.id] = ITEM_GOLD_PRICE[i.id] || 0; });
   return {
     version: 0,
     config: {
@@ -123,12 +168,16 @@ function defaultState() {
         { id: "p1200", coins: 1200, priceCents: 2000 },
         { id: "p3200", coins: 3200, priceCents: 5000 }
       ],
-      itemPrices,
+      itemPrices, itemGoldPrices,
+      goldRewards: Object.assign({}, GOLD_REWARDS_DEFAULT),
+      goldExchange: Object.assign({}, GOLD_EXCHANGE_DEFAULT),
       levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT)
     },
     players: {},   // nomeMinusculo -> jogador (cada um com id unico)
     nextPlayerId: 100001, // proximo ID de jogador (estilo Free Fire)
     donations: [], // doacoes do dono: { playerId, playerName, coins, createdAt }
+    balanceChanges: [], // ajustes do dono: { playerId, playerName, currency, from, to, createdAt }
+    exchanges: [], // trocas ouro->diamantes: { playerId, playerName, gold, diamonds, createdAt }
     levelChanges: [], // ajustes de level pelo dono: { playerId, playerName, from, to, createdAt }
     sessions: {},  // sha256(token) -> { player, exp }
     orders: {}     // codigo -> pedido
@@ -285,6 +334,21 @@ function createShop(env) {
         changed = true;
       }
     }
+    if (!state.config.itemGoldPrices) { state.config.itemGoldPrices = {}; changed = true; }
+    for (const item of ITEMS) {
+      if (state.config.itemGoldPrices[item.id] !== 0) {
+        state.config.itemGoldPrices[item.id] = 0; // itens so por diamantes
+        changed = true;
+      }
+    }
+    const ge = cleanGoldExchange(state.config.goldExchange);
+    if (JSON.stringify(ge) !== JSON.stringify(state.config.goldExchange || null)) {
+      state.config.goldExchange = ge; changed = true;
+    }
+    const gr = cleanGoldRewards(state.config.goldRewards);
+    if (JSON.stringify(gr) !== JSON.stringify(state.config.goldRewards || null)) {
+      state.config.goldRewards = gr; changed = true;
+    }
     const lr = cleanLevelRewards(state.config.levelRewards);
     if (JSON.stringify(lr) !== JSON.stringify(state.config.levelRewards || null)) {
       state.config.levelRewards = lr; changed = true;
@@ -299,6 +363,8 @@ function createShop(env) {
     let changed = false;
     if (!Array.isArray(state.donations)) { state.donations = []; changed = true; }
     if (!Array.isArray(state.levelChanges)) { state.levelChanges = []; changed = true; }
+    if (!Array.isArray(state.exchanges)) { state.exchanges = []; changed = true; }
+    if (!Array.isArray(state.balanceChanges)) { state.balanceChanges = []; changed = true; }
     const players = Object.values(state.players || {});
     const used = new Set();
     let maxId = 100000;
@@ -330,6 +396,12 @@ function createShop(env) {
       }
       if (!Array.isArray(p.matchReports)) { p.matchReports = []; changed = true; }
       if (p.localXpImported == null) { p.localXpImported = false; changed = true; }
+      /* saldo antigo (coins) vira DIAMANTES sem perder nada; ouro comeca 0 */
+      if (!Number.isFinite(Number(p.coins)) || Number(p.coins) < 0) { p.coins = 0; changed = true; }
+      p.coins = Math.floor(Number(p.coins));
+      if (!Number.isFinite(Number(p.gold)) || Number(p.gold) < 0) { p.gold = 0; changed = true; }
+      p.gold = Math.floor(Number(p.gold));
+      if (p.localGoldImported == null) { p.localGoldImported = false; changed = true; }
     }
     return changed;
   }
@@ -354,8 +426,8 @@ function createShop(env) {
     for (let l = Math.max(2, paidUpTo + 1); l <= after.level; l++)
       bonusCoins += levelBonus(l, rewardsCfg);
     if (after.level > paidUpTo) player.levelBonusPaidUpTo = after.level;
-    if (bonusCoins > 0) player.coins += bonusCoins;
-    return { xpGained: amount,
+    if (bonusCoins > 0) player.gold = (player.gold || 0) + bonusCoins;
+    return { xpGained: amount, bonusGold: bonusCoins,
              levelBefore: before.level, level: after.level,
              leveledUp: after.level > before.level, bonusCoins,
              xp: after.xp, xpInto: after.into, xpNext: after.next,
@@ -437,6 +509,7 @@ function createShop(env) {
     const lv = levelFromXp(p.xp || 0);
     return {
       id: p.id || null, name: p.name, coins: p.coins,
+      diamonds: p.coins, gold: p.gold || 0,
       items: p.items.slice(),
       equipped: Object.assign({}, p.equipped),
       level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
@@ -445,12 +518,21 @@ function createShop(env) {
   }
   function catalog(state) {
     return {
-      packages: state.config.packages.map((p) => ({ id: p.id, coins: p.coins, priceCents: p.priceCents })),
-      items: ITEMS.map((i) => ({
-        id: i.id, slot: i.slot, name: i.name, icon: i.icon, desc: i.desc,
-        color: i.color, title: i.title || null,
-        price: state.config.itemPrices[i.id] != null ? state.config.itemPrices[i.id] : i.price
-      })),
+      packages: state.config.packages.map((p) => ({ id: p.id, coins: p.coins,
+        diamonds: p.coins, priceCents: p.priceCents })),
+      items: ITEMS.map((i) => {
+        const pd = state.config.itemPrices[i.id] != null ? state.config.itemPrices[i.id] : i.price;
+        const pg = state.config.itemGoldPrices && state.config.itemGoldPrices[i.id] != null
+          ? state.config.itemGoldPrices[i.id] : (ITEM_GOLD_PRICE[i.id] || 0);
+        return {
+          id: i.id, slot: i.slot, name: i.name, icon: i.icon, desc: i.desc,
+          color: i.color, title: i.title || null,
+          price: pd, priceDiamonds: pd, priceGold: pg,
+          currency: pg > 0 && pd <= 0 ? "gold" : "diamonds"
+        };
+      }),
+      goldRewards: cleanGoldRewards(state.config.goldRewards),
+      goldExchange: cleanGoldExchange(state.config.goldExchange),
       pixReady: !!(state.config.pixKey && state.config.pixName)
     };
   }
@@ -472,6 +554,7 @@ function createShop(env) {
   function orderPublic(o) {
     return {
       code: o.code, playerName: o.playerName, playerId: o.playerId || null, coins: o.coins,
+      diamonds: o.coins,
       priceCents: o.priceCents, status: o.status,
       createdAt: o.createdAt, expiresAt: o.expiresAt, decidedAt: o.decidedAt || null
     };
@@ -496,9 +579,10 @@ function createShop(env) {
         const key = name.toLowerCase();
         if (state.players[key]) fail(409, "Esse nome já tem conta. Toca em ENTRAR.");
         const p = {
-          id: state.nextPlayerId++, name, salt, pinHash, coins: 0, items: [],
+          id: state.nextPlayerId++, name, salt, pinHash, coins: 0, gold: 0, items: [],
           equipped: { skin: null, gun: null, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
+          localGoldImported: false,
           createdAt: Date.now(), failCount: 0, lockUntil: 0
         };
         state.players[key] = p;
@@ -607,14 +691,28 @@ function createShop(env) {
         if (!item) fail(400, "Item não encontrado.");
         if (player.items.includes(item.id))
           return { __noSave: true, value: { ok: true, already: true, profile: publicProfile(player) } };
-        const price = state.config.itemPrices[item.id] != null
+        const priceD = state.config.itemPrices[item.id] != null
           ? state.config.itemPrices[item.id] : item.price;
-        if (player.coins < price)
-          fail(402, "🪙 Moedas insuficientes: você tem " + player.coins + " e o item custa " + price + ".");
-        player.coins -= price;
+        const priceG = state.config.itemGoldPrices &&
+          state.config.itemGoldPrices[item.id] != null
+          ? state.config.itemGoldPrices[item.id] : (ITEM_GOLD_PRICE[item.id] || 0);
+        let currency = String(body.currency || "").toLowerCase();
+        if (currency !== "gold" && currency !== "diamonds")
+          currency = priceD > 0 ? "diamonds" : "gold";
+        const price = currency === "gold" ? priceG : priceD;
+        if (!(price > 0))
+          fail(400, currency === "gold"
+            ? "Esse item não vende por ouro, só por diamantes."
+            : "Esse item não vende por diamantes, só por ouro.");
+        const bal = currency === "gold" ? (player.gold || 0) : player.coins;
+        if (bal < price)
+          fail(402, (currency === "gold" ? "🪙 Ouro" : "💎 Diamantes") +
+            " insuficientes: você tem " + bal + " e o item custa " + price + ".");
+        if (currency === "gold") player.gold = bal - price;
+        else player.coins = bal - price;
         player.items.push(item.id);
         player.equipped[item.slot] = item.id;
-        return { ok: true, profile: publicProfile(player) };
+        return { ok: true, currency, price, profile: publicProfile(player) };
       });
     },
 
@@ -647,15 +745,49 @@ function createShop(env) {
           const lv = levelFromXp(player.xp || 0);
           return { __noSave: true, value: { ok: true, already: true, xpGained: 0,
             level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
-            maxed: lv.maxed, bonusCoins: 0, profile: publicProfile(player) } };
+            maxed: lv.maxed, bonusCoins: 0, bonusGold: 0, goldGained: 0,
+            profile: publicProfile(player) } };
         }
         const gained = xpForMatch(body);
+        const goldGained = goldForMatch(body, state.config.goldRewards);
+        player.gold = (player.gold || 0) + goldGained;
         player.matchReports.push(matchId);
         if (player.matchReports.length > 60)
           player.matchReports = player.matchReports.slice(-60);
         const r = grantXp(player, gained, state.config.levelRewards);
-        return Object.assign({ ok: true, already: false }, r,
+        return Object.assign({ ok: true, already: false, goldGained }, r,
                              { profile: publicProfile(player) });
+      });
+    },
+
+    /* Trocar ouro (ganho jogando) por diamantes na taxa do painel.
+       body.packs = quantas trocas (1..1000); debita/credita 1x na
+       mesma gravacao atomica e registra no historico. */
+    "/api/loja/trocar-ouro": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "trocar-ouro", 60, 10 * 60 * 1000);
+      return mutate((state) => {
+        const { player } = authPlayer(state, body.token);
+        const rate = cleanGoldExchange(state.config.goldExchange);
+        const packs = Math.floor(Number(body.packs == null ? 1 : body.packs));
+        if (!Number.isFinite(packs) || packs < 1 || packs > 1000)
+          fail(400, "Quantidade de trocas inválida.");
+        const goldCost = packs * rate.gold;
+        const diamondsGain = packs * rate.diamonds;
+        if ((player.gold || 0) < goldCost)
+          fail(402, "🪙 Ouro insuficiente: você tem " + (player.gold || 0) +
+               " e a troca custa " + goldCost + " de ouro.");
+        player.gold -= goldCost;
+        player.coins += diamondsGain;
+        const exchange = { playerId: player.id || null, playerName: player.name,
+                           gold: goldCost, diamonds: diamondsGain,
+                           createdAt: Date.now() };
+        state.exchanges.push(exchange);
+        if (state.exchanges.length > 300)
+          state.exchanges = state.exchanges.slice(-300);
+        return { ok: true, exchange, goldSpent: goldCost,
+                 diamondsGained: diamondsGain, rate,
+                 profile: publicProfile(player) };
       });
     },
 
@@ -666,17 +798,22 @@ function createShop(env) {
       rateLimit(ip, "xp-import", 10, 10 * 60 * 1000);
       return mutate((state) => {
         const { player } = authPlayer(state, body.token);
-        if (player.localXpImported)
+        if (player.localXpImported && player.localGoldImported)
           return { __noSave: true, value: { ok: true, already: true,
                                             profile: publicProfile(player) } };
-        const amount = Math.max(0, Math.min(XP_IMPORT_CAP,
+        const amount = player.localXpImported ? 0 : Math.max(0, Math.min(XP_IMPORT_CAP,
           Math.floor(Number(body.xp) || 0)));
+        const goldAmount = player.localGoldImported ? 0 : Math.max(0, Math.min(GOLD_IMPORT_CAP,
+          Math.floor(Number(body.gold) || 0)));
         player.localXpImported = true;
+        player.localGoldImported = true;
+        player.gold = (player.gold || 0) + goldAmount;
         player.xp = Math.max(0, Math.floor(Number(player.xp) || 0)) + amount;
         const lv = levelFromXp(player.xp).level;
         player.levelBonusPaidUpTo = Math.max(
           Math.floor(Number(player.levelBonusPaidUpTo) || 1), lv);
-        return { ok: true, imported: amount, profile: publicProfile(player) };
+        return { ok: true, imported: amount, goldImported: goldAmount,
+                 profile: publicProfile(player) };
       });
     },
 
@@ -705,21 +842,33 @@ function createShop(env) {
           history: all.slice(0, 60).map(orderPublic),
           players: Object.values(state.players)
             .sort((a, b) => (a.id || 0) - (b.id || 0))
-            .map((p) => ({ id: p.id || null, name: p.name, coins: p.coins, items: p.items.length,
+            .map((p) => ({ id: p.id || null, name: p.name, coins: p.coins,
+                            diamonds: p.coins, gold: p.gold || 0, items: p.items.length,
                             level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0),
                             createdAt: p.createdAt })),
           levelChanges: (state.levelChanges || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
                            from: d.from, to: d.to, createdAt: d.createdAt })),
+          balanceChanges: (state.balanceChanges || []).slice(-30).reverse()
+            .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
+                           currency: d.currency, from: d.from, to: d.to, createdAt: d.createdAt })),
+          exchanges: (state.exchanges || []).slice(-30).reverse()
+            .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
+                           gold: d.gold, diamonds: d.diamonds, createdAt: d.createdAt })),
           donations: (state.donations || []).slice(-30).reverse()
-            .map((d) => ({ playerId: d.playerId, playerName: d.playerName, coins: d.coins, createdAt: d.createdAt })),
+            .map((d) => ({ playerId: d.playerId, playerName: d.playerName, coins: d.coins,
+                           amount: d.amount != null ? d.amount : d.coins,
+                           currency: d.currency || "diamonds", createdAt: d.createdAt })),
           totals: {
             sales: paid.length,
             revenueCents: paid.reduce((s, o) => s + o.priceCents, 0),
             coinsSold: paid.reduce((s, o) => s + o.coins, 0),
+            diamondsSold: paid.reduce((s, o) => s + o.coins, 0),
             players: Object.keys(state.players).length
           },
-          items: ITEMS.map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot }))
+          items: ITEMS.map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot,
+            priceDiamonds: state.config.itemPrices[i.id],
+            priceGold: state.config.itemGoldPrices ? state.config.itemGoldPrices[i.id] : 0 }))
         };
         return changed ? out : { __noSave: true, value: out };
       });
@@ -739,7 +888,8 @@ function createShop(env) {
         o.status = "pago";
         o.decidedAt = Date.now();
         p.coins += o.coins; // uma unica vez: status muda na mesma gravacao atomica
-        return { ok: true, order: orderPublic(o), playerCoins: p.coins };
+        return { ok: true, order: orderPublic(o), playerCoins: p.coins,
+                 playerDiamonds: p.coins };
       });
     },
 
@@ -769,9 +919,9 @@ function createShop(env) {
           if (body.packages.length < 1 || body.packages.length > 8)
             fail(400, "Deixe de 1 a 8 pacotes.");
           cfg.packages = body.packages.map((p, i) => {
-            const coins = Math.round(Number(p.coins));
+            const coins = Math.round(Number(p.diamonds != null ? p.diamonds : p.coins));
             const priceCents = Math.round(Number(p.priceCents));
-            if (!(coins >= 1 && coins <= 1000000)) fail(400, "Moedas do pacote inválidas.");
+            if (!(coins >= 1 && coins <= 1000000)) fail(400, "Diamantes do pacote inválidos.");
             if (!(priceCents >= 1 && priceCents <= 1000000)) fail(400, "Preço do pacote inválido.");
             return { id: "p" + (i + 1) + "_" + coins, coins, priceCents };
           });
@@ -781,10 +931,27 @@ function createShop(env) {
             if (body.levelRewards[k] == null) continue;
             const v = Math.round(Number(body.levelRewards[k]));
             if (!Number.isFinite(v) || v < 0 || v > 100000)
-              fail(400, "Recompensa de level inválida (0 a 100.000 moedas).");
+              fail(400, "Recompensa de level inválida (0 a 100.000 de ouro).");
           }
           cfg.levelRewards = cleanLevelRewards(
             Object.assign({}, cfg.levelRewards, body.levelRewards));
+        }
+        if (body.goldRewards && typeof body.goldRewards === "object") {
+          for (const k of Object.keys(GOLD_REWARDS_DEFAULT)) {
+            if (body.goldRewards[k] == null) continue;
+            const v = Math.round(Number(body.goldRewards[k]));
+            if (!Number.isFinite(v) || v < 0 || v > 100000)
+              fail(400, "Recompensa de ouro inválida (0 a 100.000).");
+          }
+          cfg.goldRewards = cleanGoldRewards(
+            Object.assign({}, cfg.goldRewards, body.goldRewards));
+        }
+        if (body.goldExchange && typeof body.goldExchange === "object") {
+          const g = Math.round(Number(body.goldExchange.gold));
+          const d = Math.round(Number(body.goldExchange.diamonds));
+          if (!(g >= 1 && g <= 1000000) || !(d >= 1 && d <= 1000000))
+            fail(400, "Taxa de troca inválida (ouro e diamantes maiores que zero).");
+          cfg.goldExchange = { gold: g, diamonds: d };
         }
         if (body.itemPrices && typeof body.itemPrices === "object") {
           for (const item of ITEMS) {
@@ -801,19 +968,40 @@ function createShop(env) {
     "/api/dono/saldo": async (body) => {
       authOwner(body.ownerToken);
       return mutate((state) => {
-        const key = String(body.name || "").trim().toLowerCase();
-        const p = state.players[key];
-        if (!p) fail(404, "Jogador não encontrado.");
-        const delta = Math.round(Number(body.delta));
-        if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 1000000)
-          fail(400, "Valor inválido.");
-        if (p.coins + delta < 0) fail(400, "Saldo ficaria negativo.");
-        p.coins += delta;
-        return { ok: true, id: p.id || null, name: p.name, coins: p.coins };
+        const raw = String(body.query != null ? body.query : (body.name || "")).trim();
+        const digits = raw.replace(/[^0-9]/g, "");
+        let p = null;
+        if (digits && /^\D*\d+\D*$/.test(raw) && Number(digits) >= 100001)
+          p = Object.values(state.players).find((x) => x.id === Number(digits)) || null;
+        if (!p && raw) p = state.players[raw.toLowerCase()] || null;
+        if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
+        const currency = String(body.currency || "diamonds").toLowerCase() === "gold"
+          ? "gold" : "diamonds";
+        const from = currency === "gold" ? (p.gold || 0) : p.coins;
+        let to;
+        if (String(body.mode || "delta") === "set") {
+          to = Math.round(Number(body.value != null ? body.value : body.amount));
+          if (!Number.isFinite(to) || to < 0 || to > 10000000)
+            fail(400, "Saldo inválido (0 a 10.000.000).");
+        } else {
+          const delta = Math.round(Number(body.delta));
+          if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 1000000)
+            fail(400, "Valor inválido.");
+          to = from + delta;
+          if (to < 0) fail(400, "Saldo ficaria negativo.");
+        }
+        if (currency === "gold") p.gold = to; else p.coins = to;
+        const change = { playerId: p.id || null, playerName: p.name,
+                         currency, from, to, createdAt: Date.now() };
+        state.balanceChanges.push(change);
+        if (state.balanceChanges.length > 300)
+          state.balanceChanges = state.balanceChanges.slice(-300);
+        return { ok: true, id: p.id || null, name: p.name, currency, from, to,
+                 coins: p.coins, diamonds: p.coins, gold: p.gold || 0, change };
       });
     },
 
-    /* doar moedas pra um jogador (busca por ID ou nome), credita 1 vez
+    /* doar diamantes/ouro pra um jogador (busca por ID ou nome), credita 1 vez
        na mesma gravacao atomica e fica registrado no historico */
     "/api/dono/doar": async (body) => {
       authOwner(body.ownerToken);
@@ -829,13 +1017,20 @@ function createShop(env) {
           p = Object.values(state.players).find((x) => x.id === Number(digits)) || null;
         if (!p && raw) p = state.players[raw.toLowerCase()] || null;
         if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
-        p.coins += amount;
+        const currency = String(body.currency || "diamonds").toLowerCase() === "gold"
+          ? "gold" : "diamonds";
+        if (currency === "gold") p.gold = (p.gold || 0) + amount;
+        else p.coins += amount;
         const donation = { playerId: p.id || null, playerName: p.name,
-                           coins: amount, createdAt: Date.now() };
+                           coins: amount, amount, currency, createdAt: Date.now() };
         state.donations.push(donation);
+        state.balanceChanges.push({ playerId: p.id || null, playerName: p.name,
+          currency, from: (currency === "gold" ? p.gold : p.coins) - amount,
+          to: currency === "gold" ? p.gold : p.coins, createdAt: Date.now() });
         if (state.donations.length > 200)
           state.donations = state.donations.slice(-200);
-        return { ok: true, donation, id: p.id || null, name: p.name, coins: p.coins };
+        return { ok: true, donation, id: p.id || null, name: p.name, currency,
+                 coins: p.coins, diamonds: p.coins, gold: p.gold || 0 };
       });
     },
 
@@ -865,7 +1060,8 @@ function createShop(env) {
         if (state.levelChanges.length > 200)
           state.levelChanges = state.levelChanges.slice(-200);
         return { ok: true, id: p.id || null, name: p.name,
-                 from, level, xp: p.xp, coins: p.coins, change };
+                 from, level, xp: p.xp, coins: p.coins, diamonds: p.coins,
+                 gold: p.gold || 0, change };
       });
     }
   };
@@ -887,8 +1083,8 @@ function createShop(env) {
         });
       } catch (e) { return null; }
     },
-    _internals: { pixCode, crc16, ITEMS, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch }
+    _internals: { pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT }
   };
 }
 
-module.exports = { createShop, pixCode, crc16, ITEMS, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch };
+module.exports = { createShop, pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT };

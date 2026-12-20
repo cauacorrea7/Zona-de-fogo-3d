@@ -748,6 +748,20 @@
     stroke-linecap:round;stroke-linejoin:round;}
   #lobbyProfileTxt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;}
   #lobbyCoins{display:flex;align-items:center;gap:7px;}
+  #lobbyWallet{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+  #lobbyGold{background:rgba(8,16,28,.72);border:2px solid rgba(255,196,0,.75);border-radius:999px;
+    color:#ffd23e;font:inherit;font-size:16px;font-weight:900;padding:6px 14px;cursor:pointer;white-space:nowrap;}
+  #lobbyCoins{border-color:rgba(127,220,255,.8);color:#b8ecff;}
+  .balRow{display:flex;gap:10px;margin:12px 0;}
+  .balCard{flex:1;border-radius:14px;padding:12px;text-align:center;font-weight:900;}
+  .balCard.dia{background:rgba(53,196,255,.14);border:2px solid rgba(127,220,255,.65);color:#b8ecff;}
+  .balCard.gold{background:rgba(255,210,62,.13);border:2px solid rgba(255,210,62,.6);color:#ffd23e;}
+  .balCard .v{font-size:25px;display:block;}
+  .balCard .l{font-size:12px;letter-spacing:.06em;opacity:.9;}
+  .exchBtns{display:flex;gap:8px;margin:10px 0;}
+  .exchBtns button{flex:1;min-height:52px;border-radius:11px;border:2px solid var(--line);
+    background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-weight:900;cursor:pointer;}
+  .exchBtns button.sel{border-color:#ffd23e;background:rgba(255,210,62,.2);}
   #lobbyCoins .plus{display:inline-flex;align-items:center;justify-content:center;
     width:24px;height:24px;border-radius:8px;background:#37d67a;color:#06280f;
     font-size:19px;font-weight:900;line-height:1;}
@@ -833,7 +847,7 @@
     <div id="stats">
       <div class="chip">Vivos <b id="aliveNum">9</b></div>
       <div class="chip">Eliminações <b id="killNum">0</b></div>
-      <div class="chip">🪙 <b id="coinNum">0</b></div>
+      <div class="chip">💎 <b id="coinNum">0</b> · 🪙 <b id="goldNum">0</b></div>
       <div class="chip" id="armorChip" style="display:none"><b id="armorNum"></b></div>
       <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
     </div>
@@ -978,7 +992,10 @@
       </span>
     </button>
     <div id="lobbyTitle">ZONA DE<br><span>FOGO 3D</span></div>
-    <button id="lobbyCoins" aria-label="Abrir a loja de moedas"><span id="lobbyCoinsNum">🪙 0</span><span class="plus">+</span></button>
+    <div id="lobbyWallet">
+      <button id="lobbyCoins" aria-label="Recarregar diamantes"><span id="lobbyCoinsNum">💎 0</span><span class="plus">+</span></button>
+      <button id="lobbyGold" aria-label="Meu ouro — trocar por diamantes"><span id="lobbyGoldNum">🪙 0</span></button>
+    </div>
   </div>
   <div id="lobbyPlate">
     <div id="lobbyPlateTitle"></div>
@@ -1004,7 +1021,7 @@
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v21:58 · lobby 3D leve</div>
+  <div id="buildTag">v22:12 · diamantes e ouro</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -1057,12 +1074,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v21:58.", false);
+      "Confere se no canto do lobby aparece v22:12.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v21:58.", true);
+      "e confere se no canto do lobby aparece v22:12.", true);
   }
 }, 7000);
 </script>
@@ -1107,8 +1124,8 @@ setTimeout(function(){
 
 <div class="overlay" id="shopOverlay">
   <div class="panel shopPanel">
-    <h2>🛒 Loja de Moedas</h2>
-    <p class="note">Compre moedas com <b>Pix</b> e gaste em skins e títulos. Item é só visual, não dá vantagem.</p>
+    <h2>🛒 Loja</h2>
+    <p class="note">Itens comprados com <b>💎 Diamantes</b>. Recarrega diamantes tocando no <b>+</b> do teu saldo no lobby. Item é só visual, não dá vantagem.</p>
     <div id="shopAuthView">
       <div class="setRow">
         <div class="lab"><span>Nome da conta</span></div>
@@ -1119,27 +1136,29 @@ setTimeout(function(){
         <input class="onlineInput" id="accPinInput" type="password" maxlength="12" placeholder="••••" autocomplete="current-password">
       </div>
       <p class="note">Já tem conta? Toca em <b>ENTRAR</b>. Primeira vez? Toca em <b>CRIAR CONTA</b> — tu ganha teu <b>ID de jogador</b> único, igual no Free Fire.</p>
-      <p class="note">⚠ Guarda teu PIN! Sem ele não dá pra recuperar a conta nem as moedas.</p>
+      <p class="note">⚠ Guarda teu PIN! sem ele não dá pra recuperar a conta, os diamantes nem o ouro.</p>
       <div class="panelBtns">
         <button class="btnMain" id="btnAccLogin">👤 ENTRAR NA MINHA CONTA</button>
         <button class="btnGhost" id="btnAccRegister">✨ CRIAR CONTA (GANHA TEU ID)</button>
       </div>
     </div>
     <div id="shopMainView" style="display:none">
-      <div class="shopBal"><span>👤 <span id="shopAccName"></span></span><span class="coins">🪙 <span id="shopCoins">0</span></span></div>
+      <div class="shopBal"><span>👤 <span id="shopAccName"></span></span><span>⭐ Lv. <span id="shopLevelTop">1</span></span></div>
+      <div class="balRow">
+        <div class="balCard dia"><span class="v">💎 <span id="shopCoins">0</span></span><span class="l">DIAMANTES</span></div>
+        <div class="balCard gold"><span class="v">🪙 <span id="shopGold">0</span></span><span class="l">OURO (ganha jogando)</span></div>
+      </div>
       <div class="shopBal" style="margin-top:-6px"><span>🆔 ID: <b id="shopAccId">—</b></span><button class="btnGhost" id="btnCopyId" style="min-height:40px;padding:6px 14px;font-size:14px">📋 COPIAR ID</button></div>
       <div class="shopBal" style="margin-top:-6px"><span class="xpRow" style="flex:1;margin-top:0"><span class="xpBadge" id="shopLevel">Lv. 1</span><span class="xpBar"><span class="xpFill" id="shopXpFill" style="display:block"></span></span><span class="xpTxt" id="shopXpTxt">0/40 XP</span></span></div>
-      <p class="note" style="margin-top:-4px">⭐ Joga pra ganhar XP: eliminação, capa, sobreviver e BOOYAH. Subir de level (máx. 100) paga moedas bônus!</p>
+      <p class="note" style="margin-top:-4px">⭐ Joga pra ganhar XP: eliminação, capa, sobreviver e BOOYAH. Subir de level (máx. 100) paga 🪙 ouro bônus! Troca ouro por diamantes na recarga.</p>
       <div class="panelBtns" style="margin-top:10px">
         <button class="btnGhost" id="btnAccLogoutTop" style="min-height:50px;font-size:16px">🔁 SAIR / TROCAR DE CONTA</button>
       </div>
-      <div class="shopH">🪙 Comprar moedas (Pix)</div>
-      <div class="shopGrid" id="packGrid"></div>
-      <div id="pixArea"></div>
-      <div class="shopH">🎨 Gastar moedas</div>
+      <div class="panelBtns" style="margin-top:10px">
+        <button class="btnMain" id="btnOpenRecharge">💎 RECARREGAR DIAMANTES / TROCAR OURO</button>
+      </div>
+      <div class="shopH">🎨 Itens (comprar com 💎 diamantes)</div>
       <div class="shopGrid" id="itemGrid"></div>
-      <div class="shopH">🧾 Meus pedidos</div>
-      <div id="myOrders"></div>
       <div class="panelBtns">
         <button class="btnGhost" id="btnAccRefresh">🔄 ATUALIZAR SALDO</button>
         <button class="btnGhost" id="btnAccLogout">SAIR DA CONTA</button>
@@ -1153,6 +1172,39 @@ setTimeout(function(){
   </div>
 </div>
 
+<div class="overlay" id="rechargeOverlay">
+  <div class="panel shopPanel">
+    <h2>💎 Recarga de Diamantes</h2>
+    <p class="note">Compra <b>diamantes</b> com Pix ou troca o <b>🪙 ouro</b> que tu ganha jogando.</p>
+    <div class="shopBal"><span>👤 <span id="rechAccName">—</span> · 🆔 <span id="rechAccId">—</span></span><span>⭐ Lv. <span id="rechLevel">1</span></span></div>
+    <div class="balRow">
+      <div class="balCard dia"><span class="v">💎 <span id="rechDiamonds">0</span></span><span class="l">DIAMANTES</span></div>
+      <div class="balCard gold"><span class="v">🪙 <span id="rechGold">0</span></span><span class="l">OURO</span></div>
+    </div>
+    <div class="shopH">💎 Comprar diamantes (Pix)</div>
+    <div class="shopGrid" id="packGrid"></div>
+    <div id="pixArea"></div>
+    <div class="shopH">🔁 Trocar ouro por diamantes</div>
+    <p class="note" id="exchangeRate">Taxa: 100 🪙 ouro = 10 💎 diamantes</p>
+    <div class="exchBtns" id="exchangeBtns">
+      <button type="button" data-packs="1" class="sel">1 troca</button>
+      <button type="button" data-packs="5">5 trocas</button>
+      <button type="button" data-packs="10">10 trocas</button>
+    </div>
+    <p class="note" id="exchangePreview"></p>
+    <div class="panelBtns">
+      <button class="btnMain" id="btnExchange">🔁 TROCAR OURO</button>
+    </div>
+    <div class="shopH">🧾 Meus pedidos</div>
+    <div id="myOrders"></div>
+    <div class="shopMsg" id="rechargeMsg"></div>
+    <div class="panelBtns">
+      <button class="btnGhost" id="btnRechargeRefresh">🔄 ATUALIZAR SALDO</button>
+      <button class="btnGhost" id="btnRechargeBack">VOLTAR</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="vaultOverlay">
   <div class="vaultScreen">
     <div class="vaultTop">
@@ -1160,12 +1212,12 @@ setTimeout(function(){
       <div class="vaultTitle">🔐 COFRE<small>ROUPAS, ARMAS, TÍTULOS E ANIMAÇÕES</small></div>
       <div class="vaultTopBal">
         <div class="who">👤 <span id="vaultAccName">—</span> · 🆔 <span id="vaultAccId">—</span> · <span class="xpBadge" id="vaultLevel">Lv. 1</span></div>
-        <div class="coins">🪙 <span id="vaultCoins">0</span></div>
+        <div class="coins">💎 <span id="vaultCoins">0</span> · 🪙 <span id="vaultGold">0</span></div>
       </div>
     </div>
     <div id="vaultAuthView">
       <div class="bigLock">🔐</div>
-      <p class="note" style="color:var(--dim);line-height:1.5">Teus itens ficam guardados na tua <b>conta da loja</b>.<br>Entra na conta pra ver teu cofre.</p>
+      <p class="note" style="color:var(--dim);line-height:1.5">Teus itens ficam guardados na tua <b>conta</b>.<br>Entra na conta pra ver teu cofre.</p>
       <div class="panelBtns">
         <button class="btnMain" id="btnVaultLogin">👤 ENTRAR NA CONTA</button>
       </div>
@@ -1300,11 +1352,11 @@ setTimeout(function(){
       <input class="cfgInput" id="cfgPixName" placeholder="Seu nome" autocomplete="off">
       <div class="cfgLab">Cidade</div>
       <input class="cfgInput" id="cfgCity" placeholder="SAO PAULO" autocomplete="off">
-      <div class="shopH">🪙 Pacotes (moedas / preço em R$)</div>
+      <div class="shopH">💎 Pacotes de diamantes (diamantes / preço em R$)</div>
       <div id="cfgPackages"></div>
-      <div class="shopH">🎨 Preço dos itens (moedas)</div>
+      <div class="shopH">🎨 Preço dos itens (💎 diamantes)</div>
       <div id="cfgItemPrices"></div>
-      <div class="shopH">⭐ Recompensa ao subir de level (moedas)</div>
+      <div class="shopH">⭐ Recompensa ao subir de level (🪙 ouro)</div>
       <p class="note">Vale pros próximos level ups. Coloca <b>0</b> pra desligar. O que já foi pago não muda.</p>
       <div class="cfgGrid">
         <div><div class="cfgLab">Base (todo level)</div><input class="cfgInput" id="cfgRewBase" type="number" min="0" placeholder="20"></div>
@@ -1319,17 +1371,54 @@ setTimeout(function(){
         <div><div class="cfgLab">Bônus Lv.100</div><input class="cfgInput" id="cfgRew100" type="number" min="0" placeholder="3000"></div>
       </div>
       <p class="note" id="rewExample"></p>
+      <div class="shopH">🪙 Ouro ganho por partida</div>
+      <p class="note">Ouro que o jogador ganha jogando (creditado junto do XP, 1x por partida). 0 desliga.</p>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Por eliminação</div><input class="cfgInput" id="cfgGoldKill" type="number" min="0"></div>
+        <div><div class="cfgLab">Bônus por capa</div><input class="cfgInput" id="cfgGoldCapa" type="number" min="0"></div>
+      </div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Sobreviver (máx.)</div><input class="cfgInput" id="cfgGoldSurvive" type="number" min="0"></div>
+        <div><div class="cfgLab">Participação (45s+)</div><input class="cfgInput" id="cfgGoldPart" type="number" min="0"></div>
+      </div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">BOOYAH</div><input class="cfgInput" id="cfgGoldWin" type="number" min="0"></div>
+        <div><div class="cfgLab">Top 3 / Top 5</div><div class="cfgGrid"><input class="cfgInput" id="cfgGoldTop3" type="number" min="0"><input class="cfgInput" id="cfgGoldTop5" type="number" min="0"></div></div>
+      </div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Teto por partida</div><input class="cfgInput" id="cfgGoldCap" type="number" min="0"></div>
+        <div></div>
+      </div>
+      <div class="shopH">🔁 Troca de ouro por diamantes</div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Ouro da troca</div><input class="cfgInput" id="cfgExGold" type="number" min="1"></div>
+        <div><div class="cfgLab">Diamantes recebidos</div><input class="cfgInput" id="cfgExDia" type="number" min="1"></div>
+      </div>
       <div class="panelBtns">
         <button class="btnMain" id="btnOwnerSaveCfg">💾 SALVAR PIX E PREÇOS</button>
       </div>
-      <div class="shopH">🎁 Doar moedas pra um jogador</div>
+      <div class="shopH">💎 Diamantes e 🪙 Ouro — doar / retirar / definir saldo</div>
+      <p class="note">Escolhe a moeda e a ação, confere a prévia e confirma em 2 toques. Fica no histórico abaixo.</p>
       <div class="cfgLab">ID ou nome do jogador</div>
       <input class="cfgInput" id="donateQuery" placeholder="Ex.: 100001 ou caua" autocomplete="off">
-      <div class="cfgLab">Quantidade de moedas</div>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Ação</div>
+        <select class="cfgInput" id="donateAction">
+          <option value="add">🎁 Doar (somar)</option>
+          <option value="remove">➖ Retirar</option>
+          <option value="set">✏️ Definir saldo</option>
+        </select></div>
+        <div><div class="cfgLab">Moeda</div>
+      <select class="cfgInput" id="donateCurrency">
+        <option value="diamonds">💎 Diamantes</option>
+        <option value="gold">🪙 Ouro</option>
+      </select></div>
+      </div>
+      <div class="cfgLab">Quantidade (ou novo saldo, se Definir)</div>
       <input class="cfgInput" id="donateAmount" type="number" min="1" placeholder="Ex.: 500">
       <p class="note" id="donatePreview">Digita o ID ou o nome pra ver quem vai receber.</p>
       <div class="panelBtns">
-        <button class="btnMain" id="btnDonate">🎁 DOAR MOEDAS</button>
+        <button class="btnMain" id="btnDonate">🎁 DOAR</button>
       </div>
       <div class="shopH">⭐ Modificar level de um jogador</div>
       <div class="cfgLab">ID ou nome do jogador</div>
@@ -1350,6 +1439,10 @@ setTimeout(function(){
       <div id="ownerPlayers"></div>
       <div class="shopH">⭐ Ajustes de level feitos</div>
       <div id="ownerLevelChanges"></div>
+      <div class="shopH">💎🪙 Ajustes de saldo feitos</div>
+      <div id="ownerBalanceChanges"></div>
+      <div class="shopH">🔁 Trocas de ouro feitas</div>
+      <div id="ownerExchanges"></div>
       <div class="shopH">🎁 Doações feitas</div>
       <div id="ownerDonations"></div>
       <div class="shopH">🧾 Histórico de pedidos</div>
@@ -1360,7 +1453,7 @@ setTimeout(function(){
     </div>
     <div class="shopMsg" id="ownerMsg"></div>
     <div class="panelBtns">
-      <button class="btnGhost" id="btnOwnerBack">VOLTAR PRA LOJA</button>
+      <button class="btnGhost" id="btnOwnerBack">VOLTAR</button>
     </div>
   </div>
 </div>
@@ -1452,7 +1545,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v21:58.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v22:12.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS</span></div>
@@ -7699,7 +7792,7 @@ function animateWalk(parts, phase, amount, aiming, pose){
 
 
 /* ===== ANIMACOES DO BONECO (emotes/dancas, visual proprio) =====
-   👋 Acenar e gratis pra todo mundo; as outras compram na loja de moedas
+   👋 Acenar e gratis pra todo mundo; as outras compram com diamantes na loja
    (item emote_* no catalogo) e ficam na conta pra sempre. A animacao so
    mexe nas articulacoes que ja existem (ombro/cotovelo/quadril/joelho/
    tronco/cabeca), sem criar objeto por frame. Durante a animacao o boneco
@@ -8727,14 +8820,14 @@ function muzzleFlash(){
   flashT = 0.045;
 }
 
-/* ===== ABERTURA LEVE (v21:58) =====
+/* ===== ABERTURA LEVE (v22:12) =====
    O Three.js (845 KB) fica guardado como texto e SO e lido quando o 3D
    e necessario: tocar JOGAR/ONLINE ou lobby 3D em aparelho forte.
    Antes ele era lido na abertura (em base64, 1,15 MB) e o lobby 3D
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v21:58";
+var BUILD_TAG = "v22:12";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -9763,18 +9856,19 @@ function endMatch(won, killerName){
                   seconds:secs, place:place, won:won })
     .then(function(r){
       $("endXpGain").textContent = "⭐ +" + (r.xpGained || 0) + " XP" +
-        (r.bonusCoins > 0 ? "  ·  bônus +🪙 " + r.bonusCoins.toLocaleString("pt-BR") : "");
+        (r.goldGained > 0 ? "  ·  +🪙 " + r.goldGained.toLocaleString("pt-BR") + " ouro" : "") +
+        ((r.bonusGold || r.bonusCoins) > 0 ? "  ·  bônus level +🪙 " + (r.bonusGold || r.bonusCoins).toLocaleString("pt-BR") : "");
       paintXpBar("endLevel", "endXpFill", "endXpTxt",
         { level:r.level, into:r.xpInto || 0, next:r.xpNext, maxed:r.maxed });
       if (r.leveledUp){
         var lu = $("endLevelUp");
         lu.textContent = "🎉 LEVEL UP! Lv. " + r.level +
-          (r.bonusCoins > 0 ? " +🪙 " + r.bonusCoins.toLocaleString("pt-BR") + " moedas" : "");
+          ((r.bonusGold || r.bonusCoins) > 0 ? " +🪙 " + (r.bonusGold || r.bonusCoins).toLocaleString("pt-BR") + " ouro" : "");
         lu.style.display = "block";
-        showLevelUpFx(r.level, r.bonusCoins || 0);
+        showLevelUpFx(r.level, r.bonusGold || r.bonusCoins || 0);
       }
       $("endXpNote").textContent = r.local
-        ? "⭐ Level guardado só neste celular. Cria uma conta pra guardar no servidor e ganhar moedas ao subir de level!"
+        ? "⭐ Level guardado só neste celular. Cria uma conta pra guardar no servidor e trocar ouro por diamantes!"
         : (r.maxed ? "🏆 Level máximo (100) alcançado!" : "");
       updateCoinHud();
     });
@@ -10209,6 +10303,10 @@ function equipIconSvg(kind, level){
     '<rect x="18" y="8" width="9" height="8" rx="1.5" fill="#8a8f96"/>' +
     '<path d="M27 9 Q39 5 37 16" stroke="#c9ced6" stroke-width="3" fill="none"/>' +
     '<circle cx="37" cy="18" r="3.4" stroke="#c9ced6" stroke-width="2.4" fill="none"/></svg>';
+  if (kind === "diamond") return o +
+    '<path d="M12 8 L36 8 L43 17 L24 37 L5 17 Z" fill="#35c4ff" stroke="#1769c9" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M5 17 L43 17 M12 8 L17 17 L24 37 L31 17 L36 8 M17 17 L31 17" stroke="#d9f4ff" stroke-width="2.2" fill="none"/>' +
+    '<path d="M12 8 L17 17 L24 8 L31 17 L36 8" fill="#7fdcff"/></svg>';
   if (kind === "coin") return o +
     '<circle cx="24" cy="20" r="14" fill="#ffc400" stroke="#d99a00" stroke-width="3"/>' +
     '<circle cx="24" cy="20" r="9.5" fill="none" stroke="#d99a00" stroke-width="2"/>' +
@@ -12388,9 +12486,9 @@ function reportOnlineXp(finalReport){
   onlineXp.startAt = Date.now();
   if (!had) return;
   reportMatchXp(stats).then(function(r){
-    if (r.leveledUp) showLevelUpFx(r.level, r.bonusCoins || 0);
+    if (r.leveledUp) showLevelUpFx(r.level, r.bonusGold || r.bonusCoins || 0);
     else if (finalReport && r.xpGained > 0)
-      feed("⭐ +" + r.xpGained + " XP da partida online! Lv. " + r.level);
+      feed("⭐ +" + r.xpGained + " XP" + (r.goldGained > 0 ? " · +🪙 " + r.goldGained + " ouro" : "") + " da partida online! Lv. " + r.level);
     updateCoinHud();
   });
 }
@@ -13110,7 +13208,7 @@ addEventListener("online", function(){ if (online.active) reconnectRoom(); });
 
 
 
-/* ================= LOJA DE MOEDAS (conta, Pix, skins) ================= */
+/* ================= LOJA / DIAMANTES E OURO (conta, Pix, skins) ================= */
 var COSMETICS = {
   skin_ouro:{ slot:"skin", color:0xffc400 }, skin_neon:{ slot:"skin", color:0xb45cff },
   skin_gelo:{ slot:"skin", color:0x35c4ff },
@@ -13164,15 +13262,42 @@ function xpForMatchClient(st){
   else if (place >= 4 && place <= 5) xp += 30;
   return Math.min(400, xp);
 }
-var localLevel = { xp:0, reported:[] };
+var localLevel = { xp:0, gold:0, reported:[] };
 try{
   var savedLocalLevel = JSON.parse(localStorage.getItem("zf3d-level") || "null");
   if (savedLocalLevel && isFinite(savedLocalLevel.xp)){
     localLevel.xp = Math.max(0, Math.floor(savedLocalLevel.xp));
+    localLevel.gold = Math.max(0, Math.floor(Number(savedLocalLevel.gold) || 0));
     localLevel.reported = Array.isArray(savedLocalLevel.reported)
       ? savedLocalLevel.reported.slice(-60) : [];
   }
 }catch(e){}
+function goldForMatchClient(st){
+  var r = (account.catalog && account.catalog.goldRewards) ||
+    { kill:10, capa:5, survive:20, participation:10, win:100, top3:50, top5:25, cap:300 };
+  function ci(v,a,b){ var n = Math.floor(Number(v));
+    return isFinite(n) ? Math.max(a, Math.min(b, n)) : a; }
+  var kills = ci(st.kills,0,20), capas = ci(st.capas,0,kills),
+      seconds = ci(st.seconds,0,3600), onlineMode = st.mode === "online",
+      place = onlineMode ? 0 : ci(st.place,0,11),
+      won = !onlineMode && !!st.won && place === 1,
+      gold = kills*(r.kill||0) + capas*(r.capa||0);
+  if (seconds >= 30) gold += Math.min(r.survive||0, Math.floor(seconds/5));
+  if (seconds >= 45) gold += r.participation || 0;
+  if (won) gold += r.win || 0;
+  else if (place >= 2 && place <= 3) gold += r.top3 || 0;
+  else if (place >= 4 && place <= 5) gold += r.top5 || 0;
+  return Math.min(r.cap || 300, gold);
+}
+function levelBonusClient(level){
+  if (level >= 100) return 3000;
+  if (level === 50) return 1000;
+  if (level === 25) return 500;
+  if (level === 10) return 200;
+  return 20 + level;
+}
+function myDiamonds(){ return account.profile ? (account.profile.diamonds != null ? account.profile.diamonds : account.profile.coins) : 0; }
+function myGold(){ return account.profile ? (account.profile.gold || 0) : (localLevel.gold || 0); }
 function saveLocalLevel(){
   try{ localStorage.setItem("zf3d-level", JSON.stringify(localLevel)); }catch(e){}
 }
@@ -13212,7 +13337,7 @@ function showLevelUpFx(level, bonusCoins){
   var el = $("levelUpFx");
   if (!el) return;
   el.textContent = "🎉 LEVEL UP! Lv. " + level +
-    (bonusCoins > 0 ? "  +🪙 " + bonusCoins.toLocaleString("pt-BR") : "");
+    (bonusCoins > 0 ? "  +🪙 " + bonusCoins.toLocaleString("pt-BR") + " ouro" : "");
   el.className = "";
   void el.offsetWidth;
   el.className = "show";
@@ -13244,38 +13369,45 @@ function reportMatchXp(stats){
 function reportLocalXp(stats){
   var before = levelFromXpClient(localLevel.xp);
   if (localLevel.reported.indexOf(stats.matchId) >= 0)
-    return { ok:true, already:true, xpGained:0, level:before.level,
-             leveledUp:false, bonusCoins:0, xpInto:before.into,
+    return { ok:true, already:true, xpGained:0, goldGained:0, level:before.level,
+             leveledUp:false, bonusCoins:0, bonusGold:0, xpInto:before.into,
              xpNext:before.next, maxed:before.maxed, local:true };
   var gained = xpForMatchClient(stats);
   var room = Math.max(0, xpThresholdClient(LEVEL_MAX) - localLevel.xp);
   gained = Math.min(gained, room);
   localLevel.xp += gained;
+  var goldGained = goldForMatchClient(stats);
+  localLevel.gold = (localLevel.gold || 0) + goldGained;
   localLevel.reported.push(stats.matchId);
   if (localLevel.reported.length > 60)
     localLevel.reported = localLevel.reported.slice(-60);
   saveLocalLevel();
   var after = levelFromXpClient(localLevel.xp);
-  updateLevelUi();
-  return { ok:true, already:false, xpGained:gained, levelBefore:before.level,
+  var bonusGold = 0;
+  for (var bl = Math.max(2, before.level + 1); bl <= after.level; bl++)
+    bonusGold += levelBonusClient(bl);
+  if (bonusGold > 0){ localLevel.gold += bonusGold; saveLocalLevel(); }
+  updateLevelUi(); updateCoinHud();
+  return { ok:true, already:false, xpGained:gained, goldGained:goldGained,
+           levelBefore:before.level,
            level:after.level, leveledUp:after.level > before.level,
-           bonusCoins:0, xpInto:after.into, xpNext:after.next,
+           bonusCoins:bonusGold, bonusGold:bonusGold, xpInto:after.into, xpNext:after.next,
            maxed:after.maxed, local:true };
 }
 /* XP local entra na conta 1 unica vez ao criar/entrar (teto no servidor) */
 function importLocalXp(){
-  if (!account.token || !account.profile || !(localLevel.xp > 0))
+  if (!account.token || !account.profile || !(localLevel.xp > 0 || localLevel.gold > 0))
     return Promise.resolve();
-  var amount = localLevel.xp;
-  return apiPost("/api/loja/xp-import", { token:account.token, xp:amount })
+  var amount = localLevel.xp, goldAmount = localLevel.gold || 0;
+  return apiPost("/api/loja/xp-import", { token:account.token, xp:amount, gold:goldAmount })
     .then(function(j){
       if (j && j.ok){
         if (j.profile) account.profile = j.profile;
-        localLevel = { xp:0, reported:localLevel.reported };
+        localLevel = { xp:0, gold:0, reported:localLevel.reported };
         saveLocalLevel();
         updateCoinHud(); renderShop();
         if (j.imported > 0)
-          shopMsg("⭐ Teu XP local entrou na conta! Agora tu é Lv. " +
+          shopMsg("⭐ Teu XP e ouro locais entraram na conta! Agora tu é Lv. " +
                   account.profile.level + ".");
       }
     }).catch(function(){});
@@ -13325,15 +13457,23 @@ function applyCosmetics(){
   if (typeof applyLobbyCosmetics === "function") applyLobbyCosmetics();
 }
 function updateCoinHud(){
-  var coins = account.profile ? account.profile.coins : 0;
-  var el = $("coinNum"); if (el) el.textContent = coins;
+  var coins = myDiamonds(), gold = myGold();
+  var el = $("coinNum"); if (el) el.textContent = coins.toLocaleString("pt-BR");
+  var ge = $("goldNum"); if (ge) ge.textContent = gold.toLocaleString("pt-BR");
   var mc = $("menuCoins");
-  if (mc) mc.textContent = account.profile
-    ? "🪙 " + coins.toLocaleString("pt-BR") + " moedas" : "";
+  if (mc) mc.textContent = "💎 " + coins.toLocaleString("pt-BR") +
+    " diamantes · 🪙 " + gold.toLocaleString("pt-BR") + " ouro";
   var ba = $("btnAccountLab");
   if (ba) ba.textContent = account.profile ? "MINHA CONTA"
     : account.token ? "ENTRAR" : "ENTRAR / CRIAR";
-  var sc = $("shopCoins"); if (sc) sc.textContent = coins;
+  var sc = $("shopCoins"); if (sc) sc.textContent = coins.toLocaleString("pt-BR");
+  var sg = $("shopGold"); if (sg) sg.textContent = gold.toLocaleString("pt-BR");
+  var slt = $("shopLevelTop"); if (slt) slt.textContent = myLevelInfo().level;
+  var rd = $("rechDiamonds"); if (rd) rd.textContent = coins.toLocaleString("pt-BR");
+  var rg = $("rechGold"); if (rg) rg.textContent = gold.toLocaleString("pt-BR");
+  var ran = $("rechAccName"); if (ran) ran.textContent = account.profile ? account.profile.name : "—";
+  var rai = $("rechAccId"); if (rai) rai.textContent = account.profile && account.profile.id ? account.profile.id : "—";
+  var rl = $("rechLevel"); if (rl) rl.textContent = myLevelInfo().level;
   var ln = $("lobbyName"), li = $("lobbyId"), lc = $("lobbyCoins"),
       lp = $("lobbyPlateName");
   if (ln) ln.textContent = account.profile ? account.profile.name : "Visitante";
@@ -13342,8 +13482,9 @@ function updateCoinHud(){
     : account.token ? "Toca pra entrar na tua conta"
     : "Toca pra entrar ou criar conta";
   var lcn = $("lobbyCoinsNum");
-  if (lcn) lcn.textContent = "🪙 " + coins.toLocaleString("pt-BR");
-  else if (lc) lc.textContent = "🪙 " + coins.toLocaleString("pt-BR");
+  if (lcn) lcn.textContent = "💎 " + coins.toLocaleString("pt-BR");
+  var lgn = $("lobbyGoldNum");
+  if (lgn) lgn.textContent = "🪙 " + gold.toLocaleString("pt-BR");
   if (lp) lp.textContent = account.profile ? account.profile.name : "Visitante";
   updateLevelUi();
 }
@@ -13375,8 +13516,8 @@ function renderShop(){
   var pg = $("packGrid"); pg.innerHTML = "";
   cat.packages.forEach(function(p){
     var card = document.createElement("div"); card.className = "shopCard";
-    card.innerHTML = '<div class="ic">' + equipIconSvg("coin", 0) + '</div><div class="nm">' + p.coins.toLocaleString("pt-BR") +
-      ' moedas</div><div class="ds">pagando no Pix</div>';
+    card.innerHTML = '<div class="ic">' + equipIconSvg("diamond", 0) + '</div><div class="nm">' + (p.diamonds != null ? p.diamonds : p.coins).toLocaleString("pt-BR") +
+      ' diamantes</div><div class="ds">pagando no Pix</div>';
     var b = document.createElement("button");
     b.textContent = cat.pixReady ? brl(p.priceCents) : "Em breve";
     b.disabled = !cat.pixReady || account.maintenance;
@@ -13394,11 +13535,11 @@ function renderShop(){
     if (it.slot === "emote" && owned){ b.textContent = "💃 JÁ É TUA — VER NO COFRE"; b.className = "owned"; }
     else if (equipped){ b.textContent = "✅ EQUIPADO (tocar p/ tirar)"; b.className = "equipped"; }
     else if (owned){ b.textContent = "EQUIPAR"; b.className = "owned"; }
-    else b.textContent = "🪙 " + it.price.toLocaleString("pt-BR");
+    else b.textContent = "💎 " + (it.priceDiamonds != null ? it.priceDiamonds : it.price).toLocaleString("pt-BR");
     b.addEventListener("click", function(){
       if (it.slot === "emote" && owned){ closeShop(); openVault("emote"); }
       else if (owned) equipItem(it.slot, equipped ? null : it.id);
-      else buyItem(it.id, b);
+      else buyItem(it.id, b, "diamonds");
     });
     card.appendChild(b); ig.appendChild(card);
   });
@@ -13408,11 +13549,11 @@ function renderMyOrders(orders){
   if (!orders || !orders.length){
     wrap.innerHTML = '<p class="note">Nenhum pedido ainda.</p>'; return;
   }
-  var labels = { aguardando:"⏳ Aguardando o dono confirmar", pago:"✅ Pago — moedas entregues",
+  var labels = { aguardando:"⏳ Aguardando o dono confirmar", pago:"✅ Pago — diamantes entregues",
                  recusado:"❌ Recusado pelo dono", expirado:"⌛ Expirado" };
   orders.forEach(function(o){
     var d = document.createElement("div"); d.className = "orderRow";
-    d.innerHTML = "<b>" + escHtml(o.code) + "</b> · 🪙 " + o.coins.toLocaleString("pt-BR") +
+    d.innerHTML = "<b>" + escHtml(o.code) + "</b> · 💎 " + (o.diamonds != null ? o.diamonds : o.coins).toLocaleString("pt-BR") + " diamantes" +
       " · " + brl(o.priceCents) + "<br>" + escHtml(labels[o.status] || o.status);
     wrap.appendChild(d);
   });
@@ -13429,9 +13570,9 @@ function refreshAccount(showMsg){
       return;
     }
     account.profile = j.profile; account.catalog = j.catalog;
-    applyCosmetics(); renderShop();
+    applyCosmetics(); renderShop(); renderRecharge();
     return apiPost("/api/loja/pedidos", { token:account.token }).then(function(j2){
-      if (j2.ok){ account.profile = j2.profile; renderShop(); renderMyOrders(j2.orders); }
+      if (j2.ok){ account.profile = j2.profile; renderShop(); renderRecharge(); renderMyOrders(j2.orders); }
     });
   }).catch(function(){ if (showMsg) shopMsg("❌ Sem conexão com a loja."); });
 }
@@ -13477,6 +13618,84 @@ function closeShop(){
   $("shopOverlay").style.display = "none";
   if (account.pollTimer){ clearInterval(account.pollTimer); account.pollTimer = null; }
 }
+var exchangePacks = 1, exchangeArmed = false;
+function exchangeRate(){
+  var r = (account.catalog && account.catalog.goldExchange) || { gold:100, diamonds:10 };
+  return { gold:Math.max(1, Math.floor(r.gold) || 100),
+           diamonds:Math.max(1, Math.floor(r.diamonds) || 10) };
+}
+function renderRecharge(){
+  updateCoinHud();
+  var r = exchangeRate();
+  var rateEl = $("exchangeRate");
+  if (rateEl) rateEl.textContent = "Taxa: " + r.gold.toLocaleString("pt-BR") +
+    " 🪙 ouro = " + r.diamonds.toLocaleString("pt-BR") + " 💎 diamantes";
+  var cost = exchangePacks * r.gold, gain = exchangePacks * r.diamonds;
+  var prev = $("exchangePreview");
+  if (prev) prev.textContent = "Trocar " + cost.toLocaleString("pt-BR") +
+    " 🪙 ouro por " + gain.toLocaleString("pt-BR") + " 💎 diamantes" +
+    (myGold() < cost ? " — ouro insuficiente (tu tem " + myGold().toLocaleString("pt-BR") + ")." : ".");
+  document.querySelectorAll("#exchangeBtns button").forEach(function(b){
+    b.classList.toggle("sel", parseInt(b.getAttribute("data-packs"), 10) === exchangePacks);
+  });
+  var btn = $("btnExchange");
+  if (btn && !exchangeArmed) btn.textContent = "🔁 TROCAR " + cost.toLocaleString("pt-BR") +
+    " OURO POR " + gain.toLocaleString("pt-BR") + " DIAMANTES";
+}
+function openRecharge(){
+  clearNovelty(); audio();
+  if (location.protocol !== "http:" && location.protocol !== "https:"){
+    $("loadMsg").textContent = "💎 A recarga só funciona pelo link do servidor (não no arquivo baixado).";
+    return;
+  }
+  if (!account.profile){
+    openShop();
+    shopMsg("👤 Entra na tua conta primeiro pra recarregar diamantes e trocar ouro.");
+    return;
+  }
+  $("shopOverlay").style.display = "none";
+  $("rechargeOverlay").style.display = "flex";
+  exchangeArmed = false;
+  renderShop(); renderRecharge();
+  rechargeMsg("Carregando…");
+  apiPost("/api/loja/status", {}).then(function(j){
+    account.maintenance = !!j.maintenance;
+    if (j.packages) account.catalog = j;
+    renderShop(); renderRecharge();
+    if (account.token) refreshAccount(false).then(function(){
+      renderRecharge(); rechargeMsg("");
+    }); else rechargeMsg("");
+  }).catch(function(){ rechargeMsg("❌ Sem conexão. O servidor pode estar acordando, espera 1 min."); });
+}
+function closeRecharge(){ $("rechargeOverlay").style.display = "none"; exchangeArmed = false; }
+function exchangeGold(){
+  var r = exchangeRate();
+  var cost = exchangePacks * r.gold, gain = exchangePacks * r.diamonds;
+  if (myGold() < cost){
+    rechargeMsg("🪙 Ouro insuficiente: tu tem " + myGold().toLocaleString("pt-BR") +
+      " e a troca custa " + cost.toLocaleString("pt-BR") + ". Joga pra ganhar mais ouro!");
+    return;
+  }
+  if (!exchangeArmed){
+    exchangeArmed = true;
+    $("btnExchange").textContent = "✅ CONFIRMAR: " + cost.toLocaleString("pt-BR") +
+      " OURO → " + gain.toLocaleString("pt-BR") + " DIAMANTES";
+    rechargeMsg("Confere e toca de novo pra confirmar a troca. 🔁");
+    return;
+  }
+  var btn = $("btnExchange"); btn.disabled = true;
+  apiPost("/api/loja/trocar-ouro", { token:account.token, packs:exchangePacks })
+    .then(function(j){
+      btn.disabled = false; exchangeArmed = false;
+      if (!j.ok){ rechargeMsg(shopErr(j)); renderRecharge(); return; }
+      if (j.profile) account.profile = j.profile;
+      renderShop(); renderRecharge();
+      rechargeMsg("🎉 Troca feita! -" + j.goldSpent.toLocaleString("pt-BR") +
+        " 🪙 ouro, +" + j.diamondsGained.toLocaleString("pt-BR") + " 💎 diamantes.");
+      SFX.pickup();
+    }).catch(function(){ btn.disabled = false; exchangeArmed = false;
+      rechargeMsg("❌ Sem conexão com a loja."); renderRecharge(); });
+}
 function accAuth(pathName){
   var name = $("accNameInput").value.trim();
   var pin = $("accPinInput").value;
@@ -13493,44 +13712,46 @@ function accAuth(pathName){
     refreshAccount(false);
   }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); });
 }
+function rechargeMsg(t){ var el = $("rechargeMsg"); if (el) el.textContent = t || ""; shopMsg(t); }
 function buyPackage(packageId, btn){
   btn.disabled = true;
-  shopMsg("Criando teu pedido…");
+  rechargeMsg("Criando teu pedido…");
   apiPost("/api/loja/pedido", { token:account.token, packageId:packageId }).then(function(j){
     btn.disabled = false;
-    if (!j.ok){ shopMsg(shopErr(j)); return; }
+    if (!j.ok){ rechargeMsg(shopErr(j)); return; }
     var o = j.order;
     var area = $("pixArea");
     area.innerHTML =
       '<div class="pixBox"><b>🧾 Pedido ' + escHtml(o.code) + '</b><br>' +
-      '🪙 ' + o.coins.toLocaleString("pt-BR") + ' moedas · <b>' + brl(o.priceCents) + '</b><br><br>' +
+      '💎 ' + (o.diamonds != null ? o.diamonds : o.coins).toLocaleString("pt-BR") + ' diamantes · <b>' + brl(o.priceCents) + '</b><br><br>' +
       '1) Toca em <b>COPIAR PIX</b> e paga no app do teu banco.<br>' +
-      '2) Pagou? <b>Aguarda o dono confirmar</b> — as moedas entram sozinhas aqui depois da confirmação.<br>' +
+      '2) Pagou? <b>Aguarda o dono confirmar</b> — os diamantes entram sozinhos aqui depois da confirmação.<br>' +
       '⏰ Paga em até 30 minutos.<br><br>' +
       '<div class="pixCode" id="pixCodeText">' + escHtml(o.pixCode) + '</div>' +
       '<div class="panelBtns"><button class="btnMain" id="btnCopyPix">📋 COPIAR PIX (copia e cola)</button>' +
       '<button class="btnGhost" id="btnCheckOrder">🔄 JÁ PAGUEI — CONFERIR</button></div>' +
       '<p class="note" style="margin-top:10px">Chave Pix: ' + escHtml(o.pixKey) + '</p></div>';
-    shopMsg("");
+    rechargeMsg("");
     $("btnCopyPix").addEventListener("click", function(){
-      function done(){ shopMsg("📋 Pix copiado! Cola no app do banco."); }
+      function done(){ rechargeMsg("📋 Pix copiado! Cola no app do banco."); }
       if (navigator.clipboard && navigator.clipboard.writeText)
-        navigator.clipboard.writeText(o.pixCode).then(done).catch(function(){ shopMsg("Segura o dedo no código pra copiar."); });
-      else shopMsg("Segura o dedo no código pra copiar.");
+        navigator.clipboard.writeText(o.pixCode).then(done).catch(function(){ rechargeMsg("Segura o dedo no código pra copiar."); });
+      else rechargeMsg("Segura o dedo no código pra copiar.");
     });
     $("btnCheckOrder").addEventListener("click", function(){
-      shopMsg("Conferindo…");
+      rechargeMsg("Conferindo…");
       refreshAccount(true).then(function(){
-        shopMsg("Se o dono já confirmou, teu saldo aí em cima atualizou. 🪙");
+        rechargeMsg("Se o dono já confirmou, teus diamantes aí em cima atualizaram. 💎");
       });
     });
     area.scrollIntoView({ behavior:"smooth", block:"center" });
     refreshAccount(false);
-  }).catch(function(){ btn.disabled = false; shopMsg("❌ Sem conexão com a loja."); });
+  }).catch(function(){ btn.disabled = false; rechargeMsg("❌ Sem conexão com a loja."); });
 }
-function buyItem(itemId, btn){
+function buyItem(itemId, btn, currency){
   btn.disabled = true;
-  apiPost("/api/loja/comprar-item", { token:account.token, itemId:itemId }).then(function(j){
+  apiPost("/api/loja/comprar-item", { token:account.token, itemId:itemId,
+    currency:currency || "diamonds" }).then(function(j){
     if (!j.ok){ btn.disabled = false; shopMsg(shopErr(j)); return; }
     account.profile = j.profile;
     if (COSMETICS[itemId]) vaultSel[COSMETICS[itemId].slot] = itemId;
@@ -13564,6 +13785,19 @@ function openAccount(){
   }
 }
 $("btnShop").addEventListener("click", openShop);
+$("btnOpenRecharge").addEventListener("click", openRecharge);
+$("btnRechargeBack").addEventListener("click", closeRecharge);
+$("btnRechargeRefresh").addEventListener("click", function(){
+  rechargeMsg("Atualizando…");
+  refreshAccount(false).then(function(){ renderRecharge(); rechargeMsg("Saldo atualizado! 💎🪙"); });
+});
+$("btnExchange").addEventListener("click", exchangeGold);
+document.querySelectorAll("#exchangeBtns button").forEach(function(b){
+  b.addEventListener("click", function(){
+    exchangePacks = parseInt(b.getAttribute("data-packs"), 10) || 1;
+    exchangeArmed = false; renderRecharge();
+  });
+});
 $("btnAccount").addEventListener("click", openAccount);
 $("btnShopBack").addEventListener("click", closeShop);
 
@@ -13677,7 +13911,9 @@ function renderVault(){
   if (accName) accName.textContent = logged ? account.profile.name : "—";
   var accId = $("vaultAccId");
   if (accId) accId.textContent = logged && account.profile.id ? account.profile.id : "—";
-  if (coinsEl) coinsEl.textContent = logged ? account.profile.coins.toLocaleString("pt-BR") : "0";
+  if (coinsEl) coinsEl.textContent = logged ? myDiamonds().toLocaleString("pt-BR") : "0";
+  var goldEl = $("vaultGold");
+  if (goldEl) goldEl.textContent = myGold().toLocaleString("pt-BR");
   if (!logged) return;
   if (!vaultSel) vaultSel = { skin:null, gun:null, title:null, emote:null };
   if (!vaultTab) vaultTab = "skin";
@@ -13742,13 +13978,13 @@ function renderVault(){
                   : equipped2 ? " · equipado agora" : " · já é teu")
        : " · ainda não é teu");
     if (sel.slot === "emote" && owned2){ act.textContent = "💃 DEMONSTRAR"; act.className = ""; }
-    else if (!owned2){ act.textContent = "🛒 COMPRAR NA LOJA · 🪙 " + sel.price.toLocaleString("pt-BR"); act.className = "buy"; }
+    else if (!owned2){ act.textContent = "🛒 COMPRAR NA LOJA · 💎 " + (sel.priceDiamonds != null ? sel.priceDiamonds : sel.price).toLocaleString("pt-BR"); act.className = "buy"; }
     else if (equipped2){ act.textContent = "📦 GUARDAR"; act.className = "guard"; }
     else { act.textContent = "✅ EQUIPAR"; act.className = ""; }
     act.style.display = "";
   } else {
     $("vaultSelName").textContent = "Nada aqui ainda";
-    $("vaultSelDesc").textContent = "Compra na Loja de Moedas 🛒";
+    $("vaultSelDesc").textContent = "Compra na Loja com 💎 diamantes 🛒";
     act.style.display = "none";
   }
   renderVaultChar();
@@ -13839,7 +14075,7 @@ function renderEmoteWheel(){
       '<span class="nm">' + escHtml(e.name) + '</span>' +
       (!e.item ? '<span class="free">GRÁTIS</span>'
        : owned ? '<span class="free">✅ TUA</span>'
-       : '<span class="pr">🪙 ' + emotePrice(e).toLocaleString("pt-BR") + '</span>');
+       : '<span class="pr">💎 ' + emotePrice(e).toLocaleString("pt-BR") + '</span>');
     b.addEventListener("click", function(){ pickEmote(e.id); });
     grid.appendChild(b);
   });
@@ -13875,10 +14111,10 @@ function pickEmote(id){
     closeEmoteWheel();
     if (emoteWheelCtx === "lobby"){
       openShop();
-      shopMsg("🔒 " + e.icon + " " + e.name + " custa 🪙 " +
+      shopMsg("🔒 " + e.icon + " " + e.name + " custa 💎 " +
         emotePrice(e).toLocaleString("pt-BR") + " — compra aqui na loja!");
     } else {
-      feed("🔒 " + e.icon + " " + e.name + " custa 🪙 " +
+      feed("🔒 " + e.icon + " " + e.name + " custa 💎 " +
         emotePrice(e).toLocaleString("pt-BR") + " — compra na loja pelo lobby/cofre");
       SFX.empty();
     }
@@ -13982,17 +14218,29 @@ function findDonateTarget(){
     if (ownerPlayersCache[j].name.toLowerCase() === low) return ownerPlayersCache[j];
   return null;
 }
+function donateCurrency(){ return $("donateCurrency").value === "gold" ? "gold" : "diamonds"; }
+function donateAction(){ return $("donateAction").value || "add"; }
+function currencyLabel(c){ return c === "gold" ? "🪙 ouro" : "💎 diamantes"; }
+function targetBalance(t, c){ return c === "gold" ? (t.gold || 0) : (t.diamonds != null ? t.diamonds : t.coins); }
 function renderDonatePreview(){
   donateArmed = false;
-  $("btnDonate").textContent = "🎁 DOAR MOEDAS";
+  $("btnDonate").textContent = "💎🪙 APLICAR NO SALDO";
   var q = $("donateQuery").value.trim();
   var amount = parseInt($("donateAmount").value, 10);
   var t = findDonateTarget();
-  if (!q){ $("donatePreview").textContent = "Digita o ID ou o nome pra ver quem vai receber."; return; }
+  var c = donateCurrency(), act = donateAction();
+  if (!q){ $("donatePreview").textContent = "Digita o ID ou o nome pra ver o jogador e os saldos dele."; return; }
   if (!t){ $("donatePreview").textContent = "❌ Jogador não encontrado. Confere o ID ou o nome."; return; }
-  $("donatePreview").innerHTML = "Vai receber: 👤 <b>" + escHtml(t.name) + "</b> · 🆔 ID: " + t.id +
-    " · saldo agora 🪙 " + t.coins.toLocaleString("pt-BR") +
-    (amount > 0 ? " → depois da doação 🪙 " + (t.coins + amount).toLocaleString("pt-BR") : "");
+  var bal = targetBalance(t, c);
+  var after = act === "set" ? amount : act === "remove" ? bal - amount : bal + amount;
+  $("donatePreview").innerHTML = "👤 <b>" + escHtml(t.name) + "</b> · 🆔 ID: " + t.id +
+    " · Lv. " + (t.level || 1) +
+    "<br>💎 " + (t.diamonds != null ? t.diamonds : t.coins).toLocaleString("pt-BR") +
+    " diamantes · 🪙 " + (t.gold || 0).toLocaleString("pt-BR") + " ouro" +
+    (isFinite(amount) && amount >= 0
+      ? "<br>" + currencyLabel(c) + ": " + bal.toLocaleString("pt-BR") +
+        " → <b>" + after.toLocaleString("pt-BR") + "</b>" +
+        (after < 0 ? " ⚠️ ficaria negativo!" : "") : "");
 }
 var levelArmed = false;
 function findLevelTarget(){
@@ -14035,7 +14283,7 @@ function rewardExampleText(){
     if (lv === 10) return v("cfgRew10");
     return base + per * lv;
   }
-  return "Exemplo: subir pro Lv.2 = 🪙 " + bonus(2) +
+  return "Exemplo (ouro): subir pro Lv.2 = 🪙 " + bonus(2) +
          " · Lv.10 = 🪙 " + bonus(10) + " · Lv.25 = 🪙 " + bonus(25) +
          " · Lv.50 = 🪙 " + bonus(50) + " · Lv.100 = 🪙 " + bonus(100) +
          ". Toca em SALVAR PIX E PREÇOS pra valer.";
@@ -14069,7 +14317,7 @@ function loadOwnerPanel(){
     j.config.packages.forEach(function(p, i){
       var row = document.createElement("div"); row.className = "cfgGrid";
       row.innerHTML =
-        '<input class="cfgInput cfgPackCoins" type="number" min="1" value="' + p.coins + '" aria-label="Moedas pacote ' + (i+1) + '">' +
+        '<input class="cfgInput cfgPackCoins" type="number" min="1" value="' + p.coins + '" aria-label="Diamantes pacote ' + (i+1) + '">' +
         '<input class="cfgInput cfgPackPrice" type="number" min="0.01" step="0.01" value="' + (p.priceCents/100).toFixed(2) + '" aria-label="Preço pacote ' + (i+1) + '">';
       cp.appendChild(row);
     });
@@ -14078,7 +14326,8 @@ function loadOwnerPanel(){
       var row = document.createElement("div"); row.className = "cfgGrid";
       row.innerHTML = '<div style="align-self:center;font-weight:800"><span class="cfgItemIco">' + itemIconSvg(it) + '</span> ' + escHtml(it.name) + '</div>' +
         '<input class="cfgInput cfgItemPrice" data-id="' + it.id + '" type="number" min="0" value="' +
-        (j.config.itemPrices[it.id] != null ? j.config.itemPrices[it.id] : 0) + '">';
+        (j.config.itemPrices[it.id] != null ? j.config.itemPrices[it.id] : 0) +
+        '" aria-label="Preço em diamantes de ' + escHtml(it.name) + '">';
       ci.appendChild(row);
     });
     var pend = $("ownerPending"); pend.innerHTML = "";
@@ -14087,10 +14336,10 @@ function loadOwnerPanel(){
       var d = document.createElement("div"); d.className = "orderRow";
       d.innerHTML = "<b>" + escHtml(o.code) + "</b> · 👤 " + escHtml(o.playerName) +
         (o.playerId ? " (ID " + o.playerId + ")" : "") +
-        "<br>🪙 " + o.coins.toLocaleString("pt-BR") + " moedas · <b>" + brl(o.priceCents) + "</b>" +
+        "<br>💎 " + (o.diamonds != null ? o.diamonds : o.coins).toLocaleString("pt-BR") + " diamantes · <b>" + brl(o.priceCents) + "</b>" +
         "<br>Confere se o Pix caiu na tua conta antes de confirmar!";
       var btns = document.createElement("div"); btns.className = "rowBtns";
-      var ok = document.createElement("button"); ok.className = "btnOk"; ok.textContent = "✅ RECEBI — ENTREGAR MOEDAS";
+      var ok = document.createElement("button"); ok.className = "btnOk"; ok.textContent = "✅ RECEBI — ENTREGAR DIAMANTES";
       ok.addEventListener("click", function(){ ownerDecide("/api/dono/confirmar", o.code, ok); });
       var no = document.createElement("button"); no.className = "btnNo"; no.textContent = "❌ RECUSAR";
       no.addEventListener("click", function(){ ownerDecide("/api/dono/recusar", o.code, no); });
@@ -14108,40 +14357,57 @@ function loadOwnerPanel(){
     $("cfgRew50").value = lr.m50 != null ? lr.m50 : 1000;
     $("cfgRew100").value = lr.m100 != null ? lr.m100 : 3000;
     renderRewardExample();
+    var gr = (j.config && j.config.goldRewards) || {};
+    $("cfgGoldKill").value = gr.kill != null ? gr.kill : 10;
+    $("cfgGoldCapa").value = gr.capa != null ? gr.capa : 5;
+    $("cfgGoldSurvive").value = gr.survive != null ? gr.survive : 20;
+    $("cfgGoldPart").value = gr.participation != null ? gr.participation : 10;
+    $("cfgGoldWin").value = gr.win != null ? gr.win : 100;
+    $("cfgGoldTop3").value = gr.top3 != null ? gr.top3 : 50;
+    $("cfgGoldTop5").value = gr.top5 != null ? gr.top5 : 25;
+    $("cfgGoldCap").value = gr.cap != null ? gr.cap : 300;
+    var ge = (j.config && j.config.goldExchange) || {};
+    $("cfgExGold").value = ge.gold != null ? ge.gold : 100;
+    $("cfgExDia").value = ge.diamonds != null ? ge.diamonds : 10;
     var pl = $("ownerPlayers"); pl.innerHTML = "";
     if (!j.players.length) pl.innerHTML = '<p class="note">Nenhum jogador com conta ainda.</p>';
     j.players.forEach(function(p){
       var d = document.createElement("div"); d.className = "orderRow";
       d.innerHTML = "👤 <b>" + escHtml(p.name) + "</b> · 🆔 ID: " + (p.id || "—") +
         " · <span class='xpBadge'>Lv. " + (p.level || 1) + "</span>" +
-        " · 🪙 " + p.coins.toLocaleString("pt-BR") + " · " + p.items + " itens";
+        " · 💎 " + (p.diamonds != null ? p.diamonds : p.coins).toLocaleString("pt-BR") +
+        " · 🪙 " + (p.gold || 0).toLocaleString("pt-BR") + " · " + p.items + " itens";
       var row = document.createElement("div"); row.className = "cfgGrid"; row.style.marginTop = "8px";
+      var sel = document.createElement("select"); sel.className = "cfgInput"; sel.style.margin = "0";
+      sel.innerHTML = '<option value="diamonds">💎 Diamantes</option><option value="gold">🪙 Ouro</option>';
       var inp = document.createElement("input");
       inp.className = "cfgInput"; inp.type = "number"; inp.placeholder = "+100 ou -50"; inp.style.margin = "0";
       var b = document.createElement("button"); b.className = "btnOk"; b.textContent = "AJUSTAR";
       b.style.minHeight = "52px"; b.style.border = "0"; b.style.borderRadius = "10px";
       b.style.font = "inherit"; b.style.fontWeight = "900"; b.style.cursor = "pointer";
       b.addEventListener("click", function(){
-        apiPost("/api/dono/saldo", { ownerToken:ownerToken, name:p.name, delta:parseInt(inp.value, 10) })
+        apiPost("/api/dono/saldo", { ownerToken:ownerToken, query:p.name, currency:sel.value, delta:parseInt(inp.value, 10) })
           .then(function(r){
             if (!r.ok){ ownerMsg(shopErr(r)); return; }
             loadOwnerPanel().then(function(){
-              ownerMsg("✅ Saldo de " + r.name + " (ID " + r.id + "): 🪙 " + r.coins);
+              ownerMsg("✅ Saldo de " + r.name + " (ID " + r.id + "): 💎 " + r.diamonds + " · 🪙 " + r.gold);
             });
           }).catch(function(){ ownerMsg("❌ Sem conexão."); });
       });
-      row.appendChild(inp); row.appendChild(b); d.appendChild(row);
+      row.appendChild(sel); row.appendChild(inp); d.appendChild(row);
+      var row2 = document.createElement("div"); row2.style.marginTop = "8px";
+      row2.appendChild(b); d.appendChild(row2);
       var quick = document.createElement("div"); quick.className = "rowBtns"; quick.style.marginTop = "8px";
       [100, -50].forEach(function(delta){
         var qb = document.createElement("button");
         qb.className = delta > 0 ? "btnOk" : "btnNo";
         qb.textContent = delta > 0 ? "🎁 +100" : "−50";
         qb.addEventListener("click", function(){
-          apiPost("/api/dono/saldo", { ownerToken:ownerToken, name:p.name, delta:delta })
+          apiPost("/api/dono/saldo", { ownerToken:ownerToken, query:p.name, currency:sel.value, delta:delta })
             .then(function(r){
               if (!r.ok){ ownerMsg(shopErr(r)); return; }
               loadOwnerPanel().then(function(){
-                ownerMsg("✅ Saldo de " + r.name + " (ID " + r.id + "): 🪙 " + r.coins);
+                ownerMsg("✅ Saldo de " + r.name + " (ID " + r.id + "): 💎 " + r.diamonds + " · 🪙 " + r.gold);
               });
             }).catch(function(){ ownerMsg("❌ Sem conexão."); });
         });
@@ -14162,13 +14428,41 @@ function loadOwnerPanel(){
         when.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
       lcs.appendChild(dd);
     });
+    var bcs = $("ownerBalanceChanges"); bcs.innerHTML = "";
+    if (!j.balanceChanges || !j.balanceChanges.length)
+      bcs.innerHTML = '<p class="note">Nenhum ajuste de saldo ainda.</p>';
+    (j.balanceChanges || []).forEach(function(bc){
+      var dd = document.createElement("div"); dd.className = "orderRow";
+      var when = new Date(bc.createdAt);
+      dd.textContent = (bc.currency === "gold" ? "🪙 Ouro" : "💎 Diamantes") + " · " +
+        bc.playerName + " (ID " + bc.playerId + "): " +
+        Number(bc.from).toLocaleString("pt-BR") + " → " + Number(bc.to).toLocaleString("pt-BR") +
+        " · " + when.toLocaleDateString("pt-BR") + " " +
+        when.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+      bcs.appendChild(dd);
+    });
+    var exs = $("ownerExchanges"); exs.innerHTML = "";
+    if (!j.exchanges || !j.exchanges.length)
+      exs.innerHTML = '<p class="note">Nenhuma troca de ouro ainda.</p>';
+    (j.exchanges || []).forEach(function(ex){
+      var dd = document.createElement("div"); dd.className = "orderRow";
+      var when = new Date(ex.createdAt);
+      dd.textContent = "🔁 " + ex.playerName + " (ID " + ex.playerId + "): -🪙 " +
+        Number(ex.gold).toLocaleString("pt-BR") + " ouro → +💎 " +
+        Number(ex.diamonds).toLocaleString("pt-BR") + " diamantes · " +
+        when.toLocaleDateString("pt-BR") + " " +
+        when.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+      exs.appendChild(dd);
+    });
     var dons = $("ownerDonations"); dons.innerHTML = "";
     if (!j.donations || !j.donations.length)
       dons.innerHTML = '<p class="note">Nenhuma doação ainda.</p>';
     (j.donations || []).forEach(function(dn){
       var dd = document.createElement("div"); dd.className = "orderRow";
       var when = new Date(dn.createdAt);
-      dd.textContent = "🎁 🪙 " + dn.coins.toLocaleString("pt-BR") + " pra " + dn.playerName +
+      dd.textContent = "🎁 " + (dn.currency === "gold" ? "🪙 " : "💎 ") +
+        (dn.amount != null ? dn.amount : dn.coins).toLocaleString("pt-BR") +
+        (dn.currency === "gold" ? " ouro" : " diamantes") + " pra " + dn.playerName +
         " (ID " + dn.playerId + ") · " +
         when.toLocaleDateString("pt-BR") + " " +
         when.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
@@ -14178,7 +14472,7 @@ function loadOwnerPanel(){
     var labels = { aguardando:"⏳ aguardando", pago:"✅ pago", recusado:"❌ recusado", expirado:"⌛ expirado" };
     j.history.forEach(function(o){
       var d = document.createElement("div"); d.className = "orderRow";
-      d.textContent = o.code + " · " + o.playerName + " · 🪙 " + o.coins + " · " +
+      d.textContent = o.code + " · " + o.playerName + " · 💎 " + (o.diamonds != null ? o.diamonds : o.coins) + " diamantes · " +
         brl(o.priceCents) + " · " + (labels[o.status] || o.status);
       hist.appendChild(d);
     });
@@ -14189,7 +14483,7 @@ function ownerDecide(pathName, code, btn){
   apiPost(pathName, { ownerToken:ownerToken, code:code }).then(function(j){
     if (!j.ok){ btn.disabled = false; ownerMsg(shopErr(j)); return; }
     ownerMsg(pathName.indexOf("confirmar") >= 0
-      ? "✅ Moedas entregues pro jogador!" : "Pedido recusado.");
+      ? "✅ Diamantes entregues pro jogador!" : "Pedido recusado.");
     loadOwnerPanel();
   }).catch(function(){ btn.disabled = false; ownerMsg("❌ Sem conexão."); });
 }
@@ -14210,29 +14504,41 @@ $("btnOwnerLogin").addEventListener("click", function(){
 });
 $("donateQuery").addEventListener("input", renderDonatePreview);
 $("donateAmount").addEventListener("input", renderDonatePreview);
+$("donateCurrency").addEventListener("change", renderDonatePreview);
+$("donateAction").addEventListener("change", renderDonatePreview);
 $("btnDonate").addEventListener("click", function(){
   var t = findDonateTarget();
   var amount = parseInt($("donateAmount").value, 10);
+  var c = donateCurrency(), act = donateAction();
   if (!t){ ownerMsg("❌ Jogador não encontrado. Confere o ID ou o nome."); renderDonatePreview(); return; }
-  if (!(amount > 0)){ ownerMsg("❌ Coloca uma quantidade maior que zero."); return; }
+  if (!(amount >= 0) || (act !== "set" && !(amount > 0))){
+    ownerMsg("❌ Coloca uma quantidade válida."); return; }
+  var bal = targetBalance(t, c);
+  var after = act === "set" ? amount : act === "remove" ? bal - amount : bal + amount;
+  if (after < 0){ ownerMsg("❌ Saldo ficaria negativo."); return; }
+  var actLab = act === "set" ? "DEFINIR" : act === "remove" ? "RETIRAR" : "DOAR";
   if (!donateArmed){
     donateArmed = true;
-    $("btnDonate").textContent = "✅ CONFIRMAR: DOAR 🪙 " + amount.toLocaleString("pt-BR") +
-      " PRA " + t.name + " (ID " + t.id + ")";
-    ownerMsg("Confere aí em cima quem vai receber e toca de novo pra confirmar. 🎁");
+    $("btnDonate").textContent = "✅ CONFIRMAR: " + actLab + " " + currencyLabel(c) +
+      " DE " + t.name + " (ID " + t.id + "): " + bal.toLocaleString("pt-BR") +
+      " → " + after.toLocaleString("pt-BR");
+    ownerMsg("Confere a prévia aí em cima e toca de novo pra confirmar. 💎🪙");
     return;
   }
   var btn = $("btnDonate"); btn.disabled = true;
-  apiPost("/api/dono/doar", { ownerToken:ownerToken, query:$("donateQuery").value.trim(), amount:amount })
-    .then(function(r){
-      btn.disabled = false;
-      if (!r.ok){ ownerMsg(shopErr(r)); renderDonatePreview(); return; }
-      $("donateAmount").value = "";
-      loadOwnerPanel().then(function(){
-        ownerMsg("🎁 Doação feita! 🪙 " + amount.toLocaleString("pt-BR") + " pra " + r.name +
-          " (ID " + r.id + "). Saldo dele agora: 🪙 " + r.coins.toLocaleString("pt-BR"));
-      });
-    }).catch(function(){ btn.disabled = false; ownerMsg("❌ Sem conexão."); });
+  var body = { ownerToken:ownerToken, query:$("donateQuery").value.trim(), currency:c };
+  if (act === "set"){ body.mode = "set"; body.value = amount; }
+  else body.delta = act === "remove" ? -amount : amount;
+  apiPost("/api/dono/saldo", body).then(function(r){
+    btn.disabled = false;
+    if (!r.ok){ ownerMsg(shopErr(r)); renderDonatePreview(); return; }
+    $("donateAmount").value = "";
+    loadOwnerPanel().then(function(){
+      ownerMsg("✅ Saldo atualizado: " + r.name + " (ID " + r.id + ") · 💎 " +
+        r.diamonds.toLocaleString("pt-BR") + " diamantes · 🪙 " +
+        r.gold.toLocaleString("pt-BR") + " ouro.");
+    });
+  }).catch(function(){ btn.disabled = false; ownerMsg("❌ Sem conexão."); });
 });
 $("levelQuery").addEventListener("input", renderLevelPreview);
 $("levelValue").addEventListener("input", renderLevelPreview);
@@ -14294,6 +14600,20 @@ $("btnOwnerSaveCfg").addEventListener("click", function(){
     pixName:$("cfgPixName").value.trim(),
     city:$("cfgCity").value.trim(),
       packages:packages, itemPrices:itemPrices,
+      goldRewards:{
+        kill:parseInt($("cfgGoldKill").value, 10),
+        capa:parseInt($("cfgGoldCapa").value, 10),
+        survive:parseInt($("cfgGoldSurvive").value, 10),
+        participation:parseInt($("cfgGoldPart").value, 10),
+        win:parseInt($("cfgGoldWin").value, 10),
+        top3:parseInt($("cfgGoldTop3").value, 10),
+        top5:parseInt($("cfgGoldTop5").value, 10),
+        cap:parseInt($("cfgGoldCap").value, 10)
+      },
+      goldExchange:{
+        gold:parseInt($("cfgExGold").value, 10),
+        diamonds:parseInt($("cfgExDia").value, 10)
+      },
       levelRewards:{
         base:parseInt($("cfgRewBase").value, 10),
         perLevel:parseInt($("cfgRewPer").value, 10),
@@ -14304,7 +14624,7 @@ $("btnOwnerSaveCfg").addEventListener("click", function(){
       }
     }).then(function(j){
     if (!j.ok){ ownerMsg(shopErr(j)); return; }
-    ownerMsg("💾 Salvo! A loja já está usando o novo Pix, preços e recompensa de level.");
+    ownerMsg("💾 Salvo! Diamantes, ouro, troca, Pix e preços já valendo pros jogadores.");
     loadOwnerPanel();
   }).catch(function(){ ownerMsg("❌ Sem conexão."); });
 });
@@ -14506,7 +14826,8 @@ function lobbyFail(force){
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
   $("lobbyProfile").addEventListener("click", openAccount);
-  $("lobbyCoins").addEventListener("click", openShop);
+  $("lobbyCoins").addEventListener("click", openRecharge);
+  $("lobbyGold").addEventListener("click", openRecharge);
 })();
 /* Lobby abre com SVG + botoes vivos; o boneco 3D leve entra em seguida
    (em etapas, com fade) pra todo mundo no Automatico. */
