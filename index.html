@@ -218,6 +218,8 @@
   #btnBackpack{left:26px;bottom:calc(404px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
   #btnRun{left:168px;bottom:calc(40px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
   #btnEmote{right:16px;bottom:calc(412px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
+  #btnHolster{right:16px;bottom:calc(492px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
+  #btnHolster .lbl{font-size:7.5px;}
   /* rodinha/grade rapida de animacoes (partida e lobby) */
   #emoteWheel{position:fixed;left:50%;bottom:calc(16% + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translateX(-50%);z-index:62;width:min(540px,95vw);display:none;
@@ -286,6 +288,7 @@
     #btnIce{right:192px;bottom:calc(98px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     #btnEmote{right:16px;bottom:auto;top:calc(68px + env(safe-area-inset-top,0px));width:56px;height:56px;}
     #btnCamera{right:84px;bottom:auto;top:calc(68px + env(safe-area-inset-top,0px));width:56px;height:56px;}
+    #btnHolster{right:192px;bottom:calc(166px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     #ammo{right:20px;bottom:auto;top:calc(134px + env(safe-area-inset-top,0px));}
     #lookHint{display:none !important;}
     #hpWrap{width:min(190px,30vw);}
@@ -1043,6 +1046,10 @@
   .pfName{font-size:30px;font-weight:900;font-style:italic;line-height:1.08;text-shadow:0 3px 0 rgba(0,0,0,.5);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .pfTitle{font-size:15px;font-weight:900;color:#ffd23e;min-height:20px;text-shadow:0 2px 5px rgba(0,0,0,.7);}
+  /* simbolo de influenciador (selo dourado estilo FF, so o dono coloca) */
+  .infBadge{display:inline-flex;width:1.08em;height:1.08em;vertical-align:-0.14em;
+    margin-left:0.3em;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));}
+  .infBadge svg{width:100%;height:100%;display:block;}
   .pfIdRow{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:900;font-size:15px;flex-wrap:wrap;}
   .pfIdRow button{min-height:38px;border-radius:9px;border:2px solid rgba(255,255,255,.4);cursor:pointer;
     background:rgba(0,0,0,.4);color:#fff;font:inherit;font-weight:900;font-size:13px;padding:4px 11px;}
@@ -1053,6 +1060,21 @@
     border:2px solid rgba(255,255,255,.35);overflow:hidden;}
   .pfXpFill{height:100%;width:0;background:linear-gradient(90deg,#37d67a,#ffd23e);border-radius:999px;}
   .pfXpTxt{font-size:13px;font-weight:900;white-space:nowrap;text-shadow:0 2px 4px rgba(0,0,0,.7);}
+  .pfRenameBox{display:none;margin-top:11px;max-width:460px;position:relative;z-index:1;
+    background:rgba(0,0,0,.45);border:2px solid rgba(255,196,0,.65);border-radius:14px;padding:11px;}
+  .pfRenameBox.open{display:block;}
+  .pfRenameBox label{display:block;font-weight:900;font-size:14px;margin-bottom:7px;}
+  .pfRenameBox input{width:100%;box-sizing:border-box;min-height:50px;border-radius:11px;
+    border:2px solid rgba(255,255,255,.45);background:rgba(8,14,24,.85);color:#fff;
+    font:inherit;font-size:19px;font-weight:900;padding:8px 12px;}
+  .pfRenameBtns{display:flex;gap:8px;margin-top:9px;}
+  .pfRenameBtns button{flex:1;min-height:50px;border-radius:11px;cursor:pointer;font:inherit;
+    font-weight:900;font-size:16px;border:2px solid rgba(255,255,255,.4);
+    background:rgba(255,255,255,.12);color:#fff;}
+  .pfRenameBtns #pfRenameSave{background:linear-gradient(180deg,#37d67a,#1d9e4b);
+    border-color:#7be495;color:#06280f;}
+  .pfRenameWarn{margin-top:8px;font-size:13px;font-weight:800;color:#ffd23e;line-height:1.45;}
+  .pfRenameMsg{margin-top:7px;font-size:14.5px;font-weight:900;color:#ff8a7a;min-height:18px;}
   .pfWallet{display:flex;gap:9px;margin-top:13px;position:relative;z-index:1;flex-wrap:wrap;}
   .pfWallet button{display:flex;align-items:center;gap:7px;min-height:50px;border-radius:13px;cursor:pointer;
     font:inherit;font-weight:900;font-size:18px;padding:7px 14px;}
@@ -1215,7 +1237,6 @@
     <div id="stats">
       <div class="chip">Vivos <b id="aliveNum">9</b></div>
       <div class="chip">Eliminações <b id="killNum">0</b></div>
-      <div class="chip">💎 <b id="coinNum">0</b> · 🪙 <b id="goldNum">0</b></div>
       <div class="chip" id="armorChip" style="display:none"><b id="armorNum"></b></div>
       <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
     </div>
@@ -1245,6 +1266,7 @@
   <button class="cbtn posebtn" id="btnBackpack" data-icon="backpack" aria-label="Abrir mochila"><span class="lbl">MOCHILA</span></button>
   <button class="cbtn posebtn" id="btnRun" data-icon="run" aria-label="Correr"><span class="lbl">CORRER</span></button>
   <button class="cbtn posebtn" id="btnEmote" data-icon="dance" aria-label="Fazer animação"><span class="lbl">EMOTE</span></button>
+  <button class="cbtn posebtn" id="btnHolster" data-icon="hand" aria-label="Guardar a arma e ficar de mãos vazias"><span class="lbl" id="holsterLbl">SEM ARMA</span></button>
   <div id="weaponBar" aria-label="Barra de armas"></div>
   <button id="btnPickup" data-icon="pickup"><span id="pickupTxt">PEGAR</span></button>
   <div id="planeMsg">✈️ Você está no avião!</div>
@@ -1549,7 +1571,7 @@
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v23:30 · 4 skins novas</div>
+  <div id="buildTag">v23:40 · mãos vazias + nome + influenciador</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -1602,12 +1624,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v23:30.", false);
+      "Confere se no canto do lobby aparece v23:40.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v23:30.", true);
+      "e confere se no canto do lobby aparece v23:40.", true);
   }
 }, 7000);
 </script>
@@ -1619,7 +1641,7 @@ setTimeout(function(){
     <div id="onlineJoinView">
       <div class="setRow">
         <div class="lab"><span>Seu nome no jogo</span></div>
-        <input class="onlineInput" id="playerNameInput" maxlength="12" placeholder="Ex.: Vice" autocomplete="off">
+        <input class="onlineInput" id="playerNameInput" maxlength="16" placeholder="Ex.: Vice" autocomplete="off">
       </div>
       <div class="panelBtns">
         <button class="btnMain" id="btnCreateRoom">➕ CRIAR SALA</button>
@@ -1709,7 +1731,7 @@ setTimeout(function(){
         <div id="shopAuthView">
           <div class="setRow">
             <div class="lab"><span>Nome da conta</span></div>
-            <input class="onlineInput" id="accNameInput" maxlength="12" placeholder="Ex.: Vice" autocomplete="username">
+            <input class="onlineInput" id="accNameInput" maxlength="16" placeholder="Ex.: Vice" autocomplete="username">
           </div>
           <div class="setRow">
             <div class="lab"><span>PIN / senha curta (4 a 12)</span></div>
@@ -1764,7 +1786,18 @@ setTimeout(function(){
           <div class="pfWho">
             <div class="pfName" id="pfName">Visitante</div>
             <div class="pfTitle" id="pfTitle"></div>
-            <div class="pfIdRow"><span>🆔 ID: <b id="pfId">—</b></span><button id="pfCopyId" type="button">📋 COPIAR</button></div>
+            <div class="pfIdRow"><span>🆔 ID: <b id="pfId">—</b></span><button id="pfCopyId" type="button">📋 COPIAR</button><button id="pfRenameBtn" type="button" style="display:none">✏️ TROCAR NOME · 5.000 🪙</button></div>
+            <div class="pfRenameBox" id="pfRenameBox">
+              <label for="pfRenameInput">✏️ Novo nome do jogador</label>
+              <input id="pfRenameInput" maxlength="16" autocomplete="off" placeholder="3 a 16 letras/números">
+              <div class="pfRenameBtns">
+                <button id="pfRenameSave" type="button">💾 SALVAR</button>
+                <button id="pfRenameCancel" type="button">CANCELAR</button>
+              </div>
+              <div class="pfRenameWarn">⚠️ Custa <b>5.000 🪙 de ouro</b> (moeda ganha jogando, não é diamante). Depois de trocar, o login passa a ser com o <b>nome novo</b> + o mesmo PIN. Teu ID, diamantes e itens não mudam.</div>
+              <div class="pfRenameWarn" id="pfRenameConfirm" style="display:none;color:#fff"></div>
+              <div class="pfRenameMsg" id="pfRenameMsg"></div>
+            </div>
             <div class="pfXpRow"><span class="pfLvBadge" id="pfLevel">Lv. 1</span>
               <span class="pfXpBar"><span class="pfXpFill" id="pfXpFill" style="display:block"></span></span>
               <span class="pfXpTxt" id="pfXpTxt">0/40 XP</span></div>
@@ -2060,8 +2093,19 @@ setTimeout(function(){
       <div class="panelBtns">
         <button class="btnMain" id="btnSetLevel">⭐ MODIFICAR LEVEL</button>
       </div>
+      <div class="shopH">⭐ Símbolo de Influenciador</div>
+      <p class="note">Selo dourado ao lado do nome (perfil, lobby e na partida pros amigos verem). <b>Só tu, pelo painel, coloca e tira</b> — não vende na loja e o jogador não consegue sozinho.</p>
+      <div class="cfgLab">ID ou nome do jogador</div>
+      <input class="cfgInput" id="badgeQuery" placeholder="Ex.: 100001 ou caua" autocomplete="off">
+      <p class="note" id="badgePreview">Digita o ID ou o nome pra ver se o jogador já tem o símbolo.</p>
+      <div class="rowBtns" style="margin-top:8px">
+        <button class="btnOk" id="btnBadgeOn" style="min-height:54px">⭐ COLOCAR SÍMBOLO</button>
+        <button class="btnNo" id="btnBadgeOff" style="min-height:54px">TIRAR SÍMBOLO</button>
+      </div>
       <div class="shopH">👥 Jogadores (ajustar saldo)</div>
       <div id="ownerPlayers"></div>
+      <div class="shopH">⭐ Símbolo de influenciador — histórico</div>
+      <div id="ownerBadgeChanges"></div>
       <div class="shopH">⭐ Ajustes de level feitos</div>
       <div id="ownerLevelChanges"></div>
       <div class="shopH">💎🪙 Ajustes de saldo feitos</div>
@@ -2188,7 +2232,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v23:30.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v23:40.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS</span></div>
@@ -7003,7 +7047,8 @@ var HUD_ICONS = {
   joystick:'<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7.5" fill="#fff" stroke="none"/>',
   vest:'<path d="M17 8h14l4 8v24H13V16Z"/><path d="M17 8a7 6 0 0 0 14 0M13 24h22M13 32h22"/>',
   helm:'<path d="M9 31a15 14 0 0 1 30 0"/><path d="M6 31h36v5H6Z"/><path d="M24 17v14"/>',
-  ammo:'<path d="M14 38V20l3-7 3 7v18Z M27 38V20l3-7 3 7v18Z" fill="#fff" stroke="none"/><path d="M9 42h30"/>'
+  ammo:'<path d="M14 38V20l3-7 3 7v18Z M27 38V20l3-7 3 7v18Z" fill="#fff" stroke="none"/><path d="M9 42h30"/>',
+  hand:'<path d="M15 26V13a3 3 0 0 1 6 0v-2a3 3 0 0 1 6 0v2a3 3 0 0 1 6 0v9a14 14 0 0 1-14 14h-1A13 13 0 0 1 8 25l-1.6-5A3.2 3.2 0 0 1 12 18l3 4Z"/><path d="M21 20v6M27 18v7M33 20v6"/>'
 };
 function hudIcon(name){
   return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
@@ -7389,6 +7434,7 @@ var HUD_ITEMS = [
   { id:"btnBackpack",label:"Mochila",   icon:"backpack", w:66,  h:66 },
   { id:"btnRun",     label:"Correr",     icon:"run", w:66,  h:66 },
   { id:"btnEmote",   label:"Emote",      icon:"dance", w:66,  h:66 },
+  { id:"btnHolster", label:"Sem arma",   icon:"hand",  w:66,  h:66 },
   { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:304, h:58 },
   { id:"btnPickup",label:"Pegar",       icon:"pickup", w:170, h:60 },
   { id:"btnMap",   label:"Mapa",        icon:"map", w:48,  h:48 },
@@ -8675,6 +8721,11 @@ function makeCharacter(shirt, pants, skin){
     vestLevel:0, helmLevel:0, tintMats:tintMats, lastTint:-1, skinStyle:null };
   /* troca o modelo da arma na mao (monta 1x por tipo e guarda) */
   parts.setWeapon = function(kind){
+    if (kind === "maos"){          /* maos vazias: nada na mao */
+      gun.visible = false; bat.visible = false; parts.gunKind = kind;
+      parts.gunModel = null; parts._gunNear = null;
+      return;
+    }
     if (kind === "bastao"){
       gun.visible = false; bat.visible = true; parts.gunKind = kind;
       parts.gunModel = bat; parts._gunNear = null;
@@ -9025,8 +9076,8 @@ function iMat(color, rough){
   if (!itemMatCache[k]) itemMatCache[k] = mat(color, rough==null?0.7:rough);
   return itemMatCache[k];
 }
-function makeLabel(text, cssColor){
-  var key = text + "|" + cssColor;
+function makeLabel(text, cssColor, influencer){
+  var key = text + "|" + cssColor + (influencer ? "|inf" : "");
   if (!labelMatCache[key]){
     var cv = document.createElement("canvas"); cv.width = 384; cv.height = 96;
     var cx = cv.getContext("2d");
@@ -9037,7 +9088,27 @@ function makeLabel(text, cssColor){
     cx.strokeStyle = cssColor; cx.lineWidth = 6; cx.stroke();
     cx.fillStyle = "#ffffff"; cx.font = "900 40px system-ui, sans-serif";
     cx.textAlign = "center"; cx.textBaseline = "middle";
-    cx.fillText(text, 192, 50);
+    if (influencer){
+      /* selo dourado de influenciador ao lado do nome */
+      var tw = Math.min(300, cx.measureText(text).width);
+      var bx = 192 - tw / 2 - 34, by = 48;
+      cx.beginPath(); cx.arc(bx, by, 21, 0, Math.PI * 2);
+      cx.fillStyle = "#ffb02e"; cx.fill();
+      cx.lineWidth = 4; cx.strokeStyle = "#ff7a1e"; cx.stroke();
+      cx.beginPath(); cx.arc(bx, by, 14.5, 0, Math.PI * 2);
+      cx.fillStyle = "#ff8a1e"; cx.fill();
+      cx.fillStyle = "#fff7dd";
+      cx.beginPath();
+      for (var si = 0; si < 10; si++){
+        var ang = -Math.PI / 2 + si * Math.PI / 5;
+        var rad = si % 2 ? 6 : 12;
+        var px = bx + Math.cos(ang) * rad, py = by + Math.sin(ang) * rad;
+        if (si === 0) cx.moveTo(px, py); else cx.lineTo(px, py);
+      }
+      cx.closePath(); cx.fill();
+      cx.fillStyle = "#ffffff";
+      cx.fillText(text, 192 + 24, 50, 300);
+    } else cx.fillText(text, 192, 50);
     var tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
     labelMatCache[key] = new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false });
@@ -9925,7 +9996,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v23:30";
+var BUILD_TAG = "v23:40";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -10246,12 +10317,13 @@ function resetDropPose(parts){
   parts.group.rotation.z = 0;
   parts.body.rotation.x = 0; parts.body.position.y = 0; parts.body.position.z = 0;
   if (parts.chute) parts.chute.visible = false;
-  var showBat = parts === playerParts && state && state.weapon === "bastao";
-  parts.gun.visible = !showBat;
+  var holstered = parts === playerParts && state && state.holstered;
+  var showBat = parts === playerParts && state && state.weapon === "bastao" && !holstered;
+  parts.gun.visible = !showBat && !holstered;
   if (parts.bat) parts.bat.visible = !!showBat;
 }
 var DROP_HIDE_IDS = ["btnFire","btnJump","btnReload","btnKit","btnGrenade",
-                     "btnCrouch","btnProne","btnIce","btnAim","btnCamera",
+                     "btnCrouch","btnProne","btnIce","btnAim","btnCamera","btnHolster",
                      "btnBackpack","weaponBar",
                      "btnPickup","crosshair","ammo","lookHint"];
 var _dropHudKey = "";
@@ -10565,7 +10637,7 @@ function startMatch(){
     matchId:newMatchId(online.active ? "on" : "solo"), headKills:0,
     dropPhase:"landed", dropVy:0,
     bloom:0, kickPitch:0, aim:0, swapT:0, reloadDur:0, bobPhase:0,
-    backpack:0, hasBat:false, swingT:0, reserve:startReserve(),
+    backpack:0, hasBat:false, swingT:0, holstered:false, reserve:startReserve(),
     bar:[null,null,null], currentSlot:3,
     ammo:{ pistola:WEAPONS.pistola.mag, rifle:WEAPONS.rifle.mag,
            escopeta:WEAPONS.escopeta.mag, fuzil:WEAPONS.fuzil.mag }
@@ -10581,6 +10653,7 @@ function startMatch(){
   closeEmoteWheel();
   syncEmoteBtn();
   updatePoseButtons();
+  syncHolsterBtn();
   player.scale.set(1,1,1);
   camYaw = 0; camPitch = -0.04; camInit = false;
   if (typeof applyCosmetics === "function") applyCosmetics();
@@ -10701,7 +10774,7 @@ function updateHUD(){
   var sig = [Math.ceil(state.hp), state.kills, state.weapon, state.mag,
     state.reloading > 0 ? 1 : 0, reserveOf(state.weapon), state.kits,
     state.grenades, state.ice, state.vest, state.helm, state.currentSlot,
-    state.hasBat ? 1 : 0, (state.bar || []).join(","),
+    state.hasBat ? 1 : 0, state.holstered ? 1 : 0, (state.bar || []).join(","),
     state.bar ? state.bar.map(function(w){ return w ? state.ammo[w] : "-"; }).join(",") : "",
     aliveCount()].join("|");
   if (sig === _hudSig) return;
@@ -10714,11 +10787,17 @@ function updateHUD(){
   $("aliveNum").textContent = aliveCount();
   $("killNum").textContent = state.kills;
   var mag = $("magNum");
-  mag.textContent = state.weapon === "bastao" ? "∞" : state.mag;
-  mag.className = "mag" + (state.mag === 0 ? " empty" : "");
+  mag.textContent = state.holstered ? "✋"
+    : state.weapon === "bastao" ? "∞" : state.mag;
+  mag.className = "mag" + (!state.holstered && state.mag === 0 ? " empty" : "");
   $("reloadMsg").style.display = state.reloading > 0 ? "block" : "none";
-  $("weaponName").textContent = WEAPONS[state.weapon].name;
-  $("ammoRes").textContent = state.weapon === "bastao" ? "" : "/ " + reserveOf(state.weapon);
+  $("weaponName").textContent = state.holstered ? "Mãos vazias"
+    : WEAPONS[state.weapon].name;
+  $("ammoRes").textContent = state.holstered || state.weapon === "bastao"
+    ? "" : "/ " + reserveOf(state.weapon);
+  var ammoIco = $("ammoIco");
+  if (ammoIco) ammoIco.style.display = state.holstered ? "none" : "";
+  syncHolsterBtn();
   $("kitNum").textContent = state.kits;
   $("grenNum").textContent = state.grenades;
   $("iceNum").textContent = state.ice;
@@ -11067,7 +11146,10 @@ function updateAimAssist(dt){
   aimAssistState.slow = 1;
   var wasOn = aimAssistState.onTarget;
   aimAssistState.onTarget = false;
-  if (!state || state.over || isDropping() || !player) return;
+  if (!state || state.over || isDropping() || !player || state.holstered){
+    if (wasOn) $("crosshair").classList.remove("on-target");
+    return;
+  }
   var eyeY = player.position.y + POSE_EYE[state.pose || 0];
   var pitch = camPitch + state.recoil * 0.035 + (state.kickPitch || 0);
   var cone = strength === 2 ? 0.105 : 0.07;
@@ -11334,14 +11416,15 @@ function updateBullets(dt){
     }
   });
 }
-function meleeSwing(){
+function meleeSwing(punch){
   var w = WEAPONS.bastao;
-  state.fireCd = w.rate;
+  var dmg = punch ? 10 : w.dmg;
+  state.fireCd = punch ? 0.45 : w.rate;
   state.swingT = 0.32;
   state.kickPitch = Math.min(0.13, state.kickPitch + w.kick);
   noiseBurst(0.16, 0.14, 900);
   var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
-  var best = null, bestDist = 2.35;
+  var best = null, bestDist = punch ? 2.15 : 2.35;
   bots.forEach(function(bot){
     if (!bot.alive) return;
     var bp = bot.parts.group.position;
@@ -11351,28 +11434,28 @@ function meleeSwing(){
     if (dist > 0.4 && (dx * fwd.x + dz * fwd.z) / dist < 0.3) return;
     best = bot; bestDist = dist;
   });
-  if (!best){ feed("🏏 Errou! Chega mais perto pra bater"); return; }
+  if (!best){ feed(punch ? "👊 Soco no vento! Chega mais perto" : "🏏 Errou! Chega mais perto pra bater"); return; }
   var bp2 = best.parts.group.position;
   spawnParticles(bp2.clone().setY(1.25), fwd, 0xffd23e, 10, 3.4, 0.45, 1.1);
-  flashHit(headshot); SFX.hit();
+  flashHit(false); SFX.hit();
   if (best.remote){
     var meleePoint = bp2.clone(); meleePoint.y = 1.4;
-    sendOnlineEvent({ kind:"melee", target:best.id }).then(function(j){
+    sendOnlineEvent({ kind:"melee", target:best.id, punch:punch ? 1 : 0 }).then(function(j){
       if (j && j.ok && j.dmg > 0) showDamageNumber(meleePoint, j.dmg, false);
     });
-    feed("🏏 Bastãozada em " + best.name + "!");
+    feed(punch ? "👊 Soco em " + best.name + "!" : "🏏 Bastãozada em " + best.name + "!");
   } else {
-    var meleeApplied = armorDamage(w.dmg, best.vest, best.helm);
+    var meleeApplied = armorDamage(dmg, best.vest, best.helm);
     stopEmoteOn(best.parts);
     best.hp -= meleeApplied;
     showDamageNumber(bp2.clone().setY(1.4), meleeApplied, false);
     /* empurraozinho pra tras */
     var push = bp2.clone().sub(player.position); push.y = 0;
     if (push.lengthSq() > 0.01){
-      push.normalize().multiplyScalar(1.25);
+      push.normalize().multiplyScalar(punch ? 0.7 : 1.25);
       moveActor(bp2, push.x, push.z, 0.55);
     }
-    feed("🏏 Bastãozada em " + best.name + "! (-" + w.dmg + ")");
+    feed((punch ? "👊 Soco em " : "🏏 Bastãozada em ") + best.name + "! (-" + dmg + ")");
     if (best.hp <= 0) killBot(best);
     else updateBotBar(best);
   }
@@ -11380,6 +11463,7 @@ function meleeSwing(){
 function playerShoot(){
   if (isDropping() || state.reloading > 0 || state.swapT > 0) return;
   cancelMyEmote();   /* atirar cancela a animacao */
+  if (state.holstered){ meleeSwing(true); return; }   /* maos vazias: soco */
   if (state.weapon === "bastao"){ meleeSwing(); return; }
   var w = WEAPONS[state.weapon];
   if (state.mag <= 0){ SFX.empty(); startReload(); state.fireCd = 0.3; return; }
@@ -11454,6 +11538,43 @@ function playerShoot(){
 }
 
 
+/* ===== MAOS VAZIAS: guardar a arma e ficar sem nada na mao =====
+   state.weapon/currentSlot continuam guardando qual arma esta no
+   coldre; state.holstered diz que ela nao esta na mao. Tocar no
+   botao de novo ou num slot da barra saca na hora. De maos vazias
+   o botao de tiro vira soco (dano 10) e nao da pra mirar/recarregar. */
+function syncHolsterBtn(){
+  var b = $("btnHolster");
+  if (!b) return;
+  var holstered = !!(state && state.holstered);
+  b.classList.toggle("on", holstered);
+  var lbl = $("holsterLbl");
+  if (lbl) lbl.textContent = holstered ? "PEGAR ARMA" : "SEM ARMA";
+  b.setAttribute("aria-label", holstered
+    ? "Pegar a arma de volta" : "Guardar a arma e ficar de mãos vazias");
+}
+function setHolstered(on){
+  if (!state) return;
+  state.holstered = !!on;
+  if (state.holstered){
+    state.reloading = 0;
+    if (input.aiming){ input.aiming = false; $("btnAim").classList.remove("on"); }
+  }
+  state.swapT = Math.max(state.swapT || 0, 0.18);
+  updateGunVisual();
+  renderWeaponBar();
+  updateHUD();
+  syncHolsterBtn();
+}
+function toggleHolster(){
+  if (!state || state.over || paused || isDropping()) return;
+  cancelMyEmote();
+  setHolstered(!state.holstered);
+  SFX.reload();
+  feed(state.holstered ? "✋ Mãos vazias — tiro vira soco 👊"
+                       : WEAPONS[state.weapon].icon + " " + WEAPONS[state.weapon].name + " na mão!");
+}
+
 /* ===== Barra de armas: 3 longas + pistola fixa + bastao =====
    Espacos 0,1,2 = armas longas · 3 = pistola · 4 = bastao */
 function slotWeapon(slot){
@@ -11467,6 +11588,7 @@ function renderWeaponBar(){
   var bar = $("weaponBar");
   if (!bar || !state) return;
   var bsig = [state.currentSlot, state.mag, state.hasBat ? 1 : 0,
+    state.holstered ? 1 : 0,
     (state.bar || []).join(","),
     state.bar ? state.bar.map(function(w){
       return w ? state.ammo[w] + "/" + reserveOf(w) : "-"; }).join(",") : "",
@@ -11479,7 +11601,7 @@ function renderWeaponBar(){
       var wk = slotWeapon(slot);
       var btn = document.createElement("button");
       btn.className = "wslot" + (wk ? "" : " empty") +
-                      (state.currentSlot === slot ? " on" : "");
+                      (state.currentSlot === slot && !state.holstered ? " on" : "");
       btn.setAttribute("aria-label", wk ? WEAPONS[wk].name : "Espaço vazio");
       var ammoTxt = !wk ? "vazio"
         : wk === "bastao" ? "∞"
@@ -11495,6 +11617,7 @@ function renderWeaponBar(){
   }
 }
 function equipWeapon(weaponKey, slot){
+  state.holstered = false;   /* equipar/pegar arma sai das maos vazias */
   if (state.weapon !== "bastao") state.ammo[state.weapon] = state.mag;
   state.weapon = weaponKey;
   state.currentSlot = slot;
@@ -11510,7 +11633,7 @@ function equipWeapon(weaponKey, slot){
 }
 function switchSlot(slot){
   if (!state || state.over || paused || isDropping()) return;
-  if (slot === state.currentSlot) return;
+  if (slot === state.currentSlot && !state.holstered) return;
   var wk = slotWeapon(slot);
   if (!wk){
     feed(slot === 4 ? "🏏 Sem bastão! Pega um dentro de uma casa 🏠"
@@ -11878,7 +12001,7 @@ function renderBackpack(){
       var wk = slotWeapon(slot);
       var div = document.createElement("div");
       div.className = "bpWpn" + (wk ? "" : " empty") +
-                      (state.currentSlot === slot ? " on" : "");
+                      (state.currentSlot === slot && !state.holstered ? " on" : "");
       if (!wk){
         div.innerHTML = '<div class="ammoTxt">— / —</div>' +
           '<span class="wnm">' + (slot === 4 ? "Melee" : "Espaço vazio") + '</span>' +
@@ -11898,7 +12021,7 @@ function renderBackpack(){
         if (!wk){ $("bpMsg").textContent = slot === 4
           ? "Sem bastão! Pega um dentro de uma casa"
           : "Espaço vazio — pega uma arma nas casas"; return; }
-        if (slot === state.currentSlot){
+        if (slot === state.currentSlot && !state.holstered){
           $("bpMsg").textContent = WEAPONS[wk].name + " já está na mão";
           return;
         }
@@ -12109,7 +12232,7 @@ function updateFpWeapon(){
 function updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK){
   if (!fpView) return;
   var show = inGame && isFirstPerson() && state && !state.over &&
-             !(playerParts && playerParts.emoteId);
+             !state.holstered && !(playerParts && playerParts.emoteId);
   fpView.visible = !!show;
   if (!show) return;
   if (fpKind !== state.weapon) updateFpWeapon();
@@ -12139,7 +12262,8 @@ function updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK){
 function updateGunVisual(){
   if (!playerParts || !state) return;
   var w = WEAPONS[state.weapon];
-  if (playerParts.setWeapon) playerParts.setWeapon(state.weapon);
+  if (playerParts.setWeapon)
+    playerParts.setWeapon(state.holstered ? "maos" : state.weapon);
   if (playerParts.setGunSkin)
     playerParts.setGunSkin(myGunSkinId(), w.gunColor);
   if (typeof updateFpWeapon === "function") updateFpWeapon();
@@ -12150,8 +12274,9 @@ function pickupItem(p){
     var w = WEAPONS[p.weapon];
     if (p.weapon === "pistola"){
       state.ammo[p.weapon] = w.mag;
-      if (state.weapon === p.weapon) state.mag = w.mag;
+      if (state.weapon === p.weapon && !state.holstered) state.mag = w.mag;
       state.reloading = 0;
+      if (state.holstered) equipWeapon("pistola", 3);
       state.reserve.hg += WEAPON_AMMO_BONUS.pistola;
       feed(w.icon + " " + w.name + ": pente cheio + " + WEAPON_AMMO_BONUS.pistola + " de reserva!");
       renderWeaponBar();
@@ -12551,7 +12676,10 @@ function updateGrenades(dt){
   });
 }
 function startReload(){
-  if (!state || isDropping() || state.reloading > 0 || state.weapon === "bastao" ||
+  if (state && state.holstered && !isDropping())
+    feed("✋ Mãos vazias — saca a arma pra recarregar");
+  if (!state || isDropping() || state.reloading > 0 || state.holstered ||
+      state.weapon === "bastao" ||
       state.mag >= WEAPONS[state.weapon].mag) return;
   if (reserveOf(state.weapon) <= 0){
     feed("🔫 Sem munição reserva de " + AMMO_TYPES[ammoTypeOf(state.weapon)].name +
@@ -13286,7 +13414,8 @@ function updatePlayer(dt){
   state.walkPhase += state.speed * dt * 1.55 * (state.pose === 2 ? 2.2 : state.pose === 1 ? 1.5 : 1);
   animateWalk(playerParts, state.walkPhase,
     Math.min(0.85, state.speed / 7.2 * (state.pose ? 1.7 : 1)),
-    input.aiming || input.firing || !state.running, state.pose);
+    !state.holstered && (input.aiming || input.firing || !state.running),
+    state.pose);
   if (!state.grounded){
     playerParts.legL.rotation.x = 0.55; playerParts.legR.rotation.x = -0.35;
     if (playerParts.shinL){ playerParts.shinL.rotation.x = 0.95; playerParts.shinR.rotation.x = 0.55; }
@@ -13322,12 +13451,14 @@ function updatePlayer(dt){
   }
   playerParts.armR.rotation.x -= swingK * 1.15;
   playerParts.gun.rotation.z = bobX * 1.4 + reloadDip * 0.35;
-  playerParts.armR.rotation.x += state.recoil * 0.12 + reloadDip * 0.35 +
-    swapDip * 0.3 + bobY * 0.5;
-  playerParts.armL.rotation.x += reloadDip * 0.55 + swapDip * 0.25 - bobY * 0.4;
-  if (playerParts.foreR) playerParts.foreR.rotation.x += state.recoil * 0.16;
-  if (playerParts.foreL)
-    playerParts.foreL.rotation.x += state.recoil * 0.08 - reloadDip * 0.7;
+  if (!state.holstered){
+    playerParts.armR.rotation.x += state.recoil * 0.12 + reloadDip * 0.35 +
+      swapDip * 0.3 + bobY * 0.5;
+    playerParts.armL.rotation.x += reloadDip * 0.55 + swapDip * 0.25 - bobY * 0.4;
+    if (playerParts.foreR) playerParts.foreR.rotation.x += state.recoil * 0.16;
+    if (playerParts.foreL)
+      playerParts.foreL.rotation.x += state.recoil * 0.08 - reloadDip * 0.7;
+  }
   updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK);
 
   if (playerParts.emoteId){
@@ -13784,6 +13915,9 @@ holdButton("btnIce", placeIce, null);
 holdButton("btnJumpPlane", function(){ jumpFromPlane(false); }, null);
 function toggleAim(){
   if (!state || state.over || paused || isDropping()) return;
+  if (state.holstered && !input.aiming){
+    feed("✋ Mãos vazias não miram — saca a arma primeiro!"); return;
+  }
   if (state.weapon === "bastao" && !input.aiming){
     feed("🏏 Bastão não tem mira — chega perto e bate!"); return;
   }
@@ -13795,6 +13929,7 @@ holdButton("btnAim", toggleAim, null);
 holdButton("btnCamera", function(){ toggleCamMode(); }, null);
 holdButton("btnBackpack", function(){ openBackpack(); }, null);
 holdButton("btnRun", toggleRun, null);
+holdButton("btnHolster", toggleHolster, null);
 $("btnBackpackClose").addEventListener("click", closeBackpack);
 $("bpUseBtn").addEventListener("click", useKitFromBackpack);
 $("bpDropBtn").addEventListener("click", function(){ if (bpSelected) dropLootItem(bpSelected); });
@@ -13817,6 +13952,7 @@ addEventListener("keydown", function(e){
     switchSlot(Number(e.code.slice(-1)) - 1);
   if (e.code === "KeyZ" && !e.repeat) toggleProne();
   if (e.code === "KeyT" && !e.repeat && inGame) toggleEmoteWheel("game");
+  if (e.code === "KeyX" && !e.repeat) toggleHolster();
 });
 addEventListener("keyup", function(e){ input.keys[e.code] = false; });
 document.addEventListener("visibilitychange", function(){
@@ -13971,7 +14107,8 @@ function ensureRemote(p){
   barFg.position.set(0,0,0.01); barFg.renderOrder = 21;
   barBg.add(barFg); parts.group.add(barBg);
   var title0 = cos0.title && COSMETICS[cos0.title];
-  var label = makeLabel(remoteLabelText(p), title0 ? "#ffd23e" : "#4db2ff");
+  var label = makeLabel(remoteLabelText(p),
+    cos0.influencer || title0 ? "#ffd23e" : "#4db2ff", !!cos0.influencer);
   label.scale.set(title0 ? 4.1 : 3.2, 0.68, 1);
   label.position.y = 3.05;
   parts.group.add(label);
@@ -14011,7 +14148,8 @@ function updateRemoteCosmetics(remote, p){
   updateRemoteGun(remote);
   if (remote.label) remote.parts.group.remove(remote.label);
   var title = cos.title && COSMETICS[cos.title];
-  remote.label = makeLabel(remoteLabelText(p), title ? "#ffd23e" : "#4db2ff");
+  remote.label = makeLabel(remoteLabelText(p),
+    cos.influencer || title ? "#ffd23e" : "#4db2ff", !!cos.influencer);
   remote.label.scale.set(title ? 4.1 : 3.2, 0.68, 1);
   remote.label.position.y = 3.05;
   remote.parts.group.add(remote.label);
@@ -14064,7 +14202,8 @@ function updateRemote(bot, dt){
   }
   bot.parts.group.visible = true;
   if (bot.parts.chute) bot.parts.chute.visible = false;
-  bot.parts.gun.visible = true;
+  bot.parts.gun.visible = bot.weapon !== "maos" && bot.weapon !== "bastao";
+  if (bot.parts.bat) bot.parts.bat.visible = bot.weapon === "bastao";
   bot.parts.group.rotation.z = 0;
   bot.barBg.visible = true;
   bot.parts.group.rotation.x = Math.min(0.1, bot.speed * 0.014);
@@ -14080,18 +14219,19 @@ function updateRemote(bot, dt){
   bot.parts.group.rotation.y = angleLerp(bot.parts.group.rotation.y, bot.try_, dampK(12, dt));
   bot.speed += (bot.tspeed - bot.speed) * dampK(8, dt);
   bot.walkPhase += bot.speed * dt * 1.55;
-  var aiming = performance.now() < bot.firingUntil;
+  var aiming = performance.now() < bot.firingUntil && bot.weapon !== "maos";
   animateWalk(bot.parts, bot.walkPhase,
     Math.min(0.82, bot.speed / 8 * (bot.pose ? 1.7 : 1)), aiming, bot.pose || 0);
   if (!bot.tgrounded){
     bot.parts.legL.rotation.x = 0.55; bot.parts.legR.rotation.x = -0.35;
     if (bot.parts.shinL){ bot.parts.shinL.rotation.x = 0.95; bot.parts.shinR.rotation.x = 0.55; }
   }
-  if (bot.parts.bat && bot.weapon === "bastao"){
+  if (bot.weapon === "bastao" || bot.weapon === "maos"){
     var rSwing = bot.swingUntil && performance.now() < bot.swingUntil
       ? Math.sin((1 - (bot.swingUntil - performance.now()) / 320) * Math.PI) : 0;
-    bot.parts.bat.rotation.x = 0.5 - rSwing * 2.1;
-    bot.parts.armR.rotation.x -= rSwing * 1.15;
+    if (bot.parts.bat && bot.weapon === "bastao")
+      bot.parts.bat.rotation.x = 0.5 - rSwing * 2.1;
+    bot.parts.armR.rotation.x -= rSwing * 1.15;   /* bastaozada ou soco */
   }
   if (bot.parts.emoteId){
     if (bot.tspeed > 1.6 || bot.pose) stopEmoteOn(bot.parts);
@@ -14150,6 +14290,7 @@ function onSelfRespawn(x, z){
     syncEmoteBtn(); updatePoseButtons();
     state.ice = 2;   /* respawn volta com 2 gelos */
     if (playerParts.setArmor) playerParts.setArmor(0, 0);
+    state.holstered = false;   /* respawn volta com a arma na mao */
     state.mag = WEAPONS[state.weapon].mag; state.reloading = 0;
     state.reserve = startReserve(); state.kits = Math.max(state.kits, 1);
     state.ammo[state.weapon] = state.mag; renderWeaponBar();
@@ -14358,7 +14499,7 @@ function applyOnlineEvent(ev){
   }
   if (ev.kind === "melee" && remote){
     remote.swingUntil = performance.now() + 320;
-    if (remote.parts.bat) remote.parts.bat.visible = true;
+    if (!ev.punch && remote.parts.bat) remote.parts.bat.visible = true;
     return;
   }
   if (ev.kind === "heal" && remote){
@@ -14397,7 +14538,7 @@ function connectOnline(){
         y:Math.round(player.position.y*100)/100,
         z:Math.round(player.position.z*100)/100,
         ry:Math.round(player.rotation.y*100)/100,
-        w:state.weapon,
+        w:state.holstered ? "maos" : state.weapon,
         sp:Math.round(state.speed*10)/10,
         g:state.grounded ? 1 : 0,
         f:input.firing ? 1 : 0,
@@ -14475,7 +14616,7 @@ function enterRoom(data, name){
   showLobby();
 }
 function onlineName(){
-  var name = $("playerNameInput").value.trim().slice(0, 12) || "Jogador";
+  var name = $("playerNameInput").value.trim().slice(0, 16) || "Jogador";
   try{ localStorage.setItem("zf3d-name", name); }catch(e){}
   return name;
 }
@@ -15070,6 +15211,25 @@ function importLocalXp(){
 var ownerToken = null;
 try{ ownerToken = sessionStorage.getItem("zf3d-owner") || null; }catch(e){}
 
+/* Selo de influenciador desenhado (dourado/laranja estilo FF com
+   estrela): SO o dono coloca/tira pelo painel. Helper unico pra
+   mostrar nome+badge em perfil/lobby/loja/cofre/painel. */
+function influencerBadgeSvg(){
+  return '<span class="infBadge" title="Influenciador" aria-label="Influenciador">' +
+    '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+    '<path d="M24 3 L29 10 L37 7 L36 16 L44 19 L38 25 L42 33 L33 33 L31 42 L24 37 L17 42 L15 33 L6 33 L10 25 L4 19 L12 16 L11 7 L19 10 Z" fill="#ffb02e" stroke="#ff7a1e" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<circle cx="24" cy="24" r="12.5" fill="#ff8a1e" stroke="#ffe9b0" stroke-width="2.2"/>' +
+    '<path d="M24 15.5 L26.6 21.4 L33 22 L28.2 26.2 L29.7 32.5 L24 29 L18.3 32.5 L19.8 26.2 L15 22 L21.4 21.4 Z" fill="#fff7dd"/>' +
+    '</svg></span>';
+}
+function nameWithBadge(name, influencer){
+  return escHtml(name) + (influencer ? influencerBadgeSvg() : "");
+}
+function myNameHtml(){
+  return account.profile
+    ? nameWithBadge(account.profile.name, account.profile.influencer)
+    : "Visitante";
+}
 function escHtml(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
     return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
@@ -15126,17 +15286,17 @@ function updateCoinHud(){
   ["ffGoldNum","pfGoldNum","pfGoldNumTop"].forEach(function(id){
     var e = $(id); if (e) e.textContent = gold.toLocaleString("pt-BR"); });
   var fal = $("ffAccLab");
-  if (fal) fal.textContent = account.profile ? account.profile.name : "ENTRAR";
+  if (fal) fal.innerHTML = account.profile ? myNameHtml() : "ENTRAR";
   var sg = $("shopGold"); if (sg) sg.textContent = gold.toLocaleString("pt-BR");
   var slt = $("shopLevelTop"); if (slt) slt.textContent = myLevelInfo().level;
   var rd = $("rechDiamonds"); if (rd) rd.textContent = coins.toLocaleString("pt-BR");
   var rg = $("rechGold"); if (rg) rg.textContent = gold.toLocaleString("pt-BR");
-  var ran = $("rechAccName"); if (ran) ran.textContent = account.profile ? account.profile.name : "—";
+  var ran = $("rechAccName"); if (ran) ran.innerHTML = account.profile ? myNameHtml() : "—";
   var rai = $("rechAccId"); if (rai) rai.textContent = account.profile && account.profile.id ? account.profile.id : "—";
   var rl = $("rechLevel"); if (rl) rl.textContent = myLevelInfo().level;
   var ln = $("lobbyName"), li = $("lobbyId"), lc = $("lobbyCoins"),
       lp = $("lobbyPlateName");
-  if (ln) ln.textContent = account.profile ? account.profile.name : "Visitante";
+  if (ln) ln.innerHTML = account.profile ? myNameHtml() : "Visitante";
   if (li) li.textContent = account.profile
     ? "🆔 ID " + (account.profile.id || "—")
     : account.token ? "Toca pra entrar na tua conta"
@@ -15145,7 +15305,7 @@ function updateCoinHud(){
   if (lcn) lcn.textContent = "💎 " + coins.toLocaleString("pt-BR");
   var lgn = $("lobbyGoldNum");
   if (lgn) lgn.textContent = "🪙 " + gold.toLocaleString("pt-BR");
-  if (lp) lp.textContent = account.profile ? account.profile.name : "Visitante";
+  if (lp) lp.innerHTML = account.profile ? myNameHtml() : "Visitante";
   updateLevelUi();
 }
 function setAccount(token, profile, catalog){
@@ -15808,12 +15968,14 @@ function renderProfile(){
   var logged = !!account.profile;
   var eq = equippedCosmetics();
   var info = myLevelInfo();
-  $("pfName").textContent = logged ? account.profile.name : "Visitante";
+  $("pfName").innerHTML = logged ? myNameHtml() : "Visitante";
   var title = eq.title && COSMETICS[eq.title];
   $("pfTitle").textContent = title ? title.title
     : (logged ? "⭐ Jogador Zona de Fogo" : "⭐ Level local neste celular");
   $("pfId").textContent = logged && account.profile.id ? account.profile.id : "—";
   $("pfCopyId").style.display = logged && account.profile.id ? "" : "none";
+  $("pfRenameBtn").style.display = logged ? "" : "none";
+  if (!logged) $("pfRenameBox").classList.remove("open");
   paintXpBar("pfLevel", "pfXpFill", "pfXpTxt", info);
   var av = $("pfAvatar");
   av.innerHTML = SKIN_PHOTOS[eq.skin] ? skinPhotoHtml(eq.skin)
@@ -15884,6 +16046,92 @@ function closeProfile(){
   wrap.className = "pfCharWrap";
   wrap.style.transform = "";
 }
+function pfRenameMsg(t){ var el = $("pfRenameMsg"); if (el) el.textContent = t || ""; }
+var pfRenameArmed = false;
+function closeRenameBox(){
+  $("pfRenameBox").classList.remove("open"); pfRenameMsg("");
+  pfRenameArmed = false;
+  $("pfRenameConfirm").style.display = "none";
+  var b = $("pfRenameSave"); b.disabled = false; b.textContent = "💾 SALVAR";
+}
+$("pfRenameBtn").addEventListener("click", function(){
+  if (!account.profile){ pfMsg("👤 Entra na tua conta primeiro."); return; }
+  var box = $("pfRenameBox");
+  var opening = !box.classList.contains("open");
+  box.classList.toggle("open", opening);
+  pfRenameMsg("");
+  if (opening){
+    var inp = $("pfRenameInput");
+    inp.value = account.profile.name;
+    setTimeout(function(){ inp.focus(); inp.select(); }, 60);
+  }
+});
+$("pfRenameCancel").addEventListener("click", closeRenameBox);
+function saveRename(){
+  var name = $("pfRenameInput").value.trim().replace(/\s+/g, " ");
+  if (name.length < 3 || name.length > 16){
+    pfRenameMsg("✏️ Nome precisa ter de 3 a 16 caracteres."); return;
+  }
+  if (!/^[\p{L}\p{N} _.-]+$/u.test(name)){
+    pfRenameMsg("✏️ Usa só letras, números, espaço, ponto, traço ou _."); return;
+  }
+  if (account.profile && name === account.profile.name){
+    pfRenameMsg("Esse já é o teu nome 😄"); return;
+  }
+  var btn = $("pfRenameSave");
+  if (!pfRenameArmed){
+    var gold = myGold();
+    if (gold < 5000){
+      pfRenameMsg("🪙 Ouro insuficiente: você tem " + gold.toLocaleString("pt-BR") +
+        " 🪙 e trocar de nome custa 5.000 🪙 — ganha ouro jogando (eliminação, BOOYAH, level).");
+      return;
+    }
+    pfRenameArmed = true;
+    var conf = $("pfRenameConfirm");
+    conf.style.display = "block";
+    conf.innerHTML = "Trocar o nome para <b>" + escHtml(name) +
+      "</b> por <b>5.000 🪙</b>? Teu ouro: <b>" +
+      gold.toLocaleString("pt-BR") + " 🪙</b> → <b>" +
+      (gold - 5000).toLocaleString("pt-BR") + " 🪙</b>";
+    btn.textContent = "✅ CONFIRMAR · 5.000 🪙";
+    pfRenameMsg("");
+    return;
+  }
+  btn.disabled = true; btn.textContent = "SALVANDO…"; pfRenameMsg("");
+  apiPost("/api/loja/trocar-nome", { token:account.token, name:name })
+  .then(function(j){
+    btn.disabled = false; btn.textContent = "💾 SALVAR"; pfRenameArmed = false;
+    $("pfRenameConfirm").style.display = "none";
+    if (!j.ok){ pfRenameMsg(shopErr(j, "❌ Não consegui trocar o nome.")); return; }
+    setAccount(account.token, j.profile, j.catalog);
+    closeRenameBox();
+    renderProfile();
+    pfMsg("✅ Nome trocado pra " + j.profile.name + "! Login agora é com o nome novo + mesmo PIN.");
+    /* nome novo na sala online na hora, pros amigos verem */
+    if (online.active){
+      online.name = j.profile.name;
+      saveRoomSession();
+      apiPost("/api/room-cosmetics", { code:online.code, id:online.id,
+        token:online.token, sessionToken:account.token,
+        name:j.profile.name }).catch(function(){});
+    }
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = "💾 SALVAR"; pfRenameArmed = false;
+    $("pfRenameConfirm").style.display = "none";
+    pfRenameMsg("❌ Sem conexão. O servidor pode estar acordando, espera 1 min.");
+  });
+}
+$("pfRenameSave").addEventListener("click", saveRename);
+$("pfRenameInput").addEventListener("input", function(){
+  if (pfRenameArmed){
+    pfRenameArmed = false;
+    $("pfRenameConfirm").style.display = "none";
+    $("pfRenameSave").textContent = "💾 SALVAR";
+  }
+});
+$("pfRenameInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter"){ e.preventDefault(); saveRename(); }
+});
 $("btnProfileBack").addEventListener("click", closeProfile);
 $("pfBtnOwner").addEventListener("click", function(){
   ownerReturnProfile = true; closeProfile(); openOwner();
@@ -16055,7 +16303,7 @@ function renderVault(){
   auth.style.display = logged ? "none" : "block";
   main.style.display = logged ? "flex" : "none";
   var accName = $("vaultAccName"), coinsEl = $("vaultCoins");
-  if (accName) accName.textContent = logged ? account.profile.name : "—";
+  if (accName) accName.innerHTML = logged ? myNameHtml() : "—";
   var accId = $("vaultAccId");
   if (accId) accId.textContent = logged && account.profile.id ? account.profile.id : "—";
   if (coinsEl) coinsEl.textContent = logged ? myDiamonds().toLocaleString("pt-BR") : "0";
@@ -16433,6 +16681,53 @@ function renderLevelPreview(){
       (lv === 100 ? " (máximo!)" : "") : " · digita o novo level (1 a 100)") +
     "<br>Ajuste pelo painel NÃO paga recompensa de level up.";
 }
+function findBadgeTarget(){
+  var q = $("badgeQuery").value.trim();
+  if (!q) return null;
+  var digits = q.replace(/[^0-9]/g, "");
+  if (digits && Number(digits) >= 100001){
+    for (var i = 0; i < ownerPlayersCache.length; i++)
+      if (ownerPlayersCache[i].id === Number(digits)) return ownerPlayersCache[i];
+  }
+  var low = q.toLowerCase();
+  for (var j = 0; j < ownerPlayersCache.length; j++)
+    if (ownerPlayersCache[j].name.toLowerCase() === low) return ownerPlayersCache[j];
+  return null;
+}
+function renderBadgePreview(){
+  var q = $("badgeQuery").value.trim();
+  var t = findBadgeTarget();
+  if (!q){ $("badgePreview").textContent =
+    "Digita o ID ou o nome pra ver se o jogador já tem o símbolo."; return; }
+  if (!t){ $("badgePreview").textContent =
+    "❌ Jogador não encontrado. Confere o ID ou o nome."; return; }
+  $("badgePreview").innerHTML = "👤 <b>" + nameWithBadge(t.name, t.influencer) +
+    "</b> · 🆔 ID: " + t.id + " · " +
+    (t.influencer ? "já TEM o símbolo ⭐" : "ainda NÃO tem o símbolo");
+}
+function setInfluencer(query, on, btn){
+  if (btn) btn.disabled = true;
+  apiPost("/api/dono/influenciador",
+    { ownerToken:ownerToken, query:String(query), on:on ? 1 : 0 })
+  .then(function(r){
+    if (btn) btn.disabled = false;
+    if (!r.ok){ ownerMsg(shopErr(r)); return; }
+    loadOwnerPanel().then(function(){
+      ownerMsg(r.influencer
+        ? "⭐ Símbolo de influenciador colocado em " + r.name + " (ID " + r.id + ")!"
+        : "Símbolo tirado de " + r.name + " (ID " + r.id + ").");
+    });
+    /* se for a propria conta, badge aparece na hora sem relogar */
+    if (account.profile && account.profile.id === r.id){
+      account.profile.influencer = !!r.influencer;
+      updateCoinHud();
+      if ($("profileOverlay").style.display === "flex") renderProfile();
+    }
+  }).catch(function(){
+    if (btn) btn.disabled = false;
+    ownerMsg("❌ Sem conexão.");
+  });
+}
 function rewardExampleText(){
   function v(id){ var n = parseInt($(id).value, 10); return isFinite(n) && n >= 0 ? n : 0; }
   var base = v("cfgRewBase"), per = v("cfgRewPer");
@@ -16509,6 +16804,7 @@ function loadOwnerPanel(){
     ownerPlayersCache = j.players || [];
     renderDonatePreview();
     renderLevelPreview();
+    renderBadgePreview();
     var lr = (j.config && j.config.levelRewards) || {};
     $("cfgRewBase").value = lr.base != null ? lr.base : 20;
     $("cfgRewPer").value = lr.perLevel != null ? lr.perLevel : 1;
@@ -16530,7 +16826,7 @@ function loadOwnerPanel(){
     if (!j.players.length) pl.innerHTML = '<p class="note">Nenhum jogador com conta ainda.</p>';
     j.players.forEach(function(p){
       var d = document.createElement("div"); d.className = "orderRow";
-      d.innerHTML = "👤 <b>" + escHtml(p.name) + "</b> · 🆔 ID: " + (p.id || "—") +
+      d.innerHTML = "👤 <b>" + nameWithBadge(p.name, p.influencer) + "</b> · 🆔 ID: " + (p.id || "—") +
         " · <span class='xpBadge'>Lv. " + (p.level || 1) + "</span>" +
         " · 💎 " + (p.diamonds != null ? p.diamonds : p.coins).toLocaleString("pt-BR") +
         " · 🪙 " + (p.gold || 0).toLocaleString("pt-BR") + " · " + p.items + " itens";
@@ -16571,6 +16867,18 @@ function loadOwnerPanel(){
         quick.appendChild(qb);
       });
       d.appendChild(quick);
+      var badgeRow = document.createElement("div"); badgeRow.className = "rowBtns";
+      badgeRow.style.marginTop = "8px";
+      var bb = document.createElement("button");
+      bb.className = p.influencer ? "btnNo" : "btnOk";
+      bb.textContent = p.influencer ? "⭐ TIRAR SÍMBOLO DE INFLUENCIADOR"
+                                    : "⭐ COLOCAR SÍMBOLO DE INFLUENCIADOR";
+      bb.style.minHeight = "50px";
+      bb.addEventListener("click", function(){
+        setInfluencer(p.id || p.name, !p.influencer, bb);
+      });
+      badgeRow.appendChild(bb);
+      d.appendChild(badgeRow);
       pl.appendChild(d);
     });
     var lcs = $("ownerLevelChanges"); lcs.innerHTML = "";
@@ -16611,6 +16919,18 @@ function loadOwnerPanel(){
         when.toLocaleDateString("pt-BR") + " " +
         when.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
       dons.appendChild(dd);
+    });
+    var bdg = $("ownerBadgeChanges"); bdg.innerHTML = "";
+    if (!j.badgeChanges || !j.badgeChanges.length)
+      bdg.innerHTML = '<p class="note">Ninguém ganhou o símbolo ainda.</p>';
+    (j.badgeChanges || []).forEach(function(bc2){
+      var dd = document.createElement("div"); dd.className = "orderRow";
+      var when = new Date(bc2.createdAt);
+      dd.innerHTML = (bc2.on ? "⭐ Símbolo colocado em " : "Símbolo tirado de ") +
+        "<b>" + nameWithBadge(bc2.playerName, bc2.on) + "</b> (ID " + bc2.playerId + ") · " +
+        when.toLocaleDateString("pt-BR") + " " +
+        when.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+      bdg.appendChild(dd);
     });
     var hist = $("ownerHistory"); hist.innerHTML = "";
     var labels = { aguardando:"⏳ aguardando", pago:"✅ pago", recusado:"❌ recusado", expirado:"⌛ expirado" };
@@ -16727,6 +17047,19 @@ $("btnSetLevel").addEventListener("click", function(){
         renderLevelPreview();
       });
     }).catch(function(){ btn.disabled = false; ownerMsg("❌ Sem conexão."); });
+});
+$("badgeQuery").addEventListener("input", renderBadgePreview);
+$("btnBadgeOn").addEventListener("click", function(){
+  var q = $("badgeQuery").value.trim();
+  if (!findBadgeTarget()){ ownerMsg("❌ Jogador não encontrado. Confere o ID ou o nome.");
+    renderBadgePreview(); return; }
+  setInfluencer(q, true, this);
+});
+$("btnBadgeOff").addEventListener("click", function(){
+  var q = $("badgeQuery").value.trim();
+  if (!findBadgeTarget()){ ownerMsg("❌ Jogador não encontrado. Confere o ID ou o nome.");
+    renderBadgePreview(); return; }
+  setInfluencer(q, false, this);
 });
 $("btnOwnerRefresh").addEventListener("click", loadOwnerPanel);
 $("btnOwnerSaveCfg").addEventListener("click", function(){

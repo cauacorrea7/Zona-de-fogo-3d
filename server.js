@@ -29,11 +29,12 @@ const SPAWNS = [
 // skins de arma validas (so visual: cor do rastro da bala pros outros)
 const GUN_SKIN_IDS = ["arma_ouro", "arma_neon", "arma_chamas", "arma_gelo",
   "arma_raio", "arma_caveira", "arma_galaxia", "arma_dragao"];
-const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "bastao"];
+const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "bastao", "maos"]; // maos = arma guardada (maos vazias)
 /* teto de dano por tiro de cada arma (headshot de perto): cliente nao
    consegue mandar dano maior que o da arma que ele diz estar usando */
-const WEAPON_MAX_DMG = { pistola: 44, rifle: 50, escopeta: 20, fuzil: 85, bastao: 45 };
+const WEAPON_MAX_DMG = { pistola: 44, rifle: 50, escopeta: 20, fuzil: 85, bastao: 45, maos: 10 };
 const MELEE_DMG = 40, MELEE_RANGE = 3.2, MELEE_RATE_MS = 450;
+const PUNCH_DMG = 10, PUNCH_RANGE = 2.8; // soco de maos vazias: dano baixo, so de perto
 const MARK_RATE_MS = 700; // anti-spam da marcacao no mapa (1 por jogador)
 /* Animacoes (emotes) do boneco: servidor valida o id, a duracao e o ritmo,
    guarda o emote ativo pro snapshot (quem entra depois ve) e cancela ao
@@ -130,7 +131,7 @@ function cleanCode(code) {
   return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
 }
 function cleanName(name) {
-  const n = String(name || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 12);
+  const n = String(name || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 16);
   return n || "Jogador";
 }
 function cleanColor(c) {
@@ -214,7 +215,7 @@ function newPlayer(room, name, color) {
     hp: 100, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
     vest: 0, helm: 0, backpack: 0, armorResetUntil: 0,
-    cosmetics: { skin: null, gun: null, title: null, level: 1 },
+    cosmetics: { skin: null, gun: null, title: null, level: 1, influencer: false },
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
@@ -235,7 +236,7 @@ function publicPlayer(p, now) {
     em: emoteLeft > 0 ? { id: p.emote, left: emoteLeft } : null,
     kills: p.kills, deaths: p.deaths,
     level: Math.max(1, Math.min(100, Math.floor(Number(p.cosmetics && p.cosmetics.level) || 1))),
-    cosmetics: p.cosmetics || { skin: null, gun: null, title: null, level: 1 }
+    cosmetics: p.cosmetics || { skin: null, gun: null, title: null, level: 1, influencer: false }
   };
 }
 function snapshot(room, now) {
@@ -526,8 +527,11 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/room-cosmetics") {
       const cos = await shop.cosmeticsForSession(body.sessionToken);
-      p.cosmetics = cos || { skin: null, gun: null, title: null, level: 1 };
-      return sendJson(res, 200, { ok: true, cosmetics: p.cosmetics });
+      p.cosmetics = cos || { skin: null, gun: null, title: null, level: 1, influencer: false };
+      // troca de nome no perfil reflete na sala na hora (snapshot leva o nome)
+      if (typeof body.name === "string" && body.name.trim())
+        p.name = cleanName(body.name);
+      return sendJson(res, 200, { ok: true, cosmetics: p.cosmetics, name: p.name });
     }
 
     if (url.pathname === "/api/plane-start") {
@@ -637,12 +641,15 @@ const server = http.createServer((req, res) => {
         const target = room.players.get(String(ev.target || ""));
         if (!target || target.id === p.id || !target.alive || !target.started || target.drop)
           return sendJson(res, 200, { ok: true, ignored: true });
+        const punch = !!ev.punch || p.weapon === "maos";
         const dist = Math.hypot(target.x - p.x, target.z - p.z);
-        if (dist > MELEE_RANGE)
+        if (dist > (punch ? PUNCH_RANGE : MELEE_RANGE))
           return sendJson(res, 200, { ok: true, ignored: true });
         p.lastMeleeAt = t;
-        const applied = damage(room, target, MELEE_DMG, p, "bastao", t);
+        const applied = damage(room, target, punch ? PUNCH_DMG : MELEE_DMG,
+                               p, punch ? "soco" : "bastao", t);
         broadcastEvent(room, { kind: "melee", id: p.id, target: target.id,
+                               punch: punch ? 1 : 0,
                                dmg: Math.round(applied) }, p.id);
         return sendJson(res, 200, { ok: true, dmg: Math.round(applied),
           killed: !target.alive,
@@ -650,7 +657,7 @@ const server = http.createServer((req, res) => {
       }
 
       if (ev.kind === "shot") {
-        if (p.weapon === "bastao")
+        if (p.weapon === "bastao" || p.weapon === "maos")
           return sendJson(res, 200, { ok: true, ignored: true });
         if (t - p.lastShotAt < 70) return sendJson(res, 200, { ok: true, throttled: true });
         p.lastShotAt = t;
@@ -668,6 +675,8 @@ const server = http.createServer((req, res) => {
       }
 
       if (ev.kind === "hit") {
+        if (p.weapon === "maos") // maos vazias nao acertam tiro
+          return sendJson(res, 200, { ok: true, ignored: true });
         const target = room.players.get(String(ev.target || ""));
         if (!target || target.id === p.id || !target.alive || !target.started || target.drop)
           return sendJson(res, 200, { ok: true, ignored: true });

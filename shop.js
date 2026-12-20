@@ -10,6 +10,7 @@ const crypto = require("crypto");
 
 const DB_KEY = "zf3d:loja:v1";
 const ORDER_TTL_MS = 30 * 60 * 1000;
+const RENAME_COST_GOLD = 5000; // trocar de nome custa 5.000 de OURO (ganho jogando)
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 const OWNER_SESSION_TTL_MS = 12 * 3600 * 1000;
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -186,6 +187,7 @@ function defaultState() {
     donations: [], // doacoes do dono: { playerId, playerName, coins, createdAt }
     balanceChanges: [], // ajustes do dono: { playerId, playerName, currency, from, to, createdAt }
     levelChanges: [], // ajustes de level pelo dono: { playerId, playerName, from, to, createdAt }
+    badgeChanges: [], // simbolo de influenciador (so dono): { playerId, playerName, on, createdAt }
     sessions: {},  // sha256(token) -> { player, exp }
     orders: {}     // codigo -> pedido
   };
@@ -367,6 +369,7 @@ function createShop(env) {
     let changed = false;
     if (!Array.isArray(state.donations)) { state.donations = []; changed = true; }
     if (!Array.isArray(state.levelChanges)) { state.levelChanges = []; changed = true; }
+    if (!Array.isArray(state.badgeChanges)) { state.badgeChanges = []; changed = true; }
     if ("exchanges" in state) { delete state.exchanges; changed = true; }
     if (!Array.isArray(state.balanceChanges)) { state.balanceChanges = []; changed = true; }
     const players = Object.values(state.players || {});
@@ -416,6 +419,8 @@ function createShop(env) {
         if (p.stats[k] !== v) { p.stats[k] = v; changed = true; }
       }
       if (p.localStatsImported == null) { p.localStatsImported = false; changed = true; }
+      /* simbolo de influenciador: conta antiga comeca sem (so o dono coloca) */
+      if (typeof p.influencer !== "boolean") { p.influencer = !!p.influencer; changed = true; }
     }
     return changed;
   }
@@ -540,8 +545,16 @@ function createShop(env) {
 
   /* ----- contas ----- */
   function cleanAccountName(name) {
-    const n = String(name || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 12);
+    const n = String(name || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 16);
     if (n.length < 3) fail(400, "Nome precisa ter pelo menos 3 letras.");
+    return n;
+  }
+  function cleanRenameName(name) {
+    const n = String(name || "").trim().replace(/\s+/g, " ");
+    if (n.length < 3 || n.length > 16)
+      fail(400, "Nome precisa ter de 3 a 16 caracteres.");
+    if (!/^[\p{L}\p{N} _.-]+$/u.test(n))
+      fail(400, "Usa só letras, números, espaço, ponto, traço ou _ no nome.");
     return n;
   }
   function checkPin(pin) {
@@ -570,7 +583,7 @@ function createShop(env) {
   function publicProfile(p) {
     const lv = levelFromXp(p.xp || 0);
     return {
-      id: p.id || null, name: p.name, coins: p.coins,
+      id: p.id || null, name: p.name, influencer: !!p.influencer, coins: p.coins,
       diamonds: p.coins, gold: p.gold || 0,
       items: p.items.slice(),
       equipped: Object.assign({}, p.equipped),
@@ -600,11 +613,12 @@ function createShop(env) {
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { skin: null, gun: null, title: null, level: 1 };
+    if (!p) return { skin: null, gun: null, title: null, level: 1, influencer: false };
     return {
       skin: p.equipped.skin || null,
       gun: p.equipped.gun || null,
       title: p.equipped.title || null,
+      influencer: !!p.influencer,
       level: levelFromXp(p.xp || 0).level
     };
   }
@@ -643,6 +657,7 @@ function createShop(env) {
         if (state.players[key]) fail(409, "Esse nome já tem conta. Toca em ENTRAR.");
         const p = {
           id: state.nextPlayerId++, name, salt, pinHash, coins: 0, gold: 0, items: [],
+          influencer: false,
           equipped: { skin: null, gun: null, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
@@ -695,6 +710,47 @@ function createShop(env) {
       delete state.sessions[h];
       return { ok: true };
     }),
+
+    "/api/loja/trocar-nome": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "trocar-nome", 20, 10 * 60 * 1000);
+      const name = cleanRenameName(body.name);
+      return mutate((state) => {
+        const { key: oldKey, player } = authPlayer(state, body.token);
+        const newKey = name.toLowerCase();
+        if (name === player.name)
+          fail(400, "Esse já é o teu nome 😄");
+        if (newKey !== oldKey && state.players[newKey])
+          fail(409, "Esse nome já está sendo usado por outro jogador. Escolhe outro!");
+        // valida tudo ANTES de cobrar; debito de OURO atomico com a troca
+        // (diamantes nao sao tocados). Toque duplo: a 2a chamada cai no
+        // "esse ja e o teu nome" e nao debita de novo.
+        const gold = Math.floor(Number(player.gold) || 0);
+        if (gold < RENAME_COST_GOLD)
+          fail(402, "Ouro insuficiente: você tem " + gold.toLocaleString("pt-BR") +
+            " 🪙 e trocar de nome custa " + RENAME_COST_GOLD.toLocaleString("pt-BR") +
+            " 🪙 — ganha ouro jogando (eliminação, BOOYAH, level).");
+        player.gold = gold - RENAME_COST_GOLD;
+        const oldName = player.name;
+        player.name = name;   // ID, PIN, diamantes, itens e level nao mudam
+        if (newKey !== oldKey) {
+          // a conta e chaveada pelo nome: re-chaveia e aponta sessoes e
+          // pedidos pra chave nova (login passa a ser com o nome novo)
+          state.players[newKey] = player;
+          delete state.players[oldKey];
+          for (const sess of Object.values(state.sessions))
+            if (sess.player === oldKey) sess.player = newKey;
+          for (const o of Object.values(state.orders))
+            if (o.player === oldKey) { o.player = newKey; o.playerName = name; }
+          for (const list of [state.donations, state.balanceChanges,
+                              state.levelChanges, state.badgeChanges])
+            for (const d of list || [])
+              if (d.playerId === player.id) d.playerName = name;
+        }
+        return { ok: true, oldName, costGold: RENAME_COST_GOLD,
+                 profile: publicProfile(player), catalog: catalog(state) };
+      });
+    },
 
     "/api/loja/pedido": async (body, ip) => {
       if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
@@ -897,7 +953,7 @@ function createShop(env) {
           history: all.slice(0, 60).map(orderPublic),
           players: Object.values(state.players)
             .sort((a, b) => (a.id || 0) - (b.id || 0))
-            .map((p) => ({ id: p.id || null, name: p.name, coins: p.coins,
+            .map((p) => ({ id: p.id || null, name: p.name, influencer: !!p.influencer, coins: p.coins,
                             diamonds: p.coins, gold: p.gold || 0, items: p.items.length,
                             level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0),
                             createdAt: p.createdAt })),
@@ -907,6 +963,9 @@ function createShop(env) {
           balanceChanges: (state.balanceChanges || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
                            currency: d.currency, from: d.from, to: d.to, createdAt: d.createdAt })),
+          badgeChanges: (state.badgeChanges || []).slice(-30).reverse()
+            .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
+                           on: !!d.on, createdAt: d.createdAt })),
           donations: (state.donations || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName, coins: d.coins,
                            amount: d.amount != null ? d.amount : d.coins,
@@ -1109,6 +1168,32 @@ function createShop(env) {
         return { ok: true, id: p.id || null, name: p.name,
                  from, level, xp: p.xp, coins: p.coins, diamonds: p.coins,
                  gold: p.gold || 0, change };
+      });
+    },
+
+    /* simbolo de influenciador: SO o dono coloca/tira (nao vende na loja,
+       jogador nao consegue sozinho). Busca por ID ou nome. */
+    "/api/dono/influenciador": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const raw = String(body.query != null ? body.query
+          : (body.playerId != null ? body.playerId : (body.name || ""))).trim();
+        const digits = raw.replace(/[^0-9]/g, "");
+        let p = null;
+        if (digits && /^\D*\d+\D*$/.test(raw) && Number(digits) >= 100001)
+          p = Object.values(state.players).find((x) => x.id === Number(digits)) || null;
+        if (!p && raw) p = state.players[raw.toLowerCase()] || null;
+        if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
+        const on = body.on === true || body.on === 1 || body.on === "1" ||
+                   body.on === "true";
+        p.influencer = on;
+        const change = { playerId: p.id || null, playerName: p.name,
+                         on, createdAt: Date.now() };
+        if (!Array.isArray(state.badgeChanges)) state.badgeChanges = [];
+        state.badgeChanges.push(change);
+        if (state.badgeChanges.length > 200)
+          state.badgeChanges = state.badgeChanges.slice(-200);
+        return { ok: true, id: p.id || null, name: p.name, influencer: on, change };
       });
     }
   };
