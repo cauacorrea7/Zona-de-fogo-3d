@@ -487,6 +487,7 @@
   .seg button{flex:1;min-height:48px;border-radius:11px;border:2px solid var(--line);background:rgba(255,255,255,.06);
     color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:6px 2px;}
   .seg button.on{background:var(--accent);border-color:var(--accent);color:#241300;}
+  #qualitySeg button{font-size:13px;line-height:1.2;padding:6px 1px;}
   .swatches{display:flex;gap:10px;flex-wrap:wrap;}
   .swatches button{width:48px;height:48px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;padding:0;}
   .swatches button.on{border-color:#fff;box-shadow:0 0 0 3px var(--accent);}
@@ -1372,6 +1373,7 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
       <div class="chip" id="armorChip" style="display:none"><b id="armorNum"></b></div>
       <div class="chip" id="roomChip" style="display:none">🌐 Sala <b id="roomCodeHud">----</b> · <b id="roomCountHud">1/8</b></div>
     </div>
+    <div id="fpsChip" style="margin-top:7px;width:max-content;background:rgba(10,18,28,.6);color:#3ddc74;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;pointer-events:none;font-variant-numeric:tabular-nums">-- FPS</div>
   </div>
   <div id="ffCounter" aria-label="Jogadores vivos e eliminações">
     <span class="ffCount alive" title="Vivos"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">20</b></span>
@@ -1381,7 +1383,6 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
   <button id="btnFullscreen" data-icon="fullscreen" aria-label="Colocar em tela cheia" title="Tela cheia"></button>
   <button id="btnPause" data-icon="gear" aria-label="Pausar e ajustes"></button>
   <div id="zoneMsg">⚠ A zona está fechando! Fique no círculo</div>
-  <div id="fpsChip" style="display:none;position:absolute;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(10,18,28,.65);color:#7fdcff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;pointer-events:none;z-index:30">FPS --</div>
   <div id="killFeed"></div>
   <div id="crosshair"><i></i><i></i><i></i><i></i></div>
   <div id="hitmark"><i></i><i></i></div>
@@ -1713,7 +1714,7 @@ img.gunPhoto{display:block;margin:0 auto;max-width:100%;max-height:100%;object-f
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v08:20 · boneco vivo + contador FF</div>
+  <div id="buildTag">v08:30 · FPS alto</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2402,14 +2403,14 @@ setTimeout(function(){
       </div>
     </div>
     <div class="setRow">
-      <div class="lab"><span>Qualidade gráfica</span></div>
+      <div class="lab"><span>Qualidade / FPS 🚀</span></div>
       <div class="seg" id="qualitySeg">
-        <button data-v="auto" class="on">Automática</button>
-        <button data-v="baixa">Baixa</button>
-        <button data-v="media">Média</button>
-        <button data-v="alta">Alta</button>
+        <button data-v="baixa">🚀<br>Desempenho</button>
+        <button data-v="media">⚖️<br>Equilibrado</button>
+        <button data-v="alta">✨<br>Qualidade</button>
+        <button data-v="auto" class="on">🤖<br>Automático</button>
       </div>
-      <p class="note">Automática mede o celular e ajusta sozinha pra ficar liso.</p>
+      <p class="note">Automático mede o FPS e ajusta sozinho mirando 60. Desempenho = mais FPS. Fica salvo no celular.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Lobby 3D</span></div>
@@ -2421,10 +2422,10 @@ setTimeout(function(){
       <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v23:40.</p>
     </div>
     <div class="setRow">
-      <div class="lab"><span>Mostrar FPS</span></div>
+      <div class="lab"><span>Mostrar FPS no canto</span></div>
       <div class="seg" id="fpsSeg">
-        <button data-v="off" class="on">Desligado</button>
-        <button data-v="on">Ligado</button>
+        <button data-v="on" class="on">Ligado</button>
+        <button data-v="off">Desligado</button>
       </div>
     </div>
     <div class="setRow">
@@ -7269,7 +7270,7 @@ window.addEventListener("error", function(e){
 /* ================= AJUSTES ================= */
 var settings = { sens:1.0, aimSens:0.6, fireSens:0.8, aimAssist:1, vibrate:true,
                  camMode:"tpp", quality:"auto", diff:"normal",
-                 color:0xff8a1e, sound:true, showFps:false };
+                 color:0xff8a1e, sound:true, showFps:true };
 try{
   var savedCam = localStorage.getItem("zf3d-cam");
   if (savedCam === "fpp" || savedCam === "tpp") settings.camMode = savedCam;
@@ -7282,23 +7283,68 @@ try{
   var savedAssist = parseInt(localStorage.getItem("zf3d-aimassist"), 10);
   if (savedAssist >= 0 && savedAssist <= 2) settings.aimAssist = savedAssist;
   if (localStorage.getItem("zf3d-vibrate") === "off") settings.vibrate = false;
+  var savedQ = localStorage.getItem("zf3d-quality");
+  if (savedQ === "auto" || savedQ === "baixa" || savedQ === "media" ||
+      savedQ === "alta") settings.quality = savedQ;
+  if (localStorage.getItem("zf3d-fps") === "off") settings.showFps = false;
 }catch(e){}
 function saveSetting(key, value){
   try{ localStorage.setItem(key, String(value)); }catch(e){}
 }
-/* qualidade automatica: mede o tempo de frame e sobe/desce de nivel sozinha */
-var perf = { tier:1, ema:16, since:0, lastChange:0, fpsN:0, fpsT:0, fps:0, warned:false };
+/* qualidade automatica + resolucao dinamica: mede o tempo de frame e
+   ajusta sozinha mirando 60 FPS. Primeiro mexe so na resolucao (degraus
+   finos, sem oscilar: zona morta 17,4-20ms e espera entre mudancas);
+   so desce de nivel (sombra/culling) se nem a resolucao minima segurar.
+   Antes ela so subia com frame <11ms (>90 FPS): em celular 60Hz nunca
+   subia de nivel. Agora sobe com frame estavel de 60 FPS. */
+var perf = { tier:1, ema:16, since:0, lastChange:0, fpsN:0, fpsT:0, fps:0,
+             warned:false, dyn:1, dynIdx:0, dynT:0, dynCool:0, upStreak:0 };
+var DYN_STEPS = [1, 0.88, 0.76, 0.64];
+function perfAdapt(dt){
+  perf.dynT += dt;
+  if (perf.dynCool > 0) perf.dynCool -= dt;
+  if (perf.dynT < 1.2) return null;      /* avalia a cada 1,2s */
+  perf.dynT = 0;
+  var ema = perf.ema, act = null;
+  if (ema > 20 && perf.dynCool <= 0){    /* abaixo de ~50 FPS: alivia */
+    perf.upStreak = 0;
+    if (perf.dynIdx < DYN_STEPS.length - 1){ perf.dynIdx++; act = "dynDown"; }
+    else if (settings.quality === "auto" && perf.tier > 0){
+      perf.tier--; perf.dynIdx = 1; act = "tierDown";
+    }
+    if (act){ perf.dynCool = 2.5; perf.ema = Math.min(ema, 19); }
+  } else if (ema < 17.4){                /* 60 FPS estavel: pode subir */
+    perf.upStreak++;
+    if (perf.dynIdx > 0 && perf.upStreak >= 3 && perf.dynCool <= 0){
+      perf.dynIdx--; act = "dynUp"; perf.upStreak = 0;
+    } else if (settings.quality === "auto" && perf.dynIdx === 0 &&
+               perf.tier < 2 && perf.upStreak >= 7){
+      perf.tier++; act = "tierUp"; perf.upStreak = 0;
+    }
+    if (act) perf.dynCool = 2.5;
+  } else perf.upStreak = 0;              /* zona morta: nao oscila */
+  if (act) perf.dyn = DYN_STEPS[perf.dynIdx];
+  return act;
+}
+function fpsColor(fps){
+  return fps >= 50 ? "#3ddc74" : fps >= 30 ? "#ffd23e" : "#ff5a5a";
+}
 function effectiveQuality(){
   return settings.quality === "auto"
     ? ["baixa","media","alta"][perf.tier] : settings.quality;
 }
 function qualityKnobs(){
-  var q = effectiveQuality();
-  return q === "alta"
-    ? { pr:Math.min(devicePixelRatio||1, 1.6), shadow:2048, cull:1, particles:90, bots:108 }
+  var q = effectiveQuality(), dpr = devicePixelRatio || 1;
+  var k = q === "alta"
+    ? { pr:Math.min(dpr, 1.5), shadow:1536, cull:1, particles:90,
+        bots:95, detail:72, lod:46, pickup:48 }
     : q === "media"
-    ? { pr:Math.min(devicePixelRatio||1, 1.25), shadow:1024, cull:0.8, particles:70, bots:95 }
-    : { pr:0.85, shadow:0, cull:0.62, particles:45, bots:80 };
+    ? { pr:Math.min(dpr, 1.15), shadow:1024, cull:0.82, particles:65,
+        bots:82, detail:56, lod:36, pickup:40 }
+    : { pr:0.85, shadow:0, cull:0.64, particles:40,
+        bots:68, detail:42, lod:28, pickup:32 };
+  k.pr = Math.max(0.62, k.pr * perf.dyn);   /* resolucao dinamica */
+  return k;
 }
 var COLORS = [0xff8a1e, 0x2e9bff, 0x37d67a, 0xff4757, 0xb45cff, 0xffd23e, 0x17c3c3, 0xf2f2f2];
 /* Fisica das armas: kick = camera sobe ao atirar · bloom = dispersao que
@@ -7407,12 +7453,23 @@ function segWire(id, fn){
   });
 }
 segWire("qualitySeg", function(v){
-  settings.quality = v; perf.since = 0; applyQuality();
+  settings.quality = v; perf.since = 0;
+  perf.dynIdx = 0; perf.dyn = 1; perf.upStreak = 0; perf.dynCool = 0;
+  saveSetting("zf3d-quality", v); applyQuality();
 });
 segWire("fpsSeg", function(v){
   settings.showFps = (v === "on");
+  saveSetting("zf3d-fps", v);
   $("fpsChip").style.display = settings.showFps ? "block" : "none";
 });
+function syncSeg(id, val){
+  $(id).querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-v") === val);
+  });
+}
+syncSeg("qualitySeg", settings.quality);
+syncSeg("fpsSeg", settings.showFps ? "on" : "off");
+$("fpsChip").style.display = settings.showFps ? "block" : "none";
 segWire("diffSeg", function(v){ settings.diff = v; });
 segWire("cameraSeg", function(v){ setCamMode(v); });
 function syncCameraSeg(){
@@ -8919,6 +8976,7 @@ function makeCharacter(shirt, pants, skin){
     swayParts:[] };
   /* troca o modelo da arma na mao (monta 1x por tipo e guarda) */
   parts.setWeapon = function(kind){
+    parts._lodDirty = true;
     if (kind === "maos"){          /* maos vazias: nada na mao */
       gun.visible = false; bat.visible = false; parts.gunKind = kind;
       parts.gunModel = null; parts._gunNear = null;
@@ -8970,6 +9028,7 @@ function makeCharacter(shirt, pants, skin){
      textura manda (cor branca por cima) e as pecas derivadas ganham
      cor fixa da foto. */
   parts.setSkinStyle = function(style){
+    parts._lodDirty = true;
     parts.skinStyle = style || null;
     var st = parts.skinStyle;
     var caveira = st === "caveira";
@@ -9040,6 +9099,38 @@ function makeCharacter(shirt, pants, skin){
   };
   syncCharacterTint(parts);
   return parts;
+}
+/* LOD do boneco (bot/online longe): peca fina/pequena (olho, fivela,
+   faixa, dente, detalhe da arma) some de longe e o boneco para de
+   projetar sombra — corta draw call e passe de sombra. De perto volta
+   tudo, skin continua bonita. Lista montada 1x e refeita quando a
+   skin/arma muda (parts._lodDirty). */
+function collectLod(parts){
+  parts._lodDetails = []; parts._lodShadow = [];
+  parts.group.traverse(function(o){
+    if (!o.isMesh) return;
+    if (o.castShadow) parts._lodShadow.push(o);
+    var geo = o.geometry;
+    if (!geo) return;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    var bb = geo.boundingBox;
+    var dims = [(bb.max.x-bb.min.x)*Math.abs(o.scale.x),
+                (bb.max.y-bb.min.y)*Math.abs(o.scale.y),
+                (bb.max.z-bb.min.z)*Math.abs(o.scale.z)]
+               .sort(function(a,b){ return b-a; });
+    if (dims[1] < 0.17) parts._lodDetails.push(o);
+  });
+  parts._lodDirty = false;
+}
+function applyBotLod(parts, far){
+  if (!parts || !parts.group) return;
+  if (parts._lodDirty || !parts._lodDetails) collectLod(parts);
+  else if (parts._lodFar === far) return;
+  parts._lodFar = far;
+  for (var i=0;i<parts._lodDetails.length;i++)
+    parts._lodDetails[i].visible = !far;
+  for (var j=0;j<parts._lodShadow.length;j++)
+    parts._lodShadow[j].castShadow = !far;
 }
 function syncCharacterTint(parts){
   if (!parts.tintMats) return;
@@ -9485,9 +9576,9 @@ function buildWorld(){
   sunLight = new THREE.DirectionalLight(0xfff0d4, 1.65);
   sunLight.position.set(50, 80, 30);
   sunLight.shadow.mapSize.set(1024,1024);
-  sunLight.shadow.camera.left = -80; sunLight.shadow.camera.right = 80;
-  sunLight.shadow.camera.top = 80; sunLight.shadow.camera.bottom = -80;
-  sunLight.shadow.camera.far = 220;
+  sunLight.shadow.camera.left = -55; sunLight.shadow.camera.right = 55;
+  sunLight.shadow.camera.top = 55; sunLight.shadow.camera.bottom = -55;
+  sunLight.shadow.camera.far = 190;
   sunLight.shadow.bias = -0.0006;
   scene.add(sunLight); scene.add(sunLight.target);
 
@@ -9977,11 +10068,12 @@ function buildWorld(){
     var wood = texMat("wood", i%2 ? 0xf0e2cc : 0xffffff, 0.9);
     var beam = texMat("wood", 0xa8845e, 0.92);
     boxM(s2,s2,s2,wood,0,s2/2,0,g);
-    boxM(s2+0.08,0.24,s2+0.08,beam,0,s2-0.12,0,g);
-    boxM(s2+0.08,0.24,s2+0.08,beam,0,0.12,0,g);
+    var beamT = boxM(s2+0.08,0.24,s2+0.08,beam,0,s2-0.12,0,g);
+    var beamB = boxM(s2+0.08,0.24,s2+0.08,beam,0,0.12,0,g);
     var top = s2;
     if (i % 3 === 0){ boxM(1.15,1.15,1.15,wood,0.18,s2+0.58,0.08,g); top = s2+1.15; }
     addObstacle(g, c[0], c[1], s2/2, s2/2, top);
+    cullables[cullables.length-1].details = [beamT, beamB];
   });
 
   var barkMat = texMat("bark", 0xffffff, 1, 2, 1);
@@ -9992,11 +10084,14 @@ function buildWorld(){
     var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.48,2.7,9), barkMat);
     trunk.position.y = 1.35; g.add(trunk);
     var lm = leafMats[i % leafMats.length];
+    var blobs = [];
     [[0,4.3,0,2.15],[1.25,3.4,0.45,1.45],[-1.15,3.55,-0.4,1.35],[0.25,5.25,-0.3,1.4]].forEach(function(b){
       var blob = new THREE.Mesh(new THREE.SphereGeometry(b[3],13,10), lm);
       blob.position.set(b[0],b[1],b[2]); blob.scale.y = 0.86; g.add(blob);
+      blobs.push(blob);
     });
     addObstacle(g, t[0], t[1], 0.55, 0.55, 2.7);
+    cullables[cullables.length-1].details = [blobs[1], blobs[2]];
   });
 
   scatter(18, 16, 31337).forEach(function(r){
@@ -10014,13 +10109,11 @@ function buildWorld(){
   });
 
   clouds = [];
+  var cloudMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.9 });
+  var cloudGeo = new THREE.SphereGeometry(3.2, 10, 8);
   for (var ci=0; ci<16; ci++){
-    var cg = new THREE.Group();
-    var cm = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.9 });
-    for (var cj=0; cj<3; cj++){
-      var s = new THREE.Mesh(new THREE.SphereGeometry(3.2-cj*0.7,10,8), cm);
-      s.position.set(cj*3.4-3.4, cj%2*0.8, 0); s.scale.y = 0.45; cg.add(s);
-    }
+    var cg = new THREE.Mesh(cloudGeo, cloudMat);
+    cg.scale.set(2.4, 0.45, 1);   /* 1 desenho por nuvem, nao 3 */
     cg.position.set(-340+Math.random()*680, 52+Math.random()*20, -340+Math.random()*680);
     scene.add(cg); clouds.push(cg);
   }
@@ -10107,6 +10200,7 @@ function applyQuality(){
   renderer.setPixelRatio(flightLight.on ? Math.min(k.pr, 1) : k.pr);
   var shadowOn = k.shadow > 0 && !flightLight.on;
   renderer.shadowMap.enabled = k.shadow > 0;
+  renderer.shadowMap.needsUpdate = true;
   if (sunLight){
     sunLight.castShadow = shadowOn;
     if (k.shadow > 0 && sunLight.shadow.mapSize.x !== k.shadow){
@@ -10283,6 +10377,7 @@ function initRenderer(){
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; /* loop pede needsUpdate 1 frame sim, 1 nao */
   clock = new THREE.Clock();
   rendererReady = true;
   applyQuality();
@@ -10373,9 +10468,6 @@ function setFlightLight(on){
   if (flightLight.restoreTimer){ clearTimeout(flightLight.restoreTimer); flightLight.restoreTimer = 0; }
   pickups.forEach(function(p){ if (on || p.taken) p.group.visible = false; });
   /* ao desligar, o updatePlayer do proximo frame mostra o loot perto */
-  cullables.forEach(function(cu){
-    if (cu.details) cu.details.forEach(function(d){ d.visible = !on; });
-  });
   clouds.forEach(function(c, i){ c.visible = !on || i % 2 === 0; });
   if (sunLight) sunLight.castShadow = !on && qualityKnobs().shadow > 0;
   if (renderer){
@@ -13963,7 +14055,7 @@ function updatePlayer(dt){
 
   var nearest = null, nearestD = 2.9;
   var nowMs = performance.now();
-  var pickupDist = 58 * qualityKnobs().cull;
+  var pickupDist = qualityKnobs().pickup;
   pickups.forEach(function(p){
     if (p.taken) return;
     var dx = p.group.position.x - player.position.x;
@@ -13975,17 +14067,21 @@ function updatePlayer(dt){
     p.group.visible = dist < pickupDist;         /* longe = nao desenha */
     if (dist >= pickupDist) return;
     if (p.labelSprite){
-      /* nome do loot: de perto encolhe (nao tampa a tela) e colado
-         na camera some; de longe fica no tamanho normal legivel */
+      /* nome do loot: so ate 32m (sprite transparente longe e so
+         custo); de perto encolhe e colado na camera some */
       var camDist = camera ? camera.position.distanceTo(p.group.position) : dist + 6;
-      p.labelSprite.visible = camDist > 2.3;
-      var ls = Math.max(0.36, Math.min(1, camDist / 10));
-      p.labelSprite.scale.set(1.55 * ls, 0.39 * ls, 1);
+      p.labelSprite.visible = camDist > 2.3 && camDist < 32;
+      if (p.labelSprite.visible){
+        var ls = Math.max(0.36, Math.min(1, camDist / 10));
+        p.labelSprite.scale.set(1.55 * ls, 0.39 * ls, 1);
+      }
     }
-    p.model.rotation.y += dt * 1.5;
-    p.model.position.y = 0.62 + Math.sin(nowMs*0.0035 + p.phase) * 0.13;
-    var pulse = 1 + Math.sin(nowMs*0.005 + p.phase) * 0.16;
-    p.ring.scale.set(pulse, pulse, pulse);
+    if (dist < 26){   /* girar/flutuar/pulsar so de perto */
+      p.model.rotation.y += dt * 1.5;
+      p.model.position.y = 0.62 + Math.sin(nowMs*0.0035 + p.phase) * 0.13;
+      var pulse = 1 + Math.sin(nowMs*0.005 + p.phase) * 0.16;
+      p.ring.scale.set(pulse, pulse, pulse);
+    }
     if (dist < nearestD && player.position.y < 2.2 && !state.over &&
         performance.now() >= (p.graceUntil || 0)){
       nearest = p; nearestD = dist;
@@ -14128,6 +14224,7 @@ function updateCamera(dt){
 }
 
 var loopTimers = { mark:0, cull:0, cross:0 };
+var _shadowFlip = false;
 var _camTmp = null, _camTmp2 = null;
 var _camFwd = null, _camRight = null, _camHead = null, _camDesired = null,
     _camLook = null, _camEye = null, _camDir = null;
@@ -14151,23 +14248,20 @@ if (inGame && !paused && state){
   if (perf.fpsT >= 0.5){
     perf.fps = Math.round(perf.fpsN / perf.fpsT);
     perf.fpsN = 0; perf.fpsT = 0;
-    if (settings.showFps)
-      $("fpsChip").textContent = "FPS " + perf.fps + " · " + effectiveQuality();
+    if (settings.showFps){
+      var chip = $("fpsChip");
+      chip.textContent = perf.fps + " FPS";
+      chip.style.color = fpsColor(perf.fps);
+    }
   }
-  if (settings.quality === "auto" && !isDropping() && perf.since > 2.5 &&
-      perf.since - perf.lastChange > 2.5){
-    var newTier = perf.tier;
-    if (perf.ema > 24 && perf.tier > 0) newTier = perf.tier - 1;
-    else if (perf.ema < 11 && perf.tier < 2 &&
-             perf.since - perf.lastChange > 25) newTier = perf.tier + 1;
-    if (newTier !== perf.tier){
-      perf.tier = newTier;
+  if (!isDropping() && perf.since > 1.5){
+    var adaptAct = perfAdapt(dt);
+    if (adaptAct){
       perf.lastChange = perf.since;
-      perf.ema = 16;
       applyQuality();
-      if (!perf.warned && newTier < 1){
+      if (!perf.warned && (adaptAct === "dynDown" || adaptAct === "tierDown")){
         perf.warned = true;
-        feed("⚙ Qualidade ajustada sozinha pra ficar liso");
+        feed("🚀 Ajustei a qualidade sozinho pra manter o FPS alto");
       }
     }
   }
@@ -14203,12 +14297,14 @@ if (inGame && !paused && state){
   loopTimers.cull -= dt;
   if (loopTimers.cull <= 0){
     loopTimers.cull = 0.15;
-    var cullScale = qualityKnobs().cull;
+    var knobs = qualityKnobs();
+    var cullScale = knobs.cull;
     var droppingNow = isDropping();
     var py = player.position.y;
     for (var ci2=0; ci2<cullables.length; ci2++){
       var cu = cullables[ci2];
       var cdx = cu.x - player.position.x, cdz = cu.z - player.position.z;
+      var cd2 = cdx*cdx + cdz*cdz;
       var cr;
       if (droppingNow){
         /* voo leve: casa/estrutura grande aparece de longe pra
@@ -14216,9 +14312,20 @@ if (inGame && !paused && state){
         cr = cu.kind === "big" ? (py > 35 ? 158 : 128)
                                : (py > 28 ? 0 : 78);
       } else cr = cu.r * cullScale;
-      cu.obj.visible = cr > 0 && (cdx*cdx + cdz*cdz) < cr * cr;
+      cu.obj.visible = cr > 0 && cd2 < cr * cr;
+      if (cu.details){
+        /* janela/porta/movel/copa de arvore: so de perto (LOD).
+           De longe a casa continua casa, sem 13 desenhos a mais. */
+        var detOn = cu.obj.visible && !droppingNow &&
+                    cd2 < knobs.detail * knobs.detail;
+        if (cu._detOn !== detOn){
+          cu._detOn = detOn;
+          for (var di=0; di<cu.details.length; di++)
+            cu.details[di].visible = detOn;
+        }
+      }
     }
-    var botDist = qualityKnobs().bots;
+    var botDist = knobs.bots;
     bots.forEach(function(b){
       if (b.dropPhase === "plane" || b.drop === 1){
         b.parts.group.visible = false; return;
@@ -14229,6 +14336,8 @@ if (inGame && !paused && state){
       b.parts.group.visible = fallingB
         ? (!isDropping() || bDistNow < 150)
         : bDistNow < botDist;
+      if (b.parts.group.visible)
+        applyBotLod(b.parts, bDistNow > knobs.lod);
     });
   }
   updateCamera(dt);
@@ -14288,6 +14397,10 @@ function loop(){
         if (renderMs > 220 || lobby.slowFrames >= 8) killLobby3d(true);
       }
     } else if (inGame && scene && camera) {
+      if (renderer.shadowMap.enabled){
+        _shadowFlip = !_shadowFlip;
+        renderer.shadowMap.needsUpdate = _shadowFlip;
+      }
       renderer.render(scene, camera);
     }
   }catch(err){
