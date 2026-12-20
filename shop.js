@@ -19,6 +19,13 @@ const ITEMS = [
   { id: "skin_neon",  slot: "skin",  name: "Personagem Neon Roxo", icon: "💜", price: 500, color: 0xb45cff, desc: "Roupa roxa neon" },
   { id: "skin_gelo",  slot: "skin",  name: "Personagem Gelo", icon: "🧊", price: 500,  color: 0x35c4ff, desc: "Roupa azul gelo" },
   { id: "skin_caveira", slot: "skin", name: "Caveira Azul", icon: "💀", price: 800, color: 0x2b4a73, desc: "Máscara de caveira, jaqueta azul e tênis branco" },
+  /* 4 skins novas com foto (v23:30): preco em diamantes, editavel no
+     painel do dono; banco antigo ganha os precos no merge automatico
+     (ensureCatalogDefaults), sem apagar preco ja editado. */
+  { id: "skin_dragao_fogo", slot: "skin", name: "🐉 Dragão de Fogo", icon: "🐉", price: 1500, color: 0x2a0d08, rarity: "lendaria", desc: "Armadura preta com lava vermelha brilhante, máscara de dragão com chifres e capa rasgada" },
+  { id: "skin_caveira_neon", slot: "skin", name: "💀 Caveira Neon", icon: "💀", price: 999, color: 0x14101f, rarity: "epica", desc: "Moletom preto com capuz, máscara de caveira e brilho neon roxo e azul" },
+  { id: "skin_samurai_gelo", slot: "skin", name: "❄️ Samurai de Gelo", icon: "❄️", price: 1200, color: 0xd9f2ff, rarity: "lendaria", desc: "Armadura samurai branca e azul gelo cristalina, máscara oni e katana de gelo nas costas" },
+  { id: "skin_rei_galaxia", slot: "skin", name: "👑 Rei Galáxia Dourado", icon: "👑", price: 2000, color: 0x1a1030, rarity: "mitica", desc: "Preto e dourado com galáxia roxa brilhante, coroa dourada, óculos roxos e capa longa" },
   { id: "arma_ouro",  slot: "gun",   name: "Arma Dourada", icon: "🔫", price: 400,  color: 0xffc400, desc: "Ouro desenhado brilhante · bala dourada" },
   { id: "arma_neon",  slot: "gun",   name: "Arma Neon", icon: "✨", price: 600,  color: 0x00e6b0, desc: "Desenho neon brilhante · bala verde neon" },
   /* Skins de arma com desenho + brilho + bala na cor da skin (so visual).
@@ -583,7 +590,7 @@ function createShop(env) {
           ? state.config.itemGoldPrices[i.id] : (ITEM_GOLD_PRICE[i.id] || 0);
         return {
           id: i.id, slot: i.slot, name: i.name, icon: i.icon, desc: i.desc,
-          color: i.color, title: i.title || null,
+          color: i.color, title: i.title || null, rarity: i.rarity || null,
           price: pd, priceDiamonds: pd, priceGold: pg,
           currency: pg > 0 && pd <= 0 ? "gold" : "diamonds"
         };
@@ -912,6 +919,7 @@ function createShop(env) {
             players: Object.keys(state.players).length
           },
           items: ITEMS.map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot,
+            rarity: i.rarity || null,
             priceDiamonds: state.config.itemPrices[i.id],
             priceGold: state.config.itemGoldPrices ? state.config.itemGoldPrices[i.id] : 0 }))
         };
