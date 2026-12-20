@@ -52,16 +52,12 @@ function gunSkinFor(p, weapon) {
   return def && def.weapon === weapon ? id : null;
 }
 function gunAttrsFor(p, weapon) {
+  /* atributo SO nas 4 skins do print E so no Rifle Rapido: nas outras
+     armas e em qualquer outra skin (criada no painel inclusive, mesmo
+     com atributo antigo no banco) nao tem bonus nenhum */
+  if (weapon !== "rifle") return {};
   const id = gunSkinFor(p, weapon);
-  if (!id) return {};
-  if (GUN_ATTRS[id]) return GUN_ATTRS[id];
-  const def = p.cosmetics && p.cosmetics.gunDefs && p.cosmetics.gunDefs[id];
-  const out = {};
-  for (const k of ["velocidade", "dano", "recarga", "precisao"]) {
-    const v = Math.round(Number(def && def.attrs && def.attrs[k]) || 0);
-    if (v >= 1 && v <= 2) out[k] = v;
-  }
-  return out;
+  return (id && GUN_ATTRS[id]) || {};
 }
 function shotMinIntervalMs(p, weapon) {
   const base = WEAPON_RATE_MS[weapon] || 110;

@@ -89,10 +89,28 @@ const ITEM_GOLD_PRICE = {}; /* itens so por diamantes */
 const ITEM_BY_ID = {};
 ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
 const GUN_DESIGNS = Object.keys(GUN_THEMES);
-const GUN_ATTR_KEYS = ["velocidade", "dano", "recarga", "precisao"];
+/* Atributo SO nas 4 skins do print E so no Rifle Rapido (pedido do
+   Vice): ⚡ Velocidade +2 nelas no rifle; pistola/escopeta/fuzil
+   pesado/MP40/UMP/AWM/SCAR/Mini Uzi e qualquer outra skin (legado
+   generico ou criada no painel) ficam SEM atributo. O catalogo
+   marca attrs so nas 4 e o cliente/servidor so aplicam no rifle. */
+const GUN_ATTR_SKINS = { arma_dragao_fogo: 1, arma_caveira_neon: 1,
+  arma_samurai_gelo: 1, arma_rei_galaxia: 1 };
+function attrsForItem(i) {
+  return i && GUN_ATTR_SKINS[i.id] ? { velocidade: 2 } : null;
+}
+function stripAttrDesc(desc) {
+  return String(desc || "").replace(
+    /\s*·\s*(⚡ Velocidade|💥 Dano|🔄 Recarga|🎯 Precisão) \+\d/g, "");
+}
+function publicCustomSkin(it) {
+  /* skin criada antiga com atributo no banco: perde o atributo na
+     leitura (sem apagar a skin nem a posse de quem comprou) */
+  return Object.assign({}, it, { attrs: null, desc: stripAttrDesc(it.desc) });
+}
 function customGunSkins(state) {
   const list = state && state.config && state.config.customGunSkins;
-  return Array.isArray(list) ? list : [];
+  return Array.isArray(list) ? list.map(publicCustomSkin) : [];
 }
 function allItems(state) { return ITEMS.concat(customGunSkins(state)); }
 /* registro dinamico: skin criada/apagada continua valida pra quem
@@ -132,26 +150,11 @@ function cleanCustomGunSkin(body, existing) {
     : existing ? existing.price : 650));
   if (!isFinite(price) || price < 0 || price > 1000000)
     fail(400, "Preço inválido (0 a 1.000.000 de diamantes).");
-  let attrs = null;
-  const attrKey = String(body.attrKey || "");
-  const attrVal = Math.round(Number(body.attrVal) || 0);
-  if (attrKey && attrKey !== "nenhum") {
-    if (!GUN_ATTR_KEYS.includes(attrKey) || attrVal < 1 || attrVal > 2)
-      fail(400, "Atributo inválido (Velocidade/Dano/Recarga/Precisão +1 ou +2).");
-    attrs = { [attrKey]: attrVal };
-  } else if (body.attrs && typeof body.attrs === "object") {
-    for (const k of GUN_ATTR_KEYS) {
-      const v = Math.round(Number(body.attrs[k]) || 0);
-      if (v >= 1 && v <= 2) { attrs = { [k]: v }; break; }
-    }
-  } else if (!("attrKey" in body) && existing) attrs = existing.attrs || null;
-  const attrLabel = { velocidade: "⚡ Velocidade", dano: "💥 Dano",
-    recarga: "🔄 Recarga", precisao: "🎯 Precisão" };
-  const desc = String(body.desc || "").trim().slice(0, 140) ||
-    (theme.desc + (attrs
-      ? " · " + attrLabel[Object.keys(attrs)[0]] + " +" +
-        attrs[Object.keys(attrs)[0]] : "") +
-     " · só pra " + GUN_WEAPON_NAMES[weapon]);
+  /* skin criada nasce SEM atributo (attrKey/attrs do pedido sao
+     ignorados); atributo e so das 4 skins do Rifle Rapido */
+  const attrs = null;
+  const desc = stripAttrDesc(String(body.desc || "").trim().slice(0, 140)) ||
+    (theme.desc + " · só pra " + GUN_WEAPON_NAMES[weapon]);
   return { weapon, name, icon, color, glow, bullet, design, rarity,
            price, attrs, desc };
 }
@@ -823,9 +826,10 @@ function createShop(env) {
         const pg = state.config.itemGoldPrices && state.config.itemGoldPrices[i.id] != null
           ? state.config.itemGoldPrices[i.id] : (ITEM_GOLD_PRICE[i.id] || 0);
         return {
-          id: i.id, slot: i.slot, name: i.name, icon: i.icon, desc: i.desc,
+          id: i.id, slot: i.slot, name: i.name, icon: i.icon,
+          desc: attrsForItem(i) ? i.desc : stripAttrDesc(i.desc),
           color: i.color, title: i.title || null, rarity: i.rarity || null,
-          attrs: i.attrs || null, weapon: i.weapon || null,
+          attrs: attrsForItem(i), weapon: i.weapon || null,
           design: i.design || null, legacy: i.slot === "gun" && !i.weapon,
           custom: !!i.custom, deleted: !!i.deleted,
           glow: i.glow != null ? i.glow : null,
@@ -849,7 +853,7 @@ function createShop(env) {
       const it = ITEM_BY_ID[id];
       if (it && it.custom) gunDefs[id] = { weapon: it.weapon,
         design: it.design, color: it.color, glow: it.glow,
-        bullet: it.bullet, attrs: it.attrs || null,
+        bullet: it.bullet, attrs: null,
         name: it.name, icon: it.icon };
     }
     return {
@@ -1228,7 +1232,10 @@ function createShop(env) {
         const paid = all.filter((o) => o.status === "pago");
         const out = {
           ok: true,
-          config: JSON.parse(JSON.stringify(state.config)),
+          config: (() => { const c = JSON.parse(JSON.stringify(state.config));
+            if (Array.isArray(c.customGunSkins))
+              c.customGunSkins = c.customGunSkins.map(publicCustomSkin);
+            return c; })(),
           pending: all.filter((o) => o.status === "aguardando").map(orderPublic),
           history: all.slice(0, 60).map(orderPublic),
           players: Object.values(state.players)
@@ -1263,7 +1270,7 @@ function createShop(env) {
             players: Object.keys(state.players).length
           },
           items: allItems(state).map((i) => ({ id: i.id, name: i.name, icon: i.icon, slot: i.slot,
-            rarity: i.rarity || null, attrs: i.attrs || null,
+            rarity: i.rarity || null, attrs: attrsForItem(i),
             weapon: i.weapon || null, design: i.design || null,
             legacy: i.slot === "gun" && !i.weapon,
             custom: !!i.custom, deleted: !!i.deleted,
@@ -1388,7 +1395,8 @@ function createShop(env) {
           it.deleted = true;   // sai da loja; quem comprou mantem
           it.updatedAt = Date.now();
           syncCustomSkins(state);
-          return { ok: true, item: it, customGunSkins: list };
+          return { ok: true, item: publicCustomSkin(it),
+            customGunSkins: list.map(publicCustomSkin) };
         }
         if (action === "edit") {
           const it = list.find((i) => i.id === String(body.id || ""));
@@ -1398,7 +1406,8 @@ function createShop(env) {
           it.updatedAt = Date.now();
           state.config.itemPrices[it.id] = it.price;
           syncCustomSkins(state);
-          return { ok: true, item: it, customGunSkins: list };
+          return { ok: true, item: publicCustomSkin(it),
+            customGunSkins: list.map(publicCustomSkin) };
         }
         if (list.filter((i) => !i.deleted).length >= 200)
           fail(400, "Limite de 200 skins criadas. Apaga alguma primeiro.");
@@ -1414,7 +1423,8 @@ function createShop(env) {
         if (!state.config.itemGoldPrices) state.config.itemGoldPrices = {};
         state.config.itemGoldPrices[it.id] = 0;
         syncCustomSkins(state);
-        return { ok: true, item: it, customGunSkins: list };
+        return { ok: true, item: publicCustomSkin(it),
+            customGunSkins: list.map(publicCustomSkin) };
       });
     },
 

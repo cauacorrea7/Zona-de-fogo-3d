@@ -1473,6 +1473,31 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     .ffTabs{gap:6px;padding-left:8px;padding-right:8px;}
     .ffTabs button{min-height:48px;padding:3px 1px;}
   }
+  /* ===== COFRE deitado sem sobrepor (print do Vice v18:25) =====
+     A barra de detalhe sobrepunha o card EQUIPADO e cortava o nome:
+     grade encolhe e rola sozinha (min-height:0), barra de detalhe
+     tem teto e rola por dentro, nome quebra sem cortar e o card
+     reserva espaco pro selo EQUIPADO + chip de atributo. */
+  .vaultGridWrap{flex:1 1 auto;min-height:0;}
+  .vaultSelBar{flex:0 1 auto;min-height:0;max-height:42dvh;overflow:hidden;}
+  .vaultSelInfo{overflow-y:auto;min-height:0;}
+  .vaultSelName{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere;}
+  #vaultSelName img.gunPhoto,#vaultSelName svg.gunArt{flex:0 0 auto;}
+  @media (orientation:landscape) and (max-height:560px){
+    .vaultGridWrap{min-height:0;}
+    .vaultSlot{aspect-ratio:auto;min-height:118px;justify-content:flex-start;padding:5px 4px 22px;}
+    .vaultSlot .ic img.gunPhoto{height:36px;}
+    .vaultSlot .ic svg.gunArt{height:36px;}
+    .vaultSlot .nm{font-size:10.5px;}
+    .vaultSlot .attrChip{font-size:11px;padding:1px 7px;}
+    .vaultSelBar{max-height:40dvh;align-items:stretch;}
+    #vaultSelName img.gunPhoto,#vaultSelName svg.gunArt{height:26px;width:64px;}
+    #btnVaultAction{align-self:center;}
+  }
+  @media (orientation:portrait) and (max-width:480px){
+    .vaultSelBar{max-height:36dvh;}
+    .vaultSlot{padding-bottom:22px;}
+  }
   .shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
   .shopCard{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;}
   .shopCard .ic{font-size:34px;line-height:1.1;}
@@ -1931,7 +1956,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v18:25 · dano, velocidade e som FF</div>
+  <div id="buildTag">v18:30 · atributo só no Rifle Rápido</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2462,17 +2487,7 @@ setTimeout(function(){
           <div><div class="cfgLab">5) Preço (💎 diamantes)</div>
           <input class="cfgInput" id="creatorPrice" type="number" min="0" value="650"></div>
           <div><div class="cfgLab">Atributo</div>
-          <select class="cfgInput" id="creatorAttr">
-            <option value="">Sem atributo (só visual)</option>
-            <option value="velocidade:1">⚡ Velocidade +1</option>
-            <option value="velocidade:2">⚡ Velocidade +2</option>
-            <option value="dano:1">💥 Dano +1</option>
-            <option value="dano:2">💥 Dano +2</option>
-            <option value="recarga:1">🔄 Recarga +1</option>
-            <option value="recarga:2">🔄 Recarga +2</option>
-            <option value="precisao:1">🎯 Precisão +1</option>
-            <option value="precisao:2">🎯 Precisão +2</option>
-          </select></div>
+          <div class="note" style="margin:0">Sem atributo — só visual.<br>⚡ Velocidade +2 é só das 4 skins do Rifle Rápido.</div></div>
         </div>
         <div class="cfgLab">Prévia</div>
         <div class="creatorPrev" id="creatorPrev"></div>
@@ -17398,7 +17413,7 @@ function registerCustomGunSkins(items){
     COSMETICS[it.id] = { slot:"gun", weapon:it.weapon, design:it.design,
       color:it.color, glow:it.glow != null ? it.glow : it.color,
       bullet:it.bullet != null ? it.bullet : it.color,
-      bulletName:"da skin", attrs:it.attrs || null, custom:true };
+      bulletName:"da skin", attrs:null, custom:true };
   });
 }
 function registerGunDefs(defs){
@@ -17408,7 +17423,7 @@ function registerGunDefs(defs){
     COSMETICS[id] = { slot:"gun", weapon:d.weapon, design:d.design,
       color:d.color, glow:d.glow != null ? d.glow : d.color,
       bullet:d.bullet != null ? d.bullet : d.color,
-      bulletName:"da skin", attrs:d.attrs || null, custom:true };
+      bulletName:"da skin", attrs:null, custom:true };
   });
 }
 /* Boneco das 4 skins novas RECORTADO sem fundo (transparente): perfil,
@@ -17457,9 +17472,21 @@ function weaponAttrBase(weapon){
       Math.round(10 - Math.log(w.spread / 0.0012) / Math.log(1.75))))
   };
 }
-function gunAttrsOf(id){
-  var d = gunSkinDef(id);
-  return (d && d.attrs) || null;
+/* Atributo SO nas 4 skins do print E so no Rifle Rapido (pedido do
+   Vice): Dragao de Fogo/Caveira Neon/Samurai de Gelo/Rei Galaxia com
+   ⚡ Velocidade +2 no rifle; nas outras armas (pistola, escopeta,
+   fuzil pesado, MP40, UMP, AWM, SCAR, Mini Uzi) e em qualquer outra
+   skin (legado generico ou criada no painel) NAO tem atributo. */
+var GUN_ATTR_SKINS = { arma_dragao_fogo:1, arma_caveira_neon:1,
+  arma_samurai_gelo:1, arma_rei_galaxia:1 };
+function gunAttrsOf(id, weapon){
+  return weapon === "rifle" && GUN_ATTR_SKINS[id]
+    ? { velocidade:2 } : null;
+}
+function gunDescFor(it, weapon){
+  var desc = String((it && it.desc) || "");
+  if (gunAttrsOf(it && it.id, weapon)) return desc;
+  return desc.replace(/\s*·\s*(⚡ Velocidade|💥 Dano|🔄 Recarga|🎯 Precisão) \+\d/g, "");
 }
 function attrText(attrs){
   if (!attrs) return "";
@@ -17473,8 +17500,8 @@ function attrText(attrs){
   return out.join(" · ");
 }
 function attrPanelHtml(id, weapon){
-  var attrs = gunAttrsOf(id) || {};
   var wk = weapon || gunPickWeapon || "rifle";
+  var attrs = gunAttrsOf(id, wk) || {};
   var base = weaponAttrBase(wk);
   var w = WEAPONS[wk] || WEAPONS.rifle;
   var rows = ATTR_DEFS.map(function(a){
@@ -17493,11 +17520,14 @@ function attrPanelHtml(id, weapon){
     escHtml(w.name) + '</div>' + rows +
     '<div class="attrNote">💥 ' + perShot + ' de dano por tiro · ⚡ ' + rpm +
     ' tiros/min · pente ' + w.mag + ' · recarga ' +
-    String(w.reload).replace(".", ",") + 's<br>' +
-    '⚡ Velocidade +5%/ponto · 💥 Dano +5%/ponto · ' +
-    '🔄 Recarga 8% mais rápida/ponto · 🎯 Precisão mira 8% mais fechada/ponto</div></div>';
+    String(w.reload).replace(".", ",") + 's' +
+    (attrs.velocidade
+      ? '<br>⚡ Velocidade +2 nesta skin: cadência +10% no Rifle Rápido'
+      : '<br>Skin só visual nesta arma — sem atributo') +
+    '</div></div>';
 }
-function myGunAttrs(){ return gunAttrsOf(myGunSkinId()) || {}; }
+function myGunAttrs(){ return gunAttrsOf(myGunSkinId(),
+  (typeof state !== "undefined" && state && state.weapon) || null) || {}; }
 function fireRateMult(){
   var v = myGunAttrs().velocidade || 0;
   return 1 + 0.05 * v;   /* +5% de cadencia por ponto de Velocidade */
@@ -18450,8 +18480,8 @@ function renderShop(){
       banner.innerHTML = '<span class="bPrev">' + itemPreviewHtml(feat) + '</span>' +
         '<span><span class="bTag">🔥 DESTAQUE</span>' +
         '<div class="bName">' + escHtml(feat.slot === "gun" ? gunDisplayName(feat, gunPickWeapon) : feat.name) + '</div>' +
-        '<div class="bDesc">' + escHtml(feat.desc) + '</div>' +
-        (attrText(gunAttrsOf(feat.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(feat.id)) + ' ▲▲</span>' : '') +
+        '<div class="bDesc">' + escHtml(feat.slot === "gun" ? gunDescFor(feat, gunPickWeapon) : feat.desc) + '</div>' +
+        (attrText(gunAttrsOf(feat.id, gunPickWeapon)) ? '<span class="attrChip">' + attrText(gunAttrsOf(feat.id, gunPickWeapon)) + ' ▲▲</span>' : '') +
         '<div class="bPrice">' + (fOwned ? "✅ Já é teu — toca pra ver"
           : "💎 " + itemPriceFor(feat, gunPickWeapon).toLocaleString("pt-BR") + " diamantes") + '</div></span>';
       banner.onclick = function(){ openShopDetail(feat.id); };
@@ -18495,7 +18525,7 @@ function renderShop(){
         itemPreviewHtml(it) + '</span>' +
       '<span class="nm">' + escHtml(it.slot === "gun" ? gunDisplayName(it, gunPickWeapon) : it.name) + '</span>' +
       '<span class="rar">' + rar.label + '</span>' +
-      (attrText(gunAttrsOf(it.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id)) + ' ▲▲</span>' : '') +
+      (attrText(gunAttrsOf(it.id, gunPickWeapon)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id, gunPickWeapon)) + ' ▲▲</span>' : '') +
       (it.slot === "gun" ? '<span class="rar">pra ' + escHtml(WEAPONS[gunPickWeapon].name) + '</span>' : '') + foot;
     card.addEventListener("click", function(){ openShopDetail(it.id); });
     ig.appendChild(card);
@@ -18547,7 +18577,7 @@ function renderShopDetail(){
     (it.slot === "gun" ? "SKIN DA " + WEAPONS[gunPickWeapon].name.toUpperCase()
      : ({ skin:"ROUPA", gun:"ARMA", title:"TÍTULO", emote:"ANIMAÇÃO" }[it.slot] || ""));
   var gdef = it.slot === "gun" ? gunSkinDef(it.id) : null;
-  $("ffDetDesc").innerHTML = escHtml(it.desc) +
+  $("ffDetDesc").innerHTML = escHtml(it.slot === "gun" ? gunDescFor(it, gunPickWeapon) : it.desc) +
     (gdef ? ' <span style="display:inline-block;width:11px;height:11px;' +
       'border-radius:50%;background:' + hexCss(gdef.bullet) +
       ';box-shadow:0 0 7px ' + hexCss(gdef.bullet) +
@@ -19602,7 +19632,7 @@ function renderVault(){
       '<span class="nm">' + escHtml(it.slot === "gun" ? gunDisplayName(it, gunPickWeapon) : it.name) + '</span>' +
       (it.free ? '<span class="pr" style="color:#37d67a">GRÁTIS</span>'
        : owned ? "" : '<span class="pr">💎 ' + itemPriceFor(it, gunPickWeapon).toLocaleString("pt-BR") + '</span>') +
-      (attrText(gunAttrsOf(it.id)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id)) + '</span>' : '') +
+      (attrText(gunAttrsOf(it.id, gunPickWeapon)) ? '<span class="attrChip">' + attrText(gunAttrsOf(it.id, gunPickWeapon)) + '</span>' : '') +
       (equipped ? '<span class="seal">✅ EQUIPADO</span>' : "");
     b.addEventListener("click", function(){
       vaultSel[vaultTab] = it.id;
@@ -19629,7 +19659,7 @@ function renderVault(){
     var owned2 = vaultOwned(sel);
     var equipped2 = vaultEquipped(sel);
     $("vaultSelName").innerHTML = itemIconSvg(sel, sel.slot === "gun" ? gunPickWeapon : null) + " " + escHtml(sel.slot === "gun" ? gunDisplayName(sel, gunPickWeapon) : sel.name);
-    $("vaultSelDesc").innerHTML = escHtml(sel.desc) +
+    $("vaultSelDesc").innerHTML = escHtml(sel.slot === "gun" ? gunDescFor(sel, gunPickWeapon) : sel.desc) +
       (sel.slot === "gun" ? attrPanelHtml(sel.id, gunPickWeapon) : "") +
       (sel.free ? " · grátis pra todo mundo"
        : owned2 ? (sel.slot === "emote" ? " · já é tua, usa no botão 💃 EMOTE"
@@ -19641,6 +19671,8 @@ function renderVault(){
     else { act.textContent = "✅ EQUIPAR" + (sel.slot === "gun"
       ? " NA " + WEAPONS[gunPickWeapon].name.toUpperCase() : ""); act.className = ""; }
     act.style.display = "";
+    var selInfo = document.querySelector(".vaultSelInfo");
+    if (selInfo) selInfo.scrollTop = 0;
   } else {
     $("vaultSelName").textContent = "Nada aqui ainda";
     $("vaultSelDesc").textContent = vaultTab === "gun"
@@ -20081,13 +20113,7 @@ function numToHex(n){
   return "#" + ("000000" + ((Number(n) || 0) & 0xffffff).toString(16)).slice(-6);
 }
 function hexToNum(h){ return parseInt(String(h || "#000000").replace("#",""), 16) || 0; }
-function creatorAttr(){
-  var v = ($("creatorAttr") && $("creatorAttr").value) || "";
-  if (!v) return null;
-  var parts = v.split(":");
-  var out = {}; out[parts[0]] = Number(parts[1]) || 1;
-  return out;
-}
+function creatorAttr(){ return null; } /* skin criada: sem atributo */
 function creatorPreview(){
   var box = $("creatorPrev");
   if (!box) return;
@@ -20096,7 +20122,7 @@ function creatorPreview(){
   var glow = hexToNum($("creatorGlow").value);
   COSMETICS.__creator_preview = { slot:"gun", weapon:creatorWeapon,
     design:design, color:color, glow:glow, bullet:glow,
-    bulletName:"da skin", attrs:creatorAttr(), custom:true };
+    bulletName:"da skin", attrs:null, custom:true };
   var name = $("creatorName").value.trim() || "Nome da skin";
   var icon = $("creatorIcon").value.trim() || "🔫";
   var price = Math.max(0, parseInt($("creatorPrice").value, 10) || 0);
@@ -20107,7 +20133,7 @@ function creatorPreview(){
     '<div><div class="pvName">' + escHtml(icon + " " + name) + '</div>' +
     '<div class="pvSub">Só pra ' + escHtml(WEAPONS[creatorWeapon].name) +
     ' · ' + rar.label + ' · 💎 ' + price.toLocaleString("pt-BR") + '<br>' +
-    (attrText(creatorAttr()) || "Sem atributo — só visual") +
+    "Sem atributo — só visual" +
     ' · bala na cor <span style="color:' + $("creatorGlow").value +
     '">●</span></div></div>';
 }
@@ -20148,7 +20174,6 @@ function renderCreatorList(){
       escHtml(WEAPONS[it.weapon] ? WEAPONS[it.weapon].name : it.weapon) +
       " · 💎 " + Number(it.priceDiamonds != null ? it.priceDiamonds : it.price || 0)
         .toLocaleString("pt-BR") +
-      (attrText(it.attrs) ? " · " + attrText(it.attrs) : "") +
       (it.deleted ? ' · <b style="color:#ff8a94">fora da loja</b>' : "");
     var btns = document.createElement("div"); btns.className = "rowBtns";
     var ed = document.createElement("button"); ed.className = "btnOk";
@@ -20187,7 +20212,7 @@ function renderCreator(){
 function creatorReset(){
   creatorEditId = null; creatorDeleteArm = null;
   $("creatorName").value = ""; $("creatorIcon").value = "";
-  $("creatorPrice").value = 650; $("creatorAttr").value = "";
+  $("creatorPrice").value = 650;
   $("creatorRarity").value = "comum"; $("creatorDesign").value = "chamas";
   $("creatorColor").value = numToHex(GUN_THEMES.chamas.color);
   $("creatorGlow").value = numToHex(GUN_THEMES.chamas.glow);
@@ -20202,21 +20227,17 @@ function creatorEdit(it){
   $("creatorColor").value = numToHex(it.color);
   $("creatorGlow").value = numToHex(it.glow != null ? it.glow : it.bullet);
   $("creatorPrice").value = it.priceDiamonds != null ? it.priceDiamonds : it.price || 0;
-  var ak = it.attrs && Object.keys(it.attrs)[0];
-  $("creatorAttr").value = ak ? ak + ":" + it.attrs[ak] : "";
   renderCreator();
   $("creatorName").scrollIntoView({ behavior:"smooth", block:"center" });
 }
 function creatorPayload(action, id){
-  var attr = creatorAttr();
-  var ak = attr && Object.keys(attr)[0];
   return { ownerToken:ownerToken, action:action, id:id || undefined,
     weapon:creatorWeapon, name:$("creatorName").value.trim(),
     icon:$("creatorIcon").value.trim(), design:$("creatorDesign").value,
     rarity:$("creatorRarity").value, color:$("creatorColor").value,
     glow:$("creatorGlow").value, bullet:$("creatorGlow").value,
     price:parseInt($("creatorPrice").value, 10) || 0,
-    attrKey: ak || "nenhum", attrVal: ak ? attr[ak] : 0 };
+    attrKey:"nenhum", attrVal:0 };
 }
 function creatorPost(payload, okMsg){
   payload.ownerToken = ownerToken;
@@ -20230,19 +20251,18 @@ function creatorPost(payload, okMsg){
   }).catch(function(){ ownerMsg("❌ Sem conexão."); return null; });
 }
 function creatorRestore(it){
-  var ak = it.attrs && Object.keys(it.attrs)[0];
   creatorPost({ action:"edit", id:it.id, weapon:it.weapon,
     name:it.name, icon:it.icon, design:it.design,
     rarity:it.rarity || "comum", color:numToHex(it.color),
     glow:numToHex(it.glow), bullet:numToHex(it.bullet),
     price:it.priceDiamonds != null ? it.priceDiamonds : it.price,
-    attrKey:ak || "nenhum", attrVal:ak ? it.attrs[ak] : 0, deleted:false },
+    attrKey:"nenhum", attrVal:0, deleted:false },
     "♻️ Skin voltou pra loja!");
 }
 ["creatorName","creatorIcon","creatorPrice"].forEach(function(id){
   $(id).addEventListener("input", creatorPreview);
 });
-["creatorRarity","creatorAttr"].forEach(function(id){
+["creatorRarity"].forEach(function(id){
   $(id).addEventListener("change", creatorPreview);
 });
 $("creatorDesign").addEventListener("change", function(){
