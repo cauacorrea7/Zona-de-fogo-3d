@@ -19,8 +19,17 @@ const ITEMS = [
   { id: "skin_neon",  slot: "skin",  name: "Personagem Neon Roxo", icon: "💜", price: 500, color: 0xb45cff, desc: "Roupa roxa neon" },
   { id: "skin_gelo",  slot: "skin",  name: "Personagem Gelo", icon: "🧊", price: 500,  color: 0x35c4ff, desc: "Roupa azul gelo" },
   { id: "skin_caveira", slot: "skin", name: "Caveira Azul", icon: "💀", price: 800, color: 0x2b4a73, desc: "Máscara de caveira, jaqueta azul e tênis branco" },
-  { id: "arma_ouro",  slot: "gun",   name: "Arma Dourada", icon: "🔫", price: 400,  color: 0xffc400, desc: "Todas as armas douradas" },
-  { id: "arma_neon",  slot: "gun",   name: "Arma Neon", icon: "✨", price: 600,  color: 0x00e6b0, desc: "Armas verde neon" },
+  { id: "arma_ouro",  slot: "gun",   name: "Arma Dourada", icon: "🔫", price: 400,  color: 0xffc400, desc: "Ouro desenhado brilhante · bala dourada" },
+  { id: "arma_neon",  slot: "gun",   name: "Arma Neon", icon: "✨", price: 600,  color: 0x00e6b0, desc: "Desenho neon brilhante · bala verde neon" },
+  /* Skins de arma com desenho + brilho + bala na cor da skin (so visual).
+     Quem ja comprou Dourada/Neon mantem: elas tambem ganharam desenho,
+     brilho e bala colorida. Preco em diamantes, editavel no painel. */
+  { id: "arma_chamas",  slot: "gun", name: "🔥 Chamas",       icon: "🔥", price: 650,  color: 0xff6b1e, desc: "Desenho de fogo brilhante · bala laranja fogo" },
+  { id: "arma_gelo",    slot: "gun", name: "❄️ Gelo Cristal", icon: "❄️", price: 650,  color: 0x9fe4ff, desc: "Cristais de gelo brilhantes · bala azul gelo" },
+  { id: "arma_raio",    slot: "gun", name: "⚡ Raio Neon",    icon: "⚡", price: 800,  color: 0x7a3cff, desc: "Raio neon brilhante · bala roxa elétrica" },
+  { id: "arma_caveira", slot: "gun", name: "💀 Caveira",      icon: "💀", price: 800,  color: 0xe8e2d4, desc: "Caveiras desenhadas · bala branca osso" },
+  { id: "arma_galaxia", slot: "gun", name: "🌌 Galáxia",      icon: "🌌", price: 1000, color: 0x2a1450, desc: "Estrelas e nebulosa rosa · bala rosa galáxia" },
+  { id: "arma_dragao",  slot: "gun", name: "🐉 Dragão",       icon: "🐉", price: 1200, color: 0x0f5a34, desc: "Escamas de dragão douradas · bala verde dragão" },
   { id: "titulo_fogo", slot: "title", name: "Título EM CHAMAS", icon: "🔥", price: 500, color: 0xff6b1e, title: "🔥 EM CHAMAS", desc: "Título + anel de fogo no pé" },
   { id: "titulo_lenda", slot: "title", name: "Título LENDA", icon: "👑", price: 1000, color: 0xffd23e, title: "👑 LENDA", desc: "Título + anel dourado no pé" },
   /* Animacoes (emotes) do boneco: compra 1x, fica na conta pra sempre,
@@ -390,6 +399,16 @@ function createShop(env) {
       if (!Number.isFinite(Number(p.gold)) || Number(p.gold) < 0) { p.gold = 0; changed = true; }
       p.gold = Math.floor(Number(p.gold));
       if (p.localGoldImported == null) { p.localGoldImported = false; changed = true; }
+      /* estatisticas do perfil (contas antigas ganham zeradas) */
+      if (!p.stats || typeof p.stats !== "object") {
+        p.stats = { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 };
+        changed = true;
+      }
+      for (const k of ["matches", "kills", "capas", "booyahs", "bestPlace"]) {
+        const v = Math.max(0, Math.floor(Number(p.stats[k]) || 0));
+        if (p.stats[k] !== v) { p.stats[k] = v; changed = true; }
+      }
+      if (p.localStatsImported == null) { p.localStatsImported = false; changed = true; }
     }
     return changed;
   }
@@ -398,6 +417,24 @@ function createShop(env) {
     const b = ensurePlayerIds(state);
     const c = ensurePlayerLevels(state);
     return a || b || c;
+  }
+  /* Estatisticas do perfil: somam junto do report da partida (1x pelo
+     matchId, tetos iguais aos do XP). So exibicao, sem vantagem. */
+  function applyMatchStats(player, body) {
+    if (!player.stats) player.stats = { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 };
+    const ci = (v, a, b) => { const n = Math.floor(Number(v));
+      return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : a; };
+    const kills = ci(body.kills, 0, 20);
+    player.stats.kills += kills;
+    player.stats.capas += ci(body.capas, 0, kills);
+    if (body.countMatch) player.stats.matches += 1;
+    const onlineMode = body.mode === "online";
+    const place = onlineMode ? 0 : ci(body.place, 0, 11);
+    if (!onlineMode && place >= 1) {
+      if (!player.stats.bestPlace || place < player.stats.bestPlace)
+        player.stats.bestPlace = place;
+      if (body.won && place === 1) player.stats.booyahs += 1;
+    }
   }
   /* Credita XP (ja validado) e paga bonus dos levels novos, 1x cada.
      Devolve o resumo pra tela de fim de partida / lobby. */
@@ -501,7 +538,9 @@ function createShop(env) {
       items: p.items.slice(),
       equipped: Object.assign({}, p.equipped),
       level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
-      levelMax: LEVEL_MAX, maxed: lv.maxed
+      levelMax: LEVEL_MAX, maxed: lv.maxed,
+      stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
+                           p.stats || {})
     };
   }
   function catalog(state) {
@@ -569,6 +608,8 @@ function createShop(env) {
           id: state.nextPlayerId++, name, salt, pinHash, coins: 0, gold: 0, items: [],
           equipped: { skin: null, gun: null, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
+          stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
+          localStatsImported: false,
           localGoldImported: false,
           createdAt: Date.now(), failCount: 0, lockUntil: 0
         };
@@ -736,6 +777,7 @@ function createShop(env) {
             profile: publicProfile(player) } };
         }
         const gained = xpForMatch(body);
+        applyMatchStats(player, body);
         const goldGained = goldForMatch(body, state.config.goldRewards);
         player.gold = (player.gold || 0) + goldGained;
         player.matchReports.push(matchId);
@@ -760,7 +802,8 @@ function createShop(env) {
       rateLimit(ip, "xp-import", 10, 10 * 60 * 1000);
       return mutate((state) => {
         const { player } = authPlayer(state, body.token);
-        if (player.localXpImported && player.localGoldImported)
+        if (player.localXpImported && player.localGoldImported &&
+            player.localStatsImported)
           return { __noSave: true, value: { ok: true, already: true,
                                             profile: publicProfile(player) } };
         const amount = player.localXpImported ? 0 : Math.max(0, Math.min(XP_IMPORT_CAP,
@@ -769,6 +812,19 @@ function createShop(env) {
           Math.floor(Number(body.gold) || 0)));
         player.localXpImported = true;
         player.localGoldImported = true;
+        if (!player.localStatsImported) {
+          player.localStatsImported = true;
+          const st = (body.stats && typeof body.stats === "object") ? body.stats : {};
+          const ci = (v, cap) => Math.max(0, Math.min(cap, Math.floor(Number(v) || 0)));
+          if (!player.stats) player.stats = { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 };
+          player.stats.matches += ci(st.matches, 1000);
+          player.stats.kills += ci(st.kills, 5000);
+          player.stats.capas += ci(st.capas, 5000);
+          player.stats.booyahs += ci(st.booyahs, 1000);
+          const bp = ci(st.bestPlace, 11);
+          if (bp >= 1 && (!player.stats.bestPlace || bp < player.stats.bestPlace))
+            player.stats.bestPlace = bp;
+        }
         player.gold = (player.gold || 0) + goldAmount;
         player.xp = Math.max(0, Math.floor(Number(player.xp) || 0)) + amount;
         const lv = levelFromXp(player.xp).level;

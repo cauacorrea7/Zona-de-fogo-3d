@@ -26,6 +26,9 @@ const SPAWNS = [
   [-24, 65], [196, 196], [-196, 196], [196, -196],
   [-196, -196], [36, 200], [200, 36], [-200, 36]
 ];
+// skins de arma validas (so visual: cor do rastro da bala pros outros)
+const GUN_SKIN_IDS = ["arma_ouro", "arma_neon", "arma_chamas", "arma_gelo",
+  "arma_raio", "arma_caveira", "arma_galaxia", "arma_dragao"];
 const WEAPONS = ["pistola", "rifle", "escopeta", "fuzil", "bastao"];
 /* teto de dano por tiro de cada arma (headshot de perto): cliente nao
    consegue mandar dano maior que o da arma que ele diz estar usando */
@@ -654,6 +657,10 @@ const server = http.createServer((req, res) => {
         const pts = Array.isArray(ev.to) ? ev.to.slice(0, 6) : [];
         broadcastEvent(room, {
           kind: "shot", id: p.id, weapon: WEAPONS.includes(ev.weapon) ? ev.weapon : p.weapon,
+          // skin da arma vem da conta (cosmetics do servidor), nunca do
+          // cliente: os outros veem o rastro da bala na cor da skin
+          gun: GUN_SKIN_IDS.includes(p.cosmetics && p.cosmetics.gun)
+            ? p.cosmetics.gun : null,
           from: [clamp(ev.from && ev.from[0], -MAP_HALF, MAP_HALF), clamp(ev.from && ev.from[1], 0, 30), clamp(ev.from && ev.from[2], -MAP_HALF, MAP_HALF)],
           to: pts.map((q) => [clamp(q && q[0], -MAP_HALF - 60, MAP_HALF + 60), clamp(q && q[1], 0, 40), clamp(q && q[2], -MAP_HALF - 60, MAP_HALF + 60)])
         }, p.id);

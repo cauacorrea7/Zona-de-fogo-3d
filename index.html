@@ -77,12 +77,16 @@
     max-width:94vw;overflow:hidden;text-overflow:ellipsis;
     font-size:16px;font-weight:900;font-style:italic;color:var(--accent2);text-shadow:0 2px 6px rgba(0,0,0,.8);
     white-space:nowrap;opacity:0;transition:opacity .25s;}
-  #crosshair{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);}
+  #crosshair{position:absolute;left:50%;top:50%;width:48px;height:48px;--gap:7px;
+    transform:translate(-50%,-50%);pointer-events:none;}
   #crosshair i{position:absolute;background:rgba(255,255,255,.95);box-shadow:0 0 3px rgba(0,0,0,.9);}
-  #crosshair i:nth-child(1){left:12px;top:0;width:2px;height:8px;}
-  #crosshair i:nth-child(2){left:12px;bottom:0;width:2px;height:8px;}
-  #crosshair i:nth-child(3){left:0;top:12px;width:8px;height:2px;}
-  #crosshair i:nth-child(4){right:0;top:12px;width:8px;height:2px;}
+  #crosshair i:nth-child(1){left:23px;top:calc(24px - var(--gap) - 9px);width:2px;height:9px;}
+  #crosshair i:nth-child(2){left:23px;top:calc(24px + var(--gap));width:2px;height:9px;}
+  #crosshair i:nth-child(3){top:23px;left:calc(24px - var(--gap) - 9px);width:9px;height:2px;}
+  #crosshair i:nth-child(4){top:23px;left:calc(24px + var(--gap));width:9px;height:2px;}
+  #crosshair::after{content:"";position:absolute;left:23px;top:23px;width:2px;height:2px;
+    background:rgba(255,255,255,.95);box-shadow:0 0 3px rgba(0,0,0,.9);}
+  #crosshair.on-target i,#crosshair.on-target::after{background:#ff4757;}
   #hitmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);
     width:20px;height:20px;opacity:0;}
   #hitmark i{position:absolute;background:#ffd23e;}
@@ -798,6 +802,254 @@
     #rechargeOverlay .panelBtns.stickyFoot{padding-top:10px;padding-bottom:10px;}
     #rechargeOverlay .panelBtns.stickyFoot button{min-height:48px;}
   }
+
+  /* ===== LOJA + PERFIL estilo battle royale (visual proprio, leve) ===== */
+  #shopOverlay,#profileOverlay{padding:0;background:#05090f;z-index:45;}
+  .ffScreen{position:relative;width:100%;height:100%;height:100dvh;display:flex;flex-direction:column;
+    overflow:hidden;color:#fff;background:
+      radial-gradient(90% 50% at 50% -8%, rgba(255,138,30,.34), rgba(255,138,30,0) 60%),
+      radial-gradient(70% 45% at 92% 108%, rgba(53,196,255,.22), rgba(53,196,255,0) 60%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 14px, rgba(255,255,255,0) 14px 28px),
+      linear-gradient(180deg,#182c47 0%,#0d1a2c 48%,#060d18 100%);}
+  .ffTop{display:flex;align-items:center;gap:9px;flex:0 0 auto;
+    padding:calc(9px + env(safe-area-inset-top,0px)) 12px 9px;
+    background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.18));
+    border-bottom:2px solid rgba(255,176,46,.5);}
+  .ffBack{width:50px;height:50px;flex:0 0 auto;border:2px solid rgba(255,255,255,.35);border-radius:12px;
+    background:rgba(255,255,255,.1);color:#fff;font-size:26px;font-weight:900;cursor:pointer;}
+  .ffTitle{font-size:27px;font-weight:900;font-style:italic;letter-spacing:.04em;line-height:1;
+    text-shadow:0 3px 0 rgba(0,0,0,.45);white-space:nowrap;}
+  .ffTitle small{display:block;font-size:11px;font-style:normal;letter-spacing:.16em;color:var(--dim);margin-top:3px;}
+  .ffWallet{margin-left:auto;display:flex;gap:8px;align-items:center;min-width:0;}
+  .ffWallet button{display:flex;align-items:center;gap:6px;min-height:44px;border-radius:999px;cursor:pointer;
+    font:inherit;font-weight:900;font-size:16px;padding:6px 8px 6px 13px;white-space:nowrap;}
+  #ffDiaBtn{background:rgba(53,196,255,.16);border:2px solid rgba(127,220,255,.85);color:#b8ecff;}
+  .ffWallet .plus,#ffDiaBtn .plus{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;
+    border-radius:8px;background:#37d67a;color:#06280f;font-size:19px;line-height:1;}
+  #ffGoldBtn,#pfGoldBtnTop{background:rgba(255,196,0,.14);border:2px solid rgba(255,210,62,.7);color:#ffd23e;padding-right:13px;}
+  #pfDiaBtnTop{background:rgba(53,196,255,.16);border:2px solid rgba(127,220,255,.85);color:#b8ecff;}
+  .ffAccBtn{min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.35);cursor:pointer;
+    background:rgba(255,255,255,.1);color:#fff;font:inherit;font-weight:900;font-size:13.5px;
+    padding:6px 11px;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ffBody{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .ffTabs{display:flex;gap:8px;padding:10px 12px 2px;flex:0 0 auto;}
+  .ffTabs button{flex:1;min-height:56px;border:2px solid rgba(255,255,255,.25);border-radius:12px;cursor:pointer;
+    background:rgba(255,255,255,.07);color:var(--dim);font:inherit;font-weight:900;font-size:15px;font-style:italic;
+    display:flex;align-items:center;justify-content:center;gap:7px;transform:skewX(-6deg);padding:4px 2px;}
+  .ffTabs button svg{width:25px;height:22px;flex:0 0 auto;}
+  .ffTabs button.on{background:linear-gradient(180deg,#ffd23e,#ff8a1e);border-color:#ffd23e;color:#241300;
+    box-shadow:0 4px 0 #a85a00,0 10px 22px rgba(0,0,0,.45);}
+  .ffMain{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 12px
+    calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+  .ffBanner{position:relative;width:100%;border:2px solid #ffc400;border-radius:16px;cursor:pointer;color:#fff;
+    font:inherit;text-align:left;overflow:hidden;padding:12px 14px;margin-bottom:12px;
+    background:radial-gradient(80% 130% at 82% 50%, rgba(255,196,0,.4), rgba(255,196,0,0) 62%),
+      linear-gradient(100deg,#3a2a08,#7a4a08 55%,#2a1c05);
+    box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 26px rgba(255,196,0,.25);
+    display:flex;align-items:center;gap:12px;min-height:118px;}
+  .ffBanner .bPrev{flex:0 0 auto;line-height:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));}
+  .ffBanner .bPrev svg{height:104px;width:auto;max-width:34vw;}
+  .ffBanner .bTag{display:inline-block;background:linear-gradient(90deg,#ff3b30,#ff8a1e);color:#fff;
+    font-size:11.5px;font-weight:900;letter-spacing:.1em;border-radius:6px;padding:3px 8px;transform:skewX(-8deg);}
+  .ffBanner .bName{font-size:24px;font-weight:900;font-style:italic;line-height:1.1;margin:5px 0 2px;
+    text-shadow:0 3px 0 rgba(0,0,0,.5);}
+  .ffBanner .bDesc{color:#ffe9b8;font-size:13.5px;font-weight:700;line-height:1.35;}
+  .ffBanner .bPrice{margin-top:7px;font-size:17px;font-weight:900;color:#7fdcff;}
+  .ffGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;}
+  .ffCard{position:relative;border-radius:14px;border:2px solid rgba(255,255,255,.25);cursor:pointer;color:#fff;
+    font:inherit;text-align:center;overflow:hidden;padding:26px 8px 46px;min-height:196px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.32));}
+  .ffCard:active{transform:scale(.98);}
+  .ffCard.r-rare{border-color:rgba(46,123,255,.85);
+    background:linear-gradient(180deg,rgba(46,123,255,.38),rgba(6,20,44,.55));}
+  .ffCard.r-epic{border-color:rgba(180,92,255,.9);
+    background:linear-gradient(180deg,rgba(180,92,255,.4),rgba(30,8,54,.55));}
+  .ffCard.r-legend{border-color:#ffc400;box-shadow:inset 0 0 22px rgba(255,196,0,.32),0 8px 20px rgba(0,0,0,.4);
+    background:linear-gradient(180deg,rgba(255,196,0,.42),rgba(58,38,4,.6));}
+  .ffCard .seal{position:absolute;top:7px;left:7px;font-size:10.5px;font-weight:900;letter-spacing:.08em;
+    border-radius:6px;padding:3px 7px;transform:skewX(-8deg);background:rgba(0,0,0,.55);color:#cfe2f5;}
+  .ffCard .seal.novo{background:linear-gradient(90deg,#ff3b30,#ff8a1e);color:#fff;}
+  .ffCard .ownMark{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;
+    background:#25b85c;color:#06280f;font-weight:900;font-size:16px;line-height:26px;}
+  .ffCard .prev{line-height:0;filter:drop-shadow(0 7px 8px rgba(0,0,0,.55));}
+  .ffCard .prev svg{height:92px;width:auto;max-width:100%;}
+  .ffCard .prev.big svg{height:106px;}
+  .ffCard .nm{font-weight:900;font-size:15px;line-height:1.18;min-height:36px;display:flex;align-items:center;}
+  .ffCard .rar{font-size:11px;font-weight:900;letter-spacing:.12em;color:#ffe9b8;}
+  .ffPrice{position:absolute;left:0;right:0;bottom:0;padding:10px 6px;font-weight:900;font-size:16px;
+    background:rgba(0,0,0,.58);color:#7fdcff;border-top:1px solid rgba(255,255,255,.18);
+    white-space:normal;line-height:1.2;}
+  .ffPrice.poor{color:#ff8a94;opacity:.55;}
+  .ffPrice.equip{color:#7dffb0;}
+  .ffPrice.equipped{background:linear-gradient(90deg,#25b85c,#37d67a);color:#06280f;}
+  .ffEmpty{grid-column:1/-1;text-align:center;color:var(--dim);font-weight:800;padding:34px 12px;line-height:1.5;}
+  #shopMsg{position:absolute;left:50%;transform:translateX(-50%);z-index:9;pointer-events:none;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:max-content;max-width:92vw;text-align:center;font-size:14.5px;font-weight:900;color:#fff;
+    background:rgba(6,13,24,.92);border:2px solid rgba(255,176,46,.65);border-radius:12px;
+    padding:9px 14px;line-height:1.4;margin:0;min-height:0;}
+  #shopMsg:empty{display:none;}
+  /* detalhe do item + folha da conta (por cima da loja) */
+  .ffVeil{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;
+    background:rgba(3,6,12,.74);padding:12px;}
+  .ffVeil.open{display:flex;}
+  .ffDet{width:min(740px,97vw);max-height:95dvh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+    border:2px solid rgba(255,176,46,.65);border-radius:18px;padding:16px;position:relative;
+    background:radial-gradient(80% 60% at 22% 40%, rgba(255,176,46,.28), rgba(255,176,46,0) 65%),
+      linear-gradient(180deg,#1a2f4d,#0a1626);
+    display:flex;gap:16px;align-items:center;box-shadow:0 22px 50px rgba(0,0,0,.6);}
+  .ffDetPrev{flex:0 0 auto;text-align:center;line-height:0;}
+  .ffDetPrev svg{height:min(48vh,320px);width:auto;max-width:44vw;
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.6));}
+  .ffDetPrev .emoWrap{display:inline-block;transform-origin:50% 92%;}
+  .ffDetInfo{flex:1;min-width:0;}
+  .ffDetName{font-size:27px;font-weight:900;font-style:italic;line-height:1.12;text-shadow:0 3px 0 rgba(0,0,0,.45);}
+  .ffDetRar{font-size:12px;font-weight:900;letter-spacing:.14em;color:#ffe9b8;margin:4px 0;}
+  .ffDetDesc{color:var(--dim);font-size:15px;font-weight:700;line-height:1.45;}
+  .ffDetPrice{font-size:24px;font-weight:900;color:#7fdcff;margin:12px 0 2px;}
+  .ffDetBal{color:#cfe2f5;font-size:14px;font-weight:800;line-height:1.5;}
+  .ffDetBtns{display:flex;flex-direction:column;gap:9px;margin-top:14px;}
+  .ffDetBtns button{min-height:56px;border:0;border-radius:12px;cursor:pointer;font:inherit;
+    font-weight:900;font-style:italic;font-size:17px;padding:8px 14px;white-space:normal;line-height:1.25;}
+  .ffBuy{background:linear-gradient(180deg,#ffd23e,#ff8a1e);color:#241300;box-shadow:0 5px 0 #a85a00;}
+  .ffBuy:disabled{opacity:.45;cursor:default;box-shadow:none;}
+  .ffEquipB{background:linear-gradient(180deg,#7dffb0,#25b85c);color:#06280f;box-shadow:0 5px 0 #146c35;}
+  .ffGuardB{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.35) !important;}
+  .ffConfirm{display:none;background:rgba(0,0,0,.45);border:2px solid rgba(255,210,62,.6);
+    border-radius:14px;padding:12px;margin-top:12px;font-weight:800;line-height:1.55;font-size:15px;}
+  .ffConfirm.open{display:block;}
+  .ffConfirm .row{display:flex;gap:9px;margin-top:10px;}
+  .ffConfirm .row button{flex:1;min-height:52px;border:0;border-radius:11px;cursor:pointer;font:inherit;
+    font-weight:900;font-size:16px;}
+  #ffDetMsg{min-height:22px;margin-top:10px;font-size:14.5px;font-weight:900;color:var(--accent2);line-height:1.4;}
+  .ffDetClose{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:12px;cursor:pointer;
+    border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:21px;font-weight:900;z-index:2;}
+  .ffSheet{width:min(460px,97vw);max-height:95dvh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+    border:2px solid rgba(255,176,46,.6);border-radius:18px;padding:18px;position:relative;
+    background:linear-gradient(180deg,#1a2f4d,#0a1626);box-shadow:0 22px 50px rgba(0,0,0,.6);}
+  .ffSheet h3{margin:0 44px 4px 0;font-size:23px;font-weight:900;font-style:italic;}
+  /* animacoes do boneco desenhado (detalhe da loja + perfil) */
+  .emoWrap.emo-acenar,.pfCharWrap.emo-acenar{animation:vcAcenar .55s ease-in-out infinite alternate;}
+  .emoWrap.emo-passinho,.pfCharWrap.emo-passinho{animation:vcPassinho .34s ease-in-out infinite alternate;}
+  .emoWrap.emo-comemorar,.pfCharWrap.emo-comemorar{animation:vcPula .38s ease-in-out infinite alternate;}
+  .emoWrap.emo-rir,.pfCharWrap.emo-rir{animation:vcRir .16s ease-in-out infinite alternate;}
+  .emoWrap.emo-forte,.pfCharWrap.emo-forte{animation:vcForte .7s ease-in-out infinite alternate;}
+  .emoWrap.emo-coracao,.pfCharWrap.emo-coracao{animation:vcCoracao .8s ease-in-out infinite alternate;}
+  .emoWrap.emo-danca_fogo,.pfCharWrap.emo-danca_fogo{animation:vcFogo .42s ease-in-out infinite alternate;}
+  .emoWrap.emo-sentar,.pfCharWrap.emo-sentar{transform:translateY(16px) scaleY(.86);}
+  /* ===== PERFIL estilo FF ===== */
+  .pfScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  .pfCover{position:relative;padding:16px 14px 14px;overflow:hidden;
+    background:radial-gradient(75% 120% at 85% 0%, rgba(255,196,0,.45), rgba(255,196,0,0) 60%),
+      radial-gradient(60% 110% at 8% 100%, rgba(180,92,255,.4), rgba(180,92,255,0) 62%),
+      linear-gradient(105deg,#123a6b,#5a2a8a 58%,#8a3a08);
+    border-bottom:3px solid rgba(255,196,0,.65);}
+  .pfHead{display:flex;gap:14px;align-items:center;position:relative;z-index:1;}
+  .pfAvatar{width:92px;height:92px;flex:0 0 auto;border-radius:20px;overflow:hidden;line-height:0;
+    background:linear-gradient(180deg,#2a4a73,#0d1a2c);border:4px solid #b87333;
+    box-shadow:0 10px 24px rgba(0,0,0,.5);}
+  .pfAvatar svg{width:100%;height:100%;}
+  .pfAvatar.fr-silver{border-color:#d7dee8;}
+  .pfAvatar.fr-gold{border-color:#ffc400;box-shadow:0 0 22px rgba(255,196,0,.65),0 10px 24px rgba(0,0,0,.5);}
+  .pfAvatar.fr-epic{border-color:#b45cff;box-shadow:0 0 22px rgba(180,92,255,.7),0 10px 24px rgba(0,0,0,.5);}
+  .pfAvatar.fr-legend{border-color:#ffd23e;box-shadow:0 0 30px rgba(255,210,62,.9),0 10px 24px rgba(0,0,0,.5);}
+  .pfWho{flex:1;min-width:0;}
+  .pfName{font-size:30px;font-weight:900;font-style:italic;line-height:1.08;text-shadow:0 3px 0 rgba(0,0,0,.5);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pfTitle{font-size:15px;font-weight:900;color:#ffd23e;min-height:20px;text-shadow:0 2px 5px rgba(0,0,0,.7);}
+  .pfIdRow{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:900;font-size:15px;flex-wrap:wrap;}
+  .pfIdRow button{min-height:38px;border-radius:9px;border:2px solid rgba(255,255,255,.4);cursor:pointer;
+    background:rgba(0,0,0,.4);color:#fff;font:inherit;font-weight:900;font-size:13px;padding:4px 11px;}
+  .pfXpRow{display:flex;align-items:center;gap:9px;margin-top:9px;max-width:430px;}
+  .pfLvBadge{background:linear-gradient(180deg,#ffb02e,#ff7a1e);color:#241300;font-weight:900;font-style:italic;
+    border-radius:8px;padding:4px 11px;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 #a85a00;}
+  .pfXpBar{flex:1;height:15px;border-radius:999px;background:rgba(0,0,0,.55);
+    border:2px solid rgba(255,255,255,.35);overflow:hidden;}
+  .pfXpFill{height:100%;width:0;background:linear-gradient(90deg,#37d67a,#ffd23e);border-radius:999px;}
+  .pfXpTxt{font-size:13px;font-weight:900;white-space:nowrap;text-shadow:0 2px 4px rgba(0,0,0,.7);}
+  .pfWallet{display:flex;gap:9px;margin-top:13px;position:relative;z-index:1;flex-wrap:wrap;}
+  .pfWallet button{display:flex;align-items:center;gap:7px;min-height:50px;border-radius:13px;cursor:pointer;
+    font:inherit;font-weight:900;font-size:18px;padding:7px 14px;}
+  #pfDiaBtn{background:rgba(53,196,255,.2);border:2px solid rgba(127,220,255,.9);color:#b8ecff;}
+  #pfDiaBtn .plus{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;
+    border-radius:8px;background:#37d67a;color:#06280f;font-size:20px;line-height:1;}
+  #pfGoldBtn{background:rgba(255,196,0,.16);border:2px solid rgba(255,210,62,.75);color:#ffd23e;}
+  .pfBody{display:flex;flex-direction:column;}
+  .pfStage{flex:0 0 auto;text-align:center;padding:10px 10px 2px;position:relative;}
+  .pfCharWrap{display:inline-block;line-height:0;transform-origin:50% 92%;cursor:grab;touch-action:pan-y;}
+  .pfCharWrap svg{height:min(38vh,330px);width:auto;max-width:78vw;
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));}
+  .pfStage .hint{color:var(--dim);font-size:12.5px;font-weight:800;margin-top:2px;}
+  #pfEmoteBtn{margin-top:8px;min-height:48px;border:0;border-radius:12px;cursor:pointer;font:inherit;
+    font-weight:900;font-style:italic;font-size:15.5px;padding:8px 18px;color:#fff;
+    background:linear-gradient(180deg,#ff4d6d,#c21847);box-shadow:0 4px 0 #7d0f2e;}
+  .pfInfo{flex:1;min-width:0;padding:12px 14px 4px;}
+  .pfSec{font-size:17px;font-weight:900;font-style:italic;margin:14px 0 8px;letter-spacing:.03em;}
+  .pfSec:first-child{margin-top:2px;}
+  .pfStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;}
+  .pfStat{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.2);border-radius:13px;
+    padding:10px 6px;text-align:center;}
+  .pfStat .v{font-size:24px;font-weight:900;line-height:1.1;}
+  .pfStat .l{font-size:11.5px;font-weight:900;letter-spacing:.07em;color:var(--dim);margin-top:2px;}
+  .pfSlots{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
+  .pfSlot{border:2px solid rgba(255,255,255,.25);border-radius:13px;cursor:pointer;color:#fff;font:inherit;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(0,0,0,.3));padding:9px 4px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-height:104px;overflow:hidden;}
+  .pfSlot .ic{line-height:0;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55));}
+  .pfSlot .ic svg{height:48px;width:auto;max-width:100%;}
+  .pfSlot .lb{font-size:10.5px;font-weight:900;letter-spacing:.1em;color:var(--dim);}
+  .pfSlot .nm{font-size:12.5px;font-weight:900;line-height:1.18;text-align:center;}
+  .pfSlot.empty{opacity:.62;}
+  .pfBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px;}
+  .pfBtns button{min-height:56px;border:0;border-radius:12px;cursor:pointer;font:inherit;
+    font-weight:900;font-style:italic;font-size:16.5px;padding:8px 10px;white-space:normal;line-height:1.25;}
+  #pfBtnVault{background:linear-gradient(180deg,#b45cff,#6a2ac2);color:#fff;box-shadow:0 5px 0 #4c1a8a;}
+  #pfBtnShop{background:linear-gradient(180deg,#ffd23e,#ff8a1e);color:#241300;box-shadow:0 5px 0 #a85a00;}
+  #pfBtnRecharge{background:linear-gradient(180deg,#35c4ff,#1769c9);color:#fff;box-shadow:0 5px 0 #0d4a8f;}
+  #pfBtnLogout{background:rgba(255,255,255,.13);color:#fff;border:2px solid rgba(255,255,255,.35);}
+  #pfMsg{min-height:22px;margin-top:10px;font-size:14.5px;font-weight:900;color:var(--accent2);
+    text-align:center;line-height:1.4;}
+  #pfAuthBox{margin:14px;background:rgba(10,20,35,.9);border:2px solid rgba(255,176,46,.55);
+    border-radius:16px;padding:18px;text-align:center;}
+  @media (orientation:landscape){
+    .ffBody{flex-direction:row;}
+    .ffTabs{flex-direction:column;width:152px;padding:12px 4px 12px 12px;}
+    .ffTabs button{flex:0 0 auto;min-height:62px;justify-content:flex-start;padding:6px 12px;font-size:16px;}
+    .ffGrid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));}
+    .pfBody{flex-direction:row;align-items:flex-start;}
+    .pfStage{flex:0 0 34%;padding-top:16px;position:sticky;top:0;}
+    .pfCharWrap svg{height:min(52vh,330px);}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .ffTitle{font-size:22px;} .ffBack{width:44px;height:44px;}
+    .ffWallet button{min-height:40px;font-size:14.5px;}
+    .ffBanner{min-height:96px;padding:9px 12px;} .ffBanner .bPrev svg{height:82px;}
+    .ffBanner .bName{font-size:20px;}
+    .ffCard{min-height:172px;padding-top:23px;} .ffCard .prev svg{height:76px;}
+    .ffCard .prev.big svg{height:88px;} .ffCard .nm{min-height:32px;font-size:14px;}
+    .ffDetPrev svg{height:min(62vh,280px);max-width:36vw;}
+    .ffDetName{font-size:23px;}
+    .pfAvatar{width:72px;height:72px;} .pfName{font-size:24px;}
+    .pfCover{padding:11px 14px 11px;}
+  }
+  @media (max-width:480px){
+    .ffTitle{font-size:20px;} .ffTitle small{display:none;}
+    .ffBack{width:44px;height:44px;}
+    .ffTop{gap:7px;padding-left:9px;padding-right:9px;}
+    .ffWallet{gap:6px;}
+    .ffWallet button{font-size:13px;padding:5px 6px 5px 9px;min-height:40px;}
+    .ffAccBtn{display:none;}
+    .ffTabs button{font-size:13px;gap:4px;} .ffTabs button svg{width:20px;height:18px;}
+    .ffGrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));}
+    .ffDet{flex-direction:column;align-items:stretch;text-align:center;}
+    .ffDetPrev svg{height:min(34vh,240px);max-width:70vw;}
+    .pfAvatar{width:74px;height:74px;} .pfName{font-size:24px;}
+    .pfSlots{grid-template-columns:repeat(2,1fr);}
+  }
   .shopBal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,210,62,.13);
     border:2px solid rgba(255,210,62,.55);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:900;}
   .shopBal .coins{font-size:26px;color:#ffd23e;}
@@ -1026,7 +1278,7 @@
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v22:20 · sem troca de ouro</div>
+  <div id="buildTag">v23:04 · skins de arma + movimento solto</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -1079,12 +1331,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v22:20.", false);
+      "Confere se no canto do lobby aparece v23:04.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v22:20.", true);
+      "e confere se no canto do lobby aparece v23:04.", true);
   }
 }, 7000);
 </script>
@@ -1128,52 +1380,162 @@ setTimeout(function(){
 
 
 <div class="overlay" id="shopOverlay">
-  <div class="panel shopPanel">
-    <h2>🛒 Loja</h2>
-    <p class="note">Itens comprados com <b>💎 Diamantes</b>. Recarrega diamantes tocando no <b>+</b> do teu saldo no lobby. Item é só visual, não dá vantagem.</p>
-    <div id="shopAuthView">
-      <div class="setRow">
-        <div class="lab"><span>Nome da conta</span></div>
-        <input class="onlineInput" id="accNameInput" maxlength="12" placeholder="Ex.: Vice" autocomplete="username">
-      </div>
-      <div class="setRow">
-        <div class="lab"><span>PIN / senha curta (4 a 12)</span></div>
-        <input class="onlineInput" id="accPinInput" type="password" maxlength="12" placeholder="••••" autocomplete="current-password">
-      </div>
-      <p class="note">Já tem conta? Toca em <b>ENTRAR</b>. Primeira vez? Toca em <b>CRIAR CONTA</b> — tu ganha teu <b>ID de jogador</b> único, igual no Free Fire.</p>
-      <p class="note">⚠ Guarda teu PIN! sem ele não dá pra recuperar a conta, os diamantes nem o ouro.</p>
-      <div class="panelBtns">
-        <button class="btnMain" id="btnAccLogin">👤 ENTRAR NA MINHA CONTA</button>
-        <button class="btnGhost" id="btnAccRegister">✨ CRIAR CONTA (GANHA TEU ID)</button>
+  <div class="ffScreen">
+    <div class="ffTop">
+      <button class="ffBack" id="btnShopBack" aria-label="Voltar">←</button>
+      <div class="ffTitle">🛒 LOJA<small>ITENS COM DIAMANTES</small></div>
+      <div class="ffWallet">
+        <button id="ffDiaBtn" aria-label="Recarregar diamantes">💎 <span id="ffDiaNum">0</span><span class="plus">+</span></button>
+        <button id="ffGoldBtn" aria-label="Meu ouro — ganho jogando">🪙 <span id="ffGoldNum">0</span></button>
+        <button class="ffAccBtn" id="ffAccBtn">👤 <span id="ffAccLab">ENTRAR</span></button>
       </div>
     </div>
-    <div id="shopMainView" style="display:none">
-      <div class="shopBal"><span>👤 <span id="shopAccName"></span></span><span>⭐ Lv. <span id="shopLevelTop">1</span></span></div>
-      <div class="balRow">
-        <div class="balCard dia"><span class="v">💎 <span id="shopCoins">0</span></span><span class="l">DIAMANTES</span></div>
-        <div class="balCard gold"><span class="v">🪙 <span id="shopGold">0</span></span><span class="l">OURO (ganha jogando)</span></div>
+    <div class="ffBody">
+      <div class="ffTabs" id="ffTabs">
+        <button type="button" data-slot="skin"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M17 6 L8 12 L13 20 L16 17 L16 35 L32 35 L32 17 L35 20 L40 12 L31 6 Q24 11 17 6Z" fill="currentColor"/></svg>Roupas</button>
+        <button type="button" data-slot="gun"><svg viewBox="0 0 48 40" aria-hidden="true"><g fill="currentColor"><rect x="4" y="15" width="26" height="7" rx="2"/><rect x="28" y="16.5" width="15" height="3.6"/><path d="M6 22 L13 22 L11 31 L5 31 Z"/><path d="M17 22 L22 22 L24 33 L19 33 Z"/></g></svg>Armas</button>
+        <button type="button" data-slot="title"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M8 30 L6 14 L16 21 L24 9 L32 21 L42 14 L40 30 Z" fill="currentColor"/><rect x="8" y="30" width="32" height="4.5" rx="2" fill="currentColor"/></svg>Títulos</button>
+        <button type="button" data-slot="emote"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="24" cy="8" r="5" fill="currentColor"/><path d="M24 14 L22 25 M23 17 L12 11 M23 17 L35 14 M22 25 L14 33 L10 31 M22 25 L30 32 L36 30" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/></svg>Animações</button>
       </div>
-      <div class="shopBal" style="margin-top:-6px"><span>🆔 ID: <b id="shopAccId">—</b></span><button class="btnGhost" id="btnCopyId" style="min-height:40px;padding:6px 14px;font-size:14px">📋 COPIAR ID</button></div>
-      <div class="shopBal" style="margin-top:-6px"><span class="xpRow" style="flex:1;margin-top:0"><span class="xpBadge" id="shopLevel">Lv. 1</span><span class="xpBar"><span class="xpFill" id="shopXpFill" style="display:block"></span></span><span class="xpTxt" id="shopXpTxt">0/40 XP</span></span></div>
-      <p class="note" style="margin-top:-4px">⭐ Joga pra ganhar XP: eliminação, capa, sobreviver e BOOYAH. Subir de level (máx. 100) paga 🪙 ouro bônus!</p>
-      <div class="panelBtns" style="margin-top:10px">
-        <button class="btnGhost" id="btnAccLogoutTop" style="min-height:50px;font-size:16px">🔁 SAIR / TROCAR DE CONTA</button>
-      </div>
-      <div class="panelBtns" style="margin-top:10px">
-        <button class="btnMain" id="btnOpenRecharge">💎 RECARREGAR DIAMANTES</button>
-      </div>
-      <div class="shopH">🎨 Itens (comprar com 💎 diamantes)</div>
-      <div class="shopGrid" id="itemGrid"></div>
-      <div class="panelBtns">
-        <button class="btnGhost" id="btnAccRefresh">🔄 ATUALIZAR SALDO</button>
-        <button class="btnGhost" id="btnAccLogout">SAIR DA CONTA</button>
+      <div class="ffMain" id="ffMain">
+        <button class="ffBanner" id="ffBanner" type="button"></button>
+        <div class="ffGrid" id="itemGrid"></div>
+        <p class="note" style="margin-top:14px;text-align:center">Item é só visual, não dá vantagem. Recarrega 💎 diamantes tocando no <b>+</b> lá em cima. O 🪙 ouro tu ganha jogando.</p>
       </div>
     </div>
     <div class="shopMsg" id="shopMsg"></div>
-    <div class="panelBtns">
-      <button class="btnGhost" id="btnShopBack">VOLTAR</button>
+    <!-- detalhe do item -->
+    <div class="ffVeil" id="ffDetail">
+      <div class="ffDet">
+        <button class="ffDetClose" id="btnDetClose" aria-label="Fechar detalhe">✕</button>
+        <div class="ffDetPrev" id="ffDetPrev"></div>
+        <div class="ffDetInfo">
+          <div class="ffDetName" id="ffDetName">—</div>
+          <div class="ffDetRar" id="ffDetRar"></div>
+          <div class="ffDetDesc" id="ffDetDesc"></div>
+          <div class="ffDetPrice" id="ffDetPrice"></div>
+          <div class="ffDetBal" id="ffDetBal"></div>
+          <div class="ffConfirm" id="ffDetConfirm">
+            <span id="ffDetConfirmTxt"></span>
+            <div class="row">
+              <button class="ffBuy" id="btnDetConfirm">✅ CONFIRMAR</button>
+              <button class="ffGuardB" id="btnDetCancel">CANCELAR</button>
+            </div>
+          </div>
+          <div class="ffDetBtns">
+            <button class="ffBuy" id="btnDetAction">COMPRAR</button>
+            <button class="ffGuardB" id="btnDetSecond" style="display:none"></button>
+          </div>
+          <div id="ffDetMsg"></div>
+        </div>
+      </div>
     </div>
-    <button class="ownerLink" id="btnOwnerOpen">🔒 Painel do dono</button>
+    <!-- folha da conta: entrar/criar ou resumo do perfil -->
+    <div class="ffVeil" id="ffAuthSheet">
+      <div class="ffSheet">
+        <button class="ffDetClose" id="btnAuthClose" aria-label="Fechar conta">✕</button>
+        <h3>👤 Minha conta</h3>
+        <div id="shopAuthView">
+          <div class="setRow">
+            <div class="lab"><span>Nome da conta</span></div>
+            <input class="onlineInput" id="accNameInput" maxlength="12" placeholder="Ex.: Vice" autocomplete="username">
+          </div>
+          <div class="setRow">
+            <div class="lab"><span>PIN / senha curta (4 a 12)</span></div>
+            <input class="onlineInput" id="accPinInput" type="password" maxlength="12" placeholder="••••" autocomplete="current-password">
+          </div>
+          <p class="note">Já tem conta? Toca em <b>ENTRAR</b>. Primeira vez? Toca em <b>CRIAR CONTA</b> — tu ganha teu <b>ID de jogador</b> único, igual no Free Fire.</p>
+          <p class="note">⚠ Guarda teu PIN! sem ele não dá pra recuperar a conta, os diamantes nem o ouro.</p>
+          <div class="panelBtns">
+            <button class="btnMain" id="btnAccLogin">👤 ENTRAR NA MINHA CONTA</button>
+            <button class="btnGhost" id="btnAccRegister">✨ CRIAR CONTA (GANHA TEU ID)</button>
+          </div>
+        </div>
+        <div id="shopMainView" style="display:none">
+          <div class="shopBal"><span>👤 <span id="shopAccName"></span></span><span>⭐ Lv. <span id="shopLevelTop">1</span></span></div>
+          <div class="balRow">
+            <div class="balCard dia"><span class="v">💎 <span id="shopCoins">0</span></span><span class="l">DIAMANTES</span></div>
+            <div class="balCard gold"><span class="v">🪙 <span id="shopGold">0</span></span><span class="l">OURO (ganha jogando)</span></div>
+          </div>
+          <div class="shopBal" style="margin-top:-6px"><span>🆔 ID: <b id="shopAccId">—</b></span><button class="btnGhost" id="btnCopyId" style="min-height:40px;padding:6px 14px;font-size:14px">📋 COPIAR ID</button></div>
+          <div class="shopBal" style="margin-top:-6px"><span class="xpRow" style="flex:1;margin-top:0"><span class="xpBadge" id="shopLevel">Lv. 1</span><span class="xpBar"><span class="xpFill" id="shopXpFill" style="display:block"></span></span><span class="xpTxt" id="shopXpTxt">0/40 XP</span></span></div>
+          <div class="panelBtns" style="margin-top:10px">
+            <button class="btnMain" id="btnOpenProfile">👤 VER MEU PERFIL</button>
+            <button class="btnMain" id="btnOpenRecharge">💎 RECARREGAR DIAMANTES</button>
+          </div>
+          <div class="panelBtns">
+            <button class="btnGhost" id="btnAccRefresh">🔄 ATUALIZAR SALDO</button>
+            <button class="btnGhost" id="btnAccLogoutTop">🔁 SAIR / TROCAR</button>
+            <button class="btnGhost" id="btnAccLogout" style="display:none">SAIR DA CONTA</button>
+          </div>
+        </div>
+        <button class="ownerLink" id="btnOwnerOpen">🔒 Painel do dono</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="profileOverlay">
+  <div class="ffScreen">
+    <div class="ffTop">
+      <button class="ffBack" id="btnProfileBack" aria-label="Voltar">←</button>
+      <div class="ffTitle">👤 PERFIL<small>TEU CARTÃO DE JOGADOR</small></div>
+      <div class="ffWallet">
+        <button id="pfDiaBtnTop" aria-label="Recarregar diamantes">💎 <span id="pfDiaNumTop">0</span><span class="plus">+</span></button>
+        <button id="pfGoldBtnTop" aria-label="Meu ouro — ganho jogando">🪙 <span id="pfGoldNumTop">0</span></button>
+      </div>
+    </div>
+    <div class="pfScroll" id="pfScroll">
+      <div class="pfCover">
+        <div class="pfHead">
+          <div class="pfAvatar" id="pfAvatar"></div>
+          <div class="pfWho">
+            <div class="pfName" id="pfName">Visitante</div>
+            <div class="pfTitle" id="pfTitle"></div>
+            <div class="pfIdRow"><span>🆔 ID: <b id="pfId">—</b></span><button id="pfCopyId" type="button">📋 COPIAR</button></div>
+            <div class="pfXpRow"><span class="pfLvBadge" id="pfLevel">Lv. 1</span>
+              <span class="pfXpBar"><span class="pfXpFill" id="pfXpFill" style="display:block"></span></span>
+              <span class="pfXpTxt" id="pfXpTxt">0/40 XP</span></div>
+          </div>
+        </div>
+        <div class="pfWallet">
+          <button id="pfDiaBtn" aria-label="Recarregar diamantes">💎 <span id="pfDiaNum">0</span> diamantes<span class="plus">+</span></button>
+          <button id="pfGoldBtn" aria-label="Meu ouro — ganho jogando">🪙 <span id="pfGoldNum">0</span> ouro</button>
+        </div>
+      </div>
+      <div id="pfAuthBox" style="display:none">
+        <p class="note" style="color:var(--dim);line-height:1.55">Tu ainda não entrou numa conta.<br>Entra ou cria a tua pra guardar 💎 diamantes, itens, level e estatísticas no servidor — e ganhar teu <b>ID de jogador</b>.</p>
+        <div class="panelBtns">
+          <button class="btnMain" id="pfBtnLogin">👤 ENTRAR / CRIAR CONTA</button>
+        </div>
+      </div>
+      <div class="pfBody">
+        <div class="pfStage">
+          <div class="pfCharWrap" id="pfCharWrap"></div>
+          <div class="hint">↔ arrasta pra girar o personagem</div>
+          <button id="pfEmoteBtn" type="button">💃 FAZER ANIMAÇÃO</button>
+        </div>
+        <div class="pfInfo">
+          <div class="pfSec">📊 ESTATÍSTICAS</div>
+          <div class="pfStats">
+            <div class="pfStat"><div class="v" id="pfStMatches">0</div><div class="l">🎮 PARTIDAS</div></div>
+            <div class="pfStat"><div class="v" id="pfStKills">0</div><div class="l">🎯 ELIMINAÇÕES</div></div>
+            <div class="pfStat"><div class="v" id="pfStCapas">0</div><div class="l">💀 CAPAS</div></div>
+            <div class="pfStat"><div class="v" id="pfStBooyahs">0</div><div class="l">🏆 BOOYAHS</div></div>
+            <div class="pfStat"><div class="v" id="pfStBest">—</div><div class="l">🥇 MELHOR LUGAR</div></div>
+          </div>
+          <div class="pfSec">🎒 EQUIPADO <span style="color:var(--dim);font-size:12.5px">(toca pra abrir o cofre)</span></div>
+          <div class="pfSlots" id="pfSlots"></div>
+          <div class="pfBtns">
+            <button id="pfBtnVault" type="button">🔐 COFRE</button>
+            <button id="pfBtnShop" type="button">🛒 LOJA</button>
+            <button id="pfBtnRecharge" type="button">💎 RECARREGAR</button>
+            <button id="pfBtnLogout" type="button">🔁 SAIR / TROCAR CONTA</button>
+          </div>
+          <div id="pfMsg"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1502,11 +1864,31 @@ setTimeout(function(){
     <p class="note">Mude do seu jeito. Dificuldade vale na próxima partida.</p>
     <div class="setRow">
       <div class="lab"><span>Sensibilidade da câmera</span><output id="sensOut">1.0</output></div>
-      <input type="range" id="sensRange" min="0.4" max="2.2" step="0.1" value="1">
+      <input type="range" id="sensRange" min="0.4" max="2.2" step="0.05" value="1">
     </div>
     <div class="setRow">
       <div class="lab"><span>Sensibilidade mirando 🎯</span><output id="aimSensOut">0.6</output></div>
-      <input type="range" id="aimSensRange" min="0.2" max="1.5" step="0.1" value="0.6">
+      <input type="range" id="aimSensRange" min="0.2" max="1.5" step="0.05" value="0.6">
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>Sensibilidade atirando 🔫</span><output id="fireSensOut">0.8</output></div>
+      <input type="range" id="fireSensRange" min="0.2" max="1.5" step="0.05" value="0.8">
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>Assistência de mira 🧲</span></div>
+      <div class="seg" id="aimAssistSeg">
+        <button data-v="0">Desligada</button>
+        <button data-v="1" class="on">Leve</button>
+        <button data-v="2">Normal</button>
+      </div>
+      <p class="note">Puxa de leve pro inimigo perto da mira e desacelera sobre ele. Não gruda.</p>
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>Vibrar ao acertar 📳</span></div>
+      <div class="seg" id="vibrateSeg">
+        <button data-v="on" class="on">Ligado</button>
+        <button data-v="off">Desligado</button>
+      </div>
     </div>
     <div class="setRow">
       <div class="lab"><span>Câmera 📷</span></div>
@@ -1532,7 +1914,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v22:20.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v23:04.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS</span></div>
@@ -6378,14 +6760,25 @@ window.addEventListener("error", function(e){
 });
 
 /* ================= AJUSTES ================= */
-var settings = { sens:1.0, aimSens:0.6, camMode:"tpp", quality:"auto", diff:"normal",
+var settings = { sens:1.0, aimSens:0.6, fireSens:0.8, aimAssist:1, vibrate:true,
+                 camMode:"tpp", quality:"auto", diff:"normal",
                  color:0xff8a1e, sound:true, showFps:false };
 try{
   var savedCam = localStorage.getItem("zf3d-cam");
   if (savedCam === "fpp" || savedCam === "tpp") settings.camMode = savedCam;
+  var savedSens = parseFloat(localStorage.getItem("zf3d-sens"));
+  if (savedSens >= 0.4 && savedSens <= 2.2) settings.sens = savedSens;
   var savedAimSens = parseFloat(localStorage.getItem("zf3d-aimsens"));
   if (savedAimSens >= 0.2 && savedAimSens <= 1.5) settings.aimSens = savedAimSens;
+  var savedFireSens = parseFloat(localStorage.getItem("zf3d-firesens"));
+  if (savedFireSens >= 0.2 && savedFireSens <= 1.5) settings.fireSens = savedFireSens;
+  var savedAssist = parseInt(localStorage.getItem("zf3d-aimassist"), 10);
+  if (savedAssist >= 0 && savedAssist <= 2) settings.aimAssist = savedAssist;
+  if (localStorage.getItem("zf3d-vibrate") === "off") settings.vibrate = false;
 }catch(e){}
+function saveSetting(key, value){
+  try{ localStorage.setItem(key, String(value)); }catch(e){}
+}
 /* qualidade automatica: mede o tempo de frame e sobe/desce de nivel sozinha */
 var perf = { tier:1, ema:16, since:0, lastChange:0, fpsN:0, fpsT:0, fps:0, warned:false };
 function effectiveQuality(){
@@ -6484,17 +6877,19 @@ COLORS.forEach(function(c, i){
   });
   swWrap.appendChild(b);
 });
-$("sensRange").addEventListener("input", function(){
-  settings.sens = parseFloat(this.value);
-  $("sensOut").textContent = settings.sens.toFixed(1);
-});
-$("aimSensRange").value = settings.aimSens;
-$("aimSensOut").textContent = settings.aimSens.toFixed(1);
-$("aimSensRange").addEventListener("input", function(){
-  settings.aimSens = parseFloat(this.value);
-  $("aimSensOut").textContent = settings.aimSens.toFixed(1);
-  try{ localStorage.setItem("zf3d-aimsens", String(settings.aimSens)); }catch(e){}
-});
+function wireSens(rangeId, outId, key, storeKey){
+  var range = $(rangeId);
+  range.value = settings[key];
+  $(outId).textContent = settings[key].toFixed(2).replace(/0$/, "");
+  range.addEventListener("input", function(){
+    settings[key] = parseFloat(this.value);
+    $(outId).textContent = settings[key].toFixed(2).replace(/0$/, "");
+    saveSetting(storeKey, settings[key]);
+  });
+}
+wireSens("sensRange", "sensOut", "sens", "zf3d-sens");
+wireSens("aimSensRange", "aimSensOut", "aimSens", "zf3d-aimsens");
+wireSens("fireSensRange", "fireSensOut", "fireSens", "zf3d-firesens");
 function segWire(id, fn){
   $(id).querySelectorAll("button").forEach(function(b){
     b.addEventListener("click", function(){
@@ -6541,6 +6936,23 @@ function applyFirstPersonVisibility(){
   });
 }
 segWire("soundSeg", function(v){ settings.sound = (v === "on"); });
+segWire("aimAssistSeg", function(v){
+  settings.aimAssist = Math.max(0, Math.min(2, parseInt(v, 10) || 0));
+  saveSetting("zf3d-aimassist", settings.aimAssist);
+});
+segWire("vibrateSeg", function(v){
+  settings.vibrate = (v === "on");
+  saveSetting("zf3d-vibrate", settings.vibrate ? "on" : "off");
+});
+(function(){
+  var a = $("aimAssistSeg"), vb = $("vibrateSeg");
+  if (a) a.querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on", parseInt(b.getAttribute("data-v"), 10) === settings.aimAssist);
+  });
+  if (vb) vb.querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on", (b.getAttribute("data-v") === "on") === settings.vibrate);
+  });
+})();
 segWire("lobby3dSeg", function(v){ setLobby3dMode(v); });
 (function(){
   var seg = $("lobby3dSeg"), mode = lobby3dMode();
@@ -7636,7 +8048,9 @@ function makeCharacter(shirt, pants, skin){
     muzzle.position.set(0, 0.03, parts.gunModel.userData.muzzleZ);
     gun.visible = true; bat.visible = false;
   };
-  parts.setGunSkin = function(colorHex){ gunMat.color.setHex(colorHex); };
+  parts.setGunSkin = function(skinId, baseColor){
+    applyGunSkinMat(gunMat, skinId, baseColor);
+  };
   parts.setWeapon("rifle");
   /* equipa colete/capacete pegaveis: cor pelo nivel, bone some com capacete */
   function updateHeadGear(){
@@ -7739,7 +8153,7 @@ function animateWalk(parts, phase, amount, aiming, pose){
   /* ----- agachar / deitar: pose de verdade no boneco ----- */
   pose = pose === 1 || pose === 2 ? pose : 0;
   if (parts.poseCur == null) parts.poseCur = pose;
-  parts.poseCur += (pose - parts.poseCur) * 0.2;
+  parts.poseCur += (pose - parts.poseCur) * 0.34;
   if (Math.abs(pose - parts.poseCur) < 0.01) parts.poseCur = pose;
   var pc = parts.poseCur;
   if (pc > 0.01){
@@ -8274,8 +8688,9 @@ function buildWorld(){
   /* ===== Estruturas novas: torre, galpao, mercadinho, containers, caixa
      d'agua, predio de 2 andares, ponte, barricadas, cercas e pedras.
      Tudo com colisao (obstacles), culling e material reaproveitado. ===== */
-  function obs(x, z, hw, hd, h, step, sdx, sdz){
-    obstacles.push({ x:x, z:z, hw:hw, hd:hd, h:h, step:!!step, sdx:sdx||0, sdz:sdz||0 });
+  function obs(x, z, hw, hd, h, step, sdx, sdz, y0){
+    obstacles.push({ x:x, z:z, hw:hw, hd:hd, h:h, step:!!step,
+                     sdx:sdx||0, sdz:sdz||0, y0:y0||0 });
   }
   function addStruct(g, x, z, mapW, mapD, color, name){
     g.position.x = x; g.position.z = z;
@@ -8315,10 +8730,10 @@ function buildWorld(){
       brace2.rotation.z = -0.62;
     });
     boxM(5.8, 0.35, 5.8, woodMatS, 0, 5.37, 0, g);          /* plataforma */
-    obs(x, z, 2.9, 2.9, 5.55);
+    obs(x, z, 2.9, 2.9, 5.55, false, 0, 0, 5.2); /* plataforma da torre */
     [[0,-2.82,5.8,0.16],[-2.82,0,0.16,5.8],[2.82,0,0.16,5.8]].forEach(function(r){
       boxM(r[2], 0.85, r[3], woodDarkS, r[0], 5.95, r[1], g);   /* mureta */
-      obs(x+r[0], z+r[1], r[2]/2, r[3]/2, 6.4);
+      obs(x+r[0], z+r[1], r[2]/2, r[3]/2, 6.4, false, 0, 0, 5.55);
     });
     [[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5],[2.5,2.5]].forEach(function(p){
       boxM(0.22, 1.9, 0.22, woodDarkS, p[0], 6.5, p[1], g);
@@ -8391,7 +8806,7 @@ function buildWorld(){
         if (alongX) boxM(0.16, 2.45, d + 0.06, mat(0x22262c, 0.7), cx + i*1.15, cy + 1.3, cz, g);
         else boxM(w + 0.06, 2.45, 0.16, mat(0x22262c, 0.7), cx, cy + 1.3, cz + i*1.15, g);
       }
-      obs(x+cx, z+cz, w/2, d/2, cy + 2.6);
+      obs(x+cx, z+cz, w/2, d/2, cy + 2.6, false, 0, 0, cy);
     }
     cont(0, 0, 0, !flip, 0);
     cont(flip ? 0.4 : -0.4, 0.3, 2.6, !flip, 1);
@@ -8417,7 +8832,7 @@ function buildWorld(){
     var cone = new THREE.Mesh(new THREE.ConeGeometry(3.0, 1.3, 16),
       texMat("roof", 0x3f6185, 0.85, 4, 1));
     cone.position.y = 9.8; g.add(cone);
-    obs(x, z, 2.45, 2.45, 9.15);
+    obs(x, z, 2.45, 2.45, 9.15, false, 0, 0, 6.05); /* tanque: embaixo livre */
     addStruct(g, x, z, 6, 6, "#4d9fd8", "Caixa d'água");
     structureLoot.push(["ice", null, x+3.6, z+2.8, 0]);
   })();
@@ -8437,15 +8852,15 @@ function buildWorld(){
     });
     /* laje do terraco (com abertura da escada no lado leste) */
     boxM(9.9, 0.32, 10.3, concMatS, -1.05, 3.76, 0, g);
-    obs(x-1.05, z, 4.95, 5.15, 3.92);
+    obs(x-1.05, z, 4.95, 5.15, 3.92, false, 0, 0, 3.6); /* laje: embaixo livre */
     boxM(2.1, 0.32, 1.7, concMatS, 4.95, 3.76, -4.3, g);      /* patamar */
-    obs(x+4.95, z-4.3, 1.05, 0.85, 3.92);
+    obs(x+4.95, z-4.3, 1.05, 0.85, 3.92, false, 0, 0, 3.6);
     stairs(g, x, z, 4.95, 4.1, 0, -1, 8, 0.49, 0.95, 1.9, concMatS);
     /* mureta do terraco */
     [[0,-5.05,12.2,0.18],[-6.05,0,0.18,10.2],[0,5.05,12.2,0.18],[6.05,-4.2,0.18,1.8]]
       .forEach(function(r){
         boxM(r[2], 0.95, r[3], wallM, r[0], 4.4, r[1], g);
-        obs(x+r[0], z+r[1], r[2]/2, r[3]/2, 4.88);
+        obs(x+r[0], z+r[1], r[2]/2, r[3]/2, 4.88, false, 0, 0, 3.92);
       });
     [[-5.4,-4.4],[5.4,-4.4],[-5.4,4.4]].forEach(function(p){
       boxM(0.3, 2.4, 0.3, woodDarkS, p[0], 5.1, p[1], g);    /* pergola */
@@ -8453,7 +8868,7 @@ function buildWorld(){
     for (var bi=0; bi<5; bi++)
       boxM(11.4, 0.18, 0.5, woodMatS, 0, 6.35, -4.4 + bi*1.1, g);
     boxM(1.6, 1.6, 1.6, woodMatS, -4.2, 4.72, -3.4, g);       /* caixa no terraco */
-    obs(x-4.2, z-3.4, 0.8, 0.8, 5.52);
+    obs(x-4.2, z-3.4, 0.8, 0.8, 5.52, false, 0, 0, 3.92);
     addStruct(g, x, z, 13, 11, "#d8cdb4", "Prédio");
     structureLoot.push(["weapon", "rifle", x-3.4, z+2.6, 0],
                        ["kit", null, x+2.4, z-2.8, 0],
@@ -8464,10 +8879,10 @@ function buildWorld(){
   (function(){
     var x = 0, z = -24, g = new THREE.Group();
     boxM(18, 0.35, 3.2, woodMatS, 0, 3.0, 0, g);              /* tabuleiro */
-    obs(x, z, 9, 1.6, 3.18);
+    obs(x, z, 9, 1.6, 3.18, false, 0, 0, 2.82); /* tabuleiro: embaixo livre */
     [[0,-1.52],[0,1.52]].forEach(function(r){
       boxM(18, 0.8, 0.16, woodDarkS, r[0], 3.55, r[1], g);
-      obs(x+r[0], z+r[1], 9, 0.12, 3.95);
+      obs(x+r[0], z+r[1], 9, 0.12, 3.95, false, 0, 0, 3.18);
     });
     [[-7,-1.2],[7,-1.2],[-7,1.2],[7,1.2],[0,-1.2],[0,1.2]].forEach(function(p){
       boxM(0.4, 3, 0.4, woodDarkS, p[0], 1.5, p[1], g);
@@ -8797,8 +9212,12 @@ function updateParticles(dt){
     }
   }
 }
-function muzzleFlash(){
+function muzzleFlash(colorHex){
   if (!flashMesh) return;
+  if (colorHex != null){
+    flashMesh.material.color.setHex(colorHex);
+    if (flashLight) flashLight.color.setHex(colorHex);
+  }
   flashMesh.visible = true;
   var sc = 0.8 + Math.random()*0.7;
   flashMesh.scale.set(sc,sc,sc*1.7);
@@ -8814,7 +9233,7 @@ function muzzleFlash(){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v22:20";
+var BUILD_TAG = "v23:04";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -9490,6 +9909,11 @@ function startMatch(){
     var botVest = Math.random() < 0.45 ? 0 : Math.random() < 0.64 ? 1 : 2;
     var botHelm = Math.random() < 0.55 ? 0 : Math.random() < 0.67 ? 1 : 2;
     parts.setArmor(botVest, botHelm);
+    var botGunSkins = ["arma_chamas","arma_gelo","arma_raio","arma_caveira",
+                       "arma_galaxia","arma_dragao","arma_ouro","arma_neon"];
+    var botGunSkin = Math.random() < 0.45
+      ? botGunSkins[Math.floor(Math.random() * botGunSkins.length)] : null;
+    if (parts.setGunSkin) parts.setGunSkin(botGunSkin, 0x2a2e35);
     var bx = 0, bz = 0, spawnPath = [];
     if (i < 3 && housesInfo.length > 40){
       var home = housesInfo[[8, 30, 52][i]];         /* bots comecam em casas do centro e das vilas */
@@ -9528,6 +9952,7 @@ function startMatch(){
       target:new THREE.Vector3(), retarget:0, shootCd:1+Math.random()*1.5,
       path:spawnPath, stuckT:0,
       vel:new THREE.Vector3(), speed:0, vest:botVest, helm:botHelm, armorMsg:false,
+      gunSkin:botGunSkin,
       walkPhase:Math.random()*6, strafeDir:Math.random()<0.5?-1:1, strafeT:0,
       barBg:barBg, barFg:barFg, deadT:0
     };
@@ -9627,12 +10052,17 @@ function feed(text){
   clearTimeout(feed._t);
   feed._t = setTimeout(function(){ f.style.opacity = 0; }, 2400);
 }
-function flashHit(){
+function flashHit(head){
   var h = $("hitmark");
   h.style.transition = "none"; h.style.opacity = 1;
+  h.style.transform = "translate(-50%,-50%) rotate(45deg) scale(" +
+    (head ? 1.35 : 1) + ")";
   requestAnimationFrame(function(){
     h.style.transition = "opacity .22s"; h.style.opacity = 0;
   });
+  if (settings.vibrate && navigator.vibrate){
+    try{ navigator.vibrate(head ? 22 : 11); }catch(e){}
+  }
 }
 /* tracers reaproveitados (pool): nada de criar/apagar geometria a cada tiro */
 function addTracer(from, to, color){
@@ -9704,21 +10134,59 @@ function groundHeightAt(pos){
   }
   return g;
 }
-function resolveAxis(pos, radius, axis){
+/* Obstaculo bloqueia este ator nesta altura? (laje/ponte/plataforma tem
+   base y0: embaixo delas anda normal, so bloqueia quem esta na altura) */
+function obstacleBlocks(pos, o, axis){
+  if (pos.y >= o.h - 0.35) return false;        /* em cima: nao empurra */
+  if (o.y0 && pos.y + 1.65 <= o.y0) return false; /* embaixo da laje: livre */
+  if (o.step){
+    if (o.h - pos.y <= 0.56) return false;      /* degrau de escada: sobe */
+    /* de lado a escada nao empurra pra fora antes de subir o 1o degrau */
+    var alongStair = (axis === "x" && o.sdx) || (axis === "z" && o.sdz);
+    if (!alongStair && o.h - pos.y <= 1.05) return false;
+  }
+  return true;
+}
+/* Resolve UM eixo usando a posicao ANTES do passinho: so empurra de volta
+   quem veio de fora daquele lado. Quem ja estava ao longo da parede
+   (andando de lado encostado nela) NAO e cuspido pra ponta da parede —
+   era esse o bug de "sair pelas paredes do nada" ao entrar/sair de casa:
+   a resolucao antiga empurrava pelo sinal do centro e jogava o jogador
+   pra fora da casa ao andar paralelo a parede comprida. */
+function resolveAxis(pos, radius, axis, prev){
   for (var i=0;i<obstacles.length;i++){
     var o = obstacles[i];
-    if (pos.y >= o.h - 0.35) continue;              /* em cima da caixa: nao empurra */
-    if (o.step){
-      if (o.h - pos.y <= 0.56) continue;            /* degrau de escada: sobe */
-      /* de lado a escada nao empurra pra fora antes de subir o 1o degrau */
-      var alongStair = (axis === "x" && o.sdx) || (axis === "z" && o.sdz);
-      if (!alongStair && o.h - pos.y <= 1.05) continue;
-    }
+    if (!obstacleBlocks(pos, o, axis)) continue;
     var dx = pos.x - o.x, dz = pos.z - o.z;
-    if (Math.abs(dx) < o.hw + radius && Math.abs(dz) < o.hd + radius){
-      if (axis === "x") pos.x = o.x + (dx >= 0 ? o.hw + radius : -o.hw - radius);
-      else pos.z = o.z + (dz >= 0 ? o.hd + radius : -o.hd - radius);
+    if (Math.abs(dx) >= o.hw + radius || Math.abs(dz) >= o.hd + radius) continue;
+    if (axis === "x"){
+      var faceL = o.x - o.hw - radius, faceR = o.x + o.hw + radius;
+      if (prev <= faceL + 0.001 && pos.x > faceL) pos.x = faceL;
+      else if (prev >= faceR - 0.001 && pos.x < faceR) pos.x = faceR;
+    } else {
+      var faceB = o.z - o.hd - radius, faceF = o.z + o.hd + radius;
+      if (prev <= faceB + 0.001 && pos.z > faceB) pos.z = faceB;
+      else if (prev >= faceF - 0.001 && pos.z < faceF) pos.z = faceF;
     }
+  }
+}
+/* Nasceu/teleportou/gelo colocado DENTRO de um obstaculo: sai pelo lado
+   mais perto (menor penetracao), nunca atravessando a casa. */
+function depenetrate(pos, radius){
+  for (var pass=0; pass<3; pass++){
+    var moved = false;
+    for (var i=0;i<obstacles.length;i++){
+      var o = obstacles[i];
+      if (!obstacleBlocks(pos, o, "x") && !obstacleBlocks(pos, o, "z")) continue;
+      var dx = pos.x - o.x, dz = pos.z - o.z;
+      var penX = o.hw + radius - Math.abs(dx);
+      var penZ = o.hd + radius - Math.abs(dz);
+      if (penX <= 0.001 || penZ <= 0.001) continue;
+      if (penX < penZ) pos.x = o.x + (dx >= 0 ? o.hw + radius : -o.hw - radius);
+      else pos.z = o.z + (dz >= 0 ? o.hd + radius : -o.hd - radius);
+      moved = true;
+    }
+    if (!moved) break;
   }
 }
 /* Move um eixo de cada vez em passinhos: desliza pela parede e nao tunela */
@@ -9726,9 +10194,11 @@ function moveActor(pos, dx, dz, radius){
   var steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / 0.16));
   var sx = dx/steps, sz = dz/steps;
   for (var i=0;i<steps;i++){
-    pos.x += sx; resolveAxis(pos, radius, "x");
-    pos.z += sz; resolveAxis(pos, radius, "z");
+    var prevX = pos.x, prevZ = pos.z;
+    pos.x += sx; resolveAxis(pos, radius, "x", prevX);
+    pos.z += sz; resolveAxis(pos, radius, "z", prevZ);
   }
+  depenetrate(pos, radius);
   pos.x = Math.max(-MAP_HALF+1, Math.min(MAP_HALF-1, pos.x));
   pos.z = Math.max(-MAP_HALF+1, Math.min(MAP_HALF-1, pos.z));
 }
@@ -9838,7 +10308,7 @@ function endMatch(won, killerName){
   $("endLevelUp").style.display = "none";
   $("endXpNote").textContent = "";
   paintXpBar("endLevel", "endXpFill", "endXpTxt", infoBefore);
-  reportMatchXp({ matchId:state.matchId || newMatchId("solo"), mode:"solo",
+  reportMatchXp({ matchId:state.matchId || newMatchId("solo"), mode:"solo", countMatch:true,
                   kills:state.kills, capas:state.headKills || 0,
                   seconds:secs, place:place, won:won })
     .then(function(r){
@@ -9888,6 +10358,104 @@ function endToMenu(){
   initLobby();   /* volta pro lobby com saldo/skin atualizados */
 }
 
+
+/* ===== MIRA OTIMIZADA: assistencia leve + crosshair real =====
+   Puxa de leve pro inimigo perto da mira e desacelera o arrasto sobre
+   ele (estilo mobile), sem grudar: teto de giro por passo e so com
+   linha de visao. Vale solo e online igual; dano nao muda. */
+var aimAssistState = { slow:1, onTarget:false, losT:0, losOk:false, losBot:null };
+var _assistFrom = null, _assistTo = null, _assistDir = null;
+function wrapAngle(a){
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+function updateAimAssist(dt){
+  var strength = settings.aimAssist;
+  aimAssistState.slow = 1;
+  var wasOn = aimAssistState.onTarget;
+  aimAssistState.onTarget = false;
+  if (!state || state.over || isDropping() || !player) return;
+  var eyeY = player.position.y + POSE_EYE[state.pose || 0];
+  var pitch = camPitch + state.recoil * 0.035 + (state.kickPitch || 0);
+  var cone = strength === 2 ? 0.105 : 0.07;
+  var best = null, bestAng = cone, bestYaw = 0, bestPitch = 0, bestDist = 0;
+  for (var i=0;i<bots.length;i++){
+    var bot = bots[i];
+    if (!bot.alive || bot.dropPhase === "plane") continue;
+    var bp = bot.parts.group.position;
+    var dx = bp.x - player.position.x, dz = bp.z - player.position.z;
+    var dist = Math.hypot(dx, dz);
+    if (dist < 2.5 || dist > 78) continue;
+    var chestY = bp.y + POSE_TARGET_Y[bot.pose || 0];
+    var dYaw = wrapAngle(Math.atan2(dx, -dz) - camYaw);
+    var dPitch = Math.atan2(chestY - eyeY, dist) - pitch;
+    var ang = Math.hypot(dYaw * Math.cos(pitch), dPitch);
+    if (ang < bestAng){
+      bestAng = ang; best = bot; bestYaw = dYaw;
+      bestPitch = dPitch; bestDist = dist;
+    }
+  }
+  if (best){
+    /* linha de visao conferida no maximo ~8x/s (raycast e o caro) */
+    aimAssistState.losT -= dt;
+    if (aimAssistState.losBot !== best || aimAssistState.losT <= 0){
+      aimAssistState.losT = 0.12;
+      aimAssistState.losBot = best;
+      if (!_assistFrom && typeof THREE !== "undefined"){
+        _assistFrom = new THREE.Vector3();
+        _assistTo = new THREE.Vector3();
+        _assistDir = new THREE.Vector3();
+      }
+      if (_assistFrom){
+        if (!raycaster) raycaster = new THREE.Raycaster();
+        _assistFrom.set(player.position.x, eyeY, player.position.z);
+        var bp2 = best.parts.group.position;
+        _assistTo.set(bp2.x, bp2.y + POSE_TARGET_Y[best.pose || 0], bp2.z);
+        _assistDir.copy(_assistTo).sub(_assistFrom);
+        var dLen = _assistDir.length();
+        raycaster.set(_assistFrom, _assistDir.normalize());
+        raycaster.far = Math.max(0.1, dLen - 0.7);
+        aimAssistState.losOk =
+          raycaster.intersectObjects(shootables, false).length === 0;
+      } else aimAssistState.losOk = true;
+    }
+    if (aimAssistState.losOk){
+      aimAssistState.onTarget = bestAng < 0.034;
+      if (strength > 0){
+        var prox = 1 - bestAng / cone;
+        aimAssistState.slow = 1 - 0.5 * (strength / 2) * prox;
+        if (input.aiming || input.firing){
+          var pull = Math.min(1, dt * 5) * (strength === 2 ? 0.5 : 0.32);
+          var stepYaw = Math.max(-0.02, Math.min(0.02, bestYaw * pull));
+          var stepPitch = Math.max(-0.014, Math.min(0.014, bestPitch * pull));
+          camYaw += stepYaw;
+          camPitch = Math.max(-0.5, Math.min(0.65, camPitch + stepPitch));
+        }
+      }
+    }
+  } else aimAssistState.losBot = null;
+  if (aimAssistState.onTarget !== wasOn)
+    $("crosshair").classList.toggle("on-target", aimAssistState.onTarget);
+}
+/* Crosshair abre/fecha com a dispersao REAL: currentSpread e o desvio
+   em NDC (o mesmo que o tiro usa); em px na tela = spread * altura/2. */
+var _crossGap = -1;
+function updateCrosshair(){
+  var gap = Math.max(3, Math.min(46,
+    currentSpread() * (innerHeight || 360) / 2 + state.recoil * 3));
+  if (Math.abs(gap - _crossGap) > 0.5){
+    _crossGap = gap;
+    $("crosshair").style.setProperty("--gap", gap.toFixed(1) + "px");
+  }
+}
+/* Curva fina de sensibilidade: arrasto pequeno ajusta fino, grande
+   gira rapido. Pura e testavel em simulacao. */
+function lookCurve(deltaPx){
+  var a = Math.abs(deltaPx);
+  return deltaPx * (0.52 + 0.48 * Math.min(1, a / 26));
+}
+
 /* ================= TIRO DO JOGADOR ================= */
 function currentSpread(){
   if (!state) return 0.01;
@@ -9900,14 +10468,19 @@ function currentSpread(){
   return w.spread * mul + (state.bloom || 0) * (1 - 0.6 * (state.aim || 0));
 }
 var bulletGeo = null, casingGeo = null;
-function spawnCasing(from){
+var _shotTargets = null;
+var _ndcZero = { x:0, y:0 }, _ndcTmp = { x:0, y:0 };
+var _aimPoint = null, _shotDir = null, _bulletOrigin = null, _fromVec = null;
+var _shotFwd = null, _shotRight = null;
+function spawnCasing(from, skinId){
   if (!casingGeo) casingGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.09, 6);
   var c = null;
   for (var i=0;i<casings.length;i++) if (!casings[i].active){ c = casings[i]; break; }
   if (!c){
     if (casings.length >= 24) c = casings[0];
     else {
-      var mesh = new THREE.Mesh(casingGeo, cMat(0xd8b84a, 0.35, 0.7));
+      var mesh = new THREE.Mesh(casingGeo, new THREE.MeshStandardMaterial({
+        color:0xd8b84a, roughness:0.35, metalness:0.7 }));
       mesh.visible = false; scene.add(mesh);
       c = { mesh:mesh, vel:new THREE.Vector3(), active:false, ttl:0, spin:0 };
       casings.push(c);
@@ -9915,6 +10488,8 @@ function spawnCasing(from){
   }
   var right = new THREE.Vector3(Math.cos(camYaw), 0, Math.sin(camYaw));
   c.active = true; c.ttl = 1.3;
+  c.mesh.material.color.setHex(gunSkinDef(skinId)
+    ? bulletColorOf(skinId) : 0xd8b84a);
   c.mesh.visible = true;
   c.mesh.position.copy(from).addScaledVector(right, 0.25);
   c.vel.copy(right).multiplyScalar(1.6 + Math.random() * 0.9);
@@ -9938,7 +10513,7 @@ function updateCasings(dt){
     c.mesh.rotation.z += c.spin * 0.7 * dt;
   });
 }
-function spawnBullet(origin, dir, weaponKey){
+function spawnBullet(origin, dir, weaponKey, skinId){
   if (!bulletGeo) bulletGeo = new THREE.BoxGeometry(0.035, 0.035, 0.55);
   var b = null;
   for (var i=0;i<bullets.length;i++) if (!bullets[i].active){ b = bullets[i]; break; }
@@ -9954,7 +10529,11 @@ function spawnBullet(origin, dir, weaponKey){
     }
   }
   var w = WEAPONS[weaponKey];
-  b.active = true; b.weapon = weaponKey; b.traveled = 0; b.ttl = 2.2;
+  b.active = true; b.weapon = weaponKey; b.skin = skinId || null;
+  b.traveled = 0; b.ttl = 2.2;
+  b.mesh.material.color.setHex(bulletColorOf(skinId));
+  var bsc = gunSkinDef(skinId) ? 1.3 : 1;
+  b.mesh.scale.set(bsc, bsc, gunSkinDef(skinId) ? 1.8 : 1);
   b.mesh.visible = true;
   b.mesh.position.copy(origin);
   b.vel.copy(dir).multiplyScalar(w.vel);
@@ -9963,12 +10542,14 @@ function spawnBullet(origin, dir, weaponKey){
 }
 function bulletImpact(b, point, object, faceNormal){
   var w = WEAPONS[b.weapon];
+  var bc = bulletColorOf(b.skin);
   var normal = new THREE.Vector3(0,1,0);
   if (faceNormal) normal.copy(faceNormal).transformDirection(object.matrixWorld);
   var bot = object.userData.bot;
   var iceWall = object.userData.iceWall;
   if (iceWall){
     spawnParticles(point, normal, 0x9fe4ff, 8, 3.4, 0.45, 1);
+    if (gunSkinDef(b.skin)) spawnParticles(point, normal, bc, 6, 3.8, 0.4, 0.9);
     damageIceWall(iceWall, weaponDamage(w, b.traveled, false));
     return;
   }
@@ -9980,11 +10561,12 @@ function bulletImpact(b, point, object, faceNormal){
     var botArmor = !bot.remote && (bot.vest > 0 || bot.helm > 0);
     spawnParticles(point, normal, botArmor ? 0x4db2ff : 0xe02b3a,
                    headshot ? 12 : 8, 3.2, 0.45, 1);
+    if (gunSkinDef(b.skin)) spawnParticles(point, normal, bc, 7, 3.9, 0.42, 0.95);
     if (botArmor && !bot.armorMsg){
       bot.armorMsg = true;
       feed("🛡️ O colete dele segurou parte do dano!");
     }
-    flashHit(); SFX.hit();
+    flashHit(headshot); SFX.hit();
     if (bot.remote){
       /* online: servidor valida e confirma dano/capa antes de mostrar */
       var hitPoint = point.clone();
@@ -10012,13 +10594,13 @@ function bulletImpact(b, point, object, faceNormal){
   }
   /* superficie: faisca + poeira (chao levanta mais poeira);
      em parede/metal as vezes ricocheteia com um risco de luz */
-  spawnParticles(point, normal, 0xffd23e, 5, 4.2, 0.32, 0.8);
+  spawnParticles(point, normal, bc, 6, 4.2, 0.32, 0.85);
   spawnParticles(point, normal, 0xc9b896, normal.y > 0.7 ? 10 : 7, 1.7, 0.6, 1.25);
   if (normal.y < 0.45 && Math.random() < 0.14 && b.vel.lengthSq() > 900){
     var rv = b.vel.clone().reflect(normal).multiplyScalar(0.35);
     rv.y = Math.abs(rv.y) * 0.6 + 1.5;
     addTracer(point, point.clone().addScaledVector(rv.normalize(),
-      2.5 + Math.random() * 3), 0xffe9a3);
+      2.5 + Math.random() * 3), bc);
     noiseBurst(0.06, 0.05, 2600);              /* assobio do ricochete */
   }
 }
@@ -10080,7 +10662,7 @@ function meleeSwing(){
   if (!best){ feed("🏏 Errou! Chega mais perto pra bater"); return; }
   var bp2 = best.parts.group.position;
   spawnParticles(bp2.clone().setY(1.25), fwd, 0xffd23e, 10, 3.4, 0.45, 1.1);
-  flashHit(); SFX.hit();
+  flashHit(headshot); SFX.hit();
   if (best.remote){
     var meleePoint = bp2.clone(); meleePoint.y = 1.4;
     sendOnlineEvent({ kind:"melee", target:best.id }).then(function(j){
@@ -10113,37 +10695,66 @@ function playerShoot(){
   state.ammo[state.weapon] = state.mag;
   SFX.shoot(state.weapon);
   if (!raycaster) raycaster = new THREE.Raycaster();
-  var from = new THREE.Vector3();
+  if (!_aimPoint){
+    _aimPoint = new THREE.Vector3();
+    _shotDir = new THREE.Vector3();
+    _bulletOrigin = new THREE.Vector3();
+    _fromVec = new THREE.Vector3();
+  }
+  var from = _fromVec;
   if (isFirstPerson() && camera){
-    var camFwd = new THREE.Vector3();
+    if (!_shotFwd){ _shotFwd = new THREE.Vector3(); _shotRight = new THREE.Vector3(); }
+    var camFwd = _shotFwd;
     camera.getWorldDirection(camFwd);
-    var camRight = new THREE.Vector3().crossVectors(camFwd, camera.up).normalize();
+    var camRight = _shotRight.crossVectors(camFwd, camera.up).normalize();
     from.copy(camera.position).addScaledVector(camFwd, 0.55)
         .addScaledVector(camRight, 0.16);
     from.y -= 0.1;
   } else playerParts.muzzle.getWorldPosition(from);
   var spread = currentSpread();
   var shotEnds = [];
+  /* convergencia: o tiro vai pro ponto exato onde a mira aponta
+     (distancia do primeiro acerto no centro da tela), em 1a e 3a
+     pessoa, parado/andando/agachado/deitado. Dispersao circular,
+     a mesma que o crosshair mostra — sem desvio escondido. */
+  if (!_shotTargets) _shotTargets = [];
+  _shotTargets.length = 0;
+  for (var ti2=0; ti2<shootables.length; ti2++) _shotTargets.push(shootables[ti2]);
+  for (var bi2=0; bi2<bots.length; bi2++)
+    if (bots[bi2].alive) _shotTargets.push(bots[bi2].hitbox);
+  raycaster.setFromCamera(_ndcZero, camera);
+  raycaster.far = 140;
+  var centerHits = raycaster.intersectObjects(_shotTargets, false);
+  var convDist = centerHits.length
+    ? Math.max(3.5, Math.min(110, centerHits[0].distance)) : 70;
+  var aspect = (innerHeight || 360) / Math.max(1, innerWidth || 640);
   for (var pellet=0; pellet<w.pellets; pellet++){
-    raycaster.setFromCamera({
-      x:(Math.random()*2-1) * spread,
-      y:(Math.random()*2-1) * spread }, camera);
-    var aimPoint = raycaster.ray.at(70, new THREE.Vector3());
-    var dir = aimPoint.sub(from).normalize();
-    spawnBullet(from.clone().addScaledVector(dir, 0.25), dir, state.weapon);
-    shotEnds.push([from.x + dir.x * 70, from.y + dir.y * 70, from.z + dir.z * 70]);
+    var rr = spread * Math.sqrt(Math.random());
+    var th = Math.random() * Math.PI * 2;
+    _ndcTmp.x = Math.cos(th) * rr * aspect;
+    _ndcTmp.y = Math.sin(th) * rr;
+    raycaster.setFromCamera(_ndcTmp, camera);
+    raycaster.ray.at(convDist, _aimPoint);
+    _shotDir.copy(_aimPoint).sub(from).normalize();
+    spawnBullet(_bulletOrigin.copy(from).addScaledVector(_shotDir, 0.25),
+                _shotDir, state.weapon, myGunSkinId());
+    shotEnds.push([from.x + _shotDir.x * 70, from.y + _shotDir.y * 70,
+                   from.z + _shotDir.z * 70]);
   }
   if (online.active)
     sendOnlineEvent({ kind:"shot", weapon:state.weapon,
       from:[from.x, from.y, from.z], to:shotEnds });
-  muzzleFlash();
+  muzzleFlash(gunSkinDef(myGunSkinId())
+    ? bulletColorOf(myGunSkinId()) : 0xffc84a);
   if (flashLight) flashLight.position.copy(from);
-  spawnCasing(from);
-  /* recuo real: arma sobe, camera sobe junto e volta; rajada espalha mais */
+  spawnCasing(from, myGunSkinId());
+  /* recuo previsivel por arma: sobe sempre igual e volta suave;
+     o desvio lateral segue um padrao fixo (sem sorteio escondido) */
+  state.shotCount = (state.shotCount || 0) + 1;
   state.recoil = Math.min(1.15, state.recoil + w.recoil);
   state.kickPitch = Math.min(0.13,
     state.kickPitch + w.kick * (1 - 0.35 * (state.aim || 0)));
-  camYaw += (Math.random()*2 - 1) * w.kick * 0.22;
+  camYaw += w.kick * 0.16 * Math.sin(state.shotCount * 2.1);
   state.bloom = Math.min(0.035, state.bloom + w.bloom);
   if (state.weapon === "escopeta") state.shake = Math.max(state.shake, 0.16);
   if (state.mag === 0) startReload();
@@ -10341,14 +10952,27 @@ function itemIconSvg(it){
   if (slot === "emote" || id.indexOf("emote_") === 0)
     return emoteIconSvg(it.emoteId || id.replace("emote_", ""));
   if (slot === "gun" || id.indexOf("arma_") === 0){
-    var gc = id === "arma_neon" ? "#00e6b0" : "#ffc400";
-    return '<svg viewBox="0 0 48 40" aria-hidden="true"><g fill="' + gc + '">' +
+    var gd = gunSkinDef(id);
+    var gc = gd ? hexCss(gd.color) : "#ffc400";
+    var bc2 = gd ? hexCss(gd.bullet) : "#ffd23e";
+    var pat = {
+      chamas:'<path d="M10 22 Q7 14 12 10 Q13 16 16 18 Q15 12 20 9 Q22 15 25 17 Q27 12 30 15 L30 22Z" fill="#ffb02e"/>',
+      gelo:'<path d="M17 10 L17 22 M11 13 L23 19 M23 13 L11 19" stroke="#ffffff" stroke-width="2"/>',
+      raio:'<path d="M20 8 L13 19 L18 19 L15 26 L25 14 L19 14Z" fill="#ffe93e"/>',
+      caveira:'<circle cx="17" cy="16" r="6" fill="#f2ede2"/><circle cx="15" cy="16" r="1.7" fill="#14100c"/><circle cx="19" cy="16" r="1.7" fill="#14100c"/>',
+      galaxia:'<circle cx="11" cy="14" r="1.8" fill="#ff6ee0"/><circle cx="19" cy="18" r="1.4" fill="#fff"/><circle cx="25" cy="12" r="1.6" fill="#7fdcff"/><circle cx="15" cy="20" r="1.2" fill="#ffe9a3"/>',
+      dragao:'<path d="M6 20 A6 6 0 0 1 18 20 M14 20 A6 6 0 0 1 26 20" stroke="#ffd23e" stroke-width="2" fill="none"/>',
+      ouro:'<path d="M8 22 L16 14 M16 22 L24 14" stroke="rgba(122,74,0,.6)" stroke-width="2.4"/>',
+      neon:'<path d="M7 18 L15 18 L15 13 L24 13" stroke="#a8ffe9" stroke-width="2" fill="none"/><circle cx="7" cy="18" r="1.8" fill="#a8ffe9"/>'
+    }[gd ? gd.design : "ouro"] || "";
+    return '<svg viewBox="0 0 48 40" aria-hidden="true" style="filter:drop-shadow(0 0 3px ' + bc2 + ')"><g fill="' + gc + '">' +
       '<rect x="4" y="15" width="26" height="7" rx="2"/>' +
-      '<rect x="28" y="16.5" width="15" height="3.6"/>' +
+      '<rect x="28" y="16.5" width="13" height="3.6"/>' +
       '<path d="M6 22 L13 22 L11 31 L5 31 Z"/>' +
       '<path d="M17 22 L22 22 L24 33 L19 33 Z" fill="#1b1f26"/>' +
       '<rect x="14" y="9" width="9" height="6" rx="2" fill="#1b1f26"/>' +
-      '<circle cx="21" cy="12" r="2" fill="#7fdcff"/></g></svg>';
+      '<circle cx="21" cy="12" r="2" fill="#7fdcff"/></g>' + pat +
+      '<rect x="42" y="17" width="5.5" height="2.6" rx="1.3" fill="' + bc2 + '"/></svg>';
   }
   if (slot === "title" || id.indexOf("titulo_") === 0){
     if (id === "titulo_lenda") return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
@@ -10718,9 +11342,7 @@ function updateFpWeapon(){
   for (var k in fpModels) fpModels[k].visible = (k === kind);
   fpKind = kind;
   var w = WEAPONS[kind];
-  var gunSkin = (typeof account !== "undefined" && account.profile &&
-    account.profile.equipped.gun && COSMETICS[account.profile.equipped.gun]) || null;
-  fpSkinMat.color.setHex(gunSkin ? gunSkin.color : w.gunColor);
+  applyGunSkinMat(fpSkinMat, myGunSkinId(), w.gunColor);
   if (fpSleeveMat) fpSleeveMat.color.setHex(
     (typeof account !== "undefined" && account.profile &&
      account.profile.equipped.skin && COSMETICS[account.profile.equipped.skin])
@@ -10772,10 +11394,8 @@ function updateGunVisual(){
   if (!playerParts || !state) return;
   var w = WEAPONS[state.weapon];
   if (playerParts.setWeapon) playerParts.setWeapon(state.weapon);
-  var gunSkin = (typeof account !== "undefined" && account.profile &&
-    account.profile.equipped.gun && COSMETICS[account.profile.equipped.gun]) || null;
   if (playerParts.setGunSkin)
-    playerParts.setGunSkin(gunSkin ? gunSkin.color : w.gunColor);
+    playerParts.setGunSkin(myGunSkinId(), w.gunColor);
   if (typeof updateFpWeapon === "function") updateFpWeapon();
 }
 function pickupItem(p){
@@ -11238,13 +11858,13 @@ function doJump(){
   if (state.grounded || state.coyote > 0){
     cancelMyEmote();                         /* pular cancela */
     if (state.pose) setPose(0);              /* pular levanta */
-    state.vy = 8.4; state.grounded = false; state.coyote = 0; state.jumpBuffer = 0;
+    state.vy = 8.8; state.grounded = false; state.coyote = 0; state.jumpBuffer = 0;
     state.squash = -0.1;
     spawnParticles(player.position.clone().setY(player.position.y+0.08),
       new THREE.Vector3(0,1,0), 0xc9b896, 6, 1.5, 0.45, 1.1);
     SFX.jump();
   } else {
-    state.jumpBuffer = 0.14;   /* apertou um pouquinho antes de pousar: pula ao pousar */
+    state.jumpBuffer = 0.18;   /* apertou um pouquinho antes de pousar: pula ao pousar */
   }
 }
 
@@ -11690,7 +12310,7 @@ function updateBot(bot, dt){
       var target = combat.eye.clone();
       if (combat.isPlayer && iceBlock){
         /* gelo na frente: bot atira na parede ate quebrar */
-        addTracer(from, iceBlock.point, 0xff6b4a);
+        addTracer(from, iceBlock.point, bulletColorOf(bot.gunSkin, 0xff6b4a));
         spawnParticles(iceBlock.point, new THREE.Vector3(0,1,0), 0x9fe4ff, 7, 3.2, 0.45, 1);
         damageIceWall(iceBlock.wall, d.botDmg * 2.2);
       } else {
@@ -11701,7 +12321,7 @@ function updateBot(bot, dt){
           : d.botAim * 0.85 * (combat.dist < 14 ? 1.1 : combat.dist > 30 ? 0.55 : 0.85)
             * (combat.bot.speed > 2 ? 0.75 : 1);
         if (Math.random() < hitChance){
-          addTracer(from, target, 0xff6b4a);
+          addTracer(from, target, bulletColorOf(bot.gunSkin, 0xff6b4a));
           if (combat.isPlayer)
             damagePlayer(d.botDmg * (0.75 + Math.random()*0.5), bot);
           else
@@ -11711,7 +12331,7 @@ function updateBot(bot, dt){
           target.x += (Math.random()*2-1) * 2.2;
           target.y += (Math.random()*2-1) * 1.1;
           target.z += (Math.random()*2-1) * 2.2;
-          addTracer(from, target, 0xff6b4a);
+          addTracer(from, target, bulletColorOf(bot.gunSkin, 0xff6b4a));
           if (target.y < 2.4) spawnParticles(
             target.clone().setY(Math.max(0.15,target.y)),
             new THREE.Vector3(0,1,0), 0xc9b896, 5, 1.8, 0.5, 1.1);
@@ -11778,12 +12398,30 @@ function updateBot(bot, dt){
     }
   }
   bot.speed = bot.vel.length();
-  bot.walkPhase += bot.speed * dt * 1.85;
-  animateWalk(bot.parts, bot.walkPhase, Math.min(0.8, bot.speed / 6.5), !!combat);
+  bot.walkPhase += bot.speed * dt * 1.55;
+  animateWalk(bot.parts, bot.walkPhase, Math.min(0.8, bot.speed / 7), !!combat);
   bot.parts.group.rotation.x = Math.min(0.1, bot.speed * 0.014);
   bot.barBg.lookAt(camera.position.x, pos.y + 2.5, camera.position.z);
 }
 
+/* Joystick proporcional: zona morta pequena (0,07) reescalada, empurrar
+   pouco = andar devagar com ajuste fino, empurrar tudo = correr. */
+function joyShape(len){
+  if (!(len > 0.07)) return 0;
+  var t = Math.min(1, (len - 0.07) / 0.93);
+  return Math.pow(t, 1.15);
+}
+/* velocidade alvo pelo quanto empurrou: ate 82% anda (6,3), dai pra
+   frente entra correndo suave ate 9,14 (sem salto de velocidade).
+   Botao CORRER/Shift: teto de corrida proporcional ao empurrao.
+   Velocidade maxima igual a de antes: servidor nao muda. */
+function moveTargetSpeed(shaped, sprint, toggle){
+  if (!sprint) return 6.3 * shaped;
+  if (toggle) return 9.14 * shaped;
+  var base = shaped <= 0.82 ? 6.3
+    : 6.3 + (9.14 - 6.3) * Math.min(1, (shaped - 0.82) / 0.18);
+  return base * shaped;
+}
 function updatePlayer(dt){
   var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
   var right = new THREE.Vector3(Math.cos(camYaw), 0, Math.sin(camYaw));
@@ -11793,23 +12431,43 @@ function updatePlayer(dt){
   if (input.keys["KeyD"] || input.keys["ArrowRight"]) mx += 1;
   if (input.keys["KeyA"] || input.keys["ArrowLeft"]) mx -= 1;
   var len = Math.hypot(mx, mz);
-  var hasInput = len > 0.12 && !state.over;
+  var shaped = joyShape(len);
+  var hasInput = shaped > 0 && !state.over;
   if (playerParts.emoteId && (hasInput || input.firing || state.pose || !state.grounded))
     cancelMyEmote();   /* andar/atirar/agachar/pular cancela na hora */
   if (input.firing && input.runToggle) setRunToggle(false); /* atirar cancela */
-  var sprint = (input.runToggle || input.keys["ShiftLeft"] || len > 0.92) &&
+  var sprintToggle = !!(input.runToggle || input.keys["ShiftLeft"]);
+  var sprint = (sprintToggle || shaped > 0.82) &&
                !input.firing && !state.pose && !input.aiming;
-  state.running = !!(sprint && hasInput);
+  state.running = !!(sprint && hasInput && shaped > 0.35);
 
-  /* velocidade alvo x velocidade real: acelera e freia sem tranco */
+  /* velocidade alvo proporcional ao empurrao do joystick */
   var targetVel = new THREE.Vector3();
   if (hasInput){
-    var maxSpeed = (sprint ? 9.14 : 6.3) * (input.firing ? 0.62 : 1) *
+    var maxSpeed = moveTargetSpeed(shaped, sprint, sprintToggle) *
+                   (input.firing ? 0.62 : 1) *
                    (input.aiming ? 0.48 : 1) * POSE_SPEED[state.pose || 0];
     targetVel.copy(fwd).multiplyScalar(mz).addScaledVector(right, mx)
-      .normalize().multiplyScalar(maxSpeed * Math.min(1, len));
+      .normalize().multiplyScalar(maxSpeed);
   }
-  var rate = state.grounded ? (hasInput ? 10 : 12) : 1.35; /* acelera/freia firme; no ar controle limitado, mantem embalo */
+  /* menos inercia: arranca/para/troca de direcao rapido; no ar da pra
+     guiar bem sem perder o embalo (sem input no ar quase nao freia) */
+  var rate;
+  var curSp0 = Math.hypot(state.vel.x, state.vel.z);
+  if (state.grounded) state.airSpeed = curSp0;
+  else state.airSpeed = Math.max(state.airSpeed || 0, curSp0);
+  if (!state.grounded){
+    if (hasInput){
+      /* guia pra direcao nova mantendo o embalo com que saiu do chao */
+      var wantSp = Math.max(targetVel.length(),
+                            Math.min(state.airSpeed || 0, 9.14));
+      if (targetVel.lengthSq() > 0.0001)
+        targetVel.setLength(wantSp);
+      rate = 3.1;
+    } else rate = 0.22;
+  } else if (!hasInput) rate = 18;
+  else rate = (state.vel.x * targetVel.x + state.vel.z * targetVel.z) < 0
+    ? 22 : 16;
   state.vel.lerp(targetVel, dampK(rate, dt));
   if (state.vel.lengthSq() > 0.0004)
     moveActor(player.position, state.vel.x * dt, state.vel.z * dt, 0.55);
@@ -11821,17 +12479,17 @@ function updatePlayer(dt){
   state.coyote = Math.max(0, state.coyote - dt);
   state.jumpBuffer = Math.max(0, state.jumpBuffer - dt);
   if (!state.grounded || player.position.y > groundY + 0.02){
-    if (state.grounded){ state.coyote = 0.13; state.vy = Math.min(state.vy, 0); }
+    if (state.grounded){ state.coyote = 0.16; state.vy = Math.min(state.vy, 0); }
     state.grounded = false;
-    state.vy -= (state.vy > 0 ? 20.5 : 30) * dt;
+    state.vy -= (state.vy > 0 ? 21 : 29) * dt;
     state.vy = Math.max(state.vy, -19);
     player.position.y += state.vy * dt;
     if (player.position.y <= groundY){
       var impact = -state.vy;
       player.position.y = groundY; state.vy = 0; state.grounded = true;
       if (impact > 3){
-        state.squash = Math.min(0.3, impact * 0.022);
-        state.landDip = Math.min(0.26, impact * 0.018);
+        state.squash = Math.min(0.22, impact * 0.016);
+        state.landDip = Math.min(0.18, impact * 0.013);
         if (impact > 10) state.shake = Math.max(state.shake || 0,
           Math.min(0.5, (impact - 10) * 0.05));
         /* queda alta machuca (solo; online quem decide a vida e o servidor) */
@@ -11864,7 +12522,7 @@ function updatePlayer(dt){
     wantYaw = Math.atan2(fwd.x, fwd.z);
   else wantYaw = Math.atan2(targetVel.x, targetVel.z);
   if (wantYaw !== null)
-    player.rotation.y = angleLerp(player.rotation.y, wantYaw, dampK(input.firing ? 16 : 11, dt));
+    player.rotation.y = angleLerp(player.rotation.y, wantYaw, dampK(input.firing ? 18 : 16, dt));
   var wantLean = state.grounded ? Math.min(0.11, state.speed * 0.013)
                                 : Math.max(-0.16, Math.min(0.2, -state.vy * 0.014));
   state.lean += (wantLean - state.lean) * dampK(8, dt);
@@ -11874,14 +12532,14 @@ function updatePlayer(dt){
     : (player.rotation.y - state._lastYaw) / Math.max(dt, 0.001);
   state._lastYaw = player.rotation.y;
   var wantLeanZ = state.grounded
-    ? Math.max(-0.16, Math.min(0.16, -yawRate * state.speed * 0.012)) : 0;
+    ? Math.max(-0.2, Math.min(0.2, -yawRate * state.speed * 0.014)) : 0;
   state.leanZ = (state.leanZ || 0) +
     (wantLeanZ - (state.leanZ || 0)) * dampK(7, dt);
   player.rotation.z = state.leanZ;
 
-  state.walkPhase += state.speed * dt * 1.85 * (state.pose === 2 ? 2.2 : state.pose === 1 ? 1.5 : 1);
+  state.walkPhase += state.speed * dt * 1.55 * (state.pose === 2 ? 2.2 : state.pose === 1 ? 1.5 : 1);
   animateWalk(playerParts, state.walkPhase,
-    Math.min(0.9, state.speed / 7.6 * (state.pose ? 1.7 : 1)),
+    Math.min(0.85, state.speed / 7.2 * (state.pose ? 1.7 : 1)),
     input.aiming || input.firing || !state.running, state.pose);
   if (!state.grounded){
     playerParts.legL.rotation.x = 0.55; playerParts.legR.rotation.x = -0.35;
@@ -11889,7 +12547,7 @@ function updatePlayer(dt){
   }
 
   /* --- fisica/animacao da arma: recuo, bloom, mira, recarga, troca, bob --- */
-  state.aim += ((input.aiming ? 1 : 0) - state.aim) * dampK(11, dt);
+  state.aim += ((input.aiming ? 1 : 0) - state.aim) * dampK(14, dt);
   if (Math.abs(state.aim - (input.aiming ? 1 : 0)) < 0.01)
     state.aim = input.aiming ? 1 : 0;
   state.recoil *= Math.exp(-9 * dt);
@@ -12030,22 +12688,29 @@ function updateCamera(dt){
   }
   var aimK = state ? state.aim || 0 : 0;
   var dist = isDropping() ? 8.6 : 6.4 - 3.7 * aimK;   /* mirando aproxima */
-  var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
-  var right = new THREE.Vector3(Math.cos(camYaw), 0, Math.sin(camYaw));
-  var head = player.position.clone();
+  /* vetores reaproveitados: mirar/atirar nao aloca nada por frame */
+  if (!_camFwd){
+    _camFwd = new THREE.Vector3(); _camRight = new THREE.Vector3();
+    _camHead = new THREE.Vector3(); _camDesired = new THREE.Vector3();
+    _camLook = new THREE.Vector3(); _camEye = new THREE.Vector3();
+    _camDir = new THREE.Vector3();
+  }
+  var fwd = _camFwd.set(Math.sin(camYaw), 0, -Math.cos(camYaw));
+  var right = _camRight.set(Math.cos(camYaw), 0, Math.sin(camYaw));
+  var head = _camHead.copy(player.position);
   head.y += isDropping() ? 1.2 : POSE_EYE[state && state.pose ? state.pose : 0];
   var recoilPitch = state ? state.recoil * 0.035 + (state.kickPitch || 0) : 0;
   var pitch = camPitch + recoilPitch;
   if (isFirstPerson()){
     /* 1a pessoa: olhos na altura da pose, arma e maos na frente */
-    var eye = player.position.clone();
+    var eye = _camEye.copy(player.position);
     eye.y += POSE_EYE[state && state.pose ? state.pose : 0];
-    var lookDir = new THREE.Vector3(
+    var lookDir = _camDir.set(
       Math.sin(camYaw) * Math.cos(pitch), Math.sin(pitch),
       -Math.cos(camYaw) * Math.cos(pitch));
     camera.position.copy(eye).addScaledVector(fwd, 0.22);
     camera.position.y -= state ? state.landDip * 0.5 : 0;
-    camera.lookAt(camera.position.clone().addScaledVector(lookDir, 12));
+    camera.lookAt(_camLook.copy(camera.position).addScaledVector(lookDir, 12));
     player.visible = true;
     if (state && state.shake > 0.002){
       camera.position.x += (Math.random()*2-1) * state.shake * 0.2;
@@ -12064,11 +12729,11 @@ function updateCamera(dt){
     }
     return;
   }
-  var desired = head.clone()
+  var desired = _camDesired.copy(head)
     .addScaledVector(fwd, -dist * Math.cos(pitch))
-    .addScaledVector(right, 0.85 - 0.3 * aimK)          /* ombro: personagem fora da mira */
-    .add(new THREE.Vector3(0, (isDropping() ? 2.3 : state && state.pose === 2 ? 0.85 : state && state.pose === 1 ? 1.25 : 1.5)
-      - Math.sin(pitch) * dist * 0.85, 0));
+    .addScaledVector(right, 0.85 - 0.3 * aimK);         /* ombro: personagem fora da mira */
+  desired.y += (isDropping() ? 2.3 : state && state.pose === 2 ? 0.85
+    : state && state.pose === 1 ? 1.25 : 1.5) - Math.sin(pitch) * dist * 0.85;
   desired.y = Math.max(0.65, desired.y);
 
   /* encostou na casa/muro: camera chega perto em vez de entrar na parede */
@@ -12080,10 +12745,10 @@ function updateCamera(dt){
   else camera.position.lerp(desired, dampK(t < 1 ? 26 : 15, dt));
 
   var dip = state ? state.landDip : 0;
-  var look = head.clone()
+  var look = _camLook.copy(head)
     .addScaledVector(fwd, 12)
-    .addScaledVector(right, 0.85 - 0.3 * aimK)
-    .add(new THREE.Vector3(0, Math.tan(pitch) * 12 - 0.35 - dip, 0));
+    .addScaledVector(right, 0.85 - 0.3 * aimK);
+  look.y += Math.tan(pitch) * 12 - 0.35 - dip;
   camera.position.y -= dip * 0.35;
   camera.lookAt(look);
   player.visible = camera.position.distanceTo(head) > 2.0;
@@ -12096,8 +12761,8 @@ function updateCamera(dt){
   var zoomFov = state ? WEAPONS[state.weapon].zoom : 52;
   var wantFov = aimK > 0.02 ? 62 + (zoomFov - 62) * aimK
               : (state && state.speed > 7.4 && state.grounded) ? 67 : 62;
-  if (Math.abs(camera.fov - wantFov) > 0.05){
-    camera.fov += (wantFov - camera.fov) * dampK(6, Math.min(dt, 0.05));
+    if (Math.abs(camera.fov - wantFov) > 0.05){
+    camera.fov += (wantFov - camera.fov) * dampK(12, Math.min(dt, 0.05));
     camera.updateProjectionMatrix();
   }
   if (sunLight){
@@ -12108,6 +12773,8 @@ function updateCamera(dt){
 
 var loopTimers = { mark:0, cull:0, cross:0 };
 var _camTmp = null, _camTmp2 = null;
+var _camFwd = null, _camRight = null, _camHead = null, _camDesired = null,
+    _camLook = null, _camEye = null, _camDir = null;
 /* ===== FISICA EM PASSO FIXO (60 Hz) =====
    A simulacao roda sempre em passos de 1/60s, nao importa o FPS do
    celular: movimento/pulo/bala/granada ficam iguais em 30 ou 120fps.
@@ -12213,12 +12880,8 @@ if (inGame && !paused && state){
     loopTimers.mark = 0.1; updateMarkPin();
     if (mapOpen){ drawBigMap(); updateMapHint(); }
   }
-  var spread = 0.55 + currentSpread() * 26 + state.recoil * 0.5;
-  if (Math.abs(spread - loopTimers.cross) > 0.004){
-    loopTimers.cross = spread;
-    $("crosshair").style.transform =
-      "translate(-50%,-50%) scale(" + spread.toFixed(3) + ")";
-  }
+  updateAimAssist(dt);
+  updateCrosshair();
   for (var ti=0; ti<tracers.length; ti++){
     var tr = tracers[ti];
     if (tr.ttl <= 0) continue;
@@ -12236,6 +12899,8 @@ function loop(){
   requestAnimationFrame(loop);
   if (!rendererReady) return;
   try{
+    if (typeof pulseGunGlow === "function")
+      pulseGunGlow(performance.now() / 1000);
     var rawDt = clock.getDelta();
     var dt = Math.min(rawDt, 0.05);
     if (inGame && !paused && state){
@@ -12283,7 +12948,7 @@ function joySet(dx, dy){
   if (len > max){ dx = dx/len*max; dy = dy/len*max; }
   joyKnob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
   input.joyX = dx / max; input.joyY = dy / max;
-  if (Math.hypot(input.joyX, input.joyY) < 0.14){ input.joyX = 0; input.joyY = 0; }
+  if (Math.hypot(input.joyX, input.joyY) < 0.07){ input.joyX = 0; input.joyY = 0; }
 }
 joyBase.addEventListener("pointerdown", function(e){
   joyId = e.pointerId;
@@ -12328,9 +12993,13 @@ window.addEventListener("pointermove", function(e){
   var dx = e.clientX - lookLast.x, dy = e.clientY - lookLast.y;
   lookLast.x = e.clientX; lookLast.y = e.clientY;
   if (paused || !inGame) return;
-  var sensMul = settings.sens * (input.aiming ? settings.aimSens : 1);
-  camYaw += dx * 0.0052 * sensMul;
-  camPitch = Math.max(-0.5, Math.min(0.65, camPitch - dy * 0.0042 * sensMul));
+  var sensMul = settings.sens *
+    (input.aiming ? settings.aimSens
+     : input.firing ? settings.fireSens : 1) *
+    (aimAssistState ? aimAssistState.slow : 1);
+  camYaw += lookCurve(dx) * 0.0052 * sensMul;
+  camPitch = Math.max(-0.5, Math.min(0.65,
+    camPitch - lookCurve(dy) * 0.0042 * sensMul));
 }, { passive:true });
 function lookEnd(e){ if (e.pointerId === lookId) lookId = null; }
 window.addEventListener("pointerup", lookEnd);
@@ -12460,15 +13129,17 @@ function clearRemotes(){
 var onlineXp = null;   /* { matchId, segment, kills, capas, startAt } */
 function resetOnlineXp(){
   onlineXp = { matchId:newMatchId("on"), segment:0, kills:0, capas:0,
-               startAt:Date.now() };
+               startAt:Date.now(), counted:false };
 }
 function reportOnlineXp(finalReport){
   if (!onlineXp) return;
   var seconds = Math.floor((Date.now() - onlineXp.startAt) / 1000);
   var stats = { matchId:onlineXp.matchId + "-s" + onlineXp.segment,
                 mode:"online", kills:onlineXp.kills, capas:onlineXp.capas,
-                seconds:seconds, place:0, won:false };
+                seconds:seconds, place:0, won:false,
+                countMatch:!onlineXp.counted };
   var had = onlineXp.kills > 0 || seconds >= 45;
+  if (had) onlineXp.counted = true;
   onlineXp.segment++; onlineXp.kills = 0; onlineXp.capas = 0;
   onlineXp.startAt = Date.now();
   if (!had) return;
@@ -12578,9 +13249,9 @@ function ensureRemote(p){
 function updateRemoteGun(remote){
   var w = WEAPONS[remote.weapon] || WEAPONS.pistola;
   if (remote.parts.setWeapon) remote.parts.setWeapon(remote.weapon);
-  var gunSkin = remote.cosmetics && remote.cosmetics.gun && COSMETICS[remote.cosmetics.gun];
   if (remote.parts.setGunSkin)
-    remote.parts.setGunSkin(gunSkin ? gunSkin.color : w.gunColor);
+    remote.parts.setGunSkin(remote.cosmetics && remote.cosmetics.gun,
+                            w.gunColor);
 }
 function updateRemoteCosmetics(remote, p){
   var cos = p.cosmetics || {};
@@ -12662,7 +13333,7 @@ function updateRemote(bot, dt){
   }
   bot.parts.group.rotation.y = angleLerp(bot.parts.group.rotation.y, bot.try_, dampK(12, dt));
   bot.speed += (bot.tspeed - bot.speed) * dampK(8, dt);
-  bot.walkPhase += bot.speed * dt * 1.85;
+  bot.walkPhase += bot.speed * dt * 1.55;
   var aiming = performance.now() < bot.firingUntil;
   animateWalk(bot.parts, bot.walkPhase,
     Math.min(0.82, bot.speed / 8 * (bot.pose ? 1.7 : 1)), aiming, bot.pose || 0);
@@ -12928,7 +13599,9 @@ function applyOnlineEvent(ev){
     if (remote) remote.firingUntil = performance.now() + 450;
     var from = new THREE.Vector3(ev.from[0], ev.from[1], ev.from[2]);
     (ev.to || []).forEach(function(q){
-      addTracer(from, new THREE.Vector3(q[0], q[1], q[2]), 0xff6b4a);
+      addTracer(from, new THREE.Vector3(q[0], q[1], q[2]),
+        bulletColorOf(ev.gun || (remote && remote.cosmetics &&
+                                 remote.cosmetics.gun), 0xff6b4a));
     });
     if (player && from.distanceTo(player.position) < 48) SFX.botShoot();
     return;
@@ -13200,10 +13873,215 @@ var COSMETICS = {
   skin_ouro:{ slot:"skin", color:0xffc400 }, skin_neon:{ slot:"skin", color:0xb45cff },
   skin_gelo:{ slot:"skin", color:0x35c4ff },
   skin_caveira:{ slot:"skin", color:0x2b4a73, style:"caveira" },
-  arma_ouro:{ slot:"gun", color:0xffc400 }, arma_neon:{ slot:"gun", color:0x00e6b0 },
+  /* skins de arma: desenho procedural + brilho pulsante + bala na cor */
+  arma_ouro:{ slot:"gun", color:0xffc400, design:"ouro", glow:0xffdf6b,
+              bullet:0xffd23e, bulletName:"dourada" },
+  arma_neon:{ slot:"gun", color:0x00e6b0, design:"neon", glow:0x5cffd8,
+              bullet:0x00ffc8, bulletName:"verde neon" },
+  arma_chamas:{ slot:"gun", color:0xff6b1e, design:"chamas", glow:0xff8a1e,
+                bullet:0xff7a1e, bulletName:"laranja fogo" },
+  arma_gelo:{ slot:"gun", color:0x9fe4ff, design:"gelo", glow:0xb8ecff,
+              bullet:0x7fdcff, bulletName:"azul gelo" },
+  arma_raio:{ slot:"gun", color:0x7a3cff, design:"raio", glow:0xb45cff,
+              bullet:0xc77dff, bulletName:"roxa elétrica" },
+  arma_caveira:{ slot:"gun", color:0xe8e2d4, design:"caveira", glow:0xf2ede2,
+                 bullet:0xf5f0e0, bulletName:"branca osso" },
+  arma_galaxia:{ slot:"gun", color:0x2a1450, design:"galaxia", glow:0xff4dd2,
+                 bullet:0xff6ee0, bulletName:"rosa galáxia" },
+  arma_dragao:{ slot:"gun", color:0x0f5a34, design:"dragao", glow:0x37d67a,
+                bullet:0x4dff88, bulletName:"verde dragão" },
   titulo_fogo:{ slot:"title", color:0xff6b1e, title:"🔥 EM CHAMAS" },
   titulo_lenda:{ slot:"title", color:0xffd23e, title:"👑 LENDA" }
 };
+function gunSkinDef(id){
+  var c = id && COSMETICS[id];
+  return c && c.slot === "gun" ? c : null;
+}
+function myGunSkinId(){
+  return (typeof account !== "undefined" && account.profile &&
+          account.profile.equipped) ? account.profile.equipped.gun : null;
+}
+function bulletColorOf(skinId, fallback){
+  var d = gunSkinDef(skinId);
+  return d ? d.bullet : (fallback != null ? fallback : 0xffe9a3);
+}
+var _gunTexCache = {};
+function gunSkinTexture(design){
+  if (_gunTexCache[design]) return _gunTexCache[design];
+  var cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  var x = cv.getContext("2d");
+  function bg(c1, c2){
+    var g = x.createLinearGradient(0, 0, 128, 128);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  }
+  function flame(cx, cy, w, h, col){
+    x.fillStyle = col; x.beginPath();
+    x.moveTo(cx, cy - h);
+    x.quadraticCurveTo(cx + w, cy - h * 0.35, cx + w * 0.55, cy);
+    x.quadraticCurveTo(cx, cy + h * 0.18, cx - w * 0.55, cy);
+    x.quadraticCurveTo(cx - w, cy - h * 0.35, cx, cy - h);
+    x.fill();
+  }
+  if (design === "chamas"){
+    bg("#2a0d04", "#571c05");
+    for (var i = 0; i < 5; i++)
+      flame(14 + i * 26, 118, 17, 74 + (i % 2) * 26, "#ff6b1e");
+    for (var j = 0; j < 5; j++)
+      flame(20 + j * 26, 120, 10, 46 + (j % 2) * 18, "#ffb02e");
+    for (var k = 0; k < 5; k++)
+      flame(24 + k * 26, 122, 5.5, 26, "#ffe9a3");
+  } else if (design === "gelo"){
+    bg("#bfeaff", "#4db8e8");
+    x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 3;
+    for (var a = 0; a < 6; a++){
+      var cx = 22 + (a % 3) * 42, cy = 30 + Math.floor(a / 3) * 62;
+      x.beginPath();
+      for (var b = 0; b < 6; b++){
+        var an = b * Math.PI / 3;
+        x.moveTo(cx, cy);
+        x.lineTo(cx + Math.cos(an) * 17, cy + Math.sin(an) * 17);
+        x.moveTo(cx + Math.cos(an) * 10, cy + Math.sin(an) * 10);
+        x.lineTo(cx + Math.cos(an + 0.7) * 15, cy + Math.sin(an + 0.7) * 15);
+      }
+      x.stroke();
+    }
+    x.fillStyle = "rgba(255,255,255,.55)";
+    x.beginPath(); x.moveTo(0,128); x.lineTo(46,70); x.lineTo(70,128); x.fill();
+    x.beginPath(); x.moveTo(70,128); x.lineTo(108,58); x.lineTo(128,128); x.fill();
+  } else if (design === "raio"){
+    bg("#1c0838", "#3d1470");
+    x.fillStyle = "#ffe93e"; x.strokeStyle = "#fff6b0"; x.lineWidth = 2;
+    [[46,6,1],[96,44,0.72],[14,66,0.6]].forEach(function(bl){
+      var bx = bl[0], by = bl[1], sc = bl[2];
+      x.beginPath();
+      x.moveTo(bx + 16*sc, by); x.lineTo(bx - 8*sc, by + 44*sc);
+      x.lineTo(bx + 4*sc, by + 44*sc); x.lineTo(bx - 14*sc, by + 92*sc);
+      x.lineTo(bx + 26*sc, by + 36*sc); x.lineTo(bx + 12*sc, by + 36*sc);
+      x.closePath(); x.fill(); x.stroke();
+    });
+    x.strokeStyle = "rgba(180,92,255,.8)"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(0,30); x.lineTo(40,52); x.lineTo(88,26);
+    x.lineTo(128,54); x.stroke();
+  } else if (design === "caveira"){
+    bg("#26221c", "#3d382e");
+    [[34,40,1],[94,40,0.85],[64,98,1.05]].forEach(function(sk){
+      var cx = sk[0], cy = sk[1], r = 21 * sk[2];
+      x.fillStyle = "#f2ede2";
+      x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+      x.fillRect(cx - r*0.55, cy + r*0.55, r*1.1, r*0.62);
+      x.fillStyle = "#14100c";
+      x.beginPath(); x.arc(cx - r*0.38, cy, r*0.24, 0, 7); x.fill();
+      x.beginPath(); x.arc(cx + r*0.38, cy, r*0.24, 0, 7); x.fill();
+      x.beginPath(); x.moveTo(cx, cy + r*0.18);
+      x.lineTo(cx - r*0.16, cy + r*0.5); x.lineTo(cx + r*0.16, cy + r*0.5);
+      x.fill();
+      x.strokeStyle = "#14100c"; x.lineWidth = 2;
+      for (var t = -1; t <= 1; t++){
+        x.beginPath(); x.moveTo(cx + t*r*0.3, cy + r*0.62);
+        x.lineTo(cx + t*r*0.3, cy + r*1.12); x.stroke();
+      }
+    });
+  } else if (design === "galaxia"){
+    bg("#160a33", "#3d1470");
+    [["#ff4dd2",34,40,30],["#7a3cff",92,84,36],["#35c4ff",96,26,20]]
+      .forEach(function(nb){
+        var g2 = x.createRadialGradient(nb[1], nb[2], 2, nb[1], nb[2], nb[3]);
+        g2.addColorStop(0, nb[0]); g2.addColorStop(1, "rgba(0,0,0,0)");
+        x.globalAlpha = 0.75; x.fillStyle = g2;
+        x.beginPath(); x.arc(nb[1], nb[2], nb[3], 0, 7); x.fill();
+        x.globalAlpha = 1;
+      });
+    var seed = 7;
+    for (var s2 = 0; s2 < 70; s2++){
+      seed = (seed * 37 + 11) % 997;
+      var sx = seed % 128, sy = (seed * 13) % 128;
+      x.fillStyle = s2 % 5 === 0 ? "#ffe9a3" : "#ffffff";
+      x.beginPath(); x.arc(sx, sy, s2 % 7 === 0 ? 2.2 : 1.2, 0, 7); x.fill();
+    }
+  } else if (design === "dragao"){
+    bg("#0a3d24", "#0f5a34");
+    for (var ry = 0; ry < 6; ry++)
+      for (var rx = 0; rx < 6; rx++){
+        var scx = rx * 24 + (ry % 2 ? 12 : 0), scy = ry * 22;
+        x.fillStyle = (rx + ry) % 2 ? "#12804a" : "#0d6b3e";
+        x.strokeStyle = "#ffd23e"; x.lineWidth = 2;
+        x.beginPath(); x.arc(scx, scy, 15, 0, Math.PI); x.closePath();
+        x.fill(); x.stroke();
+      }
+    x.fillStyle = "#ffd23e";
+    x.beginPath(); x.arc(102, 26, 7, 0, 7); x.fill();
+    x.fillStyle = "#14100c";
+    x.beginPath(); x.ellipse(102, 26, 2.4, 6, 0, 0, 7); x.fill();
+  } else if (design === "ouro"){
+    bg("#ffdf6b", "#d99a00");
+    x.strokeStyle = "rgba(122,74,0,.55)"; x.lineWidth = 5;
+    for (var d2 = -2; d2 < 6; d2++){
+      x.beginPath(); x.moveTo(d2 * 32, 128); x.lineTo(d2 * 32 + 64, 0);
+      x.stroke();
+    }
+    x.fillStyle = "#fff3c4";
+    [[32,32],[96,64],[48,104]].forEach(function(dm){
+      x.beginPath(); x.moveTo(dm[0], dm[1] - 11); x.lineTo(dm[0] + 8, dm[1]);
+      x.lineTo(dm[0], dm[1] + 11); x.lineTo(dm[0] - 8, dm[1]);
+      x.closePath(); x.fill();
+    });
+  } else { /* neon: circuito */
+    bg("#04231c", "#065f4a");
+    x.strokeStyle = "#00ffc8"; x.lineWidth = 3;
+    x.beginPath();
+    x.moveTo(8, 30); x.lineTo(52, 30); x.lineTo(52, 66); x.lineTo(96, 66);
+    x.moveTo(20, 104); x.lineTo(70, 104); x.lineTo(70, 82);
+    x.moveTo(104, 16); x.lineTo(104, 52); x.lineTo(84, 52);
+    x.stroke();
+    x.fillStyle = "#a8ffe9";
+    [[8,30],[96,66],[20,104],[104,16],[52,30],[70,104]].forEach(function(pt){
+      x.beginPath(); x.arc(pt[0], pt[1], 5, 0, 7); x.fill();
+    });
+  }
+  var tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  _gunTexCache[design] = tex;
+  return tex;
+}
+/* aplica desenho + brilho no material da arma (ou volta ao padrao) */
+var GUN_GLOW_MATS = [];
+function applyGunSkinMat(mat, skinId, baseColor){
+  if (!mat) return;
+  var def = gunSkinDef(skinId);
+  if (def && typeof THREE !== "undefined"){
+    var tex = gunSkinTexture(def.design);
+    var changed = mat.map !== tex;
+    mat.map = tex; mat.emissiveMap = tex;
+    mat.color.setHex(0xffffff);
+    mat.emissive.setHex(def.glow);
+    mat.userData.glowBase = 0.42;
+    mat.roughness = 0.34; mat.metalness = 0.35;
+    if (changed) mat.needsUpdate = true;
+    if (GUN_GLOW_MATS.indexOf(mat) < 0){
+      mat.userData.glowPhase = Math.random() * 6.28;
+      GUN_GLOW_MATS.push(mat);
+    }
+  } else {
+    var had = !!mat.map;
+    mat.map = null; mat.emissiveMap = null;
+    mat.color.setHex(baseColor != null ? baseColor : 0x2a2e35);
+    mat.emissive.setHex(0x000000);
+    mat.emissiveIntensity = 1;
+    mat.userData.glowBase = 0;
+    mat.roughness = 0.42; mat.metalness = 0.55;
+    if (had) mat.needsUpdate = true;
+  }
+}
+/* brilho pulsante leve: poucos materiais, sem alocacao por frame */
+function pulseGunGlow(t){
+  for (var i = 0; i < GUN_GLOW_MATS.length; i++){
+    var m = GUN_GLOW_MATS[i], base = m.userData.glowBase || 0;
+    if (base > 0)
+      m.emissiveIntensity = base * (0.72 + 0.38 *
+        Math.sin(t * 3.2 + (m.userData.glowPhase || 0)));
+  }
+}
 var account = { token:null, profile:null, catalog:null, maintenance:false, pollTimer:null };
 try{ account.token = localStorage.getItem("zf3d-session") || null; }catch(e){}
 
@@ -13249,7 +14127,8 @@ function xpForMatchClient(st){
   else if (place >= 4 && place <= 5) xp += 30;
   return Math.min(400, xp);
 }
-var localLevel = { xp:0, gold:0, reported:[] };
+var localLevel = { xp:0, gold:0, reported:[],
+  stats:{ matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 } };
 try{
   var savedLocalLevel = JSON.parse(localStorage.getItem("zf3d-level") || "null");
   if (savedLocalLevel && isFinite(savedLocalLevel.xp)){
@@ -13257,6 +14136,10 @@ try{
     localLevel.gold = Math.max(0, Math.floor(Number(savedLocalLevel.gold) || 0));
     localLevel.reported = Array.isArray(savedLocalLevel.reported)
       ? savedLocalLevel.reported.slice(-60) : [];
+    if (savedLocalLevel.stats && typeof savedLocalLevel.stats === "object")
+      ["matches","kills","capas","booyahs","bestPlace"].forEach(function(k){
+        localLevel.stats[k] = Math.max(0, Math.floor(Number(savedLocalLevel.stats[k]) || 0));
+      });
   }
 }catch(e){}
 function goldForMatchClient(st){
@@ -13363,6 +14246,19 @@ function reportLocalXp(stats){
   var room = Math.max(0, xpThresholdClient(LEVEL_MAX) - localLevel.xp);
   gained = Math.min(gained, room);
   localLevel.xp += gained;
+  /* estatisticas do perfil (local, 1x por partida pelo matchId) */
+  (function(){
+    var st = localLevel.stats, ci = function(v,a,b){ var n = Math.floor(Number(v));
+      return isFinite(n) ? Math.max(a, Math.min(b, n)) : a; };
+    var kills = ci(stats.kills,0,20);
+    st.kills += kills; st.capas += ci(stats.capas,0,kills);
+    if (stats.countMatch) st.matches += 1;
+    var place = stats.mode === "online" ? 0 : ci(stats.place,0,11);
+    if (place >= 1){
+      if (!st.bestPlace || place < st.bestPlace) st.bestPlace = place;
+      if (stats.won && place === 1) st.booyahs += 1;
+    }
+  })();
   var goldGained = goldForMatchClient(stats);
   localLevel.gold = (localLevel.gold || 0) + goldGained;
   localLevel.reported.push(stats.matchId);
@@ -13383,14 +14279,18 @@ function reportLocalXp(stats){
 }
 /* XP local entra na conta 1 unica vez ao criar/entrar (teto no servidor) */
 function importLocalXp(){
-  if (!account.token || !account.profile || !(localLevel.xp > 0 || localLevel.gold > 0))
+  var hasStats = localLevel.stats && (localLevel.stats.matches > 0 || localLevel.stats.kills > 0);
+  if (!account.token || !account.profile ||
+      !(localLevel.xp > 0 || localLevel.gold > 0 || hasStats))
     return Promise.resolve();
   var amount = localLevel.xp, goldAmount = localLevel.gold || 0;
-  return apiPost("/api/loja/xp-import", { token:account.token, xp:amount, gold:goldAmount })
+  return apiPost("/api/loja/xp-import", { token:account.token, xp:amount,
+    gold:goldAmount, stats:localLevel.stats })
     .then(function(j){
       if (j && j.ok){
         if (j.profile) account.profile = j.profile;
-        localLevel = { xp:0, gold:0, reported:localLevel.reported };
+        localLevel = { xp:0, gold:0, reported:localLevel.reported,
+          stats:{ matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 } };
         saveLocalLevel();
         updateCoinHud(); renderShop();
         if (j.imported > 0)
@@ -13454,6 +14354,12 @@ function updateCoinHud(){
   if (ba) ba.textContent = account.profile ? "MINHA CONTA"
     : account.token ? "ENTRAR" : "ENTRAR / CRIAR";
   var sc = $("shopCoins"); if (sc) sc.textContent = coins.toLocaleString("pt-BR");
+  ["ffDiaNum","pfDiaNum","pfDiaNumTop"].forEach(function(id){
+    var e = $(id); if (e) e.textContent = coins.toLocaleString("pt-BR"); });
+  ["ffGoldNum","pfGoldNum","pfGoldNumTop"].forEach(function(id){
+    var e = $(id); if (e) e.textContent = gold.toLocaleString("pt-BR"); });
+  var fal = $("ffAccLab");
+  if (fal) fal.textContent = account.profile ? account.profile.name : "ENTRAR";
   var sg = $("shopGold"); if (sg) sg.textContent = gold.toLocaleString("pt-BR");
   var slt = $("shopLevelTop"); if (slt) slt.textContent = myLevelInfo().level;
   var rd = $("rechDiamonds"); if (rd) rd.textContent = coins.toLocaleString("pt-BR");
@@ -13490,16 +14396,114 @@ function setAccount(token, profile, catalog){
   applyCosmetics();
   renderShop();
 }
+/* ===== LOJA estilo FF: abas, banner, cards por raridade, detalhe ===== */
+var shopTab = "skin";
+var shopDetailId = null;
+var shopConfirming = false;
+var SHOP_FEATURED = { skin:"skin_caveira", gun:"arma_dragao",
+                      title:"titulo_lenda", emote:"emote_danca_fogo" };
+var NEW_ITEMS = { arma_chamas:1, arma_gelo:1, arma_raio:1,
+                  arma_caveira:1, arma_galaxia:1, arma_dragao:1 };
+function itemPrice(it){ return it.priceDiamonds != null ? it.priceDiamonds : (it.price || 0); }
+function rarityOf(price){
+  if (price >= 800) return { cls:"r-legend", label:"⭐ LENDÁRIO" };
+  if (price >= 500) return { cls:"r-epic", label:"💜 ÉPICO" };
+  if (price >= 300) return { cls:"r-rare", label:"💙 RARO" };
+  return { cls:"", label:"COMUM" };
+}
+function shopItemById(id){
+  var items = (account.catalog && account.catalog.items) || [];
+  for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+  return null;
+}
+/* boneco desenhado com roupa/arma aplicadas (previa da loja e do perfil) */
+function shopCharSvg(skinId, gunId){
+  var skin = skinId && COSMETICS[skinId], gun = gunId && COSMETICS[gunId];
+  var shirt = skin ? hexCss(skin.color) : "#2ea6ff";
+  var vest = vaultShade(shirt, 0.55), arm = vaultShade(shirt, 0.85);
+  var pants = skinId === "skin_caveira" ? "#14181f" : vaultShade(shirt, 0.45);
+  var boot = skinId === "skin_caveira" ? "#f2f2f2" : "#1c2735";
+  var gunCol = gun ? hexCss(gun.color) : "#3a4452";
+  var gunGlow = gun && gun.glow ? hexCss(gun.glow) : null;
+  var gunBullet = gun && gun.bullet ? hexCss(gun.bullet) : null;
+  var head = skinId === "skin_caveira"
+    ? '<ellipse cx="110" cy="60" rx="28.5" ry="31" fill="#f2ede2"/>' +
+      '<rect x="95" y="78" width="30" height="15" rx="5" fill="#f2ede2"/>' +
+      '<ellipse cx="99" cy="60" rx="7" ry="9" fill="#14100c"/>' +
+      '<ellipse cx="121" cy="60" rx="7" ry="9" fill="#14100c"/>' +
+      '<path d="M110 66 L104 78 L116 78 Z" fill="#14100c"/>' +
+      '<path d="M103 80 L103 90 M110 80 L110 90 M117 80 L117 90" stroke="#14100c" stroke-width="2.5"/>'
+    : '<circle cx="110" cy="60" r="27" fill="#e8b08a"/>' +
+      '<path d="M84 52 Q82 84 94 90 L94 58 Z" fill="#2a2019"/>' +
+      '<path d="M136 52 Q138 84 126 90 L126 58 Z" fill="#2a2019"/>' +
+      '<rect x="86" y="54" width="48" height="13" rx="6" fill="#10161f"/>' +
+      '<rect x="90" y="57" width="40" height="4" rx="2" fill="#9fd8ff" opacity="0.75"/>' +
+      '<path d="M100 82 Q110 87 120 82" stroke="#a96f47" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M81 56 Q83 26 110 26 Q137 26 139 56 Q110 45 81 56 Z" fill="' + shirt + '"/>' +
+      '<path d="M79 56 Q110 44 148 54 Q150 63 139 63 Q108 54 83 63 Q75 63 79 56 Z" fill="' + vest + '"/>' +
+      '<rect x="103" y="34" width="14" height="10" rx="2" fill="#ffd23e"/>';
+  return '<svg viewBox="0 0 220 300" role="img" aria-label="Personagem">' +
+    '<ellipse cx="110" cy="150" rx="88" ry="128" fill="#ffb02e" opacity="0.13"/>' +
+    '<ellipse cx="110" cy="278" rx="76" ry="16" fill="#0a1420"/>' +
+    '<ellipse cx="110" cy="274" rx="58" ry="11" fill="#24374f"/>' +
+    '<rect x="58" y="98" width="104" height="86" rx="16" fill="#1d5f86"/>' +
+    '<rect x="58" y="98" width="104" height="24" rx="12" fill="rgba(0,0,0,.28)"/>' +
+    '<path d="M82 174 L76 248 L99 248 L105 198 L115 198 L121 248 L144 248 L138 174 Z" fill="' + pants + '"/>' +
+    (skinId === "skin_caveira"
+      ? '<path d="M84 196 L98 204 L94 232 L82 222 Z" fill="#f2f2f2"/>' +
+        '<path d="M128 196 L140 188 L142 246 L132 246 Z" fill="#1e9be0"/>' : "") +
+    '<rect x="78" y="204" width="20" height="22" rx="5" fill="#22262c"/>' +
+    '<rect x="122" y="204" width="20" height="22" rx="5" fill="#22262c"/>' +
+    '<path d="M72 248 L101 248 L101 264 L66 264 Q66 248 72 248 Z" fill="' + boot + '"/>' +
+    '<path d="M119 248 L148 248 Q154 248 154 264 L119 264 Z" fill="' + boot + '"/>' +
+    '<path d="M70 94 Q110 80 150 94 L144 180 Q110 190 76 180 Z" fill="' + shirt + '"/>' +
+    '<path d="M82 98 L138 98 L134 166 Q110 174 86 166 Z" fill="' + vest + '"/>' +
+    '<rect x="88" y="104" width="44" height="9" rx="3" fill="rgba(255,255,255,.28)"/>' +
+    '<rect x="103" y="118" width="14" height="14" rx="3" fill="#ffd23e"/>' +
+    '<rect x="88" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>' +
+    '<rect x="104" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>' +
+    '<rect x="120" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>' +
+    '<rect x="76" y="174" width="68" height="11" rx="3" fill="#141f2e"/>' +
+    '<rect x="101" y="175" width="18" height="9" rx="2" fill="#ffd23e"/>' +
+    '<path d="M72 100 Q48 122 56 150 L84 164 L92 148 L74 132 Q74 112 84 104 Z" fill="' + arm + '"/>' +
+    '<path d="M148 100 Q172 116 176 140 L152 156 L142 140 L154 128 Q150 110 138 104 Z" fill="' + arm + '"/>' +
+    '<rect x="100" y="78" width="20" height="16" rx="5" fill="#d99a6c"/>' + head +
+    '<g transform="rotate(-13 140 148)">' +
+      '<rect x="104" y="140" width="26" height="17" rx="4" fill="#141c26"/>' +
+      '<rect x="124" y="138" width="66" height="16" rx="4" fill="' + gunCol + '"/>' +
+      '<rect x="140" y="128" width="34" height="10" rx="3" fill="' + vaultShade(gunCol, 0.7) + '"/>' +
+      '<rect x="152" y="118" width="14" height="11" rx="3" fill="#141c26"/>' +
+      '<rect x="163" y="121" width="4" height="5" fill="#ff3b30"/>' +
+      '<rect x="186" y="142" width="22" height="8" rx="2" fill="#141c26"/>' +
+      '<path d="M136 154 L149 154 L145 180 L132 180 Z" fill="#242e3c"/>' +
+      '<path d="M162 154 L175 154 L171 182 L158 182 Z" fill="#141c26"/>' +
+      '<rect x="128" y="142" width="58" height="4" rx="2" fill="rgba(255,255,255,.35)"/>' +
+      (gunGlow ? '<rect x="124" y="136" width="66" height="5" rx="2.5" fill="' + gunGlow + '" opacity="0.85"/>' +
+                 '<rect x="130" y="150" width="52" height="4" rx="2" fill="' + gunGlow + '" opacity="0.6"/>' : "") +
+      (gunBullet ? '<rect x="210" y="144" width="9" height="4" rx="2" fill="' + gunBullet + '"/>' : "") +
+    '</g>' +
+    '<circle cx="88" cy="158" r="10" fill="#2e333b"/>' +
+    '<circle cx="150" cy="148" r="10" fill="#2e333b"/></svg>';
+}
+function itemPreviewHtml(it){
+  var eq = equippedCosmetics();
+  if (it.slot === "skin") return shopCharSvg(it.id, eq.gun);
+  if (it.slot === "gun") return shopCharSvg(eq.skin, it.id);
+  if (it.slot === "emote") return emoteIconSvg(it.id.replace("emote_", ""));
+  return itemIconSvg(it); /* titulo: coroa/chama grande */
+}
 function renderShop(){
   var logged = !!account.profile;
   $("shopAuthView").style.display = logged ? "none" : "block";
   $("shopMainView").style.display = logged ? "block" : "none";
   updateCoinHud();
   renderVault();
-  if (!logged) return;
-  $("shopAccName").textContent = account.profile.name;
-  $("shopAccId").textContent = account.profile.id || "—";
+  if (logged){
+    $("shopAccName").textContent = account.profile.name;
+    $("shopAccId").textContent = account.profile.id || "—";
+  }
   var cat = account.catalog || { packages:[], items:[], pixReady:false };
+  /* pacotes da recarga (fora da loja) */
   var pg = $("packGrid"); pg.innerHTML = "";
   cat.packages.forEach(function(p){
     var card = document.createElement("div"); card.className = "shopCard";
@@ -13511,26 +14515,167 @@ function renderShop(){
     b.addEventListener("click", function(){ buyPackage(p.id, b); });
     card.appendChild(b); pg.appendChild(card);
   });
-  var ig = $("itemGrid"); ig.innerHTML = "";
-  cat.items.forEach(function(it){
-    var owned = account.profile.items.indexOf(it.id) >= 0;
-    var equipped = account.profile.equipped[it.slot] === it.id;
-    var card = document.createElement("div"); card.className = "shopCard";
-    card.innerHTML = '<div class="ic">' + itemIconSvg(it) + '</div><div class="nm">' +
-      escHtml(it.name) + '</div><div class="ds">' + escHtml(it.desc) + '</div>';
-    var b = document.createElement("button");
-    if (it.slot === "emote" && owned){ b.textContent = "💃 JÁ É TUA — VER NO COFRE"; b.className = "owned"; }
-    else if (equipped){ b.textContent = "✅ EQUIPADO (tocar p/ tirar)"; b.className = "equipped"; }
-    else if (owned){ b.textContent = "EQUIPAR"; b.className = "owned"; }
-    else b.textContent = "💎 " + (it.priceDiamonds != null ? it.priceDiamonds : it.price).toLocaleString("pt-BR");
-    b.addEventListener("click", function(){
-      if (it.slot === "emote" && owned){ closeShop(); openVault("emote"); }
-      else if (owned) equipItem(it.slot, equipped ? null : it.id);
-      else buyItem(it.id, b, "diamonds");
-    });
-    card.appendChild(b); ig.appendChild(card);
+  /* abas */
+  var tabs = $("ffTabs");
+  if (tabs) Array.prototype.forEach.call(tabs.children, function(b){
+    b.className = b.getAttribute("data-slot") === shopTab ? "on" : "";
   });
+  var items = cat.items.filter(function(it){ return it.slot === shopTab; });
+  /* banner do destaque da categoria */
+  var banner = $("ffBanner");
+  var feat = shopItemById(SHOP_FEATURED[shopTab]) || items[0] || null;
+  if (banner){
+    if (feat){
+      var fOwned = logged && account.profile.items.indexOf(feat.id) >= 0;
+      banner.style.display = "";
+      banner.innerHTML = '<span class="bPrev">' + itemPreviewHtml(feat) + '</span>' +
+        '<span><span class="bTag">🔥 DESTAQUE</span>' +
+        '<div class="bName">' + escHtml(feat.name) + '</div>' +
+        '<div class="bDesc">' + escHtml(feat.desc) + '</div>' +
+        '<div class="bPrice">' + (fOwned ? "✅ Já é teu — toca pra ver"
+          : "💎 " + itemPrice(feat).toLocaleString("pt-BR") + " diamantes") + '</div></span>';
+      banner.onclick = function(){ openShopDetail(feat.id); };
+    } else banner.style.display = "none";
+  }
+  /* grade de cards */
+  var ig = $("itemGrid"); ig.innerHTML = "";
+  if (!items.length){
+    ig.innerHTML = '<div class="ffEmpty">' + (account.maintenance
+      ? "🛠️ Loja em manutenção. Volta daqui a pouco!"
+      : "Carregando os itens… se demorar, o servidor pode estar acordando (1 min).") + '</div>';
+  }
+  items.forEach(function(it){
+    var owned = logged && account.profile.items.indexOf(it.id) >= 0;
+    var equipped = logged && it.slot !== "emote" &&
+                   account.profile.equipped[it.slot] === it.id;
+    var price = itemPrice(it), rar = rarityOf(price);
+    var poor = logged && !owned && myDiamonds() < price;
+    var card = document.createElement("button");
+    card.type = "button";
+    card.className = "ffCard " + rar.cls;
+    card.setAttribute("data-item", it.id);
+    var foot;
+    if (equipped) foot = '<span class="ffPrice equipped">✅ EQUIPADO</span>';
+    else if (owned && it.slot === "emote") foot = '<span class="ffPrice equip">💃 JÁ É TUA</span>';
+    else if (owned) foot = '<span class="ffPrice equip">EQUIPAR</span>';
+    else foot = '<span class="ffPrice' + (poor ? " poor" : "") + '">💎 ' +
+                price.toLocaleString("pt-BR") + '</span>';
+    card.innerHTML =
+      '<span class="seal' + (NEW_ITEMS[it.id] || it.id === SHOP_FEATURED[shopTab] ? " novo" : "") + '">' +
+        (NEW_ITEMS[it.id] || it.id === SHOP_FEATURED[shopTab] ? "NOVO" : rar.label) + '</span>' +
+      (owned ? '<span class="ownMark">✓</span>' : "") +
+      '<span class="prev' + (it.slot === "skin" || it.slot === "gun" ? " big" : "") + '">' +
+        itemPreviewHtml(it) + '</span>' +
+      '<span class="nm">' + escHtml(it.name) + '</span>' +
+      '<span class="rar">' + rar.label + '</span>' + foot;
+    card.addEventListener("click", function(){ openShopDetail(it.id); });
+    ig.appendChild(card);
+  });
+  if (shopDetailId) renderShopDetail();
+  if ($("profileOverlay").style.display === "flex") renderProfile();
 }
+function openShopDetail(itemId){
+  shopDetailId = itemId;
+  shopConfirming = false;
+  $("ffDetMsg").textContent = "";
+  $("ffDetail").className = "ffVeil open";
+  renderShopDetail();
+}
+function closeShopDetail(){
+  shopDetailId = null; shopConfirming = false;
+  $("ffDetail").className = "ffVeil";
+}
+function renderShopDetail(){
+  var it = shopItemById(shopDetailId);
+  if (!it){ closeShopDetail(); return; }
+  var logged = !!account.profile;
+  var owned = logged && account.profile.items.indexOf(it.id) >= 0;
+  var equipped = logged && it.slot !== "emote" &&
+                 account.profile.equipped[it.slot] === it.id;
+  var price = itemPrice(it), rar = rarityOf(price), eq = equippedCosmetics();
+  /* previa grande no personagem */
+  var prev = $("ffDetPrev");
+  if (it.slot === "emote"){
+    var emoId = it.id.replace("emote_", "");
+    prev.innerHTML = '<span class="emoWrap emo-' + emoId + '">' +
+      shopCharSvg(eq.skin, eq.gun) + '</span>';
+  } else if (it.slot === "title"){
+    var t = COSMETICS[it.id];
+    prev.innerHTML = '<div style="font-weight:900;font-size:19px;color:' +
+      (t ? hexCss(t.color) : "#ffd23e") + ';margin-bottom:2px">' +
+      escHtml((t && t.title) || it.name) + '</div>' + shopCharSvg(eq.skin, eq.gun);
+  } else if (it.slot === "skin") prev.innerHTML = shopCharSvg(it.id, eq.gun);
+  else prev.innerHTML = shopCharSvg(eq.skin, it.id);
+  $("ffDetName").textContent = it.name;
+  $("ffDetRar").textContent = rar.label + " · " +
+    ({ skin:"ROUPA", gun:"ARMA", title:"TÍTULO", emote:"ANIMAÇÃO" }[it.slot] || "");
+  var gdef = it.slot === "gun" ? gunSkinDef(it.id) : null;
+  $("ffDetDesc").innerHTML = escHtml(it.desc) +
+    (gdef ? ' <span style="display:inline-block;width:11px;height:11px;' +
+      'border-radius:50%;background:' + hexCss(gdef.bullet) +
+      ';box-shadow:0 0 7px ' + hexCss(gdef.bullet) +
+      ';vertical-align:-1px"></span> Bala ' + escHtml(gdef.bulletName) + "." : "") +
+    " Item só visual, sem vantagem.";
+  $("ffDetPrice").textContent = owned ? "✅ Já é teu"
+    : "💎 " + price.toLocaleString("pt-BR") + " diamantes";
+  var bal = myDiamonds();
+  $("ffDetBal").textContent = !logged
+    ? "Entra na tua conta pra comprar e guardar no cofre."
+    : owned ? "Teu saldo: 💎 " + bal.toLocaleString("pt-BR")
+    : "Teu saldo: 💎 " + bal.toLocaleString("pt-BR") +
+      " → depois da compra: 💎 " + Math.max(0, bal - price).toLocaleString("pt-BR");
+  var act = $("btnDetAction"), sec = $("btnDetSecond"), conf = $("ffDetConfirm");
+  conf.className = "ffConfirm" + (shopConfirming && !owned && logged ? " open" : "");
+  if (shopConfirming && !owned && logged)
+    $("ffDetConfirmTxt").innerHTML = "Comprar <b>" + escHtml(it.name) + "</b> por 💎 " +
+      price.toLocaleString("pt-BR") + "?<br>Saldo: 💎 " + bal.toLocaleString("pt-BR") +
+      " → 💎 " + (bal - price).toLocaleString("pt-BR");
+  sec.style.display = "none";
+  act.disabled = false;
+  if (!logged){
+    act.textContent = "👤 ENTRAR PRA COMPRAR"; act.className = "ffBuy";
+    act.onclick = function(){ openAuthSheet(); };
+  } else if (owned && it.slot === "emote"){
+    act.textContent = "💃 VER NO COFRE"; act.className = "ffEquipB";
+    act.onclick = function(){ closeShopDetail(); closeShop(); openVault("emote"); };
+  } else if (equipped){
+    act.textContent = "📦 GUARDAR NO COFRE"; act.className = "ffGuardB";
+    act.onclick = function(){ equipItem(it.slot, null); };
+  } else if (owned){
+    act.textContent = "✅ EQUIPAR"; act.className = "ffEquipB";
+    act.onclick = function(){ equipItem(it.slot, it.id); };
+  } else if (bal < price){
+    act.textContent = "💎 FALTAM " + (price - bal).toLocaleString("pt-BR") + " DIAMANTES";
+    act.className = "ffBuy"; act.disabled = true; act.onclick = null;
+    sec.textContent = "💎 RECARREGAR DIAMANTES"; sec.className = "ffGuardB";
+    sec.style.display = "";
+    sec.onclick = function(){ closeShopDetail(); openRecharge(); };
+  } else if (shopConfirming){
+    act.textContent = "CONFIRMA AÍ EM CIMA 👆"; act.className = "ffBuy";
+    act.disabled = true; act.onclick = null;
+  } else {
+    act.textContent = "🛒 COMPRAR · 💎 " + price.toLocaleString("pt-BR");
+    act.className = "ffBuy";
+    act.onclick = function(){ shopConfirming = true; renderShopDetail(); };
+  }
+  $("btnDetConfirm").onclick = function(){
+    shopConfirming = false;
+    buyItem(it.id, $("btnDetConfirm"), "diamonds");
+  };
+  $("btnDetCancel").onclick = function(){ shopConfirming = false; renderShopDetail(); };
+}
+function openAuthSheet(){
+  renderShop();
+  $("ffAuthSheet").className = "ffVeil open";
+  if (!account.profile){
+    var nameInput = $("accNameInput");
+    if (nameInput && !nameInput.value){
+      try{ nameInput.value = localStorage.getItem("zf3d-name") || ""; }catch(e){}
+    }
+  }
+}
+function closeAuthSheet(){ $("ffAuthSheet").className = "ffVeil"; }
+
 function renderMyOrders(orders){
   var wrap = $("myOrders"); wrap.innerHTML = "";
   if (!orders || !orders.length){
@@ -13576,25 +14721,27 @@ function clearNovelty(){
     var d = $(id); if (d) d.classList.add("on");
   });
 })();
-function openShop(){
+function openShop(tab, itemId){
   clearNovelty();
   audio();
+  if (typeof tab === "string" && tab) shopTab = tab;
   if (location.protocol !== "http:" && location.protocol !== "https:"){
     $("loadMsg").textContent = "🛒 A loja só funciona pelo link do servidor (não no arquivo baixado).";
     return;
   }
+  $("profileOverlay").style.display = "none";
   $("shopOverlay").style.display = "flex";
-  shopMsg("Carregando a loja…");
+  closeAuthSheet();
+  renderShop();
+  if (itemId && shopItemById(itemId)) openShopDetail(itemId);
   apiPost("/api/loja/status", {}).then(function(j){
     account.maintenance = !!j.maintenance;
     if (j.packages) account.catalog = j;
-    if (account.maintenance){
-      shopMsg("🛠️ Loja em manutenção. Volta daqui a pouco!");
-      renderShop(); return;
-    }
-    shopMsg(account.profile ? "" : "Entra na tua conta ou cria uma nova.");
+    if (account.maintenance) shopMsg("🛠️ Loja em manutenção. Volta daqui a pouco!");
     renderShop();
-    if (account.token) refreshAccount(false).then(function(){ shopMsg(""); });
+    if (itemId && shopItemById(itemId) && shopDetailId !== itemId)
+      openShopDetail(itemId);
+    if (account.token) refreshAccount(false);
   }).catch(function(){ shopMsg("❌ Sem conexão com a loja. O servidor pode estar acordando, espera 1 min."); });
   if (account.pollTimer) clearInterval(account.pollTimer);
   account.pollTimer = setInterval(function(){
@@ -13602,6 +14749,7 @@ function openShop(){
   }, 9000);
 }
 function closeShop(){
+  closeShopDetail(); closeAuthSheet();
   $("shopOverlay").style.display = "none";
   if (account.pollTimer){ clearInterval(account.pollTimer); account.pollTimer = null; }
 }
@@ -13614,10 +14762,13 @@ function openRecharge(){
   }
   if (!account.profile){
     openShop();
+    openAuthSheet();
     shopMsg("👤 Entra na tua conta primeiro pra recarregar diamantes.");
     return;
   }
+  closeShopDetail(); closeAuthSheet();
   $("shopOverlay").style.display = "none";
+  $("profileOverlay").style.display = "none";
   $("rechargeOverlay").style.display = "flex";
   renderShop(); renderRecharge();
   rechargeMsg("Carregando…");
@@ -13641,6 +14792,7 @@ function accAuth(pathName){
     if (!j.ok){ shopMsg(shopErr(j)); return; }
     $("accPinInput").value = "";
     setAccount(j.token, j.profile, j.catalog);
+    closeAuthSheet();
     importLocalXp();
     shopMsg("✅ Bem-vindo, " + j.profile.name + "!" +
       (j.profile.id ? " Teu ID de jogador é 🆔 " + j.profile.id + " — guarda ele!" : ""));
@@ -13687,14 +14839,19 @@ function buyItem(itemId, btn, currency){
   btn.disabled = true;
   apiPost("/api/loja/comprar-item", { token:account.token, itemId:itemId,
     currency:currency || "diamonds" }).then(function(j){
-    if (!j.ok){ btn.disabled = false; shopMsg(shopErr(j)); return; }
+    if (!j.ok){ btn.disabled = false; shopMsg(shopErr(j));
+      if (shopDetailId === itemId) $("ffDetMsg").textContent = shopErr(j);
+      renderShop(); return; }
     account.profile = j.profile;
+    shopConfirming = false;
     if (COSMETICS[itemId]) vaultSel[COSMETICS[itemId].slot] = itemId;
     if (EMOTE_BY_ITEM[itemId]) vaultSel.emote = itemId;
     applyCosmetics(); renderShop(); renderVault();
-    shopMsg(EMOTE_BY_ITEM[itemId]
+    var okMsg = EMOTE_BY_ITEM[itemId]
       ? "🎉 Animação comprada! Usa no botão 💃 EMOTE da partida/lobby ou vê no 🔐 Cofre."
-      : "🎉 Item comprado e equipado! Ficou guardado no teu 🔐 Cofre.");
+      : "🎉 Item comprado e equipado! Ficou guardado no teu 🔐 Cofre.";
+    shopMsg(okMsg);
+    if (shopDetailId === itemId) $("ffDetMsg").textContent = okMsg;
     SFX.pickup();
   }).catch(function(){ btn.disabled = false; shopMsg("❌ Sem conexão com a loja."); });
 }
@@ -13707,19 +14864,31 @@ function equipItem(slot, itemId){
     vaultMsg(itemId ? "✅ Equipado!" : "Guardado no cofre. 🔐");
   }).catch(function(){ shopMsg("❌ Sem conexão com a loja."); vaultMsg("❌ Sem conexão com a loja."); });
 }
-function openAccount(){
-  openShop();
-  var panel = $("shopOverlay").querySelector(".panel");
-  if (panel) panel.scrollTop = 0;
-  if (!account.profile){
-    var nameInput = $("accNameInput");
-    if (nameInput && !nameInput.value){
-      try{ nameInput.value = localStorage.getItem("zf3d-name") || ""; }catch(e){}
-    }
-    if (nameInput && nameInput.focus) nameInput.focus();
-  }
-}
-$("btnShop").addEventListener("click", openShop);
+function openAccount(){ openProfile(); }
+$("btnShop").addEventListener("click", function(){ openShop(); });
+$("ffTabs").addEventListener("click", function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest("[data-slot]") : null;
+  var slot = b && b.getAttribute("data-slot");
+  if (!slot) return;
+  shopTab = slot;
+  closeShopDetail();
+  $("ffMain").scrollTop = 0;
+  renderShop();
+});
+$("btnDetClose").addEventListener("click", closeShopDetail);
+$("ffDetail").addEventListener("click", function(ev){
+  if (ev.target === $("ffDetail")) closeShopDetail();
+});
+$("ffAccBtn").addEventListener("click", openAuthSheet);
+$("btnAuthClose").addEventListener("click", closeAuthSheet);
+$("ffAuthSheet").addEventListener("click", function(ev){
+  if (ev.target === $("ffAuthSheet")) closeAuthSheet();
+});
+$("ffDiaBtn").addEventListener("click", openRecharge);
+$("ffGoldBtn").addEventListener("click", openRecharge);
+$("btnOpenProfile").addEventListener("click", function(){
+  closeShop(); openProfile();
+});
 $("btnOpenRecharge").addEventListener("click", openRecharge);
 $("btnRechargeBack").addEventListener("click", closeRecharge);
 $("btnRechargeRefresh").addEventListener("click", function(){
@@ -13728,6 +14897,162 @@ $("btnRechargeRefresh").addEventListener("click", function(){
 });
 $("btnAccount").addEventListener("click", openAccount);
 $("btnShopBack").addEventListener("click", closeShop);
+
+/* ===== PERFIL estilo FF (cartao do jogador) ===== */
+var pfEmoteIdx = 0, pfDragId = null, pfDragX = 0, pfYaw = 0;
+function pfMsg(t){ var el = $("pfMsg"); if (el) el.textContent = t || ""; }
+function myStats(){
+  if (account.profile && account.profile.stats) return account.profile.stats;
+  return localLevel.stats || { matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 };
+}
+function pfAvatarSvg(skinId){
+  var skin = skinId && COSMETICS[skinId];
+  var shirt = skin ? hexCss(skin.color) : "#2ea6ff";
+  var head = skinId === "skin_caveira"
+    ? '<ellipse cx="50" cy="42" rx="24" ry="26" fill="#f2ede2"/>' +
+      '<rect x="37" y="58" width="26" height="13" rx="4" fill="#f2ede2"/>' +
+      '<ellipse cx="41" cy="42" rx="6" ry="8" fill="#14100c"/>' +
+      '<ellipse cx="59" cy="42" rx="6" ry="8" fill="#14100c"/>' +
+      '<path d="M50 48 L45 58 L55 58 Z" fill="#14100c"/>'
+    : '<circle cx="50" cy="42" r="23" fill="#e8b08a"/>' +
+      '<rect x="29" y="37" width="42" height="11" rx="5" fill="#10161f"/>' +
+      '<rect x="33" y="40" width="34" height="3.5" rx="1.8" fill="#9fd8ff" opacity="0.75"/>' +
+      '<path d="M41 60 Q50 65 59 60" stroke="#a96f47" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M26 40 Q28 14 50 14 Q72 14 74 40 Q50 30 26 40 Z" fill="' + shirt + '"/>' +
+      '<rect x="44" y="20" width="12" height="9" rx="2" fill="#ffd23e"/>';
+  return '<svg viewBox="0 0 100 100" role="img" aria-label="Avatar">' +
+    '<rect width="100" height="100" fill="#16283f"/>' +
+    '<ellipse cx="50" cy="46" rx="40" ry="42" fill="#ffb02e" opacity="0.16"/>' +
+    '<path d="M14 100 Q18 74 50 72 Q82 74 86 100 Z" fill="' + shirt + '"/>' +
+    '<path d="M32 78 L68 78 L65 100 L35 100 Z" fill="' + vaultShade(shirt, 0.55) + '"/>' +
+    head + '</svg>';
+}
+function renderProfile(){
+  var logged = !!account.profile;
+  var eq = equippedCosmetics();
+  var info = myLevelInfo();
+  $("pfName").textContent = logged ? account.profile.name : "Visitante";
+  var title = eq.title && COSMETICS[eq.title];
+  $("pfTitle").textContent = title ? title.title
+    : (logged ? "⭐ Jogador Zona de Fogo" : "⭐ Level local neste celular");
+  $("pfId").textContent = logged && account.profile.id ? account.profile.id : "—";
+  $("pfCopyId").style.display = logged && account.profile.id ? "" : "none";
+  paintXpBar("pfLevel", "pfXpFill", "pfXpTxt", info);
+  var av = $("pfAvatar");
+  av.innerHTML = pfAvatarSvg(eq.skin);
+  av.className = "pfAvatar" + (info.level >= 100 ? " fr-legend"
+    : info.level >= 50 ? " fr-epic" : info.level >= 25 ? " fr-gold"
+    : info.level >= 10 ? " fr-silver" : "");
+  var wrap = $("pfCharWrap");
+  if (!wrap.classList.contains("emo-keep"))
+    wrap.innerHTML = shopCharSvg(eq.skin, eq.gun);
+  var st = myStats();
+  $("pfStMatches").textContent = (st.matches || 0).toLocaleString("pt-BR");
+  $("pfStKills").textContent = (st.kills || 0).toLocaleString("pt-BR");
+  $("pfStCapas").textContent = (st.capas || 0).toLocaleString("pt-BR");
+  $("pfStBooyahs").textContent = (st.booyahs || 0).toLocaleString("pt-BR");
+  $("pfStBest").textContent = st.bestPlace ? "#" + st.bestPlace : "—";
+  /* slots equipados: toca e abre o cofre na aba */
+  var ownedEmotes = EMOTES.filter(function(e){ return emoteOwned(e); });
+  var emoSlot = ownedEmotes.length ? ownedEmotes[ownedEmotes.length - 1] : EMOTES[0];
+  var slots = [
+    { slot:"skin", label:"👕 ROUPA", item:eq.skin ? shopItemById(eq.skin) : null },
+    { slot:"gun", label:"🔫 ARMA", item:eq.gun ? shopItemById(eq.gun) : null },
+    { slot:"title", label:"🏷️ TÍTULO", item:eq.title ? shopItemById(eq.title) : null },
+    { slot:"emote", label:"💃 ANIMAÇÃO",
+      item:{ id:emoSlot.item || "emote_acenar", slot:"emote", name:emoSlot.name } }
+  ];
+  var wrapSlots = $("pfSlots"); wrapSlots.innerHTML = "";
+  slots.forEach(function(sl){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pfSlot" + (sl.item ? "" : " empty");
+    b.innerHTML = '<span class="ic">' +
+      (sl.item ? itemIconSvg(sl.item) : equipIconSvg("lock", 0)) + '</span>' +
+      '<span class="lb">' + sl.label + '</span>' +
+      '<span class="nm">' + (sl.item ? escHtml(sl.item.name) : "Nada equipado") + '</span>';
+    b.addEventListener("click", function(){
+      closeProfile(); openVault(sl.slot);
+    });
+    wrapSlots.appendChild(b);
+  });
+  $("pfAuthBox").style.display = logged ? "none" : "block";
+  $("pfBtnLogout").textContent = logged ? "🔁 SAIR / TROCAR CONTA" : "👤 ENTRAR / CRIAR CONTA";
+  updateCoinHud();
+}
+function openProfile(){
+  clearNovelty();
+  audio();
+  closeShop();
+  $("rechargeOverlay").style.display = "none";
+  $("profileOverlay").style.display = "flex";
+  pfMsg("");
+  renderProfile();
+  if (account.token &&
+      (location.protocol === "http:" || location.protocol === "https:"))
+    refreshAccount(false).then(function(){ renderProfile(); });
+  else if (!account.profile && location.protocol !== "http:" &&
+           location.protocol !== "https:")
+    pfMsg("👤 A conta só funciona pelo link do servidor (não no arquivo baixado).");
+}
+function closeProfile(){
+  $("profileOverlay").style.display = "none";
+  var wrap = $("pfCharWrap");
+  wrap.className = "pfCharWrap";
+  wrap.style.transform = "";
+}
+$("btnProfileBack").addEventListener("click", closeProfile);
+$("pfBtnVault").addEventListener("click", function(){ closeProfile(); openVault(); });
+$("pfBtnShop").addEventListener("click", function(){ closeProfile(); openShop(); });
+$("pfBtnRecharge").addEventListener("click", openRecharge);
+$("pfDiaBtn").addEventListener("click", openRecharge);
+$("pfDiaBtnTop").addEventListener("click", openRecharge);
+$("pfGoldBtn").addEventListener("click", openRecharge);
+$("pfGoldBtnTop").addEventListener("click", openRecharge);
+$("pfBtnLogin").addEventListener("click", function(){
+  closeProfile(); openShop(); openAuthSheet();
+});
+$("pfBtnLogout").addEventListener("click", function(){
+  if (account.profile) logoutAccount();
+  else { closeProfile(); openShop(); openAuthSheet(); }
+});
+$("pfCopyId").addEventListener("click", function(){
+  var id = account.profile && account.profile.id;
+  if (!id){ pfMsg("Entra na conta pra ver teu ID."); return; }
+  function done(){ pfMsg("📋 ID " + id + " copiado!"); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(String(id)).then(done)
+      .catch(function(){ pfMsg("Teu ID é " + id); });
+  else pfMsg("Teu ID é " + id);
+});
+$("pfEmoteBtn").addEventListener("click", function(){
+  var owned = EMOTES.filter(function(e){ return emoteOwned(e); });
+  if (!owned.length) owned = [EMOTES[0]];
+  var e = owned[pfEmoteIdx % owned.length];
+  pfEmoteIdx++;
+  var wrap = $("pfCharWrap");
+  wrap.className = "pfCharWrap emo-keep";
+  void wrap.offsetWidth;
+  wrap.className = "pfCharWrap emo-keep emo-" + e.id;
+  pfMsg(e.icon + " " + e.name + (owned.length > 1 ? " — toca de novo pra próxima!" : ""));
+  SFX.emote(e.id);
+});
+(function(){
+  var wrap = $("pfCharWrap");
+  wrap.addEventListener("pointerdown", function(e){
+    pfDragId = e.pointerId; pfDragX = e.clientX;
+  });
+  wrap.addEventListener("pointermove", function(e){
+    if (e.pointerId !== pfDragId) return;
+    pfYaw += (e.clientX - pfDragX) * 0.012;
+    pfDragX = e.clientX;
+    wrap.style.transform = "perspective(600px) rotateY(" +
+      Math.round(Math.sin(pfYaw) * 38) + "deg)";
+  });
+  function end(e){ if (e.pointerId === pfDragId) pfDragId = null; }
+  wrap.addEventListener("pointerup", end);
+  wrap.addEventListener("pointercancel", end);
+})();
 
 /* ----- cofre estilo inventario (roupas, skins de arma e titulos) ----- */
 var vaultTab = "skin";
@@ -13933,7 +15258,7 @@ function openVault(tab){
 function closeVault(){ vaultStopDemo(); $("vaultOverlay").style.display = "none"; }
 $("btnVault").addEventListener("click", function(){ openVault(); });
 $("btnVaultBack").addEventListener("click", closeVault);
-$("btnVaultLogin").addEventListener("click", function(){ closeVault(); openShop(); });
+$("btnVaultLogin").addEventListener("click", function(){ closeVault(); openProfile(); });
 $("vaultTabs").addEventListener("click", function(ev){
   var slot = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-slot");
   if (!slot) return;
@@ -13948,7 +15273,7 @@ $("btnVaultAction").addEventListener("click", function(){
   var owned = vaultOwned(sel);
   if (sel.slot === "emote" && owned){ vaultDemoEmote(sel); return; }
   var equipped = account.profile.equipped[sel.slot] === sel.id;
-  if (!owned){ closeVault(); openShop(); return; }
+  if (!owned){ closeVault(); openShop(sel.slot, sel.id); return; }
   vaultGuarded[sel.slot] = equipped ? sel.id : null;
   equipItem(sel.slot, equipped ? null : sel.id);
 });
@@ -14038,7 +15363,7 @@ function pickEmote(id){
   if (!emoteOwned(e)){
     closeEmoteWheel();
     if (emoteWheelCtx === "lobby"){
-      openShop();
+      openShop("emote", e.item);
       shopMsg("🔒 " + e.icon + " " + e.name + " custa 💎 " +
         emotePrice(e).toLocaleString("pt-BR") + " — compra aqui na loja!");
     } else {
@@ -14123,9 +15448,8 @@ function logoutAccount(){
   apiPost("/api/loja/logout", { token:account.token }).catch(function(){});
   setAccount(null, null, account.catalog);
   $("pixArea").innerHTML = ""; $("myOrders").innerHTML = "";
-  var panel = $("shopOverlay").querySelector(".panel");
-  if (panel) panel.scrollTop = 0;
   shopMsg("Você saiu da conta. Entra em outra ou cria uma nova.");
+  if ($("profileOverlay").style.display === "flex") renderProfile();
 }
 $("btnAccLogout").addEventListener("click", logoutAccount);
 $("btnAccLogoutTop").addEventListener("click", logoutAccount);
@@ -14402,7 +15726,7 @@ function ownerDecide(pathName, code, btn){
 $("btnOwnerOpen").addEventListener("click", openOwner);
 $("btnOwnerBack").addEventListener("click", function(){
   $("ownerOverlay").style.display = "none";
-  openShop();
+  openShop(); openAuthSheet();
 });
 $("btnOwnerLogin").addEventListener("click", function(){
   ownerMsg("Entrando…");
@@ -14598,9 +15922,8 @@ function applyLobbyCosmetics(){
   var skin = eq.skin && COSMETICS[eq.skin];
   lobby.parts.shirtMat.color.setHex(skin ? skin.color : settings.color);
   if (lobby.parts.setSkinStyle) lobby.parts.setSkinStyle(skin && skin.style);
-  var gunSkin = eq.gun && COSMETICS[eq.gun];
   if (lobby.parts.setGunSkin)
-    lobby.parts.setGunSkin(gunSkin ? gunSkin.color : 0x2a2e35);
+    lobby.parts.setGunSkin(eq.gun, 0x2a2e35);
   if (lobby.parts.ring) lobby.parts.group.remove(lobby.parts.ring);
   lobby.parts.ring = null;
   var title = eq.title && COSMETICS[eq.title];
