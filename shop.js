@@ -421,6 +421,22 @@ function createShop(env) {
       if (p.localStatsImported == null) { p.localStatsImported = false; changed = true; }
       /* simbolo de influenciador: conta antiga comeca sem (so o dono coloca) */
       if (typeof p.influencer !== "boolean") { p.influencer = !!p.influencer; changed = true; }
+      /* cor do nome (so o dono troca pelo painel): conta antiga = normal */
+      if (p.nameColor != null &&
+          !/^#[0-9a-f]{6}$/i.test(String(p.nameColor))) { p.nameColor = null; changed = true; }
+      if (typeof p.nameColor === "string" && p.nameColor !== p.nameColor.toLowerCase()) {
+        p.nameColor = p.nameColor.toLowerCase(); changed = true;
+      }
+      /* amigos por ID (estavel mesmo trocando de nome): conta antiga
+         comeca sem amigos/pedidos/convites */
+      for (const k of ["friends", "friendReqIn", "friendReqOut"]) {
+        const clean = Array.isArray(p[k])
+          ? [...new Set(p[k].map((v) => Math.floor(Number(v)))
+              .filter((v) => v >= 100001 && v !== p.id))] : [];
+        if (JSON.stringify(p[k]) !== JSON.stringify(clean)) { p[k] = clean; changed = true; }
+      }
+      if (!Array.isArray(p.friendInvites)) { p.friendInvites = []; changed = true; }
+      if (!Number.isFinite(Number(p.lastSeen))) { p.lastSeen = 0; changed = true; }
     }
     return changed;
   }
@@ -580,10 +596,54 @@ function createShop(env) {
     if (!p) fail(401, "Conta não encontrada. Entra de novo.");
     return { key: s.player, player: p };
   }
+  function cleanNameColor(v) {
+    if (v == null || v === "" || v === "normal" || v === "padrao") return null;
+    const c = String(v).trim().toLowerCase();
+    if (!/^#[0-9a-f]{6}$/.test(c)) fail(400, "Cor inválida. Escolhe uma cor da paleta.");
+    return c;
+  }
+  function findPlayerByQuery(state, body) {
+    const raw = String(body.query != null ? body.query
+      : (body.playerId != null ? body.playerId : (body.name || ""))).trim();
+    const digits = raw.replace(/[^0-9]/g, "");
+    let p = null;
+    if (digits && /^\D*\d+\D*$/.test(raw) && Number(digits) >= 100001)
+      p = Object.values(state.players).find((x) => x.id === Number(digits)) || null;
+    if (!p && raw) p = state.players[raw.toLowerCase()] || null;
+    return p;
+  }
+  function playerById(state, id) {
+    return Object.values(state.players).find((x) => x.id === Number(id)) || null;
+  }
+  /* cartao publico de outro jogador (amigos/busca): sem saldo nem PIN */
+  function friendCard(state, p, me) {
+    const rel = !me ? "none"
+      : p.id === me.id ? "self"
+      : (me.friends || []).includes(p.id) ? "friend"
+      : (me.friendReqOut || []).includes(p.id) ? "sent"
+      : (me.friendReqIn || []).includes(p.id) ? "received" : "none";
+    return {
+      id: p.id || null, name: p.name, nameColor: p.nameColor || null,
+      influencer: !!p.influencer, level: levelFromXp(p.xp || 0).level,
+      skin: (p.equipped && p.equipped.skin) || null,
+      online: !!p.lastSeen && (Date.now() - p.lastSeen < 2 * 60 * 1000),
+      lastSeen: p.lastSeen || 0, relation: rel
+    };
+  }
+  function touchSeen(p) {
+    const now = Date.now();
+    if (now - (p.lastSeen || 0) > 60 * 1000) { p.lastSeen = now; return true; }
+    return false;
+  }
   function publicProfile(p) {
     const lv = levelFromXp(p.xp || 0);
     return {
-      id: p.id || null, name: p.name, influencer: !!p.influencer, coins: p.coins,
+      id: p.id || null, name: p.name, influencer: !!p.influencer,
+      nameColor: p.nameColor || null,
+      friendPending: (p.friendReqIn || []).length,
+      friendInvites: (p.friendInvites || [])
+        .filter((i) => Date.now() - (i.at || 0) < 30 * 60 * 1000).length,
+      coins: p.coins,
       diamonds: p.coins, gold: p.gold || 0,
       items: p.items.slice(),
       equipped: Object.assign({}, p.equipped),
@@ -613,12 +673,13 @@ function createShop(env) {
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { skin: null, gun: null, title: null, level: 1, influencer: false };
+    if (!p) return { skin: null, gun: null, title: null, level: 1, influencer: false, nameColor: null };
     return {
       skin: p.equipped.skin || null,
       gun: p.equipped.gun || null,
       title: p.equipped.title || null,
       influencer: !!p.influencer,
+      nameColor: p.nameColor || null,
       level: levelFromXp(p.xp || 0).level
     };
   }
@@ -657,7 +718,9 @@ function createShop(env) {
         if (state.players[key]) fail(409, "Esse nome já tem conta. Toca em ENTRAR.");
         const p = {
           id: state.nextPlayerId++, name, salt, pinHash, coins: 0, gold: 0, items: [],
-          influencer: false,
+          influencer: false, nameColor: null,
+          friends: [], friendReqIn: [], friendReqOut: [], friendInvites: [],
+          lastSeen: Date.now(),
           equipped: { skin: null, gun: null, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
@@ -690,7 +753,7 @@ function createShop(env) {
           // grava a tentativa errada mesmo respondendo erro:
           return { __noSave: false, __errorAfterSave: new ShopError(401, "Nome ou PIN errado.") };
         }
-        p.failCount = 0; p.lockUntil = 0;
+        p.failCount = 0; p.lockUntil = 0; p.lastSeen = Date.now();
         const token = newSession(state, key);
         return { ok: true, token, profile: publicProfile(p), catalog: catalog(state) };
       }).then((r) => {
@@ -701,8 +764,9 @@ function createShop(env) {
 
     "/api/loja/me": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
+      const seen = touchSeen(player); // heartbeat leve: status online dos amigos
       const out = { ok: true, profile: publicProfile(player), catalog: catalog(state) };
-      return { __noSave: true, value: out }; // grava so se a migracao deu ID novo
+      return seen ? out : { __noSave: true, value: out };
     }),
 
     "/api/loja/logout": async (body) => mutate((state) => {
@@ -743,7 +807,8 @@ function createShop(env) {
           for (const o of Object.values(state.orders))
             if (o.player === oldKey) { o.player = newKey; o.playerName = name; }
           for (const list of [state.donations, state.balanceChanges,
-                              state.levelChanges, state.badgeChanges])
+                              state.levelChanges, state.badgeChanges,
+                              state.nameColorChanges])
             for (const d of list || [])
               if (d.playerId === player.id) d.playerName = name;
         }
@@ -953,7 +1018,8 @@ function createShop(env) {
           history: all.slice(0, 60).map(orderPublic),
           players: Object.values(state.players)
             .sort((a, b) => (a.id || 0) - (b.id || 0))
-            .map((p) => ({ id: p.id || null, name: p.name, influencer: !!p.influencer, coins: p.coins,
+            .map((p) => ({ id: p.id || null, name: p.name, influencer: !!p.influencer,
+                            nameColor: p.nameColor || null, coins: p.coins,
                             diamonds: p.coins, gold: p.gold || 0, items: p.items.length,
                             level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0),
                             createdAt: p.createdAt })),
@@ -966,6 +1032,9 @@ function createShop(env) {
           badgeChanges: (state.badgeChanges || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
                            on: !!d.on, createdAt: d.createdAt })),
+          nameColorChanges: (state.nameColorChanges || []).slice(-30).reverse()
+            .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
+                           color: d.color || null, createdAt: d.createdAt })),
           donations: (state.donations || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName, coins: d.coins,
                            amount: d.amount != null ? d.amount : d.coins,
@@ -1195,7 +1264,156 @@ function createShop(env) {
           state.badgeChanges = state.badgeChanges.slice(-200);
         return { ok: true, id: p.id || null, name: p.name, influencer: on, change };
       });
-    }
+    },
+
+    /* cor do nome: SO o dono troca pelo painel (secao do influenciador),
+       funciona com ou sem o simbolo. Busca por ID ou nome. */
+    "/api/dono/cor-nome": async (body) => {
+      authOwner(body.ownerToken);
+      const color = cleanNameColor(body.color);
+      return mutate((state) => {
+        const p = findPlayerByQuery(state, body);
+        if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
+        p.nameColor = color;
+        const change = { playerId: p.id || null, playerName: p.name,
+                         color, createdAt: Date.now() };
+        if (!Array.isArray(state.nameColorChanges)) state.nameColorChanges = [];
+        state.nameColorChanges.push(change);
+        if (state.nameColorChanges.length > 200)
+          state.nameColorChanges = state.nameColorChanges.slice(-200);
+        return { ok: true, id: p.id || null, name: p.name,
+                 nameColor: color, influencer: !!p.influencer, change };
+      });
+    },
+
+    /* ===== AMIGOS estilo FF (por ID: trocar nome nao perde amizade) ===== */
+    "/api/amigos/lista": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      touchSeen(me);
+      const now = Date.now();
+      me.friendInvites = (me.friendInvites || [])
+        .filter((i) => now - (i.at || 0) < 30 * 60 * 1000);
+      const cards = (ids) => (ids || [])
+        .map((id) => playerById(state, id)).filter(Boolean)
+        .map((p) => friendCard(state, p, me));
+      return {
+        ok: true,
+        friends: cards(me.friends),
+        requestsIn: cards(me.friendReqIn),
+        requestsOut: cards(me.friendReqOut),
+        invites: me.friendInvites.map((i) => {
+          const from = playerById(state, i.fromId);
+          return { fromId: i.fromId, code: i.code, at: i.at,
+                   from: from ? friendCard(state, from, me) : null };
+        }).filter((i) => i.from),
+        profile: publicProfile(me)
+      };
+    }),
+
+    "/api/amigos/buscar": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      touchSeen(me);
+      const p = findPlayerByQuery(state, body);
+      if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome exato.");
+      return { ok: true, player: friendCard(state, p, me) };
+    }),
+
+    "/api/amigos/pedir": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      touchSeen(me);
+      const p = findPlayerByQuery(state, body);
+      if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome exato.");
+      if (p.id === me.id) fail(400, "Você não pode adicionar você mesmo 😄");
+      if ((me.friends || []).includes(p.id))
+        fail(409, p.name + " já é teu amigo 👥");
+      if ((me.friendReqOut || []).includes(p.id))
+        fail(409, "Pedido já enviado pra " + p.name + ". Espera ele aceitar!");
+      if ((me.friends || []).length >= 100)
+        fail(409, "Lista de amigos cheia (máximo 100).");
+      /* ele ja te mandou pedido: aceitar direto, vira amigo dos dois */
+      if ((me.friendReqIn || []).includes(p.id)) {
+        me.friendReqIn = me.friendReqIn.filter((id) => id !== p.id);
+        p.friendReqOut = (p.friendReqOut || []).filter((id) => id !== me.id);
+        if (!me.friends.includes(p.id)) me.friends.push(p.id);
+        if (!(p.friends || []).includes(me.id)) (p.friends = p.friends || []).push(me.id);
+        return { ok: true, accepted: true, player: friendCard(state, p, me),
+                 profile: publicProfile(me) };
+      }
+      if ((me.friendReqOut || []).length >= 50)
+        fail(409, "Muitos pedidos enviados esperando. Cancela algum primeiro.");
+      me.friendReqOut.push(p.id);
+      if (!(p.friendReqIn || []).includes(me.id))
+        (p.friendReqIn = p.friendReqIn || []).push(me.id);
+      return { ok: true, accepted: false, player: friendCard(state, p, me),
+               profile: publicProfile(me) };
+    }),
+
+    "/api/amigos/responder": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      touchSeen(me);
+      const p = playerById(state, body.playerId);
+      if (!p || !(me.friendReqIn || []).includes(p.id))
+        fail(404, "Esse pedido de amizade não existe mais.");
+      me.friendReqIn = me.friendReqIn.filter((id) => id !== p.id);
+      p.friendReqOut = (p.friendReqOut || []).filter((id) => id !== me.id);
+      const accept = body.accept === true || body.accept === 1 ||
+                     body.accept === "1" || body.accept === "true";
+      if (accept) {
+        if ((me.friends || []).length >= 100)
+          fail(409, "Lista de amigos cheia (máximo 100).");
+        if (!me.friends.includes(p.id)) me.friends.push(p.id);
+        if (!(p.friends || []).includes(me.id)) (p.friends = p.friends || []).push(me.id);
+      }
+      return { ok: true, accepted: accept, player: friendCard(state, p, me),
+               profile: publicProfile(me) };
+    }),
+
+    "/api/amigos/cancelar": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      const p = playerById(state, body.playerId);
+      if (!p || !(me.friendReqOut || []).includes(p.id))
+        fail(404, "Esse pedido enviado não existe mais.");
+      me.friendReqOut = me.friendReqOut.filter((id) => id !== p.id);
+      p.friendReqIn = (p.friendReqIn || []).filter((id) => id !== me.id);
+      return { ok: true, player: friendCard(state, p, me),
+               profile: publicProfile(me) };
+    }),
+
+    "/api/amigos/remover": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      const p = playerById(state, body.playerId);
+      if (!p || !(me.friends || []).includes(p.id))
+        fail(404, "Esse jogador não está na tua lista de amigos.");
+      me.friends = me.friends.filter((id) => id !== p.id);
+      p.friends = (p.friends || []).filter((id) => id !== me.id);
+      return { ok: true, player: friendCard(state, p, me),
+               profile: publicProfile(me) };
+    }),
+
+    /* convite pra sala: guardado na conta do amigo (vale 30 min); ele ve
+       ao abrir Amigos e entra com 1 toque usando o codigo */
+    "/api/amigos/convidar": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      touchSeen(me);
+      const p = playerById(state, body.playerId);
+      if (!p || !(me.friends || []).includes(p.id))
+        fail(404, "Só dá pra convidar quem é teu amigo.");
+      const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (code.length !== 4) fail(400, "Código da sala inválido.");
+      const now = Date.now();
+      p.friendInvites = (p.friendInvites || [])
+        .filter((i) => i.fromId !== me.id && now - (i.at || 0) < 30 * 60 * 1000);
+      p.friendInvites.push({ fromId: me.id, code, at: now });
+      if (p.friendInvites.length > 20) p.friendInvites = p.friendInvites.slice(-20);
+      return { ok: true, player: friendCard(state, p, me) };
+    }),
+
+    "/api/amigos/limpar-convite": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      me.friendInvites = (me.friendInvites || [])
+        .filter((i) => i.fromId !== Number(body.fromId));
+      return { ok: true, profile: publicProfile(me) };
+    })
   };
 
   return {
