@@ -137,7 +137,7 @@ const CHARACTERS = ["corredor", "medico", "gelador", "atirador", "cogumelo", "ca
 function cleanCharacter(v) {
   return CHARACTERS.includes(String(v || "")) ? String(v) : "corredor";
 }
-const ABILITY_CD = { corredor:20000, medico:35000, gelador:18000, atirador:25000, cogumelo:30000, cacador:30000 };
+const ABILITY_CD = { corredor:30000, medico:30000, gelador:30000, atirador:30000, cogumelo:30000, cacador:30000 };
 function charOf(p) {
   return cleanCharacter(p && (p.character ||
     (p.cosmetics && p.cosmetics.character)));
@@ -1634,7 +1634,7 @@ function tickRankedBots(room, now) {
       const bch = charOf(bot);
       const want = bch === "medico" ? bot.hp < 130 : bch === "cogumelo" ? (bot.ep || 0) < 80 : true;
       if (want) {
-        bot.abilityReadyAt = now + (ABILITY_CD[bch] || 25000); bot.abilityUntil = now + 4000;
+        bot.abilityReadyAt = now + (ABILITY_CD[bch] || 30000); bot.abilityUntil = now + 4000;
         if (bch === "medico") bot.hp = Math.min(MAX_HP, bot.hp + 60);
         if (bch === "cogumelo") bot.ep = Math.min(MAX_EP, (bot.ep || 0) + 100);
         if (bch === "gelador") {
@@ -2707,7 +2707,7 @@ const server = http.createServer((req, res) => {
       }
 
       if (ev.kind === "ability") {
-        const ch = charOf(p), cd = ABILITY_CD[ch] || 25000;
+        const ch = charOf(p), cd = ABILITY_CD[ch] || 30000;
         if (!p.alive || p.downed) return sendJson(res, 200, { ok:false, error:"morto" });
         if (t < (p.abilityReadyAt || 0))
           return sendJson(res, 200, { ok:false, error:"cooldown", readyIn:(p.abilityReadyAt - t) });
