@@ -1446,7 +1446,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   .emoWrap.emo-danca_fogo,.pfCharWrap.emo-danca_fogo{animation:vcFogo .42s ease-in-out infinite alternate;}
   .emoWrap.emo-sentar,.pfCharWrap.emo-sentar{transform:translateY(16px) scaleY(.86);}
 
-  /* ===== DETALHE PROFISSIONAL estilo FF (v08:20, pedido do Vice) =====
+  /* ===== DETALHE PROFISSIONAL estilo FF (v08:25, pedido do Vice) =====
      Fundo em gradiente com brilho, arma em palco com sombra/anel,
      caixa de atributos polida, tipografia e botao FF — sem cortar:
      o veu rola e o card usa margin:auto (nunca corta topo/baixo). */
@@ -1528,7 +1528,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     .ffDet .attrRow .al{flex-basis:74px;text-align:left;}
   }
 
-  /* ===== MODELO 3 ROXO GALAXIA (v08:20) — barrinhas segmentadas de antes ===== */
+  /* ===== MODELO 3 ROXO GALAXIA (v08:25) — barrinhas segmentadas de antes ===== */
   .ffVeil{background:radial-gradient(90% 90% at 50% 38%,rgba(88,28,135,.55),rgba(5,2,16,.88) 72%);}
   .ffDet{border-color:rgba(216,180,254,.85);
     background:
@@ -1551,6 +1551,26 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   .ffDetPrev img.gunPhoto,.ffDetPrev svg.gunArt{transform:rotate(-3deg);
     filter:drop-shadow(0 18px 20px rgba(0,0,0,.72)) drop-shadow(0 0 16px rgba(192,132,252,.45));}
   .ffDetName{background:linear-gradient(180deg,#fff 30%,#e9d5ff);-webkit-background-clip:text;background-clip:text;}
+  /* Icone vivo DETALHADO e PEQUENO ao lado do nome da skin (v08:40):
+     Vice recusou a bandeirinha/emoji comum e pediu o de cima da previa
+     (caveira pirata de chapeu brilhante) no lugar, pequeno. Cada tema
+     tem desenho proprio em SVG (liveThemeIconSvg), pulando de leve,
+     SEM brilho/faíscas ao redor (Vice pediu tirar), so transform/filter. */
+  .liveEmoji{display:inline-block;width:1.12em;height:1.12em;margin-right:6px;
+    font-style:normal;line-height:1;vertical-align:-.18em;
+    -webkit-text-fill-color:initial;background:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));
+    animation:liveEmojiBounce 1.15s ease-in-out infinite;
+    transform-origin:50% 85%;will-change:transform;}
+  .liveEmoji svg{display:block;width:100%;height:100%;overflow:visible;}
+  @keyframes liveEmojiBounce{
+    0%,100%{transform:translateY(0) rotate(-5deg) scale(1);}
+    35%{transform:translateY(-4px) rotate(5deg) scale(1.1);}
+    55%{transform:translateY(1px) rotate(-2deg) scale(.96);}
+    75%{transform:translateY(-3px) rotate(3deg) scale(1.06);}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .liveEmoji{animation:none;}}
   .ffDet .attrBox{background:linear-gradient(180deg,rgba(46,16,101,.72),rgba(24,8,56,.78));
     border-color:rgba(216,180,254,.55);backdrop-filter:blur(4px);}
   .ffDet .attrBox h4{color:#e9d5ff;border-bottom-color:rgba(216,180,254,.32);}
@@ -2721,7 +2741,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v08:20</div>
+  <div id="buildTag">v08:40</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2783,12 +2803,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v08:20.", false);
+      "Confere se no canto do lobby aparece v08:40.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v08:20.", true);
+      "e confere se no canto do lobby aparece v08:40.", true);
   }
 }, 7000);
 </script>
@@ -3641,7 +3661,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v08:20.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v08:40.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -12916,7 +12936,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v08:20";
+var BUILD_TAG = "v08:40";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -16195,6 +16215,177 @@ function gunDisplayName(it, weapon){
   }
   rest = rest.replace(/^(Fuzil Pesado|Fuzil|Arma)\s+/i, "");
   return emoji + wname + " " + rest;
+}
+/* Icone vivo DETALHADO da skin ao lado do nome (detalhe da loja +
+   barra do cofre, todas as armas): desenho proprio em SVG por tema
+   (pirata = caveira de chapeu igual a previa que o Vice aprovou,
+   ninja, cacadora, vampiro, dragao, caveira neon, samurai, rei
+   galaxia e temas do criador), pequeno e animado pelo CSS.
+   Nao e emoji comum: a bandeirinha do pirata sai do nome.
+   data-no-icon impede o vigia de trocar por desenho parado. */
+function liveIconTheme(it){
+  var gd = {};
+  try { gd = (typeof gunSkinDef === "function" && it && gunSkinDef(it.id)) || {}; }
+  catch (e) { gd = {}; }
+  var raw = [it && it.id, it && it.design, gd.design, it && it.name]
+    .join(" ").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/pirata/.test(raw)) return "pirata";
+  if (/ninja/.test(raw)) return "ninja";
+  if (/cacadora|deserto/.test(raw)) return "cacadora";
+  if (/vampiro/.test(raw)) return "vampiro";
+  if (/rei.?galaxia|reigalaxia/.test(raw)) return "reigalaxia";
+  if (/samurai|cristal/.test(raw)) return "samurai";
+  if (/neoncaveira|caveira.?neon/.test(raw)) return "caveiraneon";
+  if (/dragao|lava/.test(raw)) return "dragao";
+  if (/chamas|fogo/.test(raw)) return "chamas";
+  if (/raio/.test(raw)) return "raio";
+  if (/galaxia/.test(raw)) return "galaxia";
+  if (/gelo/.test(raw)) return "gelo";
+  if (/caveira/.test(raw)) return "caveira";
+  if (/ouro|dourad/.test(raw)) return "ouro";
+  if (/neon/.test(raw)) return "neon";
+  return "gema";
+}
+function liveSkullSvg(face, shade, eye, extra){
+  return '<path d="M32 17c10 0 17 7.4 17 17 0 6.4-3.2 10.2-7 12.6V54c0 2-1.6 3.4-3.6 3.4h-12.8c-2 0-3.6-1.4-3.6-3.4v-7.4c-3.8-2.4-7-6.2-7-12.6 0-9.6 7-17 17-17Z" fill="' + face + '"/>' +
+    '<path d="M32 17c10 0 17 7.4 17 17 0 6.4-3.2 10.2-7 12.6V54c0 2-1.6 3.4-3.6 3.4H32Z" fill="' + shade + '" opacity=".55"/>' +
+    '<ellipse cx="24.5" cy="36" rx="4.6" ry="5.4" fill="#120b18"/>' +
+    '<ellipse cx="39.5" cy="36" rx="4.6" ry="5.4" fill="#120b18"/>' +
+    '<circle cx="24.5" cy="36.5" r="2" fill="' + eye + '"/>' +
+    '<circle cx="39.5" cy="36.5" r="2" fill="' + eye + '"/>' +
+    '<path d="M32 40.5 29.4 46h5.2Z" fill="#120b18"/>' +
+    '<path d="M25 51.5v5M29.5 52v5.4M34.5 52v5.4M39 51.5v5" stroke="#8a7a5f" stroke-width="1.7" stroke-linecap="round"/>' +
+    (extra || "");
+}
+function liveThemeIconSvg(it){
+  var theme = liveIconTheme(it), body = "";
+  if (theme === "pirata"){
+    /* caveira de chapeu da previa: tricornio preto/dourado, lenco
+       vermelho, caveirinha no chapeu, brinco e casaco azul galaxia */
+    body =
+      '<path d="M14 58c3-6 9-9 18-9s15 3 18 9l-4 4H18Z" fill="#123a8a"/>' +
+      '<path d="M27 50h10l-5 9Z" fill="#0a1e4d"/><circle cx="32" cy="55" r="2.6" fill="#35c4ff"/>' +
+      liveSkullSvg("#f7ecd2", "#d9c49a", "#35c4ff",
+        '<circle cx="15.5" cy="43" r="3" fill="none" stroke="#ffd23e" stroke-width="2"/>') +
+      '<path d="M17 27c4-3.4 9.4-5 15-5s11 1.6 15 5l-2.4 4.6c-3.6-2-7.8-3-12.6-3s-9 1-12.6 3Z" fill="#c8102e"/>' +
+      '<path d="M45 29l7 3-3.4 9-4.6-6Z" fill="#a30d26"/>' +
+      '<path d="M6 25C10 12 20 5 32 5s22 7 26 20c-7-3.4-15.6-5-26-5S13 21.6 6 25Z" fill="#17111f"/>' +
+      '<path d="M6 25C10 12 20 5 32 5s22 7 26 20c-2-1-4.2-1.8-6.6-2.5C47 13 40 8.6 32 8.6S17 13 12.6 22.5C10.2 23.2 8 24 6 25Z" fill="#2b2138"/>' +
+      '<path d="M6 25c7-3.4 15.6-5 26-5s19 1.6 26 5" fill="none" stroke="#ffd23e" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="14.5" r="4.6" fill="#f7ecd2"/>' +
+      '<circle cx="30.4" cy="14.3" r="1.15" fill="#17111f"/><circle cx="33.6" cy="14.3" r="1.15" fill="#17111f"/>' +
+      '<path d="M27.5 19.5 36.5 12M36.5 19.5 27.5 12" stroke="#f7ecd2" stroke-width="1.8" stroke-linecap="round"/>';
+  } else if (theme === "ninja"){
+    body =
+      '<path d="M32 4c13 0 21 10 21 24 0 16-9 30-21 32C20 58 11 44 11 28 11 14 19 4 32 4Z" fill="#101410"/>' +
+      '<path d="M32 4c13 0 21 10 21 24 0 16-9 30-21 32Z" fill="#1d2a1d"/>' +
+      '<path d="M15 25c5-3.6 10.6-5.4 17-5.4S44 21.4 49 25c-1 6-3.4 10-7 12.4-3-2-6.4-3-10-3s-7 1-10 3c-3.6-2.4-6-6.4-7-12.4Z" fill="#e8c39a"/>' +
+      '<path d="M18 27.5 28 25l-1.4 4.4-8.6 1.4Z" fill="#39ff14"/>' +
+      '<path d="M46 27.5 36 25l1.4 4.4 8.6 1.4Z" fill="#39ff14"/>' +
+      '<path d="M17 40c4.6 3 9.6 4.6 15 4.6S42.4 43 47 40l-2.6 13c-3.6 2.4-7.8 3.6-12.4 3.6S23.2 55.4 19.6 53Z" fill="#232b23"/>' +
+      '<path d="M20 45h24M22 50h20" stroke="#39ff14" stroke-width="2" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M32 8v7M24 10l3 6M40 10l-3 6" stroke="#39ff14" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M52 46l2.2 5.4L60 49l-4 4.4 5.8 1.2-5.4 2.2L58 62l-4.4-4-1.2 5.8-2.2-5.4L44 60l4-4.4-5.8-1.2 5.4-2.2L46 46l4.4 4Z" fill="#c9d4c9"/>';
+  } else if (theme === "cacadora"){
+    body =
+      '<circle cx="32" cy="34" r="17" fill="#e8b07d"/>' +
+      '<path d="M15 34c0-11 7.6-19 17-19s17 8 17 19c-4-7-9.8-10.4-17-10.4S19 27 15 34Z" fill="#5a3418"/>' +
+      '<path d="M8 22C14 9 23 4 32 4s18 5 24 18c-7.4-3-15.4-4.6-24-4.6S15.4 19 8 22Z" fill="#8a4b16"/>' +
+      '<path d="M8 22c7.4-3 15.4-4.6 24-4.6S48.6 19 56 22" fill="none" stroke="#ffb02e" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<rect x="15" y="27" width="15" height="10" rx="5" fill="#2b1608"/>' +
+      '<rect x="34" y="27" width="15" height="10" rx="5" fill="#2b1608"/>' +
+      '<rect x="17.4" y="29.2" width="10.2" height="5.6" rx="2.8" fill="#ff8a1e"/>' +
+      '<rect x="36.4" y="29.2" width="10.2" height="5.6" rx="2.8" fill="#ff8a1e"/>' +
+      '<path d="M30 31.5h4" stroke="#ffd23e" stroke-width="2.4"/>' +
+      '<path d="M25 45c2.4 2 4.8 3 7 3s4.6-1 7-3" fill="none" stroke="#8a4b16" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M13 52c5.6 4 12 6 19 6s13.4-2 19-6l-3 10H16Z" fill="#e06a1e"/>' +
+      '<path d="M18 56h28" stroke="#ffd23e" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="60" r="3.2" fill="#fff3d6"/><path d="M32 57.6 33.4 60 32 62.4 30.6 60Z" fill="#c8102e"/>';
+  } else if (theme === "vampiro"){
+    body =
+      '<path d="M8 16 20 34 12 58l12-8 8 10 8-10 12 8-8-24 12-18-14 8c-3-3.4-6.4-5-10-5s-7 1.6-10 5Z" fill="#2a0a1e"/>' +
+      '<path d="M18 24c0-9 6.2-15 14-15s14 6 14 15c0 12-6 24-14 28-8-4-14-16-14-28Z" fill="#f3e6e2"/>' +
+      '<path d="M17 25c-1-12 6-19 15-19s16 7 15 19c-3.4-6-7-9-10-10l-5 6-5-6c-3 1-6.6 4-10 10Z" fill="#12060f"/>' +
+      '<ellipse cx="25.5" cy="33" rx="3" ry="3.8" fill="#ff2e88"/>' +
+      '<ellipse cx="38.5" cy="33" rx="3" ry="3.8" fill="#ff2e88"/>' +
+      '<path d="M24 44c2.6 2.4 5.2 3.6 8 3.6s5.4-1.2 8-3.6" fill="none" stroke="#7a1038" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M26.5 45.4 28 51l2.4-4.6M37.5 45.4 36 51l-2.4-4.6" fill="#fff"/>' +
+      '<path d="M22 54h20l-3 8H25Z" fill="#1a0a14"/><circle cx="32" cy="57.5" r="3" fill="#ff2e88"/>';
+  } else if (theme === "dragao" || theme === "chamas"){
+    var lava = theme === "dragao";
+    body =
+      '<path d="M32 3c3 8-6 11-6 19 0 4 3 7 6 7s6-3 6-7c5 3 8 8 8 14 0 11-8 19-14 19S18 47 18 36c0-6 3-11 7-14-1 4 1 7 4 8-2-9 0-18 3-27Z" fill="#ff3b12"/>' +
+      '<path d="M32 22c2 5-3.4 7-3.4 12 0 5 3.4 8 3.4 8s8.4-4 8.4-11c0-4-2.4-7.4-5-9.6.4 3-1 5-3.4 5.6 1.4-2 1.4-3.4 0-5Z" fill="#ffb02e"/>' +
+      '<path d="M32 38c1.4 3-1.6 4.4-1.6 7.4 0 3.4 1.6 5.6 1.6 5.6s4.6-2.6 4.6-7c0-2.4-1.4-4.6-3-6Z" fill="#ffe93e"/>' +
+      (lava ?
+        '<path d="M14 18 24 26M50 18 40 26" stroke="#2a0d08" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="25" cy="35" r="2.6" fill="#fff"/><circle cx="39" cy="35" r="2.6" fill="#fff"/>' : "");
+  } else if (theme === "caveiraneon" || theme === "caveira"){
+    var neonSkull = theme === "caveiraneon";
+    body = liveSkullSvg(neonSkull ? "#241040" : "#f2ede2",
+      neonSkull ? "#3d1a6e" : "#cfc4ae",
+      neonSkull ? "#ff4dd2" : "#ffb02e",
+      neonSkull ?
+        '<circle cx="39.5" cy="36.5" r="2.6" fill="#35c4ff"/>' +
+        '<path d="M20 22l5 5-4 4M45 20l-4 6 4 3" stroke="#b45cff" stroke-width="2" fill="none" stroke-linecap="round"/>' :
+        '<path d="M18 24c4-4 9-6 14-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>');
+  } else if (theme === "samurai" || theme === "gelo"){
+    body =
+      '<path d="M32 4 38 20h12L40 30l4 16L32 36 20 46l4-16L14 20h12Z" fill="#b8ecff"/>' +
+      '<path d="M32 12 36 22h8l-6.6 6.4L40 38l-8-6.4L24 38l2.6-9.6L20 22h8Z" fill="#eaf9ff"/>' +
+      '<path d="M18 52c4-5 8.6-7.4 14-7.4S42 47 46 52l-4 8H22Z" fill="#dff6ff"/>' +
+      '<path d="M20 48 12 38M44 48l8-10" stroke="#7fdcff" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="26" cy="54" r="2.2" fill="#35c4ff"/><circle cx="38" cy="54" r="2.2" fill="#35c4ff"/>' +
+      '<path d="M26 59c2 1.6 4 2.4 6 2.4s4-.8 6-2.4" fill="none" stroke="#2b7fb8" stroke-width="2" stroke-linecap="round"/>';
+  } else if (theme === "reigalaxia" || theme === "ouro"){
+    var king = theme === "reigalaxia";
+    body =
+      (king ? '<circle cx="32" cy="40" r="19" fill="#2a1450"/>' +
+        '<circle cx="23" cy="34" r="2" fill="#ff6ee0"/><circle cx="40" cy="44" r="1.7" fill="#7fdcff"/>' +
+        '<circle cx="36" cy="30" r="1.4" fill="#fff"/><path d="M18 48c8 5 20 5 28-2" stroke="#b45cff" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : "") +
+      '<path d="M12 42 16 16l11 12L32 10l5 18 11-12 4 26Z" fill="#ffc400"/>' +
+      '<path d="M12 42h40v8H12Z" fill="#e09a00"/>' +
+      '<circle cx="16" cy="14" r="4" fill="#ffd23e"/><circle cx="32" cy="8" r="4.6" fill="#ffd23e"/><circle cx="48" cy="14" r="4" fill="#ffd23e"/>' +
+      '<path d="M32 28l5 7-5 7-5-7Z" fill="' + (king ? "#ff4dd2" : "#c8102e") + '"/>' +
+      '<circle cx="20" cy="46" r="2.6" fill="#35c4ff"/><circle cx="44" cy="46" r="2.6" fill="#37d67a"/>' +
+      '<path d="M16 54h32" stroke="#ffd23e" stroke-width="3" stroke-linecap="round"/>';
+  } else if (theme === "galaxia"){
+    body =
+      '<circle cx="32" cy="32" r="17" fill="#3b1470"/>' +
+      '<path d="M18 28c6-7 16-9 25-4-7 1-13 4-17 9-4 5-4 11 0 16-8-3-12-12-8-21Z" fill="#7a3cff"/>' +
+      '<circle cx="26" cy="27" r="2.2" fill="#ff6ee0"/><circle cx="39" cy="38" r="1.8" fill="#7fdcff"/><circle cx="34" cy="24" r="1.4" fill="#fff"/>' +
+      '<ellipse cx="32" cy="36" rx="27" ry="8" fill="none" stroke="#ffd23e" stroke-width="3.4" transform="rotate(-14 32 36)"/>' +
+      '<ellipse cx="32" cy="36" rx="27" ry="8" fill="none" stroke="#ff6ee0" stroke-width="1.6" transform="rotate(-14 32 36)"/>';
+  } else if (theme === "raio"){
+    body =
+      '<path d="M38 3 14 36h14l-6 25 28-36H34Z" fill="#ffe93e"/>' +
+      '<path d="M38 3 14 36h14l-6 25 28-36H34Z" fill="none" stroke="#ff8a1e" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M34 14 24 32h8l-4 14 14-20h-9Z" fill="#fff7ae"/>';
+  } else if (theme === "neon"){
+    body =
+      '<path d="M32 5 54 32 32 59 10 32Z" fill="#062a24"/>' +
+      '<path d="M32 5 54 32 32 59 10 32Z" fill="none" stroke="#00ffc8" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M20 32h10V20M44 32H34v12M26 44h12" fill="none" stroke="#5cffd8" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="20" cy="32" r="3.4" fill="#a8ffe9"/><circle cx="44" cy="32" r="3.4" fill="#a8ffe9"/><circle cx="32" cy="20" r="3" fill="#00ffc8"/>';
+  } else {
+    body =
+      '<path d="M32 4 52 24 32 60 12 24Z" fill="#7a3cff"/>' +
+      '<path d="M12 24h40M32 4 22 24l10 36M32 4l10 20-10 36" fill="none" stroke="#e9d5ff" stroke-width="2.2"/>' +
+      '<path d="M22 24h20l-10 22Z" fill="#ff4dd2" opacity=".75"/>' +
+      '<circle cx="25" cy="17" r="2.4" fill="#fff"/>';
+  }
+  return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+    body + '</svg>';
+}
+function liveEmojiNameHtml(it, displayName){
+  var name = String(displayName || (it && it.name) || "");
+  var m = name.match(/^(\S+)\s+(.*)$/);
+  var rest = name;
+  if (m && /[^\w\u00C0-\u00FF]/.test(m[1])) rest = m[2];
+  return '<span class="liveEmoji" data-no-icon="1" data-theme="' +
+    liveIconTheme(it) + '" aria-hidden="true">' +
+    liveThemeIconSvg(it) + '</span> ' + escHtml(rest);
 }
 function gunSkinArtHtml(it, weapon){
   var id = it && it.id;
@@ -21261,16 +21452,9 @@ function attrBoxHtml(it, weapon){
       '<span class="attrDelta ' + (d > 0 ? "plus" : d < 0 ? "minus" : "") + '">' +
       (d ? (d > 0 ? "+" : "") + d : "") + '</span></div>';
   }).join("");
-  var rpm = Math.round(60 / w.rate);
-  var stats = "💥 " + w.dmg + (w.pellets > 1 ? "×" + w.pellets : "") +
-    " de dano por tiro · ⚡ " + rpm + " tiros/min · pente " + w.mag +
-    " · recarga " + String(w.reload).replace(".", ",") + "s";
-  var note = Object.keys(attrs).length
-    ? "Atributo da skin valendo nesta arma."
-    : "Skin só visual nesta arma — sem atributo";
+  /* v08:25: sem textos embaixo das barrinhas (pedido do Vice) */
   return '<div class="attrBox"><h4>ATRIBUTOS · ' +
-    escHtml(w.name.toUpperCase()) + '</h4>' + rows +
-    '<div class="attrStats">' + stats + '<br>' + note + '</div></div>';
+    escHtml(w.name.toUpperCase()) + '</h4>' + rows + '</div>';
 }
 function myGunAttrs(){ return gunAttrsOf(myGunSkinId(),
   (typeof state !== "undefined" && state && state.weapon) || null) || {}; }
@@ -23135,7 +23319,9 @@ function renderShopDetail(){
   else if (it.slot === "skin") prev.innerHTML = shopCharSvg(it.id, eq.gun);
   else if (it.slot === "gun") prev.innerHTML = gunArtForItem(it, gunPickWeapon);
   else prev.innerHTML = shopCharSvg(eq.skin, it.id);
-  $("ffDetName").textContent = it.slot === "gun" ? gunDisplayName(it, gunPickWeapon) : it.name;
+  if (it.slot === "gun")
+    $("ffDetName").innerHTML = liveEmojiNameHtml(it, gunDisplayName(it, gunPickWeapon));
+  else $("ffDetName").textContent = it.name;
   $("ffDetRar").textContent = rar.label + " · " +
     (it.slot === "gun" ? "SKIN DA " + WEAPONS[gunPickWeapon].name.toUpperCase()
      : ({ skin:"ROUPA", gun:"ARMA", title:"TÍTULO", emote:"ANIMAÇÃO" }[it.slot] || ""));
@@ -24350,7 +24536,9 @@ function renderVault(){
   if (sel){
     var owned2 = vaultOwned(sel);
     var equipped2 = vaultEquipped(sel);
-    $("vaultSelName").innerHTML = itemIconSvg(sel, sel.slot === "gun" ? gunPickWeapon : null) + " " + escHtml(sel.slot === "gun" ? gunDisplayName(sel, gunPickWeapon) : sel.name);
+    $("vaultSelName").innerHTML = itemIconSvg(sel, sel.slot === "gun" ? gunPickWeapon : null) + " " +
+      (sel.slot === "gun" ? liveEmojiNameHtml(sel, gunDisplayName(sel, gunPickWeapon))
+                          : escHtml(sel.name));
     $("vaultSelDesc").innerHTML = escHtml(sel.slot === "gun" ? gunDescFor(sel, gunPickWeapon) : sel.desc) +
 
       (sel.free ? " · grátis pra todo mundo"
