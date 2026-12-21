@@ -59,11 +59,11 @@
   #hud *{pointer-events:none !important;}
   #hud button, #hud #joyBase, #hud #weaponBar{pointer-events:auto !important;}
   #topLeft{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;}
-  /* VIDA estilo FF: embaixo no centro, acima da barra de armas.
-     EP azul fino (protecao colete+capacete) + barra segmentada
-     (cada pedaco = 20 de vida) + coracao e numero do lado. */
-  #hpWrap{position:absolute;left:50%;transform:translateX(-50%);
-    bottom:calc(132px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  /* VIDA estilo FF (v23:55): MESMO visual/tamanho da v23:50, so mudou
+     de lugar a pedido do Vice: topo esquerdo, abaixo da sala/FPS, fora
+     do centro e longe das armas/botoes. Minimapa desceu pra nao sobrepor. */
+  #hpWrap{position:absolute;left:12px;transform:none;
+    top:calc(84px + env(safe-area-inset-top,0px));
     width:min(330px,64vw);z-index:12;pointer-events:none;
     background:rgba(6,12,20,.55);border:1.5px solid rgba(255,255,255,.35);
     border-radius:12px;padding:5px 10px 7px;box-shadow:0 6px 18px rgba(0,0,0,.45);}
@@ -215,13 +215,13 @@
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
     pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
   /* minimapa fixo na tela igual FF: canto esquerdo, toque abre o grande */
-  #miniMap{position:absolute;top:calc(118px + env(safe-area-inset-top,0px));left:10px;
+  #miniMap{position:absolute;top:calc(168px + env(safe-area-inset-top,0px));left:10px;
     width:118px;height:118px;border-radius:14px;overflow:hidden;z-index:11;
     border:2px solid rgba(255,255,255,.55);background:#2e5e34;pointer-events:auto;
     cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);padding:0;}
   #miniMap canvas{width:100%;height:100%;display:block;}
   @media (orientation:landscape) and (max-height:500px){
-    #miniMap{top:calc(104px + env(safe-area-inset-top,0px));width:104px;height:104px;}
+    #miniMap{top:calc(126px + env(safe-area-inset-top,0px));width:104px;height:104px;}
   }
   #btnFullscreen{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:124px;width:48px;height:48px;
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
@@ -345,28 +345,47 @@
     18%{opacity:1;transform:translate(-50%,-60%) scale(1.15) rotate(3deg)}
     35%{transform:translate(-50%,-66%) scale(1) rotate(0deg)}
     75%{opacity:1}100%{opacity:0;transform:translate(-50%,-95%) scale(1.05)}}
+  /* ARMAS estilo FF (v23:55): slots largos com silhueta grande, nome
+     no canto, municao embaixo a direita; 2 principais grandes, 3a media,
+     pistola/bastao menores; vazio discreto (sem escrito), selecionada
+     laranja destacada. Toque troca (pointerdown). */
   #weaponBar{position:absolute;left:50%;transform:translateX(-50%);
     bottom:calc(146px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    display:flex;gap:6px;pointer-events:auto;z-index:12;}
-  .wslot{width:56px;min-height:56px;border-radius:12px;border:2px solid rgba(255,255,255,.45);
-    background:rgba(10,18,30,.62);color:var(--ink);font:inherit;cursor:pointer;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:0;padding:3px 1px;touch-action:none;line-height:1.15;}
-  .wslot .wic{line-height:1;display:flex;align-items:center;justify-content:center;}
-  .wslot .wic svg{width:46px;height:21px;fill:#fff;stroke:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));}
+    display:flex;gap:4px;pointer-events:auto;z-index:12;}
+  .wslot{position:relative;width:84px;height:48px;min-height:48px;border-radius:8px;
+    border:1.5px solid rgba(255,255,255,.35);
+    background:linear-gradient(180deg,rgba(22,34,50,.72),rgba(8,14,22,.78));
+    color:var(--ink);font:inherit;cursor:pointer;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    padding:8px 4px 4px;touch-action:none;line-height:1.1;}
+  .wslot.slot2{width:64px;}
+  .wslot.slot3,.wslot.slot4{width:48px;}
+  .wslot .wic{line-height:1;display:flex;align-items:center;justify-content:center;width:100%;}
+  .wslot .wic svg{width:100%;height:25px;fill:#fff;stroke:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));}
+  .wslot.slot3 .wic svg,.wslot.slot4 .wic svg{height:21px;}
+  .wslot .wnm{position:absolute;top:2px;left:5px;font-size:8px;font-weight:900;
+    letter-spacing:.04em;max-width:calc(100% - 8px);overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.88);
+    text-shadow:0 1px 2px rgba(0,0,0,.9);}
+  .wslot .wam{position:absolute;right:5px;bottom:2px;font-size:11px;font-weight:900;
+    color:var(--accent2);font-variant-numeric:tabular-nums;
+    text-shadow:0 1px 2px rgba(0,0,0,.9);}
+  .wslot.empty{opacity:.38;border-style:dashed;background:rgba(8,14,22,.45);}
   .wslot.empty .wic svg{fill:rgba(255,255,255,.5);}
-  .wslot .wnm{font-size:9px;font-weight:900;letter-spacing:.02em;max-width:54px;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .wslot .wam{font-size:11px;font-weight:900;color:var(--accent2);font-variant-numeric:tabular-nums;}
-  .wslot.empty{opacity:.45;}
-  .wslot.on{border-color:#ffd23e;background:rgba(140,80,0,.78);
-    box-shadow:0 0 0 2px rgba(255,210,62,.65),0 6px 16px rgba(0,0,0,.5);}
+  .wslot.on{border-color:#ffb02e;
+    background:linear-gradient(180deg,rgba(190,105,10,.88),rgba(120,55,0,.88));
+    box-shadow:0 0 0 2px rgba(255,176,46,.65),0 6px 16px rgba(0,0,0,.5);}
+  .wslot.on .wnm{color:#ffd23e;}
+  .wslot.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:#ffd23e;}
   /* PAISAGEM (celular deitado, igual ao print do Vice): padrao FF —
      esquerda joystick+agachar/deitar/correr/mochila/kit, direita
      atirar grande+pular+mirar+recarregar+granada/gelo+emote/camera */
   @media (orientation:landscape) and (max-height:560px){
-    #weaponBar{top:auto;bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
-    .wslot{width:58px;min-height:52px;}
+    #weaponBar{top:auto;left:calc(50% - 16px);
+      bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    .wslot{width:84px;height:48px;min-height:48px;}
+    .wslot.slot2{width:64px;} .wslot.slot3,.wslot.slot4{width:48px;}
     #joyBase{left:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:118px;height:118px;}
     #joyKnob{width:52px;height:52px;}
     #btnBackpack{left:20px;bottom:calc(146px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
@@ -385,8 +404,8 @@
     #btnHolster{right:186px;bottom:calc(166px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     #ammo{right:20px;bottom:auto;top:calc(134px + env(safe-area-inset-top,0px));}
     #lookHint{display:none !important;}
-    #hpWrap{width:min(340px,36vw);
-      bottom:calc(74px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    #hpWrap{width:min(340px,42vw);left:12px;
+      top:calc(46px + env(safe-area-inset-top,0px));bottom:auto;
       padding:4px 9px 6px;}
     #hpBar{height:15px;} #hpNum{font-size:17px;}
     #stats{font-size:12.5px;gap:6px;} #stats .chip{padding:4px 8px;}
@@ -1352,7 +1371,8 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   #btnJump{right:114px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
   #btnFire{right:14px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:92px;height:92px;}
   #weaponBar{top:calc(150px + env(safe-area-inset-top,0px));bottom:auto;}
-  .wslot{width:50px;min-height:52px;}
+  .wslot{width:72px;height:46px;min-height:46px;}
+  .wslot.slot2{width:56px;} .wslot.slot3,.wslot.slot4{width:44px;}
 }
   .pfSlot .ic img.skinPhoto{height:54px;width:auto;max-width:100%;}
   .cfgItemIco img.skinPhoto{display:inline-block;height:36px;width:24px;border-radius:5px;vertical-align:-10px;}
@@ -2550,7 +2570,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v23:50</div>
+  <div id="buildTag">v23:55</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2612,12 +2632,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v23:50.", false);
+      "Confere se no canto do lobby aparece v23:55.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v23:50.", true);
+      "e confere se no canto do lobby aparece v23:55.", true);
   }
 }, 7000);
 </script>
@@ -3468,7 +3488,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v23:50.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v23:55.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -9035,7 +9055,7 @@ var HUD_ITEMS = [
   { id:"btnRun",     label:"Correr",     icon:"run", w:66,  h:66 },
   { id:"btnEmote",   label:"Emote",      icon:"dance", w:66,  h:66 },
   { id:"btnHolster", label:"Sem arma",   icon:"hand",  w:66,  h:66 },
-  { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:304, h:58 },
+  { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:344, h:48 },
   { id:"btnPickup",label:"Pegar",       icon:"pickup", w:170, h:60 },
   { id:"btnMap",   label:"Mapa",        icon:"map", w:48,  h:48 },
   { id:"miniMap",  label:"Minimapa",    icon:"map", w:118, h:118 },
@@ -9060,6 +9080,14 @@ try{
     }
   }
 }catch(e){ hudLayouts = { portrait:{}, landscape:{} }; }
+try{
+  if (!localStorage.getItem("zf3d-hud-v2355")){
+    ["portrait","landscape"].forEach(function(o){
+      if (hudLayouts[o]){ delete hudLayouts[o].hpWrap; delete hudLayouts[o].weaponBar; }
+    });
+    localStorage.setItem("zf3d-hud-v2355", "1");
+  }
+}catch(e){}
 var hudLayout = hudLayouts[hudOrientation()];
 function clampHudCfg(item, cfg){
   var W = innerWidth || 390, H = innerHeight || 760;
@@ -12495,7 +12523,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v23:50";
+var BUILD_TAG = "v23:55";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -15351,14 +15379,14 @@ function renderWeaponBar(){
     (function(slot){
       var wk = slotWeapon(slot);
       var btn = document.createElement("button");
-      btn.className = "wslot" + (wk ? "" : " empty") +
+      btn.className = "wslot slot" + slot + (wk ? "" : " empty") +
                       (state.currentSlot === slot && !state.holstered ? " on" : "");
       btn.setAttribute("aria-label", wk ? WEAPONS[wk].name : "Espaço vazio");
-      var ammoTxt = !wk ? "vazio"
+      var ammoTxt = !wk ? ""
         : wk === "bastao" ? "∞"
         : (state.currentSlot === slot ? state.mag : state.ammo[wk]) + "/" + reserveOf(wk);
       btn.innerHTML = "<span class='wic'>" + weaponIconSvg(wk || (slot === 4 ? "bastao" : "vazio")) +
-        "</span><span class='wnm'>" + (wk ? WEAPONS[wk].name : slot === 4 ? "Bastão" : "—") +
+        "</span><span class='wnm'>" + (wk ? WEAPONS[wk].name : "") +
         "</span><span class='wam'>" + ammoTxt + "</span>";
       btn.addEventListener("pointerdown", function(e){
         e.preventDefault(); switchSlot(slot);
