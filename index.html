@@ -59,7 +59,7 @@
   #hud *{pointer-events:none !important;}
   #hud button, #hud #joyBase, #hud #weaponBar{pointer-events:auto !important;}
   #topLeft{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;}
-  /* VIDA estilo FF (v00:10): MESMO visual/tamanho da v23:50, so mudou
+  /* VIDA estilo FF (v00:25): MESMO visual/tamanho da v23:50, so mudou
      de lugar a pedido do Vice: topo esquerdo, abaixo da sala/FPS, fora
      do centro e longe das armas/botoes. Minimapa desceu pra nao sobrepor. */
   #hpWrap{position:absolute;left:12px;transform:none;
@@ -345,7 +345,7 @@
     18%{opacity:1;transform:translate(-50%,-60%) scale(1.15) rotate(3deg)}
     35%{transform:translate(-50%,-66%) scale(1) rotate(0deg)}
     75%{opacity:1}100%{opacity:0;transform:translate(-50%,-95%) scale(1.05)}}
-  /* ARMAS estilo FF (v00:10): slots largos com silhueta grande, nome
+  /* ARMAS estilo FF (v00:25): slots largos com silhueta grande, nome
      no canto, municao embaixo a direita; 2 principais grandes, 3a media,
      pistola/bastao menores; vazio discreto (sem escrito), selecionada
      laranja destacada. Toque troca (pointerdown). */
@@ -2570,7 +2570,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v00:10</div>
+  <div id="buildTag">v00:25</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2632,12 +2632,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v00:10.", false);
+      "Confere se no canto do lobby aparece v00:25.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v00:10.", true);
+      "e confere se no canto do lobby aparece v00:25.", true);
   }
 }, 7000);
 </script>
@@ -3488,7 +3488,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v00:10.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v00:25.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -12763,7 +12763,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v00:10";
+var BUILD_TAG = "v00:25";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -20915,7 +20915,7 @@ var COSMETICS = {
   skin_caveira_neon:{ slot:"skin", color:0x14101f, style:"caveira_neon" },
   skin_samurai_gelo:{ slot:"skin", color:0xd9f2ff, style:"samurai_gelo" },
   skin_rei_galaxia:{ slot:"skin", color:0x1a1030, style:"rei_galaxia" },
-  /* 4 skins novas da foto (v00:10): so roupa, maos vazias no card */
+  /* 4 skins novas da foto (v00:25): so roupa, maos vazias no card */
   skin_pirata_espacial:{ slot:"skin", color:0x123a8a, style:"pirata_espacial" },
   skin_ninja_robo:{ slot:"skin", color:0x101410, style:"ninja_robo" },
   skin_cacadora_deserto:{ slot:"skin", color:0xc65a1e, style:"cacadora_deserto" },
@@ -20947,7 +20947,7 @@ var COSMETICS = {
                 bullet:0x7fdcff, bulletName:"azul gelo", attrs:{ velocidade:2 } },
   arma_rei_galaxia:{ slot:"gun", color:0xffc400, design:"reigalaxia", glow:0xffd23e,
                 bullet:0xd98cff, bulletName:"roxa dourada", attrs:{ velocidade:2 } },
-  /* 4 UMP da foto (v00:10): so na UMP, SEM atributo */
+  /* 4 UMP da foto (v00:25): so na UMP, SEM atributo */
   ump_pirata_espacial:{ slot:"gun", weapon:"ump", color:0x1746b8, design:"pirataump",
                 glow:0x35c4ff, bullet:0x35c4ff, bulletName:"azul espacial" },
   ump_ninja_robo:{ slot:"gun", weapon:"ump", color:0x39ff14, design:"ninjaump",
@@ -21143,7 +21143,7 @@ function equippedGuns(){
       var id = eq.guns[w];
       if (!id) return;
       var def = COSMETICS[id];
-      if (def && def.custom){ if (def.weapon === w) clean[w] = id; return; }
+      if (def && def.weapon){ if (def.weapon === w) clean[w] = id; return; }
       if (w === "rifle" && LEGACY_PHOTO_GUNS.indexOf(id) >= 0) clean[w] = id;
       /* skin removida ou em outra arma: volta pra arma normal */
     });
@@ -21191,6 +21191,7 @@ function gunItemsForWeapon(items, weapon){
         ownedItems.indexOf(it.id + "@" + weapon) >= 0 ||
         ownedItems.indexOf(it.id) >= 0;
     }
+    if (it.weapon) return it.weapon === weapon;
     return weapon === "rifle" && LEGACY_PHOTO_GUNS.indexOf(it.id) >= 0;
   });
 }
@@ -21230,7 +21231,9 @@ function renderGunPick(elId, current, onPick, allowAll){
   }
   el.innerHTML = "";
   var guns = equippedGuns();
-  var opts = (allowAll ? [null] : []).concat(GUN_WEAPONS);
+  var order = ["rifle","ump"].concat(GUN_WEAPONS.filter(function(w){
+    return w !== "rifle" && w !== "ump"; }));
+  var opts = (allowAll ? [null] : []).concat(order);
   opts.forEach(function(w){
     var b = document.createElement("button");
     b.type = "button";
@@ -21247,6 +21250,9 @@ function renderGunPick(elId, current, onPick, allowAll){
     el.appendChild(b);
   });
   el.scrollLeft = keepScroll;
+  var on = el.querySelector ? el.querySelector("button.on") : null;
+  if (on && on.scrollIntoView) try{
+    on.scrollIntoView({ block:"nearest", inline:"center" }); }catch(e){}
 }
 function bulletColorOf(skinId, fallback){
   var d = gunSkinDef(skinId);
