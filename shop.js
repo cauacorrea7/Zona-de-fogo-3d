@@ -35,6 +35,21 @@ function characterGoldPrices(cfg) {
   out.corredor = 0; // o inicial e sempre gratis
   return out;
 }
+/* Preco em DIAMANTE (opcao do jogador: compra com ouro OU diamante,
+   servidor debita so a moeda escolhida). Editavel no painel do dono. */
+const CHARACTER_DIAMOND_PRICES_DEFAULT = { corredor: 0, medico: 499,
+  gelador: 499, atirador: 699, cogumelo: 399, cacador: 699 };
+function characterDiamondPrices(cfg) {
+  const out = Object.assign({}, CHARACTER_DIAMOND_PRICES_DEFAULT);
+  const saved = cfg && cfg.characterDiamondPrices;
+  if (saved && typeof saved === "object")
+    for (const id of CHARACTERS) {
+      const v = Math.round(Number(saved[id]));
+      if (Number.isFinite(v) && v >= 0 && v <= 1000000) out[id] = v;
+    }
+  out.corredor = 0;
+  return out;
+}
 function ownedCharacters(p) {
   const owned = Array.isArray(p && p.characters)
     ? p.characters.filter((id) => CHARACTERS.includes(id)) : [];
@@ -583,6 +598,7 @@ function defaultState() {
       ],
       itemPrices, itemGoldPrices, customGunSkins: [],
       characterGoldPrices: Object.assign({}, CHARACTER_GOLD_PRICES_DEFAULT),
+      characterDiamondPrices: Object.assign({}, CHARACTER_DIAMOND_PRICES_DEFAULT),
       goldRewards: Object.assign({}, GOLD_REWARDS_DEFAULT),
       levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT),
       ranked: { season:1, endsAt:0, seasonDays:30,
@@ -763,6 +779,10 @@ function createShop(env) {
     const cgp = characterGoldPrices(state.config);
     if (JSON.stringify(cgp) !== JSON.stringify(state.config.characterGoldPrices || null)) {
       state.config.characterGoldPrices = cgp; changed = true;
+    }
+    const cdp = characterDiamondPrices(state.config);
+    if (JSON.stringify(cdp) !== JSON.stringify(state.config.characterDiamondPrices || null)) {
+      state.config.characterDiamondPrices = cdp; changed = true;
     }
     const gr = cleanGoldRewards(state.config.goldRewards);
     if (JSON.stringify(gr) !== JSON.stringify(state.config.goldRewards || null)) {
@@ -1254,7 +1274,8 @@ function createShop(env) {
         };
       }),
       characters: CHARACTERS.map((id) => ({ id,
-        priceGold: characterGoldPrices(state.config)[id] })),
+        priceGold: characterGoldPrices(state.config)[id],
+        priceDiamonds: characterDiamondPrices(state.config)[id] })),
       goldRewards: cleanGoldRewards(state.config.goldRewards),
       ranked: rankedSeasonPublic(state),
       pixReady: !!(state.config.pixKey && state.config.pixName)
@@ -1534,19 +1555,28 @@ function createShop(env) {
         fail(400, "Personagem inválido.");
       const want = String(body.character);
       const owned = ownedCharacters(player);
+      const currency = body.currency === "diamonds" ? "diamonds" : "gold";
       let bought = false, price = 0;
       if (!owned.includes(want)) {
-        price = characterGoldPrices(state.config)[want] || 0;
-        if ((player.gold || 0) < price)
-          fail(402, "🪙 Ouro insuficiente: você tem " + (player.gold || 0) +
-               " e o personagem custa " + price + " de ouro. Joga pra ganhar ouro!");
-        player.gold = (player.gold || 0) - price;
+        if (currency === "diamonds") {
+          price = characterDiamondPrices(state.config)[want] || 0;
+          if ((player.coins || 0) < price)
+            fail(402, "💎 Diamantes insuficientes: você tem " + (player.coins || 0) +
+                 " e o personagem custa " + price + " diamantes.");
+          player.coins = (player.coins || 0) - price; // so diamante
+        } else {
+          price = characterGoldPrices(state.config)[want] || 0;
+          if ((player.gold || 0) < price)
+            fail(402, "🪙 Ouro insuficiente: você tem " + (player.gold || 0) +
+                 " e o personagem custa " + price + " de ouro. Joga pra ganhar ouro!");
+          player.gold = (player.gold || 0) - price; // so ouro
+        }
         owned.push(want); bought = true;
       }
       player.characters = owned;
       player.character = want;
       return { ok: true, character: player.character, bought, price,
-               currency: "gold", profile: publicProfile(player) };
+               currency, profile: publicProfile(player) };
     }),
 
     "/api/loja/equipar": async (body) => mutate((state) => {
@@ -1863,6 +1893,17 @@ function createShop(env) {
               cfg.itemPrices[key] = pw;
             }
           }
+        }
+        if (body.characterDiamondPrices && typeof body.characterDiamondPrices === "object") {
+          for (const id of CHARACTERS) {
+            if (body.characterDiamondPrices[id] == null) continue;
+            const v = Math.round(Number(body.characterDiamondPrices[id]));
+            if (!Number.isFinite(v) || v < 0 || v > 1000000)
+              fail(400, "Preço de personagem inválido (0 a 1.000.000 de diamantes).");
+          }
+          cfg.characterDiamondPrices = characterDiamondPrices(
+            { characterDiamondPrices: Object.assign({},
+              cfg.characterDiamondPrices, body.characterDiamondPrices) });
         }
         if (body.characterGoldPrices && typeof body.characterGoldPrices === "object") {
           for (const id of CHARACTERS) {

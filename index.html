@@ -698,7 +698,7 @@
   @keyframes vcFogo{from{transform:rotate(-6deg) translate(-7px,0)}to{transform:rotate(6deg) translate(7px,-11px)}}
   .vaultCharWrap svg,.vaultCharWrap img.skinPhotoBig{height:min(34vh,300px);width:auto;max-width:72vw;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));}
   .vaultSide{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
-  /* PERSONAGENS (v10:50): botao bem visivel no lobby + tela de trocar */
+  /* PERSONAGENS (v10:55): botao bem visivel no lobby + tela de trocar */
   #btnCharacter{background:linear-gradient(180deg,#37d67a,#128a4c);color:#fff;
     border:2px solid #a8ffc9;box-shadow:0 5px 0 #0b5c33,0 12px 24px rgba(0,0,0,.42);}
   #btnCharacter .charBtnIco{font-size:26px;line-height:1;display:block;}
@@ -761,12 +761,12 @@
     background:linear-gradient(180deg,#ffd23e,#ff8a1e);color:#241300;font:1000 21px system-ui;font-style:italic;
     box-shadow:0 5px 0 #9a4d00;}
   #btnCharEquip:disabled{filter:grayscale(.35);opacity:.75;}
-  .charGrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:10px;min-height:0;}
+  .charGrid{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;min-height:0;height:100%;}
   .charGrid.few{grid-template-columns:repeat(auto-fit,minmax(150px,230px));grid-template-rows:minmax(0,1fr);justify-content:center;}
   .charCard{position:relative;min-height:0;overflow:hidden;border:3px solid var(--cc);border-radius:7px;padding:0;
     background:#06111d;color:#fff;cursor:pointer;text-align:center;font-family:inherit;
     display:flex;flex-direction:column;box-shadow:inset 0 0 28px rgba(0,0,0,.7);}
-  .charCard img{flex:1;min-height:0;width:100%;object-fit:cover;object-position:center 20%;}
+  .charCard img{flex:1 1 auto;min-height:0;width:100%;display:block;object-fit:cover;object-position:center 18%;}
   .charCard.preview{outline:4px solid #fff;outline-offset:-4px;}
   .charCard.on{box-shadow:0 0 0 3px #b6ff2e,0 0 22px rgba(140,255,40,.75);}
   .charRibbon{position:absolute;z-index:3;top:0;left:0;padding:5px 18px 5px 9px;
@@ -807,22 +807,24 @@
     .charHeroArt{flex-basis:48%}.charFoot .hint{display:none}
   }
 
-  /* v10:50 dois prints: trocar ciano / loja dourada */
+  /* v10:55 dois prints: trocar ciano / loja dourada */
   .charBrand,.charNav,.charTabs,.charPanelHead,.charNotice,.charShopHead,#btnCharGold,#btnCharShop,#btnCharPlay,.charSelected,.charHeroCls{display:none}
   .charScreen.mode-trocar{background:linear-gradient(90deg,rgba(2,12,16,.25),rgba(2,10,15,.88) 42%),radial-gradient(70% 90% at 18% 45%,#174653,#041016 65%);}
   .mode-trocar .charTop{background:linear-gradient(180deg,rgba(0,0,0,.88),rgba(0,0,0,.25));border-bottom:1px solid rgba(0,229,255,.35);padding:6px 14px}
   .mode-trocar .charBrand{display:block;font-weight:1000;font-style:italic;font-size:22px;line-height:.9;color:#fff}.charBrand small{display:block;font-size:9px;letter-spacing:.42em;color:#cfe}
   .mode-trocar .charNav{display:flex;gap:24px;margin:0 auto;font-weight:900;color:#b9c8d2}.charNav .on{color:#43f3ff;border-bottom:3px solid #43f3ff;padding-bottom:5px}
   .mode-trocar .charTitle,.mode-trocar .charBal .dia{display:none}.mode-trocar .charBal{margin-left:auto}
-  .mode-trocar .charMain{grid-template-columns:minmax(300px,39%) 1fr;padding:0;gap:0}
+  .mode-trocar .charMain{grid-template-columns:minmax(280px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;gap:0}
+  .mode-trocar .charRight{min-height:0}
   .mode-trocar .charHero{border:0;border-radius:0;background:transparent;box-shadow:none}
-  .mode-trocar .charHeroArt{flex:1}.mode-trocar .charHeroArt img{object-position:center 15%}
-  .mode-trocar .charHeroBody{margin-top:-46%;background:linear-gradient(180deg,transparent,rgba(2,10,14,.96) 34%);padding:70px 22px 14px}
+  .mode-trocar .charHeroArt{flex:1 1 auto;min-height:0}.mode-trocar .charHeroArt img{object-position:center 12%}
+  .mode-trocar .charHeroBody{flex:0 0 auto;margin-top:0;overflow:visible;background:linear-gradient(180deg,rgba(2,10,14,.55),rgba(2,10,14,.97) 30%);padding:8px 20px 12px}
   .mode-trocar .charSelected,.mode-trocar .charHeroCls{display:block;color:#43f3ff;font-weight:1000;letter-spacing:.12em}
   .mode-trocar .charHeroName{border:0;padding:0;font-style:normal;text-transform:none}
   .mode-trocar #btnCharEquip{background:linear-gradient(180deg,#65f6ff,#17c9dc);border-color:#bffcff;box-shadow:none;color:#03252b}
   .charRight{min-height:0;display:flex;flex-direction:column}
-  .mode-trocar .charRight{margin:12px;border:1px solid rgba(120,220,240,.45);background:rgba(3,13,20,.92);padding:12px}
+  .mode-trocar .charRight{margin:10px;border:1px solid rgba(120,220,240,.45);background:rgba(3,13,20,.92);padding:10px}
+  .mode-trocar .charPanelHead{flex-wrap:wrap}.mode-trocar .charCardInfo{margin-top:-64px}
   .mode-trocar .charPanelHead{display:flex;align-items:center;gap:8px}.charPanelHead h3{margin:0;font-size:clamp(20px,2.6vw,34px)}.charPanelHead p{margin:2px 0;color:#c9d8e2}
   .charFilterBtn{border:1px solid #55707e;border-radius:5px;padding:8px 12px;font-weight:900;white-space:nowrap}.charFilterBtn.on{background:#43e8f5;color:#03252b;border-color:#43e8f5}
   .charSwitch{width:48px;height:26px;border-radius:20px;background:#12343d;position:relative}.charSwitch i{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#43e8f5}
@@ -842,15 +844,45 @@
   .mode-loja #btnCharGold{display:block;background:linear-gradient(180deg,#ffd23e,#ff9d00);border:2px solid #ffe27a;border-radius:10px;color:#241300;font-weight:1000;padding:7px 24px;cursor:pointer}
   .charBal .pill small{display:block;font-size:11px;color:#ffb02e}.mode-loja .charTabs{display:flex;gap:10px;padding:8px 90px}
   .charTabs span{background:#171c2b;border:1px solid #39415a;border-radius:9px;padding:11px 28px;font-weight:1000;transform:skewX(-8deg)}.charTabs .on{background:linear-gradient(180deg,#ffb02e,#ff7a00);color:#241300}.charTabs i{background:#ff5a1e;color:#fff;font-size:10px;border-radius:8px;padding:2px 6px}
-  .mode-loja .charMain{grid-template-columns:1fr;padding:4px 70px 8px}.mode-loja .charHero{display:none}
+  .mode-loja .charMain{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:4px 70px 8px}.mode-loja .charRight{min-height:0;height:100%}.mode-loja .charHero{display:none}
   .mode-loja .charShopHead{display:flex;align-items:end;gap:12px;margin-bottom:12px}.charShopHead h3{font-size:36px;margin:0;font-style:italic}.charShopHead p{margin:2px 0;color:#cbd5e1}.charShopHead div{flex:1}
   .mode-loja .charGrid{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:18px}
   .mode-loja .charCard{border-radius:12px;text-align:left}.mode-loja .charName{text-transform:uppercase}
   .charRarity{position:absolute;z-index:4;top:0;left:0;padding:6px 18px;font-weight:1000;font-style:italic;background:var(--rc);clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
   .mode-loja .charPrice{justify-content:space-between;padding:6px 10px;background:#111625}
-  .charBuy{background:linear-gradient(180deg,#ffd23e,#ff9d00);color:#241300;border-radius:8px;padding:9px 24px;font-weight:1000;transform:skewX(-8deg)}
+  .mode-loja .charRibbon{left:auto;right:0;background:linear-gradient(90deg,#ff7a1e,#ff2e4d);color:#fff;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
+  .mode-trocar .charFootBrand{display:none}
+  .charBuy{background:linear-gradient(180deg,#ffd23e,#ff9d00);color:#241300;border-radius:8px;padding:7px 12px;font-weight:1000;transform:skewX(-8deg);font-size:clamp(12px,1.7vw,17px);white-space:nowrap;cursor:pointer}
+  .charBuy.dia{background:linear-gradient(180deg,#7fe3ff,#1e9be0);color:#03263b}
+  .charAbilityLine{display:block;color:#ffe27a;font-weight:1000;font-style:italic;font-size:clamp(11px,1.5vw,15px);text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mode-loja .charPrice{font-size:clamp(14px,2vw,21px);gap:6px;flex:0 0 auto}
+  .charTabs button,.charNav button,.charFilterBtn{font:inherit;color:inherit;cursor:pointer}
+  .charTabs button{background:#171c2b;border:1px solid #39415a;border-radius:9px;padding:11px 28px;font-weight:1000;transform:skewX(-8deg);color:#fff}
+  .charTabs button.on{background:linear-gradient(180deg,#ffb02e,#ff7a00);color:#241300}
+  .charNav button{background:none;border:0;font-weight:900;color:#b9c8d2;padding:2px 0}
+  .charNav button.on{color:#43f3ff;border-bottom:3px solid #43f3ff}
+  button.charFilterBtn{background:rgba(10,24,36,.85);color:#dff3ff}
+  button.charFilterBtn.on{background:#43e8f5;color:#03252b}
+  .mode-loja button.charFilterBtn.on{background:linear-gradient(180deg,#ffb02e,#ff7a00);color:#241300;border-color:#ffb02e}
+  .charSwitch{cursor:pointer;border:0}
   .mode-loja .charFoot{border:0;padding:8px 70px}.mode-loja .charDots i.on{background:#ff9d00}
-  @media (orientation:landscape) and (max-height:560px){.mode-loja .charTabs{padding:2px 30px}.charTabs span{padding:6px 16px}.mode-loja .charMain{padding:2px 30px}.charShopHead h3{font-size:24px}.mode-loja .charGrid{gap:9px}.mode-trocar .charNav{gap:12px;font-size:12px}.charSearch{display:none}.mode-trocar .charHeroBody{padding-top:42px}}
+  @media (orientation:landscape) and (max-height:560px){
+    .mode-loja .charTop{padding:4px 18px 0}.mode-loja #btnCharClose{width:40px;height:40px}
+    .mode-loja .charTitle h2{font-size:32px}.mode-loja #btnCharGold{padding:4px 16px}
+    .mode-loja .charTabs{padding:3px 30px}.charTabs button{padding:5px 16px}
+    .mode-loja .charMain{padding:2px 30px 4px}.mode-loja .charShopHead{margin-bottom:6px}
+    .charShopHead h3{font-size:22px}.charShopHead p{font-size:13px}
+    .mode-loja .charGrid{gap:9px}.mode-loja .charFoot{padding:3px 30px 5px;font-size:12px}
+    .mode-loja .charCardInfo{margin-top:-64px}.mode-loja .charName{font-size:clamp(17px,2.6vw,26px)}
+    .mode-trocar .charNav{gap:12px;font-size:12px}.charSearch{display:none}
+    .mode-trocar .charTop{padding:4px 12px}.mode-trocar .charBrand{font-size:17px}
+    .mode-trocar .charHeroBody{padding:5px 14px 8px}.mode-trocar .charHeroName{font-size:30px}
+    .mode-trocar .charStats{display:none}.mode-trocar .charAbility{padding:5px 9px}
+    .mode-trocar .charAbility b{font-size:16px}.mode-trocar .charActions{margin-top:6px}
+    .mode-trocar .charRight{margin:7px;padding:8px}.mode-trocar .charPanelHead h3{font-size:20px}
+    .mode-trocar .charNotice{padding:5px 9px;margin:6px 0;font-size:13px}
+    .mode-trocar .charGrid{gap:8px}.mode-trocar .charFoot{padding:4px 10px 6px}
+    #btnCharShop,#btnCharPlay{min-height:42px}}
   @media (orientation:portrait){.mode-trocar .charNav,.mode-loja .charTabs{display:none}.mode-loja .charMain{padding:4px 10px}.mode-loja .charGrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(210px,1fr));overflow-y:auto}.mode-trocar .charMain{grid-template-columns:1fr}.mode-trocar .charRight{margin:6px}}
   .vaultTabs{display:flex;gap:8px;}
   .vaultTabs button{flex:1;min-height:54px;padding:4px 1px;border:2px solid rgba(255,255,255,.25);border-radius:12px;cursor:pointer;
@@ -2910,7 +2942,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v10:50</div>
+  <div id="buildTag">v10:55</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2972,12 +3004,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v10:50.", false);
+      "Confere se no canto do lobby aparece v10:55.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v10:50.", true);
+      "e confere se no canto do lobby aparece v10:55.", true);
   }
 }, 7000);
 </script>
@@ -3472,13 +3504,13 @@ setTimeout(function(){
   <div class="charTop">
    <button id="btnCharClose" aria-label="Voltar">‹</button>
    <div class="charBrand">ZONA DE FOGO<small>BATTLE ROYALE</small></div>
-   <nav class="charNav"><span>INÍCIO</span><span class="on">👤 PERSONAGEM</span><span>ARMAS</span><span id="charNavShop">LOJA</span><span>PASSE</span><span>CLÃ</span></nav>
+   <nav class="charNav"><button type="button" data-charact="inicio">INÍCIO</button><button type="button" class="on" data-charact="personagem">👤 PERSONAGEM</button><button type="button" data-charact="armas">ARMAS</button><button type="button" id="charNavShop" data-charact="loja">LOJA</button><button type="button" data-charact="passe">PASSE</button><button type="button" data-charact="cla">CLÃ</button></nav>
    <div class="charTitle"><h2 id="charTitle">LOJA</h2><p id="charSubtitle"></p></div>
    <div class="charBal"><span class="pill goldPill"><span class="coinG">G</span><span><b id="charGold">0</b><small>Ouro</small></span><span class="plus">+</span></span>
    <button id="btnCharGold">🪙 COMPRAR<br>OURO <span>+</span></button>
    <span class="pill dia">💎 <span id="charDia">0</span><span class="plus">+</span></span></div>
   </div>
-  <div class="charTabs"><span>☆ Destaques</span><span class="on">👤 Personagens</span><span>🔫 Armas</span><span>🎁 Pacotes</span><span>◎ Battle Royale <i>NOVO</i></span></div>
+  <div class="charTabs"><button type="button" data-charact="destaques">☆ Destaques</button><button type="button" class="on" data-charact="personagens">👤 Personagens</button><button type="button" data-charact="armas">🔫 Armas</button><button type="button" data-charact="pacotes">🎁 Pacotes</button><button type="button" data-charact="jogar">◎ Battle Royale <i>NOVO</i></button></div>
   <div class="charMain">
    <section class="charHero" id="charHero">
     <div class="charHeroArt"><span class="charClassTag" id="charClassTag"></span><img id="charHeroImg" alt="Personagem"></div>
@@ -3492,17 +3524,17 @@ setTimeout(function(){
    </section>
    <section class="charRight">
     <div class="charPanelHead"><div><h3 id="charPanelTitle">TROCAR PERSONAGEM</h3><p id="charPanelSub">Escolha quem entra na partida</p></div>
-     <span class="charFilterBtn">TODOS</span><span class="charFilterBtn on">✓ SÓ COMPRADOS</span><span class="charSwitch on"><i></i></span>
-     <label class="charSearch">⌕ <input id="charSearch" placeholder="Buscar personagem..."></label><span class="charFilterBtn">Mais recentes⌄</span></div>
+     <button type="button" class="charFilterBtn" data-charact="todos">TODOS</button><button type="button" class="charFilterBtn on" data-charact="comprados">✓ SÓ COMPRADOS</button><button type="button" class="charSwitch on" data-charact="comprados" aria-label="Só comprados"><i></i></button>
+     <label class="charSearch">⌕ <input id="charSearch" placeholder="Buscar personagem..."></label><button type="button" class="charFilterBtn" data-charact="recentes">Mais recentes⌄</button></div>
     <div class="charNotice"><span>✓</span><div>Exibindo apenas personagens comprados<br><b id="charNoticeCount"></b></div><em>Personagens bloqueados ocultos 👁</em></div>
     <div class="charShopHead"><div><h3>Personagens</h3><p>Escolha seu lutador para o Battle Royale</p><small id="charShopCount">6 itens disponíveis</small></div>
-     <span class="charFilterBtn">☷ Todos⌄</span><span class="charFilterBtn">Mais populares⌄</span><span class="charFilterBtn">⌕</span></div>
+     <button type="button" class="charFilterBtn on" data-charact="loja-todos">☷ Todos⌄</button><button type="button" class="charFilterBtn" data-charact="loja-populares">Mais populares⌄</button><button type="button" class="charFilterBtn" data-charact="loja-buscar">⌕</button><label class="charSearch" id="charShopSearchWrap" style="display:none">⌕ <input id="charShopSearch" placeholder="Buscar personagem..."></label></div>
     <div class="charGrid" id="charGrid"></div>
    </section>
   </div>
   <div id="charMsg"></div>
   <div class="charFoot"><span id="charFootCount"></span><span class="charDots" id="charDots"></span><span class="hint" id="charFootHint"></span>
-   <button id="btnCharShop">🛍 LOJA DE PERSONAGENS</button><button id="btnCharPlay">≫ ENTRAR NA PARTIDA<small>BATTLE ROYALE</small></button><span class="charFootBrand">🦅 Battle Royale</span></div>
+   <button id="btnCharShop">🛍 LOJA DE PERSONAGENS</button><button id="btnCharPlay" data-charact="jogar">≫ ENTRAR NA PARTIDA<small>BATTLE ROYALE</small></button><span class="charFootBrand">🦅 Battle Royale</span></div>
  </div>
 </div>
 
@@ -3871,7 +3903,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v10:50.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v10:55.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -13289,7 +13321,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v10:50";
+var BUILD_TAG = "v10:55";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -23472,7 +23504,7 @@ function applyCosmetics(){
   updateCoinHud();
   if (typeof applyLobbyCosmetics === "function") applyLobbyCosmetics();
 }
-/* ===== PERSONAGENS COM HABILIDADE (v10:50) =====
+/* ===== PERSONAGENS COM HABILIDADE (v10:55) =====
    6 personagens, 1 habilidade cada. Corredor gratis inicial; os outros
    por OURO (preco editavel no painel do dono), nunca diamante. Escolha
    salva na conta; visitante fica no Corredor ate entrar na conta. */
@@ -23492,6 +23524,8 @@ var CHARACTER_DEFS = [
 ];
 var CHARACTER_GOLD_DEFAULT = { corredor:0, medico:1500, gelador:1500,
   atirador:2000, cogumelo:1200, cacador:2000 };
+var CHARACTER_DIAMOND_DEFAULT = { corredor:0, medico:499, gelador:499,
+  atirador:699, cogumelo:399, cacador:699 };
 function charDef(id){
   for (var i=0;i<CHARACTER_DEFS.length;i++)
     if (CHARACTER_DEFS[i].id === id) return CHARACTER_DEFS[i];
@@ -23516,6 +23550,14 @@ function charPriceGold(id){
         return Math.max(0, Math.round(list[i].priceGold));
   return CHARACTER_GOLD_DEFAULT[id] || 0;
 }
+function charPriceDiamond(id){
+  var list = account.catalog && account.catalog.characters;
+  if (Array.isArray(list))
+    for (var i=0;i<list.length;i++)
+      if (list[i].id === id && isFinite(list[i].priceDiamonds))
+        return Math.max(0, Math.round(list[i].priceDiamonds));
+  return CHARACTER_DIAMOND_DEFAULT[id] || 0;
+}
 function charMsg(t){ var el = $("charMsg"); if (el) el.textContent = t || ""; }
 var charBuyArm = null;
 function updateCharacterButton(){
@@ -23526,15 +23568,19 @@ function updateCharacterButton(){
   var using = $("charUsing");
   if (using) using.textContent = d.icon + " " + d.name;
 }
-var charPreview = null; var charSearch = "";
+var charPreview = null; var charSearch = ""; var charSort = "todos";
 var charMode = "trocar"; /* trocar = so comprados (+gratis); loja = todos pra comprar */
 function segHtml(n,total){ var h=""; for(var i=0;i<total;i++) h+='<i class="'+(i<n?"on":"")+'"></i>'; return h; }
 function renderCharacterGrid(){
   var grid = $("charGrid"); if (!grid) return;
   var mine = myCharacter(), owned = myOwnedCharacters();
-  var shown = charMode === "loja" ? CHARACTER_DEFS
-    : CHARACTER_DEFS.filter(function(c){ return owned.indexOf(c.id) >= 0 &&
-      (!charSearch || c.name.toLowerCase().indexOf(charSearch) >= 0); });
+  var shown = (charMode === "loja" ? CHARACTER_DEFS.slice()
+    : CHARACTER_DEFS.filter(function(c){ return owned.indexOf(c.id) >= 0; }))
+    .filter(function(c){ return !charSearch ||
+      c.name.toLowerCase().indexOf(charSearch) >= 0; });
+  if (charSort === "populares")
+    shown.sort(function(a,b){ return charPriceGold(b.id) - charPriceGold(a.id); });
+  if (charSort === "recentes") shown.reverse();
   var scr = $("charScreen"); if (scr) scr.className = "charScreen mode-" + charMode;
   if (!charPreview || !shown.some(function(c){ return c.id === charPreview; }))
     charPreview = mine;
@@ -23570,8 +23616,10 @@ function renderCharacterGrid(){
   eq.disabled = d.id === mine;
   eq.textContent = d.id === mine ? "✓ EQUIPADO"
     : has ? "EQUIPAR ›"
-    : charBuyArm === d.id ? "CONFIRMAR? 🪙 " + price.toLocaleString("pt-BR")
-    : "COMPRAR 🪙 " + price.toLocaleString("pt-BR") + " ›";
+    : charBuyArm === d.id + ":gold" ? "CONFIRMAR? 🪙 " + price.toLocaleString("pt-BR")
+    : charBuyArm === d.id + ":diamonds" ? "CONFIRMAR? 💎 " + charPriceDiamond(d.id).toLocaleString("pt-BR")
+    : "COMPRAR 🪙 " + price.toLocaleString("pt-BR") + " ou 💎 " +
+      charPriceDiamond(d.id).toLocaleString("pt-BR") + " ›";
   $("charDots").innerHTML = shown.map(function(x){
     return '<i class="'+(x.id===d.id?"on":"")+'"></i>'; }).join("");
   grid.innerHTML = "";
@@ -23590,15 +23638,23 @@ function renderCharacterGrid(){
       '<img src="' + (charMode === "loja" ? c.art : (c.artSwap || c.art)) + '" alt="">' +
       '<span class="charCardInfo"><span class="charName">' + c.name + '</span>' +
       '<span class="charCls">' + c.cls + '</span>' +
+      '<span class="charAbilityLine">⚡ ' + c.ability + ' · recarrega ' + c.cd + 's</span>' +
       '<span class="charMini">' + segHtml(Math.round((c.stats[0]+c.stats[1]+c.stats[2])/3),12) + '</span></span>' +
       '<span class="charPrice">' + (charMode === "loja"
-        ? '<span><span class="coinG">G</span> ' + (own ? "0" : pr.toLocaleString("pt-BR")) + '</span><span class="charBuy" data-buy="1">' +
-          (c.id===mine ? "✓ USANDO" : own ? "EQUIPAR" : charBuyArm===c.id ? "CONFIRMAR?" : "🪙 COMPRAR") + '</span>'
+        ? (own
+          ? '<span><span class="coinG">G</span> 0</span><span class="charBuy" data-buy="gold">' +
+            (c.id===mine ? "✓ USANDO" : "EQUIPAR") + '</span>'
+          : '<span class="charBuy" data-buy="gold">🪙 ' + pr.toLocaleString("pt-BR") +
+            (charBuyArm===c.id+":gold" ? " CONFIRMAR?" : " COMPRAR") + '</span>' +
+            '<span class="charBuy dia" data-buy="diamonds">💎 ' +
+            charPriceDiamond(c.id).toLocaleString("pt-BR") +
+            (charBuyArm===c.id+":diamonds" ? " CONFIRMAR?" : " COMPRAR") + '</span>')
         : '<span class="owned">✓ ADQUIRIDO</span><span>' + (c.id===mine ? "✓ EQUIPADO" : rar) + '</span>') + '</span>';
     b.addEventListener("click", function(ev){
       charPreview = c.id;
-      if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-buy")){ pickCharacter(c.id); return; }
-      if (charBuyArm !== c.id) charBuyArm = null;
+      var buyCur = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-buy");
+      if (buyCur){ pickCharacter(c.id, buyCur); return; }
+      if (!charBuyArm || charBuyArm.indexOf(c.id + ":") !== 0) charBuyArm = null;
       charMsg(""); renderCharacterGrid();
     });
     grid.appendChild(b);
@@ -23617,14 +23673,47 @@ function closeCharacter(){
   charBuyArm = null;
 }
 document.addEventListener("click", function(ev){
-  if (ev.target.id === "btnCharShop") openCharacter("loja");
-  if (ev.target.id === "btnCharPlay" || ev.target.id === "btnCharGold") closeCharacter();
-  if (ev.target.id === "charNavShop") openCharacter("loja");
+  var t = ev.target;
+  if (t.id === "btnCharShop") openCharacter("loja");
+  if (t.id === "btnCharGold")
+    charMsg("🪙 Ouro não se compra: tu ganha jogando (eliminação, capa, BOOYAH). Diamante 💎 recarrega na Loja.");
+  var act = t.getAttribute && t.getAttribute("data-charact");
+  if (!act) return;
+  if (act === "inicio" || act === "personagem") closeCharacter();
+  else if (act === "loja" || act === "personagens") openCharacter("loja");
+  else if (act === "armas"){ closeCharacter(); openShop("gun"); }
+  else if (act === "destaques"){ closeCharacter(); openShop("skin"); }
+  else if (act === "pacotes"){ closeCharacter(); openRecharge(); }
+  else if (act === "jogar"){ closeCharacter(); $("btnPlay").click(); }
+  else if (act === "passe") charMsg("🎟️ Passe do jogo: em breve!");
+  else if (act === "cla") charMsg("🛡️ Clã: em breve!");
+  else if (act === "todos" || act === "comprados"){
+    charSearch = ""; var si = $("charSearch"); if (si) si.value = "";
+    charMsg("✓ Só os personagens que tu já tem. Pra comprar mais: Loja → Personagens.");
+    renderCharacterGrid();
+  }
+  else if (act === "recentes"){
+    charSort = charSort === "recentes" ? "todos" : "recentes";
+    t.classList.toggle("on", charSort === "recentes"); renderCharacterGrid();
+  }
+  else if (act === "loja-todos" || act === "loja-populares"){
+    charSort = act === "loja-populares" ? "populares" : "todos";
+    document.querySelectorAll('[data-charact="loja-todos"],[data-charact="loja-populares"]')
+      .forEach(function(b){ b.classList.toggle("on",
+        b.getAttribute("data-charact") === act); });
+    renderCharacterGrid();
+  }
+  else if (act === "loja-buscar"){
+    var w = $("charShopSearchWrap");
+    if (w){ w.style.display = w.style.display === "none" ? "" : "none";
+      var inp = $("charShopSearch"); if (inp && w.style.display !== "none") inp.focus(); }
+  }
 });
 document.addEventListener("input", function(ev){
-  if (ev.target.id === "charSearch"){ charSearch = ev.target.value.toLowerCase(); renderCharacterGrid(); }
+  if (ev.target.id === "charSearch" || ev.target.id === "charShopSearch"){
+    charSearch = ev.target.value.toLowerCase(); renderCharacterGrid(); }
 });
-function pickCharacter(id){
+function pickCharacter(id, currency){
   var d = charDef(id), owned = myOwnedCharacters(), has = owned.indexOf(id) >= 0;
   charPreview = id;
   if (id === myCharacter()){ charMsg(d.icon + " Tu já tá usando o " + d.name + "."); renderCharacterGrid(); return; }
@@ -23636,16 +23725,21 @@ function pickCharacter(id){
     charMsg("🛒 Esse tu ainda não tem. Compra na Loja → Personagens.");
     renderCharacterGrid(); return;
   }
-  if (!has && charBuyArm !== id){
-    charBuyArm = id;
-    charMsg("🪙 " + d.name + " custa " + charPriceGold(id).toLocaleString("pt-BR") +
-      " de ouro. Tu tem " + myGold().toLocaleString("pt-BR") +
-      ". Toca em CONFIRMAR pra comprar e equipar.");
+  currency = currency === "diamonds" ? "diamonds" : "gold";
+  if (!has && charBuyArm !== id + ":" + currency){
+    charBuyArm = id + ":" + currency;
+    charMsg(currency === "diamonds"
+      ? "💎 " + d.name + " custa " + charPriceDiamond(id).toLocaleString("pt-BR") +
+        " diamantes. Tu tem " + myDiamonds().toLocaleString("pt-BR") +
+        ". Toca em CONFIRMAR pra comprar e equipar."
+      : "🪙 " + d.name + " custa " + charPriceGold(id).toLocaleString("pt-BR") +
+        " de ouro. Tu tem " + myGold().toLocaleString("pt-BR") +
+        ". Toca em CONFIRMAR pra comprar e equipar.");
     renderCharacterGrid(); return;
   }
   charBuyArm = null;
-  charMsg(has ? "Trocando…" : "Comprando com ouro…");
-  apiPost("/api/loja/personagem", { token:account.token, character:id })
+  charMsg(has ? "Trocando…" : currency === "diamonds" ? "Comprando com diamantes…" : "Comprando com ouro…");
+  apiPost("/api/loja/personagem", { token:account.token, character:id, currency:currency })
     .then(function(j){
       if (!j.ok){ charMsg(shopErr(j)); renderCharacterGrid(); return; }
       if (j.profile) account.profile = j.profile;
@@ -23653,7 +23747,8 @@ function pickCharacter(id){
       if (state) state.character = id;
       updateCharacterButton(); updateCoinHud(); renderCharacterGrid();
       charMsg(j.bought
-        ? "🎉 Comprou o " + d.icon + " " + d.name + " por 🪙 " +
+        ? "🎉 Comprou o " + d.icon + " " + d.name + " por " +
+          (j.currency === "diamonds" ? "💎 " : "🪙 ") +
           (j.price || 0).toLocaleString("pt-BR") + "! Já tá usando ele."
         : "✅ Agora tu é o " + d.icon + " " + d.name + " — " + d.desc);
       if (online.active)
@@ -25675,15 +25770,22 @@ function renderCfgItemPrices(){
   });
   /* preco em OURO dos personagens (Corredor sempre gratis) */
   var charPrices = (j.config && j.config.characterGoldPrices) || {};
+  var charDiaPrices = (j.config && j.config.characterDiamondPrices) || {};
   CHARACTER_DEFS.forEach(function(d){
     if (d.id === "corredor") return;
     var row = document.createElement("div"); row.className = "cfgGrid";
     row.innerHTML = '<div style="align-self:center;font-weight:800">' + d.icon +
-      ' Personagem ' + d.name + ' <small style="color:#ffd23e">(🪙 ouro)</small></div>' +
+      ' Personagem ' + d.name + '</div>' +
+      '<label style="font-weight:800;color:#ffd23e">🪙 Ouro' +
       '<input class="cfgInput cfgCharPrice" data-id="' + d.id +
       '" type="number" min="0" value="' +
       (charPrices[d.id] != null ? charPrices[d.id] : CHARACTER_GOLD_DEFAULT[d.id]) +
-      '" aria-label="Preço em ouro do personagem ' + d.name + '">';
+      '" aria-label="Preço em ouro do personagem ' + d.name + '"></label>' +
+      '<label style="font-weight:800;color:#7fe3ff">💎 Diamante' +
+      '<input class="cfgInput cfgCharDiaPrice" data-id="' + d.id +
+      '" type="number" min="0" value="' +
+      (charDiaPrices[d.id] != null ? charDiaPrices[d.id] : CHARACTER_DIAMOND_DEFAULT[d.id]) +
+      '" aria-label="Preço em diamantes do personagem ' + d.name + '"></label>';
     ci.appendChild(row);
   });
 }
@@ -26294,6 +26396,10 @@ $("btnOwnerSaveCfg").addEventListener("click", function(){
   document.querySelectorAll(".cfgCharPrice").forEach(function(el){
     characterGoldPrices[el.getAttribute("data-id")] = parseInt(el.value, 10);
   });
+  var characterDiamondPrices = {};
+  document.querySelectorAll(".cfgCharDiaPrice").forEach(function(el){
+    characterDiamondPrices[el.getAttribute("data-id")] = parseInt(el.value, 10);
+  });
   ownerMsg("Salvando…");
   apiPost("/api/dono/config", {
     ownerToken:ownerToken,
@@ -26302,6 +26408,7 @@ $("btnOwnerSaveCfg").addEventListener("click", function(){
     city:$("cfgCity").value.trim(),
       packages:packages, itemPrices:itemPrices,
       characterGoldPrices:characterGoldPrices,
+      characterDiamondPrices:characterDiamondPrices,
       goldRewards:{
         kill:parseInt($("cfgGoldKill").value, 10),
         capa:parseInt($("cfgGoldCapa").value, 10),
