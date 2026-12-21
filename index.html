@@ -1776,11 +1776,6 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   #menu #lobbyBottom .hint{display:none;}
   #menu #loadMsg{position:absolute;left:50%;transform:translateX(-50%);
     bottom:calc(100% + 8px);white-space:nowrap;}
-  /* mapa da proxima partida, discreto acima da barra (sem tampar boneco) */
-  #mapChip{position:absolute;left:0;bottom:calc(100% + 8px);pointer-events:none;
-    background:rgba(8,16,28,.78);border:1.5px solid rgba(127,220,255,.65);color:#dff4ff;
-    border-radius:999px;padding:5px 13px;font-size:13.5px;font-weight:900;white-space:nowrap;}
-  #mapChip .zfIco{width:1.08em;height:1.08em;max-width:20px;max-height:20px;}
   #menu #loadBarWrap{position:absolute;left:50%;transform:translateX(-50%);
     bottom:calc(100% + 44px);}
   #menu #buildTag{left:8px;bottom:calc(80px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
@@ -2480,7 +2475,6 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div id="lobbyBottom">
     <div id="loadMsg"></div>
     <div id="loadBarWrap"><div id="loadBar"></div></div>
-    <div id="mapChip">🗺️ Mapas revezando</div>
     <button class="bigbtn" id="btnOnline">🌐&nbsp; ONLINE COM AMIGOS</button>
     <div id="modePick">
       <button type="button" id="modeClassic" class="on">🎮 CLÁSSICO<small>solo contra bots</small></button>
@@ -2491,7 +2485,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v23:00</div>
+  <div id="buildTag">v23:20</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -9411,12 +9405,8 @@ function consumeSoloMap(){
   return id;
 }
 function updateMapChip(){
-  var el = document.getElementById("mapChip");
-  if (!el) return;
-  var id = (typeof online !== "undefined" && online.active && online.mapId)
-    ? online.mapId : nextSoloMapId;
-  var def = mapDefOf(id);
-  el.textContent = "🗺️ " + def.name + " · mapas revezando";
+  /* sem chip no lobby (pedido do Vice): so a versao escrita.
+     O mapa continua revezando sem anunciar o nome no lobby. */
 }
 function setLoadMap(id){
   var el = document.getElementById("loadMap");
@@ -11470,7 +11460,7 @@ function buildWorld(mapId){
     });
   }
   worldGroup = new THREE.Group();
-  worldGroup.add(worldGroup);
+  scene.add(worldGroup);
   scene.background = new THREE.Color(theme.bg);
   scene.fog = new THREE.Fog(theme.fog, 82, 210);   /* nevoa igual: nao pesa no celular */
   if (!camera)
@@ -11946,6 +11936,24 @@ function buildWorld(mapId){
     addStruct(g, x, z, 5, 5, "#9aa0a6");
   }
 
+  /* --- cerca de madeira (colisao igual a do servidor: 12.4 x 0.32, h 1.3).
+     Faltava esta funcao na v23:00: buildWorld quebrava com
+     "fence is not defined" e nenhuma partida abria. --- */
+  function fence(x, z, alongX){
+    var g = new THREE.Group();
+    for (var i = -3; i <= 3; i++){
+      var off = i * 2.0;
+      boxM(alongX ? 0.22 : 0.3, 1.3, alongX ? 0.3 : 0.22, woodDarkS,
+           alongX ? off : 0, 0.65, alongX ? 0 : off, g);
+    }
+    [0.45, 1.02].forEach(function(hy){
+      boxM(alongX ? 12.4 : 0.14, 0.18, alongX ? 0.14 : 12.4, woodMatS,
+           0, hy, 0, g);
+    });
+    obs(x, z, alongX ? 6.2 : 0.16, alongX ? 0.16 : 6.2, 1.3);
+    addStruct(g, x, z, alongX ? 12 : 2, alongX ? 2 : 12, "#a8845e");
+  }
+
   /* --- predio alto da Cidade Alta (solido, loot na base) --- */
   function buildPredioAlto(x, z, name){
     var g = new THREE.Group();
@@ -12374,7 +12382,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v23:40";
+var BUILD_TAG = "v23:20";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -25151,8 +25159,17 @@ function beginPlay(onlineMode){
     if (btnO) btnO.disabled = false;
   }).catch(function(err){
     playLoading = false;
+    inGame = false; paused = false;
     if (btnP) btnP.disabled = false;
     if (btnO) btnO.disabled = false;
+    /* se a montagem falhar no meio, devolve o boneco/canvas pro lobby
+       (na v23:00 ele sumia e so recarregando voltava) */
+    try{
+      $("menu").style.display = "";
+      $("game").style.display = "none";
+      $("hud").style.display = "none";
+      if (renderer && renderer.domElement) initLobby(true);
+    }catch(e2){}
     setLoadStep("❌ Erro ao abrir o jogo: " + ((err && err.message) || err) +
                 " — recarrega a página e tenta de novo.", null);
   });
