@@ -137,6 +137,7 @@ const CHARACTERS = ["corredor", "medico", "gelador", "atirador", "cogumelo", "ca
 function cleanCharacter(v) {
   return CHARACTERS.includes(String(v || "")) ? String(v) : "corredor";
 }
+const ABILITY_CD = { corredor:20000, medico:35000, gelador:18000, atirador:25000, cogumelo:30000, cacador:30000 };
 function charOf(p) {
   return cleanCharacter(p && (p.character ||
     (p.cosmetics && p.cosmetics.character)));
@@ -1628,6 +1629,25 @@ function tickRankedBots(room, now) {
       }
     }
     if (charOf(bot) === "corredor") speed *= 1.12;
+    if ((bot.abilityUntil || 0) > now && charOf(bot) === "corredor") speed *= 1.45;
+    if (bot.alive && !bot.downed && now >= (bot.abilityReadyAt || 0) && target) {
+      const bch = charOf(bot);
+      const want = bch === "medico" ? bot.hp < 130 : bch === "cogumelo" ? (bot.ep || 0) < 80 : true;
+      if (want) {
+        bot.abilityReadyAt = now + (ABILITY_CD[bch] || 25000); bot.abilityUntil = now + 4000;
+        if (bch === "medico") bot.hp = Math.min(MAX_HP, bot.hp + 60);
+        if (bch === "cogumelo") bot.ep = Math.min(MAX_EP, (bot.ep || 0) + 100);
+        if (bch === "gelador") {
+          const a = Math.atan2(target.x - bot.x, target.z - bot.z);
+          if (!room.walls) room.walls = new Map();
+          const wall = { id:crypto.randomBytes(6).toString("hex"), ownerId:bot.id,
+            x:bot.x + Math.sin(a)*1.9, z:bot.z + Math.cos(a)*1.9, ry:a,
+            hp:450, expiresAt:now + 40000 };
+          room.walls.set(wall.id, wall);
+          broadcastEvent(room, { kind:"ice", wall:publicWall(wall, now) });
+        }
+      } else bot.abilityReadyAt = now + 2000;
+    }
     if (healingNow) speed = Math.min(speed, 2.2);
     const mLen = Math.hypot(mx, mz);
     if (mLen > 0.01 && speed > 0) {
@@ -1662,7 +1682,7 @@ function tickRankedBots(room, now) {
       (target.pose === 2 ? 0.55 : target.pose === 1 ? 0.78 : 1) *
       (bot.pose === 1 ? 1.18 : 1);
     if (target.downed) hitChance *= 1.3;
-    if (charOf(bot) === "atirador") hitChance *= 1.3;
+    if (charOf(bot) === "atirador") hitChance *= ((bot.abilityUntil || 0) > now ? 1.8 : 1.3);
     if (Math.random() < hitChance) {
       const head = Math.random() < 0.12;
       damage(room, target, wpn.dmg * (r.botDmg || 1) * (0.85 + Math.random() * 0.35),
@@ -2400,7 +2420,7 @@ const server = http.createServer((req, res) => {
       }
       if (p.alive && s.inv) p.inv = cleanInv(s.inv);
       p.speed = p.downed ? Math.min(1.6, clamp(s.sp, 0, 40))
-        : clamp(s.sp, 0, charOf(p) === "corredor" ? 11 : 10); /* teto corredor +12% */
+        : clamp(s.sp, 0, charOf(p) === "corredor" ? ((p.abilityUntil || 0) > Date.now() ? 16 : 11) : 10); /* teto corredor +12% */
       p.pose = p.downed ? 2 : (p.alive ? cleanPose(s.ps) : 0);
       p.grounded = !!s.g;
       p.firing = !!s.f;
@@ -2525,7 +2545,7 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, { ok: true, reviveUntil: target.reviveUntil,
                                     serverNow: t });
       }
-      if (p.downed && ["shot","melee","boom","heal","iceplace","hit"]
+      if (p.downed && ["shot","melee","boom","heal","iceplace","hit","ability"]
           .includes(ev.kind))
         return sendJson(res, 200, { ok: true, ignored: true, downed: true });
 
@@ -2684,6 +2704,31 @@ const server = http.createServer((req, res) => {
           }
         }
         return sendJson(res, 200, { ok: true });
+      }
+
+      if (ev.kind === "ability") {
+        const ch = charOf(p), cd = ABILITY_CD[ch] || 25000;
+        if (!p.alive || p.downed) return sendJson(res, 200, { ok:false, error:"morto" });
+        if (t < (p.abilityReadyAt || 0))
+          return sendJson(res, 200, { ok:false, error:"cooldown", readyIn:(p.abilityReadyAt - t) });
+        p.abilityReadyAt = t + cd; p.abilityUntil = t + 4000;
+        let wall = null;
+        if (ch === "medico") p.hp = Math.min(MAX_HP, p.hp + 60);
+        if (ch === "cogumelo") p.ep = Math.min(MAX_EP, (p.ep || 0) + 100);
+        if (ch === "gelador") {
+          if (!room.walls) room.walls = new Map();
+          wall = { id:crypto.randomBytes(6).toString("hex"), ownerId:p.id,
+            x:clamp(+ev.x || p.x, -MAP_HALF+2, MAP_HALF-2),
+            z:clamp(+ev.z || p.z, -MAP_HALF+2, MAP_HALF-2), ry:+ev.ry || 0,
+            hp:450, expiresAt:t + 40000 };
+          room.walls.set(wall.id, wall);
+          wall = publicWall(wall, t);
+          broadcastEvent(room, { kind:"ice", wall:wall }, p.id);
+        }
+        broadcastEvent(room, { kind:"ability", id:p.id, character:ch }, p.id);
+        if (ch === "medico") broadcastEvent(room, { kind:"hp", id:p.id, hp:Math.ceil(p.hp), alive:true, downed:false });
+        return sendJson(res, 200, { ok:true, character:ch, readyIn:cd,
+          hp:Math.ceil(p.hp), ep:Math.ceil(p.ep || 0), wall });
       }
 
       if (ev.kind === "mushroom") {
