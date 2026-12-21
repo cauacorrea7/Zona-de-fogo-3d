@@ -30,6 +30,21 @@ const PLAYER_TIMEOUT_MS = parseInt(process.env.PLAYER_TIMEOUT_MS || "90000", 10)
 const LOBBY_TIMEOUT_MS = parseInt(process.env.LOBBY_TIMEOUT_MS || "300000", 10);
 const EMPTY_ROOM_TTL_MS = parseInt(process.env.EMPTY_ROOM_TTL_MS || "900000", 10);
 const MAP_HALF = 264;   // mapa gigante 528x528 (igual ao cliente)
+/* ===== MAPAS REVEZANDO igual Free Fire (desenho proprio) =====
+   3 mapas: Ilha Verde, Cidade Alta e Porto Fazenda. Cada sala/
+   partida sorteia um mapa DIFERENTE do anterior (revezando, nunca
+   repete seguido) e todo mundo da sala joga no mesmo mapa.
+   Geometria identica a do cliente (MAP_DEFS igual nos dois). */
+const MAP_DEFS = {"ilha": {"id": "ilha", "name": "Ilha Verde", "desc": "vilas, mato e casas abertas", "center": [[-24, 54, 0], [-28, -30, 0], [30, -28, 0], [-56, -56, 1], [56, -58, 3], [-98, -30, 1], [98, -32, 3], [-32, -98, 0], [34, -100, 0], [100, -100, 3], [30, 32, 2], [-56, 58, 2], [58, 56, 2], [-98, 32, 1], [98, 34, 3], [-34, 100, 2], [36, 102, 2], [-100, 100, 1], [100, 100, 3]], "villages": [[-196, -196, "Vila Noroeste"], [196, -196, "Vila Nordeste"], [-196, 196, "Vila Sudoeste"], [196, 196, "Vila Sudeste"], [36, -200, "Vila Norte"], [36, 200, "Vila Sul"], [-200, 36, "Vila Oeste"], [200, 36, "Vila Leste"]], "walls": [[-16, -16, 12, 1.2], [18, -16, 1.2, 12], [-18, 18, 1.2, 12], [16, 20, 12, 1.2], [-44, -16, 12, 1.2], [44, 16, 12, 1.2], [-16, 42, 1.2, 12], [18, 44, 12, 1.2], [0, -44, 14, 1.2], [0, 44, 14, 1.2], [-44, 84, 12, 1.2], [46, -84, 12, 1.2], [-84, -44, 1.2, 12], [84, 44, 1.2, 12], [-84, 84, 12, 1.2], [84, -84, 12, 1.2], [-44, -84, 12, 1.2], [44, 86, 12, 1.2]], "structs": [["torre", -48, 14, 0, "Torre"], ["galpao", 44, -44, 0, "Galpão"], ["mercado", -16, -60, 0, "Mercadinho"], ["containers", 86, 64, 0, "Containers"], ["containers", -86, -86, 1, "Containers"], ["caixa", 14, 60, 0, "Caixa d'água"], ["predio", -12, 88, 0, "Prédio"], ["ponte", 0, -24, 0, "Ponte"]], "barricades": [[24, 8, 1], [-24, -8, 1], [8, -52, 0], [160, 24, 0], [-160, -24, 0], [24, 160, 1], [-24, -160, 1], [196, -120, 1], [-196, 120, 1], [120, 196, 0], [-120, -196, 0]], "fences": [[-60, -14, 1], [60, 86, 0], [-86, 60, 1], [160, -96, 1], [-160, 96, 1], [96, 160, 0], [-96, -160, 0], [232, 96, 0], [-232, -96, 0]], "rocks": [[60, -14, 2.5], [-60, 86, 2.8], [88, -64, 2.3], [168, 96, 2.6], [-168, -96, 2.6], [96, -168, 2.4], [-96, 168, 2.4], [232, -160, 2.8], [-232, 160, 2.8], [160, 232, 2.5], [-160, -232, 2.5]], "scatter": [46, 72, 18], "seeds": [424242, 777001, 31337], "extraRoads": [], "railZ": null, "spawns": [[-24, 65], [-188, -188], [204, -188], [-188, 204], [204, 204], [44, -192], [44, 208], [-192, 44], [208, 44], [120, 120], [-120, 120], [120, -120], [-120, -120], [0, 220], [220, 0], [0, -220], [-220, 0], [160, 60], [-160, -60], [60, -160], [-60, 160]]}, "cidade": {"id": "cidade", "name": "Cidade Alta", "desc": "prédios, avenidas e fábrica", "center": [[-24, 54, 0], [-28, -28, 0], [28, -28, 0], [-52, -28, 1], [52, -28, 3], [-28, -56, 0], [28, -56, 0], [-104, -52, 1], [104, -52, 3], [-52, -104, 0], [52, -104, 0], [-104, -104, 1], [104, -104, 3], [28, 28, 2], [-56, 84, 2], [56, 84, 2], [-104, 52, 1], [104, 52, 3], [-28, 112, 2]], "villages": [[-188, -188, "Beco Alto"], [188, -188, "Fábrica"], [-188, 188, "Estação"], [188, 188, "Mirante"], [36, -204, "Praça Norte"], [36, 204, "Mercado Velho"], [-204, 36, "Centro Velho"], [204, 36, "Torre Alta"]], "walls": [[-16, -16, 12, 1.2], [16, -16, 1.2, 12], [-16, 16, 1.2, 12], [16, 18, 12, 1.2], [0, -72, 16, 1.2], [0, 72, 16, 1.2], [-72, 0, 1.2, 16], [72, 0, 1.2, 16], [84, 84, 14, 1.2], [84, -120, 1.2, 14], [120, -84, 14, 1.2], [0, -144, 16, 1.2], [0, 144, 16, 1.2], [-144, 0, 1.2, 16], [144, 0, 1.2, 16]], "structs": [["torre", 84, 112, 0, "Mirante"], ["galpao", 84, -84, 0, "Fábrica"], ["mercado", 0, -84, 0, "Mercado"], ["containers", 120, 120, 0, "Depósito"], ["containers", -120, -120, 1, "Depósito"], ["caixa", -84, 112, 0, "Caixa d'água"], ["predio", -78, -78, 0, "Prédio Azul"], ["predio", 78, 28, 0, "Prédio Verde"], ["ponte", 0, -24, 0, "Passarela"], ["predioAlto", -84, -28, 0, "Hotel Central"], ["predioAlto", 84, -140, 0, "Escritórios"], ["predioAlto", -120, 84, 0, "Residencial"], ["predioAlto", 120, -28, 0, "Banco Velho"], ["containers", 160, -84, 1, "Carga"], ["containers", -160, 120, 0, "Carga"]], "barricades": [[24, 8, 1], [-24, -8, 1], [8, 52, 0], [-52, 52, 1], [52, -52, 0], [160, 24, 0], [-160, -24, 0], [24, 160, 1], [-24, -160, 1], [188, -120, 1], [-188, 120, 1], [120, 188, 0], [-120, -188, 0]], "fences": [[64, 112, 0], [-86, 60, 1], [160, -96, 1], [-160, 96, 1], [96, 160, 0], [-96, -160, 0]], "rocks": [[60, -14, 2.2], [-68, 64, 2.4], [168, 96, 2.4], [-168, -96, 2.4], [96, -168, 2.2], [-96, 168, 2.2]], "scatter": [62, 34, 8], "seeds": [515001, 515002, 515003], "extraRoads": [36, 108, 180], "railZ": null, "spawns": [[-24, 65], [-180, -180], [196, -180], [-180, 196], [196, 196], [44, -196], [44, 212], [-196, 44], [212, 44], [120, 120], [-120, 120], [120, -120], [-120, -120], [0, 220], [220, 0], [0, -220], [-220, 0], [160, 60], [-160, -60], [60, -160], [-60, 160]]}, "porto": {"id": "porto", "name": "Porto Fazenda", "desc": "containers, galpões e plantação", "center": [[-24, 54, 0], [-34, -26, 0], [26, -38, 0], [-62, -62, 1], [52, -52, 3], [-102, -36, 1], [98, -24, 3], [-26, -102, 0], [42, -96, 0], [102, -102, 3], [38, 26, 2], [-52, 62, 2], [62, 52, 2], [-102, 26, 1], [102, 42, 3], [-42, 96, 2], [28, 108, 2], [-96, 102, 1], [96, 96, 3]], "villages": [[-192, -192, "Silo"], [192, -192, "Cais Norte"], [-192, 192, "Curral"], [192, 192, "Armazém"], [-36, -204, "Plantação"], [-36, 204, "Fazenda Boa Vista"], [-204, -36, "Vila do Porto"], [204, -36, "Galpão Sul"]], "walls": [[-16, -16, 12, 1.2], [18, -16, 1.2, 12], [-18, 18, 1.2, 12], [16, 20, 12, 1.2], [0, -44, 14, 1.2], [0, 44, 14, 1.2], [-84, -44, 1.2, 12], [84, 44, 1.2, 12], [-44, 84, 12, 1.2], [46, -84, 12, 1.2], [160, 60, 12, 1.2], [-160, -60, 12, 1.2], [60, 160, 12, 1.2], [-60, -160, 12, 1.2]], "structs": [["torre", -56, -84, 0, "Mirante da Fazenda"], ["galpao", 150, -60, 0, "Armazém do Cais"], ["galpao", -84, 84, 0, "Galpão da Fazenda"], ["mercado", -16, -60, 0, "Feira"], ["containers", 196, 84, 0, "Containers"], ["containers", 196, -96, 1, "Containers"], ["containers", 160, 160, 0, "Containers"], ["containers", -86, -86, 1, "Containers"], ["caixa", 14, 60, 0, "Caixa d'água"], ["caixa", -120, 160, 0, "Caixa d'água"], ["predio", -12, 88, 0, "Casa Grande"], ["ponte", 0, -24, 0, "Ponte do Rio"], ["silo", 84, -84, 0, "Silo"], ["silo", -150, 60, 0, "Silo"]], "barricades": [[24, 8, 1], [-24, -8, 1], [8, -52, 0], [120, 24, 0], [-120, -24, 0], [24, 140, 1], [-24, -140, 1], [196, -140, 1], [-196, 140, 1], [140, 196, 0], [-140, -196, 0]], "fences": [[-60, -14, 1], [60, 86, 0], [-86, 60, 1], [120, -96, 1], [-120, 96, 1], [96, 140, 0], [-96, -140, 0], [232, 120, 0], [-232, -120, 0], [-160, 160, 1], [160, -160, 1], [36, 160, 0], [-64, -160, 0]], "rocks": [[60, -14, 2.5], [-60, 86, 2.8], [88, -64, 2.3], [168, 96, 2.6], [-168, -96, 2.6], [96, -168, 2.4], [-96, 168, 2.4], [160, 232, 2.5], [-160, -232, 2.5]], "scatter": [44, 92, 16], "seeds": [616001, 616002, 616003], "extraRoads": [], "railZ": -120, "spawns": [[-24, 65], [-184, -184], [200, -184], [-184, 200], [200, 200], [-28, -196], [-28, 212], [-196, -28], [212, -28], [120, 120], [-120, 120], [120, -120], [-120, -120], [0, 220], [220, 0], [0, -220], [-220, 0], [160, 60], [-160, -60], [60, -160], [-60, 160]]}};
+const MAP_IDS = ["ilha", "cidade", "porto"];
+let lastMapId = null;
+function pickNextMap(exclude) {
+  const pool = MAP_IDS.filter((id) => id !== exclude && id !== lastMapId);
+  const id = pool[crypto.randomInt(pool.length)] || MAP_IDS[0];
+  lastMapId = id;
+  return id;
+}
+function mapDefOf(mapId) { return MAP_DEFS[mapId] || MAP_DEFS.ilha; }
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem letras/numeros confusos
 const SPAWNS = [
   [-24, 65], [196, 196], [-196, 196], [196, -196], [-196, -196],
@@ -307,6 +322,7 @@ function zoneAt(room, now) {
    zona volta pro inicio e o aviao ganha rota nova (ninguem nasce no meio
    da zona fechada nem perde o voo). */
 function resetRoomFresh(room, now) {
+  room.mapId = pickNextMap(room.mapId || null); // revezando: nao repete o mapa
   room.createdAt = now;
   room.seed = crypto.randomInt(1e9);
   room.plane = makePlaneRoute();
@@ -317,8 +333,9 @@ function resetRoomFresh(room, now) {
   room.emptySince = 0;
 }
 function newPlayer(room, name, color) {
-  const slot = room.players.size % SPAWNS.length;
-  const spawn = SPAWNS[slot];
+  const spawns = mapDefOf(room.mapId).spawns || SPAWNS;
+  const slot = room.players.size % spawns.length;
+  const spawn = spawns[slot];
   return {
     id: crypto.randomBytes(6).toString("hex"),
     token: crypto.randomBytes(12).toString("hex"),
@@ -374,7 +391,7 @@ function snapshot(room, now) {
     players: [...room.players.values()].map((p) => publicPlayer(p, now)),
     walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now)),
     loot: [...(room.lootBoxes || new Map()).values()].map((b) => publicLootBox(b, now)),
-    seed: room.seed, air: publicAir(room, now),
+    seed: room.seed, map: room.mapId || "ilha", air: publicAir(room, now),
     ranked: publicRanked(room, now),
     marks: [...(room.marks || new Map()).values()]
   };
@@ -433,14 +450,15 @@ const AIR_MAX = 5;
 const AIR_Y = 78;
 const AIR_SPEED = Number(process.env.AIR_SPEED) || 58;
 const AIR_FALL_MS = Number(process.env.AIR_FALL_MS) || 10400;
-const HOUSES = (() => {
-  const spots = [[-24,54,0],[-28,-30,0],[30,-28,0],[-56,-56,Math.PI/2],
-    [56,-58,-Math.PI/2],[-98,-30,Math.PI/2],[98,-32,-Math.PI/2],[-32,-98,0],
-    [34,-100,0],[100,-100,-Math.PI/2],[30,32,Math.PI],[-56,58,Math.PI],
-    [58,56,Math.PI],[-98,32,Math.PI/2],[98,34,-Math.PI/2],[-34,100,Math.PI],
-    [36,102,Math.PI],[-100,100,Math.PI/2],[100,100,-Math.PI/2]];
-  [[-196,-196],[196,-196],[-196,196],[196,196],[36,-200],[36,200],
-   [-200,36],[200,36]].forEach((v, vi) => {
+/* Casas/estruturas/bloqueadores POR MAPA (cache: monta 1x por mapa).
+   Espelho exato do cliente: parede com vao de porta, telhado, muro,
+   caixa, arvore e estrutura bloqueiam tiro/granada/bot de verdade. */
+const STRUCT_SIZES = { torre:[7,7], galpao:[13,10], mercado:[11,9],
+  containers:[11,9], caixa:[6,6], predio:[13,11], ponte:[28,4],
+  predioAlto:[13,13], silo:[8,8] };
+function housesFor(def) {
+  const spots = def.center.map((c) => [c[0], c[1], c[2] * Math.PI / 2]);
+  def.villages.forEach((v, vi) => {
     [[-24,-19,0],[24,-19,Math.PI/2],[-24,21,Math.PI],[24,21,-Math.PI/2],
      [0,-38,0],[0,40,Math.PI]].forEach((o) => {
       const ox = vi >= 6 ? o[1] : o[0], oz = vi >= 6 ? o[0] : o[1];
@@ -449,8 +467,18 @@ const HOUSES = (() => {
   });
   return spots.map((h, idx) => ({ idx, x: h[0], z: h[1], rot: h[2],
     doorX: h[0] + Math.sin(h[2]) * 7.1, doorZ: h[1] + Math.cos(h[2]) * 7.1 }));
-})();
-const HOUSE_SPOTS = HOUSES.map((h) => [h.x, h.z]);
+}
+function structInfoFor(def) {
+  const out = def.structs.map((st) => {
+    const sz = STRUCT_SIZES[st[0]] || [8, 8];
+    return [st[1], st[2], sz[0], sz[1]];
+  });
+  def.barricades.forEach((b) => out.push([b[0], b[1], b[2] ? 7 : 2, b[2] ? 2 : 7]));
+  def.fences.forEach((f) => out.push([f[0], f[1], f[2] ? 12 : 2, f[2] ? 2 : 12]));
+  def.rocks.forEach((r) => out.push([r[0], r[1], 5, 5]));
+  def.villages.forEach((v) => out.push([v[0], v[1], 9, 9]));
+  return out;
+}
 function houseLocalPoint(h, lx, lz) {
   const c = Math.cos(h.rot), sn = Math.sin(h.rot);
   return [h.x + lx * c + lz * sn, h.z - lx * sn + lz * c];
@@ -460,8 +488,130 @@ function houseLocalOf(h, x, z) {
   const c = Math.cos(h.rot), sn = Math.sin(h.rot);
   return [dx * c - dz * sn, dx * sn + dz * c];
 }
-function insideHouse(x, z) {
-  for (const h of HOUSES) {
+const MAP_GEO_CACHE = {};
+function mapGeo(mapId) {
+  const def = mapDefOf(mapId);
+  if (MAP_GEO_CACHE[def.id]) return MAP_GEO_CACHE[def.id];
+  const houses = housesFor(def);
+  const structInfo = structInfoFor(def);
+  const B = [];
+  const obs = (x,z,hw,hd,h,y0) => B.push({x,z,hw,hd,h,y0:y0||0});
+  for (const house of houses) {
+    const sideways = Math.abs(Math.sin(house.rot)) > 0.5;
+    const wall = (lx,lz,lw,ld,h,y0) => {
+      const wp = houseLocalPoint(house,lx,lz);
+      obs(wp[0],wp[1],(sideways?ld:lw)/2,(sideways?lw:ld)/2,h||4.2,y0||0);
+    };
+    wall(0,-4.3,10,0.4); wall(-4.8,0,0.4,8.2); wall(4.8,0,0.4,8.2);
+    wall(-2.975,4.3,4.05,0.4); wall(2.975,4.3,4.05,0.4);
+    wall(0,4.3,1.9,0.4,4.2,2.75); /* verga sobre a porta */
+    obs(house.x,house.z,sideways?4.65:5.15,sideways?5.15:4.65,6.7,4.15); /* telhado */
+    if (house.idx % 3 === 2) wall(-3.55,-3.1,1.4,1.4,2.35);
+    else wall(0,-3.4,sideways?1.2:2.6,sideways?2.6:1.2,1.05);
+  }
+  def.walls.forEach(w=>obs(w[0],w[1],w[2]/2,w[3]/2,2.35));
+  const stairs=(ox,oz,lx,lz,dx,dz,steps,rise,run,width)=>{
+    for(let i=0;i<steps;i++){const top=rise*(i+1);
+      obs(ox+lx+dx*(i*run+run/2),oz+lz+dz*(i*run+run/2),
+          (dx?run:width)/2,(dz?run:width)/2,top);}
+  };
+  const structBlockers = {
+    torre(x,z){
+      [[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]].forEach(p=>obs(x+p[0],z+p[1],.24,.24,5.2));
+      obs(x,z,2.9,2.9,5.55,5.2);
+      [[0,-2.82,5.8,.16],[-2.82,0,.16,5.8],[2.82,0,.16,5.8]].forEach(r=>obs(x+r[0],z+r[1],r[2]/2,r[3]/2,6.4,5.55));
+      obs(x,z,3.4,3.4,9.15,7.45); stairs(x,z,6.6,3.6,-1,0,12,.45,.62,1.5);
+    },
+    galpao(x,z){
+      [[-5.6,-4.1],[0,-4.1],[5.6,-4.1],[-5.6,4.1],[5.6,4.1]].forEach(p=>obs(x+p[0],z+p[1],.26,.26,4.2));
+      obs(x,z-4.35,6.2,.2,3.4); obs(x-5.85,z,.2,4.3,2.2); obs(x,z,6.5,4.8,4.55,4.2);
+      [[-3.6,-2.4,1.6],[-1.8,-2.6,1.3],[3.8,-2.2,1.7],[3.9,1.8,1.4],[-4,2,1.5]]
+        .forEach(c=>obs(x+c[0],z+c[1],c[2]/2,c[2]/2,c[2]));
+      obs(x-3.5,z-2.4,.6,.6,2.8,1.6);
+    },
+    mercado(x,z){
+      obs(x,z-4,5,.22,3.6); obs(x-5,z,.22,4,3.6); obs(x+5,z,.22,4,3.6);
+      obs(x-3.05,z+4,1.95,.22,3.6); obs(x+3.05,z+4,1.95,.22,3.6);
+      obs(x,z+4,1.1,.22,3.6,2.7); obs(x,z,5.5,4.5,4.0,3.6);
+      [[-3,-2.6],[0,-2.6],[3,-2.6],[-3.4,1.2]].forEach(p=>obs(x+p[0],z+p[1],1.1,.45,1.7));
+    },
+    containers(x,z,flip){
+      const cont=(cx,cz,cy,alongX)=>{const w=alongX?6.2:2.5,d=alongX?2.5:6.2;
+        obs(x+cx,z+cz,w/2,d/2,cy+2.6,cy);};
+      cont(0,0,0,!flip); cont(flip?.4:-.4,.3,2.6,!flip);
+      cont(flip?-3.6:3.8,flip?1.5:2.2,0,flip);
+      obs(x+(flip?3.4:-3.8),z+(flip?-2.4:2.6),.8,.8,1.55);
+    },
+    caixa(x,z){
+      [[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]].forEach(p=>obs(x+p[0],z+p[1],.24,.24,6));
+      obs(x,z,2.45,2.45,9.15,6.05);
+    },
+    predio(x,z){
+      obs(x,z-5,6,.22,3.6); obs(x-6,z,.22,5,3.6); obs(x+6,z,.22,5,3.6);
+      obs(x-3.55,z+5,2.45,.22,3.6); obs(x+3.55,z+5,2.45,.22,3.6);
+      obs(x,z+5,1.1,.22,3.6,2.7);
+      obs(x-1.05,z,4.95,5.15,3.92,3.6); obs(x+4.95,z-4.3,1.05,.85,3.92,3.6);
+      stairs(x,z,4.95,4.1,0,-1,8,.49,.95,1.9);
+      [[0,-5.05,12.2,.18],[-6.05,0,.18,10.2],[0,5.05,12.2,.18],[6.05,-4.2,.18,1.8]]
+        .forEach(r=>obs(x+r[0],z+r[1],r[2]/2,r[3]/2,4.88,3.92));
+      obs(x-4.2,z-3.4,.8,.8,5.52,3.92);
+    },
+    ponte(x,z){
+      obs(x,z,9,1.6,3.18,2.82); obs(x,z-1.52,9,.12,3.95,3.18); obs(x,z+1.52,9,.12,3.95,3.18);
+      [[-7,-1.2],[7,-1.2],[-7,1.2],[7,1.2],[0,-1.2],[0,1.2]].forEach(p=>obs(x+p[0],z+p[1],.26,.26,3));
+      stairs(x,z,-13.6,0,1,0,7,.45,.68,2.2); stairs(x,z,13.6,0,-1,0,7,.45,.68,2.2);
+    },
+    predioAlto(x,z){ /* torre da cidade: solida, loot na base */
+      obs(x,z,6,6,16); obs(x,z,6.4,6.4,16.8,16);
+      obs(x,z+7,4,1,3.2,2.8); /* marquise */
+    },
+    silo(x,z){ /* silo da fazenda/porto */
+      obs(x,z,3.2,3.2,12); obs(x,z,3.6,3.6,15,12);
+    }
+  };
+  for (const st of def.structs) {
+    const fn = structBlockers[st[0]];
+    if (fn) fn(st[1], st[2], !!st[3]);
+  }
+  const barricade=(x,z,alongX)=>obs(x,z,alongX?3.4:.55,alongX?.55:3.4,1.25);
+  def.barricades.forEach(a=>barricade(a[0],a[1],a[2]));
+  const fence=(x,z,alongX)=>obs(x,z,alongX?6.2:.16,alongX?.16:6.2,1.3);
+  def.fences.forEach(a=>fence(a[0],a[1],a[2]));
+  def.rocks.forEach(r=>obs(r[0],r[1],r[2]*.82,r[2]*.82,r[2]*1.15));
+  for (const v of def.villages) {
+    obs(v[0],v[1],1.9,1.9,1.15); obs(v[0]+3.1,v[1]+1.8,.7,.7,1.3);
+    obs(v[0]-3.2,v[1]-1.6,.5,.5,1.0); obs(v[0],v[1],2.0,2.0,3.65,2.55);
+  }
+  /* scatter identico ao cliente (mesma seed/ordem): caixa/arvore/pedra */
+  const placed=[];
+  const spotFree=(x,z,minD)=>{
+    for(const r of [0,72,144]) if(Math.abs(Math.abs(x)-r)<9||Math.abs(Math.abs(z)-r)<9)return false;
+    for(const r of (def.extraRoads||[])) if(Math.abs(Math.abs(x)-r)<7||Math.abs(Math.abs(z)-r)<7)return false;
+    if(def.railZ!=null && Math.abs(z-def.railZ)<7)return false;
+    if(Math.hypot(x,z)<18||Math.hypot(x+24,z-65)<12)return false;
+    for(const h of houses)if(Math.abs(x-h.x)<10&&Math.abs(z-h.z)<10)return false;
+    for(const st of structInfo)
+      if(Math.abs(x-st[0])<st[2]/2+4&&Math.abs(z-st[1])<st[3]/2+4)return false;
+    for(const q of placed)if(Math.hypot(x-q[0],z-q[1])<minD)return false;
+    return true;
+  };
+  const scatter=(count,minD,seed)=>{
+    const R=seededRand(seed),out=[];let tries=0;
+    while(out.length<count&&tries<count*60){tries++;
+      const x=(R()*2-1)*(MAP_HALF-12),z=(R()*2-1)*(MAP_HALF-12);
+      if(!spotFree(x,z,minD))continue;
+      placed.push([x,z]);out.push([x,z]);}
+    return out;
+  };
+  scatter(def.scatter[0],12,def.seeds[0]).forEach((c,i)=>obs(c[0],c[1],.775,.775,i%3===0?2.7:1.55));
+  scatter(def.scatter[1],13,def.seeds[1]).forEach(c=>obs(c[0],c[1],.55,.55,2.7));
+  scatter(def.scatter[2],16,def.seeds[2]).forEach(c=>obs(c[0],c[1],1.5,1.5,1.9));
+  const geo = { def, houses, structInfo, blockers: B };
+  MAP_GEO_CACHE[def.id] = geo;
+  return geo;
+}
+function insideHouse(x, z, mapId) {
+  for (const h of mapGeo(mapId).houses) {
     if (Math.abs(x - h.x) > 8 || Math.abs(z - h.z) > 8) continue;
     const [lx, lz] = houseLocalOf(h, x, z);
     if (Math.abs(lx) < 4.8 && Math.abs(lz) < 4.3) return h;
@@ -479,126 +629,6 @@ function distPointSeg(px, pz, x1, z1, x2, z2) {
    Parede, telhado, muro, caixa, arvore, pedra e estrutura bloqueiam
    tiro/granada de verdade. Casa: paredes com vao de porta de verdade
    + verga + laje/telhado; so pela porta o tiro passa. */
-const STRUCT_INFO = [
-  [-48,14,7,7],[44,-44,13,10],[-16,-60,11,9],[86,64,11,9],[-86,-86,11,9],
-  [14,60,6,6],[-12,88,13,11],[0,-24,28,4],
-  [24,8,7,2],[-24,-8,7,2],[8,-52,2,7],[-60,-14,12,2],[60,86,2,12],[-86,60,12,2],
-  [160,24,2,7],[-160,-24,2,7],[24,160,7,2],[-24,-160,7,2],
-  [196,-120,7,2],[-196,120,7,2],[120,196,2,7],[-120,-196,2,7],
-  [160,-96,12,2],[-160,96,12,2],[96,160,2,12],[-96,-160,2,12],
-  [232,96,2,12],[-232,-96,2,12],
-  [60,-14,5,5],[-60,86,5,5],[88,-64,5,5],[168,96,5,5],[-168,-96,5,5],
-  [96,-168,5,5],[-96,168,5,5],[232,-160,5,5],[-232,160,5,5],
-  [160,232,5,5],[-160,-232,5,5],
-  [-196,-196,9,9],[196,-196,9,9],[-196,196,9,9],[196,196,9,9],
-  [36,-200,9,9],[36,200,9,9],[-200,36,9,9],[200,36,9,9]
-];
-const BLOCKERS = (() => {
-  const B = [];
-  const obs = (x,z,hw,hd,h,y0) => B.push({x,z,hw,hd,h,y0:y0||0});
-  for (const house of HOUSES) {
-    const sideways = Math.abs(Math.sin(house.rot)) > 0.5;
-    const wall = (lx,lz,lw,ld,h,y0) => {
-      const wp = houseLocalPoint(house,lx,lz);
-      obs(wp[0],wp[1],(sideways?ld:lw)/2,(sideways?lw:ld)/2,h||4.2,y0||0);
-    };
-    wall(0,-4.3,10,0.4); wall(-4.8,0,0.4,8.2); wall(4.8,0,0.4,8.2);
-    wall(-2.975,4.3,4.05,0.4); wall(2.975,4.3,4.05,0.4);
-    wall(0,4.3,1.9,0.4,4.2,2.75); /* verga sobre a porta */
-    obs(house.x,house.z,sideways?4.65:5.15,sideways?5.15:4.65,6.7,4.15); /* telhado */
-    if (house.idx % 3 === 2) wall(-3.55,-3.1,1.4,1.4,2.35);
-    else wall(0,-3.4,sideways?1.2:2.6,sideways?2.6:1.2,1.05);
-  }
-  [[-16,-16,12,1.2],[18,-16,1.2,12],[-18,18,1.2,12],[16,20,12,1.2],
-   [-44,-16,12,1.2],[44,16,12,1.2],[-16,42,1.2,12],[18,44,12,1.2],
-   [0,-44,14,1.2],[0,44,14,1.2],[-44,84,12,1.2],[46,-84,12,1.2],
-   [-84,-44,1.2,12],[84,44,1.2,12],[-84,84,12,1.2],[84,-84,12,1.2],
-   [-44,-84,12,1.2],[44,86,12,1.2]].forEach(w=>obs(w[0],w[1],w[2]/2,w[3]/2,2.35));
-  const stairs=(ox,oz,lx,lz,dx,dz,steps,rise,run,width)=>{
-    for(let i=0;i<steps;i++){const top=rise*(i+1);
-      obs(ox+lx+dx*(i*run+run/2),oz+lz+dz*(i*run+run/2),
-          (dx?run:width)/2,(dz?run:width)/2,top);}
-  };
-  /* torre */
-  [[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]].forEach(p=>obs(-48+p[0],14+p[1],.24,.24,5.2));
-  obs(-48,14,2.9,2.9,5.55,5.2);
-  [[0,-2.82,5.8,.16],[-2.82,0,.16,5.8],[2.82,0,.16,5.8]].forEach(r=>obs(-48+r[0],14+r[1],r[2]/2,r[3]/2,6.4,5.55));
-  obs(-48,14,3.4,3.4,9.15,7.45); stairs(-48,14,6.6,3.6,-1,0,12,.45,.62,1.5);
-  /* galpao */
-  [[-5.6,-4.1],[0,-4.1],[5.6,-4.1],[-5.6,4.1],[5.6,4.1]].forEach(p=>obs(44+p[0],-44+p[1],.26,.26,4.2));
-  obs(44,-48.35,6.2,.2,3.4); obs(38.15,-44,.2,4.3,2.2); obs(44,-44,6.5,4.8,4.55,4.2);
-  [[-3.6,-2.4,1.6],[-1.8,-2.6,1.3],[3.8,-2.2,1.7],[3.9,1.8,1.4],[-4,2,1.5]]
-    .forEach(c=>obs(44+c[0],-44+c[1],c[2]/2,c[2]/2,c[2]));
-  obs(40.5,-46.4,.6,.6,2.8,1.6);
-  /* mercadinho */
-  obs(-16,-64,5,.22,3.6); obs(-21,-60,.22,4,3.6); obs(-11,-60,.22,4,3.6);
-  obs(-19.05,-56,1.95,.22,3.6); obs(-12.95,-56,1.95,.22,3.6);
-  obs(-16,-56,1.1,.22,3.6,2.7); obs(-16,-60,5.5,4.5,4.0,3.6);
-  [[-3,-2.6],[0,-2.6],[3,-2.6],[-3.4,1.2]].forEach(p=>obs(-16+p[0],-60+p[1],1.1,.45,1.7));
-  /* containers */
-  const containers=(x,z,flip)=>{
-    const cont=(cx,cz,cy,alongX)=>{const w=alongX?6.2:2.5,d=alongX?2.5:6.2;
-      obs(x+cx,z+cz,w/2,d/2,cy+2.6,cy);};
-    cont(0,0,0,!flip); cont(flip?.4:-.4,.3,2.6,!flip);
-    cont(flip?-3.6:3.8,flip?1.5:2.2,0,flip);
-    obs(x+(flip?3.4:-3.8),z+(flip?-2.4:2.6),.8,.8,1.55);
-  };
-  containers(86,64,false); containers(-86,-86,true);
-  /* caixa d'agua */
-  [[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]].forEach(p=>obs(14+p[0],60+p[1],.24,.24,6));
-  obs(14,60,2.45,2.45,9.15,6.05);
-  /* predio */
-  obs(-12,83,6,.22,3.6); obs(-18,88,.22,5,3.6); obs(-6,88,.22,5,3.6);
-  obs(-15.55,93,2.45,.22,3.6); obs(-8.45,93,2.45,.22,3.6); obs(-12,93,1.1,.22,3.6,2.7);
-  obs(-13.05,88,4.95,5.15,3.92,3.6); obs(-7.05,83.7,1.05,.85,3.92,3.6);
-  stairs(-12,88,4.95,4.1,0,-1,8,.49,.95,1.9);
-  [[0,-5.05,12.2,.18],[-6.05,0,.18,10.2],[0,5.05,12.2,.18],[6.05,-4.2,.18,1.8]]
-    .forEach(r=>obs(-12+r[0],88+r[1],r[2]/2,r[3]/2,4.88,3.92));
-  obs(-16.2,84.6,.8,.8,5.52,3.92);
-  /* ponte */
-  obs(0,-24,9,1.6,3.18,2.82); obs(0,-25.52,9,.12,3.95,3.18); obs(0,-22.48,9,.12,3.95,3.18);
-  [[-7,-1.2],[7,-1.2],[-7,1.2],[7,1.2],[0,-1.2],[0,1.2]].forEach(p=>obs(p[0],-24+p[1],.26,.26,3));
-  stairs(0,-24,-13.6,0,1,0,7,.45,.68,2.2); stairs(0,-24,13.6,0,-1,0,7,.45,.68,2.2);
-  /* barricadas/cercas/pedras/pocos */
-  const barricade=(x,z,alongX)=>obs(x,z,alongX?3.4:.55,alongX?.55:3.4,1.25);
-  [[24,8,1],[-24,-8,1],[8,-52,0],[160,24,0],[-160,-24,0],[24,160,1],[-24,-160,1],
-   [196,-120,1],[-196,120,1],[120,196,0],[-120,-196,0]].forEach(a=>barricade(a[0],a[1],a[2]));
-  const fence=(x,z,alongX)=>obs(x,z,alongX?6.2:.16,alongX?.16:6.2,1.3);
-  [[-60,-14,1],[60,86,0],[-86,60,1],[160,-96,1],[-160,96,1],[96,160,0],
-   [-96,-160,0],[232,96,0],[-232,-96,0]].forEach(a=>fence(a[0],a[1],a[2]));
-  [[60,-14,2.5],[-60,86,2.8],[88,-64,2.3],[168,96,2.6],[-168,-96,2.6],
-   [96,-168,2.4],[-96,168,2.4],[232,-160,2.8],[-232,160,2.8],[160,232,2.5],
-   [-160,-232,2.5]].forEach(r=>obs(r[0],r[1],r[2]*.82,r[2]*.82,r[2]*1.15));
-  for (const v of [[-196,-196],[196,-196],[-196,196],[196,196],[36,-200],[36,200],[-200,36],[200,36]]) {
-    obs(v[0],v[1],1.9,1.9,1.15); obs(v[0]+3.1,v[1]+1.8,.7,.7,1.3);
-    obs(v[0]-3.2,v[1]-1.6,.5,.5,1.0); obs(v[0],v[1],2.0,2.0,3.65,2.55);
-  }
-  /* scatter identico ao cliente (mesma seed/ordem): caixa/arvore/pedra */
-  const placed=[];
-  const spotFree=(x,z,minD)=>{
-    if(Math.abs(x)<9||Math.abs(z)<9)return false;
-    if(Math.abs(Math.abs(x)-72)<9||Math.abs(Math.abs(z)-72)<9)return false;
-    if(Math.abs(Math.abs(x)-144)<9||Math.abs(Math.abs(z)-144)<9)return false;
-    if(Math.hypot(x,z)<18||Math.hypot(x+24,z-65)<12)return false;
-    for(const h of HOUSES)if(Math.abs(x-h.x)<10&&Math.abs(z-h.z)<10)return false;
-    for(const st of STRUCT_INFO)
-      if(Math.abs(x-st[0])<st[2]/2+4&&Math.abs(z-st[1])<st[3]/2+4)return false;
-    for(const q of placed)if(Math.hypot(x-q[0],z-q[1])<minD)return false;
-    return true;
-  };
-  const scatter=(count,minD,seed)=>{
-    const R=seededRand(seed),out=[];let tries=0;
-    while(out.length<count&&tries<count*60){tries++;
-      const x=(R()*2-1)*(MAP_HALF-12),z=(R()*2-1)*(MAP_HALF-12);
-      if(!spotFree(x,z,minD))continue;
-      placed.push([x,z]);out.push([x,z]);}
-    return out;
-  };
-  scatter(46,12,424242).forEach((c,i)=>obs(c[0],c[1],.775,.775,i%3===0?2.7:1.55));
-  scatter(72,13,777001).forEach(c=>obs(c[0],c[1],.55,.55,2.7));
-  scatter(18,16,31337).forEach(c=>obs(c[0],c[1],1.5,1.5,1.9));
-  return B;
-})();
 /* segmento x caixa 3D: devolve t da entrada ou -1 */
 function segBoxT(x1,y1,z1,x2,y2,z2,o) {
   const dx=x2-x1,dy=y2-y1,dz=z2-z1;
@@ -623,7 +653,7 @@ function serverLOS(room,x1,z1,x2,z2,y1,y2,opts) {
   const eps=Math.min(0.45,0.18/Math.max(0.001,dist));
   const minX=Math.min(x1,x2),maxX=Math.max(x1,x2);
   const minZ=Math.min(z1,z2),maxZ=Math.max(z1,z2);
-  for (const o of BLOCKERS) {
+  for (const o of mapGeo(room && room.mapId).blockers) {
     if(o.x+o.hw<minX||o.x-o.hw>maxX||o.z+o.hd<minZ||o.z-o.hd>maxZ)continue;
     const t=segBoxT(x1,ay,z1,x2,by,z2,o);
     if(t>eps&&t<1-eps)return false;
@@ -649,14 +679,18 @@ function poseTargetY(p) {
 /* ===== BOTS CAINDO ESPALHADOS NO MATO =====
    Campo aberto: longe de casa/vila/estrutura/rua e um do outro,
    alcancavel guiando a queda a partir da rota do aviao. */
-function fieldSpotOk(x,z,route,avoid,relax) {
+function fieldSpotOk(x,z,route,avoid,relax,mapId) {
+  const geo = mapGeo(mapId);
   if(Math.abs(x)>MAP_HALF-16||Math.abs(z)>MAP_HALF-16)return false;
   const houseD=relax?22:32, roadD=relax?9:13;
-  for(const h of HOUSES)if(Math.hypot(x-h.x,z-h.z)<houseD)return false;
-  for(const st of STRUCT_INFO)
+  for(const h of geo.houses)if(Math.hypot(x-h.x,z-h.z)<houseD)return false;
+  for(const st of geo.structInfo)
     if(Math.hypot(x-st[0],z-st[1])<Math.max(st[2],st[3])/2+(relax?10:16))return false;
-  for(const r of [0,72,-72,144,-144])
+  const roads=[0,72,-72,144,-144];
+  (geo.def.extraRoads||[]).forEach(r=>{roads.push(r,-r);});
+  for(const r of roads)
     if(Math.abs(x-r)<roadD||Math.abs(z-r)<roadD)return false;
+  if(geo.def.railZ!=null && Math.abs(z-geo.def.railZ)<roadD)return false;
   if(route){
     const d=planeDir(route);
     const proj=((x-route.x1)*d.x+(z-route.z1)*d.z)/d.len;
@@ -667,14 +701,14 @@ function fieldSpotOk(x,z,route,avoid,relax) {
     if(Math.hypot(x-a[0],z-a[1])<(relax?26:40))return false;
   return true;
 }
-function pickFieldSpots(count,route,avoid) {
+function pickFieldSpots(count,route,avoid,mapId) {
   if(count<=0)return [];
   let cand=[];
   for(let relax=0;relax<3&&cand.length<count*8;relax++){
     cand=[];
     for(let gx=-240;gx<=240;gx+=16)for(let gz=-240;gz<=240;gz+=16){
       const x=gx+(Math.random()*2-1)*6,z=gz+(Math.random()*2-1)*6;
-      if(fieldSpotOk(x,z,route,avoid,relax))cand.push([x,z]);
+      if(fieldSpotOk(x,z,route,avoid,relax,mapId))cand.push([x,z]);
     }
   }
   const out=[];
@@ -704,7 +738,8 @@ function pickFieldSpots(count,route,avoid) {
    o perimetro da casa era checado: bot atravessava gelo/muro/caixa. */
 function botBlockedAt(room, bot, tx, tz) {
   const R = 0.5;
-  for (const h of HOUSES) {
+  const geo = mapGeo(room && room.mapId);
+  for (const h of geo.houses) {
     if (Math.abs(tx - h.x) > 9 && Math.abs(bot.x - h.x) > 9) continue;
     if (Math.abs(tz - h.z) > 9 && Math.abs(bot.z - h.z) > 9) continue;
     const [ax, az] = houseLocalOf(h, bot.x, bot.z);
@@ -716,7 +751,7 @@ function botBlockedAt(room, bot, tx, tz) {
     if (distPointSeg(door[0], door[1], bot.x, bot.z, tx, tz) < 1.15) continue;
     return true;
   }
-  for (const o of BLOCKERS) {
+  for (const o of geo.blockers) {
     if ((o.y0 || 0) > 0.45 || o.h < 0.62) continue; /* laje/telhado/degrau baixo */
     if (Math.abs(tx - o.x) >= o.hw + R || Math.abs(tz - o.z) >= o.hd + R)
       continue;
@@ -815,7 +850,7 @@ function tickAirdrop(room, now) {
     const rr = rnd() * Math.min(zone.r, 190) * 0.55;
     tx = clamp(zone.x + Math.sin(ang) * rr, -MAP_HALF + 18, MAP_HALF - 18);
     tz = clamp(zone.z + Math.cos(ang) * rr, -MAP_HALF + 18, MAP_HALF - 18);
-    if (HOUSE_SPOTS.every((h) => Math.hypot(h[0] - tx, h[1] - tz) > 13)) break;
+    if (mapGeo(room.mapId).houses.every((h) => Math.hypot(h.x - tx, h.z - tz) > 13)) break;
   }
   const ang = rnd() * Math.PI * 2;
   const dx = Math.sin(ang), dz = Math.cos(ang), half = 340;
@@ -906,7 +941,7 @@ function startRanked(room, now) {
     tk && !humanTeams.includes(tk)))];
   const soloBotCount = botTeams.filter((tk) => !tk).length;
   const fieldSpots = pickFieldSpots(enemyTeams.length + soloBotCount,
-    room.plane, humans.map((h) => [h.x, h.z]));
+    room.plane, humans.map((h) => [h.x, h.z]), room.mapId);
   enemyTeams.forEach((tk, i) => { teamAnchor[tk] = fieldSpots[i]; });
   let fieldIdx = enemyTeams.length;
   let bi = 0;
@@ -923,7 +958,7 @@ function startRanked(room, now) {
     let anchor = teamAnchor[bot.teamId];
     if (!anchor) { /* bot solo: cada um no seu ponto do mato */
       anchor = fieldSpots[fieldIdx++] ||
-        pickFieldSpots(1, room.plane, humans.map((h) => [h.x, h.z]))[0];
+        pickFieldSpots(1, room.plane, humans.map((h) => [h.x, h.z]), room.mapId)[0];
       teamAnchor[bot.teamId] = anchor;
     }
     if (isMate) { /* companheiro de humano continua caindo perto dele */
@@ -937,7 +972,7 @@ function startRanked(room, now) {
         const cx = clamp(anchor[0] + Math.sin(a) * rr, -MAP_HALF + 16, MAP_HALF - 16);
         const cz = clamp(anchor[1] + Math.cos(a) * rr, -MAP_HALF + 16, MAP_HALF - 16);
         bx = cx; bz = cz;
-        if (fieldSpotOk(cx, cz, room.plane, [], true)) break;
+        if (fieldSpotOk(cx, cz, room.plane, [], true, room.mapId)) break;
       }
       bot.x = bx; bot.z = bz;
     }
@@ -992,7 +1027,8 @@ function startRanked(room, now) {
     }
   }
   broadcastEvent(room, { kind:"ranked_start", ranked:publicRanked(room, now),
-                         plane:publicPlane(room), seed:room.seed });
+                         plane:publicPlane(room), seed:room.seed,
+                         map:room.mapId || "ilha" });
 }
 function awardRanked(room, p, place, now, teamPlace, teamCount, opts) {
   const r = room.ranked;
@@ -1137,10 +1173,10 @@ const BOT_WPN = {
   scar:{ dmg:19, rate:380, range:64, ideal:[20,36] },
   uzi:{ dmg:10, rate:220, range:30, ideal:[6,13] }
 };
-function botPathTo(bot, tx, tz) {
+function botPathTo(bot, mapId, tx, tz) {
   const path = [];
-  const fromHouse = insideHouse(bot.x, bot.z);
-  const toHouse = insideHouse(tx, tz);
+  const fromHouse = insideHouse(bot.x, bot.z, mapId);
+  const toHouse = insideHouse(tx, tz, mapId);
   if (fromHouse && fromHouse !== toHouse)
     path.push([fromHouse.doorX, fromHouse.doorZ]);
   if (toHouse && toHouse !== fromHouse)
@@ -1351,7 +1387,7 @@ function tickRankedBots(room, now) {
       const healing = bot.aiHealUntil && now < bot.aiHealUntil;
       if (downMate && (!target || bot.aiTargetD > 17)) {
         bot.aiGoal = "revive";
-        if (downD > 2.6) botPathTo(bot, downMate.x, downMate.z);
+        if (downD > 2.6) botPathTo(bot, room.mapId, downMate.x, downMate.z);
       } else if (bot.hp < 72 && (bot.aiKits || 0) > 0 && !healing &&
                  (!target || bot.hp < 46 || bot.aiTargetD > 24)) {
         /* recua pra cobertura e usa kit */
@@ -1369,7 +1405,7 @@ function tickRankedBots(room, now) {
       } else if (gasDanger) {
         bot.aiGoal = "zone";
         const a = Math.random() * Math.PI * 2;
-        botPathTo(bot, zone.x + Math.sin(a) * Math.min(zone.r * 0.45, 60),
+        botPathTo(bot, room.mapId, zone.x + Math.sin(a) * Math.min(zone.r * 0.45, 60),
                        zone.z + Math.cos(a) * Math.min(zone.r * 0.45, 60));
       } else if (target) {
         bot.aiGoal = "fight";
@@ -1378,13 +1414,13 @@ function tickRankedBots(room, now) {
         /* vida baixa + cobertura perto: encosta na parede/caixa/gelo */
         if (bot.hp < 105 && Math.random() < 0.55) {
           let cover = null, coverD = 26;
-          for (const h of HOUSES) {
+          for (const h of mapGeo(room.mapId).houses) {
             const d = Math.hypot(h.x - bot.x, h.z - bot.z);
             if (d < coverD) { coverD = d; cover = h; }
           }
           if (cover) {
             const awayA = Math.atan2(cover.x - target.x, cover.z - target.z);
-            botPathTo(bot, cover.x + Math.sin(awayA) * 6.4,
+            botPathTo(bot, room.mapId, cover.x + Math.sin(awayA) * 6.4,
                            cover.z + Math.cos(awayA) * 6.4);
             bot.aiCoverUntil = now + 1800 + Math.random() * 1600;
           }
@@ -1399,16 +1435,16 @@ function tickRankedBots(room, now) {
         const mateD = mate ? Math.hypot(mate.x - bot.x, mate.z - bot.z) : 0;
         if (dropBox && dz < zone.r - 6) {
           bot.aiGoal = "drop";
-          botPathTo(bot, dropBox.x, dropBox.z);
+          botPathTo(bot, room.mapId, dropBox.x, dropBox.z);
           bot.aiDropBoxId = dropBox.id;
         } else if (mate && mateD > 62) {
           bot.aiGoal = "follow";
-          botPathTo(bot, mate.x + (Math.random() * 2 - 1) * 9,
+          botPathTo(bot, room.mapId, mate.x + (Math.random() * 2 - 1) * 9,
                          mate.z + (Math.random() * 2 - 1) * 9);
         } else if (!bot.aiPath || !bot.aiPath.length) {
           /* casa mais perto dentro da zona: entra pela porta e pega loot */
           let house = null, houseD = 96;
-          for (const h of HOUSES) {
+          for (const h of mapGeo(room.mapId).houses) {
             if (h.idx === bot.aiLastHouse) continue;
             if (Math.hypot(h.x - zone.x, h.z - zone.z) > zone.r - 7) continue;
             const d = Math.hypot(h.x - bot.x, h.z - bot.z);
@@ -1420,7 +1456,7 @@ function tickRankedBots(room, now) {
             const inside = houseLocalPoint(house,
               (Math.random() * 2 - 1) * 2.4, (Math.random() * 2 - 1) * 1.8);
             bot.aiPath = [];
-            if (!insideHouse(bot.x, bot.z))
+            if (!insideHouse(bot.x, bot.z, room.mapId))
               bot.aiPath.push([house.doorX, house.doorZ]);
             bot.aiPath.push(inside);
             bot.aiPath.push([house.doorX, house.doorZ]);
@@ -1429,7 +1465,7 @@ function tickRankedBots(room, now) {
             bot.aiGoal = "roam";
             const a = Math.random() * Math.PI * 2;
             const rad = Math.random() * Math.max(16, Math.min(zone.r, 190) * 0.7);
-            botPathTo(bot, zone.x + Math.sin(a) * rad, zone.z + Math.cos(a) * rad);
+            botPathTo(bot, room.mapId, zone.x + Math.sin(a) * rad, zone.z + Math.cos(a) * rad);
           }
         }
       }
@@ -1441,7 +1477,7 @@ function tickRankedBots(room, now) {
         /* granada NAO teleporta pra dentro de casa: alvo escondido
            dentro de casa = explode na porta, do lado de fora, e a
            parede protege quem ta dentro (LOS no dano). */
-        const hidHouse = insideHouse(hiddenNear.x, hiddenNear.z);
+        const hidHouse = insideHouse(hiddenNear.x, hiddenNear.z, room.mapId);
         const boomX = hidHouse ? hidHouse.doorX : hiddenNear.x;
         const boomZ = hidHouse ? hidHouse.doorZ : hiddenNear.z;
         broadcastEvent(room, { kind:"boom", id:bot.id,
@@ -1511,7 +1547,7 @@ function tickRankedBots(room, now) {
       if (d < 1.7) {
         bot.aiPath.shift();
         /* chegou dentro da casa: pega loot e sai pela porta */
-        if (bot.aiGoal === "loot" && insideHouse(bot.x, bot.z) &&
+        if (bot.aiGoal === "loot" && insideHouse(bot.x, bot.z, room.mapId) &&
             now - (bot.aiLootedAt || 0) > 5000) {
           botLootHouse(bot, now);
           if (Math.hypot(bot.x - zone.x, bot.z - zone.z) < 130)
@@ -1731,7 +1767,8 @@ setInterval(() => {
     for (const p of room.players.values()) {
       if (!room.ranked && !p.alive && p.respawnAt && now >= p.respawnAt) {
         p.spawnCount++;
-        const spawn = SPAWNS[(p.slot + p.spawnCount * 3) % SPAWNS.length];
+        const roomSpawns = mapDefOf(room.mapId).spawns || SPAWNS;
+        const spawn = roomSpawns[(p.slot + p.spawnCount * 3) % roomSpawns.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
         p.hp = MAX_HP; p.alive = true; p.respawnAt = 0;
         p.downed = false; p.bleedHp = 0; p.reviveBy = null; p.reviveUntil = 0;
@@ -1793,6 +1830,7 @@ function joinResponse(room, p, extra) {
     self: { ds: p.drop || 0, started: !!p.started, alive: !!p.alive },
     zone: zoneAt(room, Date.now()),
     plane: publicPlane(room), serverNow: Date.now(), seed: room.seed,
+    map: room.mapId || "ilha", mapName: mapDefOf(room.mapId).name,
     players: [...room.players.values()].map((p) => publicPlayer(p, Date.now())),
     ranked: publicRanked(room, Date.now())
   };
@@ -1853,6 +1891,7 @@ function authPartyMember(party, body) {
 function newRankedRoom(t, mode) {
   const code = randCode();
   const room = { code, createdAt: t, seed: crypto.randomInt(1e9),
+    mapId: pickNextMap(null),
     players: new Map(), walls: new Map(), marks: new Map(),
     plane: makePlaneRoute(), emptySince: 0,
     ranked: { state:"queue", mode: mode === "equipe" ? "equipe" : "solo",
@@ -1990,7 +2029,8 @@ const server = http.createServer((req, res) => {
         else return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
       }
       const code = randCode();
-      const room = { code, createdAt: t, seed: crypto.randomInt(1e9), players: new Map(),
+      const room = { code, createdAt: t, seed: crypto.randomInt(1e9), mapId: pickNextMap(null),
+                     players: new Map(),
                      walls: new Map(), marks: new Map(), plane: makePlaneRoute(), emptySince: 0 };
       rooms.set(code, room);
       const p = newPlayer(room, body.name, body.color);
