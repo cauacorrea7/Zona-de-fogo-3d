@@ -1766,6 +1766,33 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     #menu #buildTag{top:calc(112px + env(safe-area-inset-top,0px));bottom:auto;}
   }
 
+  /* ===== BARRA DO NOME NO TOPO (pedido do Vice) =====
+     👑 titulo + nome + Lv. + patente + 👍 likes numa barra horizontal
+     na parte de cima, abaixo da conta/saldos, sem tampar o boneco.
+     Embaixo ficam so ONLINE/CLASSSICO/RANQUEADA/JOGAR. */
+  #menu #lobbyPlate{top:calc(104px + env(safe-area-inset-top,0px));bottom:auto;
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    gap:4px 9px;max-width:min(620px,calc(100vw - 216px));white-space:nowrap;
+    padding:6px 16px;border-radius:999px;}
+  #menu #lobbyPlateName{font-size:19px;line-height:1.1;}
+  #menu #lobbyPlateTitle{font-size:14px;line-height:1.1;}
+  #menu #lobbyPlateLevel{margin-top:0;}
+  #menu #lobbyPlateLikes{margin-top:0;}
+  #menu #lobbyDragHint{display:none;}
+  @media (orientation:landscape) and (max-height:560px){
+    #menu #lobbyPlate{top:calc(70px + env(safe-area-inset-top,0px));
+      max-width:calc(100vw - 200px);padding:4px 14px;}
+    #menu #lobbyPlateName{font-size:17px;}
+    #menu #lobbyPlateTitle{font-size:13px;}
+    #menu #lobbyStage canvas{height:calc(100dvh - 212px);bottom:80px;}
+    #menu #lobbyFallback{bottom:80px;}
+  }
+  @media (orientation:portrait){
+    #menu #lobbyPlate{top:calc(116px + env(safe-area-inset-top,0px));
+      max-width:calc(100vw - 196px);padding:5px 12px;}
+    #menu #lobbyPlateName{font-size:17px;}
+  }
+
   /* ===== CARREGAMENTO ZONA DE FOGO (arte propria, leve) ===== */
   #loadingScreen{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
     align-items:center;justify-content:center;overflow:hidden;text-align:center;
@@ -1902,10 +1929,58 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     18%{opacity:1;transform:translateY(0) scale(1.18) rotate(4deg)}
     38%{transform:translateY(-24px) scale(1)}
     100%{opacity:0;transform:translateY(-130px) scale(1.05) rotate(-5deg)}}
-  .likeChip{display:inline-flex;align-items:center;gap:5px;background:rgba(194,24,71,.88);
+  .zfIco{width:1.08em;height:1.08em;vertical-align:-.2em;display:inline-block;flex:none}
+.likeChip{display:inline-flex;align-items:center;gap:5px;background:rgba(194,24,71,.88);
     border:2px solid rgba(255,255,255,.65);color:#fff;border-radius:999px;padding:3px 11px;
     font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.45);white-space:nowrap;}
   #pfLikeRow{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  /* HISTORICO DE PARTIDAS estilo FF: cards, BOOYAH dourado, detalhe */
+  .mhList{display:flex;flex-direction:column;gap:8px;}
+  .mhCard{display:flex;align-items:stretch;gap:0;width:100%;text-align:left;
+    font:inherit;color:#fff;cursor:pointer;padding:0;overflow:hidden;
+    border-radius:14px;border:2px solid rgba(255,255,255,.18);
+    background:linear-gradient(120deg,rgba(10,24,44,.92),rgba(24,44,74,.85));
+    box-shadow:0 6px 16px rgba(0,0,0,.4);}
+  .mhCard:active{transform:scale(.985);}
+  .mhPlace{flex:0 0 86px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:10px 4px;font-weight:900;font-style:italic;
+    background:rgba(255,255,255,.07);border-right:2px solid rgba(255,255,255,.14);}
+  .mhPlace .n{font-size:30px;line-height:1;}
+  .mhPlace .t{font-size:11px;letter-spacing:.08em;color:var(--dim);font-style:normal;}
+  .mhCard.booyah{border-color:#ffc400;
+    background:linear-gradient(120deg,rgba(84,52,0,.95),rgba(146,92,0,.88));}
+  .mhCard.booyah .mhPlace{background:linear-gradient(180deg,#ffd23e,#ff8a1e);
+    color:#3a2200;border-right-color:rgba(0,0,0,.25);}
+  .mhCard.booyah .mhPlace .t{color:#5c3a00;}
+  .mhCard.top3 .mhPlace .n{color:#ffd23e;}
+  .mhMain{flex:1;min-width:0;padding:9px 12px;}
+  .mhMode{font-weight:900;font-style:italic;font-size:16px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .mhDate{font-size:12.5px;font-weight:800;color:var(--dim);}
+  .mhStats{display:flex;gap:12px;flex-wrap:wrap;margin-top:5px;font-weight:900;font-size:14px;}
+  .mhStats small{display:block;font-size:10.5px;letter-spacing:.06em;color:var(--dim);}
+  .mhDelta{align-self:center;margin-right:12px;font-weight:900;font-size:17px;
+    white-space:nowrap;text-align:right;}
+  .mhDelta.plus{color:#3ddc74;} .mhDelta.minus{color:#ff5a5a;}
+  .mhDelta small{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.06em;}
+  .mhEmpty{color:var(--dim);font-weight:800;text-align:center;padding:14px 8px;}
+  #pfHistMore{width:100%;margin-top:8px;min-height:46px;border-radius:12px;
+    border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.09);
+    color:#fff;font:inherit;font-weight:900;cursor:pointer;}
+  #mhDetailOverlay{z-index:80;background:rgba(3,6,12,.82);}
+  .mhDetCard{width:min(520px,96vw);max-height:96dvh;overflow-y:auto;border-radius:22px;
+    background:linear-gradient(160deg,#123a6b,#2b1b4d 58%,#4d2208);
+    border:3px solid rgba(255,196,0,.75);box-shadow:0 24px 60px rgba(0,0,0,.7);padding:18px;}
+  .mhDetPlace{font-size:clamp(44px,12vw,72px);font-weight:900;font-style:italic;
+    line-height:1;text-align:center;}
+  .mhDetPlace.booyah{color:#ffd23e;text-shadow:0 3px 0 #8a5a00,0 10px 26px rgba(0,0,0,.6);}
+  .mhDetMode{text-align:center;font-weight:900;font-size:18px;margin-top:4px;}
+  .mhDetDate{text-align:center;font-weight:800;color:var(--dim);margin-bottom:12px;}
+  .mhDetGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;}
+  @media (orientation:landscape) and (max-height:560px){
+    .mhPlace{flex-basis:72px;} .mhPlace .n{font-size:24px;}
+    .mhMain{padding:7px 10px;} .mhMode{font-size:14.5px;}
+  }
   #lobbyPlateLikes{margin-top:5px;}
   /* perfil visitado */
   #visitOverlay{z-index:65;background:rgba(3,6,12,.78);}
@@ -2340,7 +2415,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v21:12 · parede protege + mato + telar/like</div>
+  <div id="buildTag">v21:50 · só skin do rifle</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2722,6 +2797,9 @@ setTimeout(function(){
             <div class="pfStat"><div class="v" id="pfStBooyahs">0</div><div class="l">🏆 BOOYAHS</div></div>
             <div class="pfStat"><div class="v" id="pfStBest">—</div><div class="l">🥇 MELHOR LUGAR</div></div>
           </div>
+          <div class="pfSec">🧾 HISTÓRICO DE PARTIDAS</div>
+          <div class="mhList" id="pfHistory"></div>
+          <button id="pfHistMore" type="button" style="display:none">VER TODAS</button>
           <div class="pfSec">🎒 EQUIPADO <span style="color:var(--dim);font-size:12.5px">(toca pra abrir o cofre)</span></div>
           <div class="pfSlots" id="pfSlots"></div>
           <div class="pfBtns">
@@ -3368,6 +3446,18 @@ setTimeout(function(){
       <button class="btnGhost" id="btnSpectate" style="display:none">👀 TELAR</button>
       <button id="btnEndLike" type="button">👍 LIKE</button>
       <button class="btnMain" id="btnAgain">▶ JOGAR OUTRA</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="mhDetailOverlay">
+  <div class="mhDetCard">
+    <div class="mhDetPlace" id="mhDetPlace">#7</div>
+    <div class="mhDetMode" id="mhDetMode">🏆 Ranqueada</div>
+    <div class="mhDetDate" id="mhDetDate"></div>
+    <div class="mhDetGrid" id="mhDetGrid"></div>
+    <div class="panelBtns" style="margin-top:14px">
+      <button class="btnMain" id="btnMhDetClose" type="button">FECHAR</button>
     </div>
   </div>
 </div>
@@ -9426,13 +9516,17 @@ function applyArmorDamage(target, amount, head){
 }
 /* vale trocar? nivel maior sempre; mesmo nivel so se o atual ta gasto
    (menos de 35% da durabilidade) ou quebrado (nivel 0) */
-function armorSwapWorth(kind, curLevel, curDur, newLevel){
+function armorSwapWorth(kind, curLevel, curDur, newLevel, newDur){
   curLevel = armorLevel(curLevel); newLevel = armorLevel(newLevel);
   if (!newLevel) return false;
   if (newLevel > curLevel) return true;
-  if (newLevel === curLevel && curLevel > 0)
-    return (curDur == null ? armorMaxDur(kind, curLevel) : curDur) <
-           armorMaxDur(kind, curLevel) * 0.35;
+  if (newLevel === curLevel && curLevel > 0){
+    /* igual equipa se a durabilidade for maior (caixa do morto/drop) */
+    var nd = newDur == null ? armorMaxDur(kind, newLevel)
+             : Math.min(armorMaxDur(kind, newLevel), newDur);
+    var cd = curDur == null ? armorMaxDur(kind, curLevel) : curDur;
+    return nd > cd + 1;
+  }
   return false;
 }
 function armorDurPct(kind, level, dur){
@@ -12630,6 +12724,8 @@ function clearBots(){
 function startMatch(){
   stopSpectate();
   spectate.liked = {}; spectate.killerId = null; spectate.killerName = null;
+  spectate.chainId = null; spectate.chainName = null;
+  spectate.resultShown = false;
   spectate.targetId = null; spectate.targetBot = null;
   spectate.resultTargetId = null; spectate.resultBot = null;
   var d = DIFFS[settings.diff];
@@ -12708,9 +12804,8 @@ function startMatch(){
       parts.setSkinStyle(botStyles[Math.floor(Math.random() * botStyles.length)]);
     var botWeapon = ["rifle","mp40","ump","scar","uzi","fuzil","escopeta","rifle","scar","mp40","awm","pistola"][Math.floor(Math.random()*12)];
     if (parts.setWeapon) parts.setWeapon(botWeapon);
-    var botGunSkins = ["arma_chamas","arma_gelo","arma_raio","arma_caveira",
-                       "arma_galaxia","arma_dragao","arma_ouro","arma_neon",
-                       "arma_dragao_fogo","arma_caveira_neon","arma_samurai_gelo","arma_rei_galaxia"];
+    var botGunSkins = ["arma_dragao_fogo","arma_caveira_neon",
+                       "arma_samurai_gelo","arma_rei_galaxia"];
     var botGunSkin = Math.random() < 0.45
       ? botGunSkins[Math.floor(Math.random() * botGunSkins.length)] : null;
     if (parts.setGunSkin) parts.setGunSkin(botGunSkin, 0x2a2e35);
@@ -12803,13 +12898,14 @@ function updateZoneMesh(){
 
 /* ===== CARREGAMENTO + TELAR + LIKE + RESULTADO FF ===== */
 var spectate = { on:false, targetId:null, targetBot:null, killerId:null,
-                 killerName:null, resultTargetId:null, resultBot:null,
+                 killerName:null, chainId:null, chainName:null,
+                 resultTargetId:null, resultBot:null, resultShown:false,
                  liked:{}, listOpen:false, ended:false };
 var LOAD_TIPS = [
   "💡 Dica: parede de gelo protege do tiro e da granada.",
   "💡 Dica: dentro de casa, fica longe da porta — tiro só entra por ela.",
   "💡 Dica: bots pousam espalhados no mato e correm pra lootear.",
-  "💡 Dica: morreu? Tela teu time, troca de jogador nas setas e dá 👍 LIKE.",
+  "💡 Dica: morreu? Tela só quem te matou e dá 👍 LIKE nele!",
   "💡 Dica: agachar e deitar diminui teu alvo e melhora a mira.",
   "💡 Dica: like no perfil é 1 por dia; telando é 1 por partida."
 ];
@@ -12864,7 +12960,7 @@ function likeCountOf(p){
 }
 function likeChipHtml(n){
   return '<span class="likeChip">👍 ' +
-    Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("pt-BR") + ' likes</span>';
+    Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("pt-BR") + '</span>';
 }
 function showLikeFx(fromName, likes){
   var box = $("likeFx"); if (!box) return;
@@ -12876,15 +12972,189 @@ function showLikeFx(fromName, likes){
   setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1800);
   if (typeof SFX !== "undefined" && SFX.pickup) SFX.pickup();
 }
-function specTargets(){
+
+/* ===== HISTORICO DE PARTIDAS estilo FF =====
+   Cards por partida (colocacao em destaque, BOOYAH dourado, modo,
+   eliminacoes, dano, tempo, pontos, data); tocar abre o detalhe.
+   Conta = salvo no servidor (ultimas 30); sem conta = neste celular
+   e importa ao entrar. Unifica solo/classico/ranqueada/equipe. */
+var MH_MODES = { solo:"🎮 Solo", classico:"🌐 Clássico online",
+  ranqueada:"🏆 Ranqueada", equipe:"👥 Ranqueada em equipe" };
+function cleanMatchEntryClient(raw){
+  var r = (raw && typeof raw === "object") ? raw : {};
+  function ci(v,a,b){ var n = Math.floor(Number(v));
+    return isFinite(n) ? Math.max(a, Math.min(b, n)) : a; }
+  var mode = String(r.mode || "solo").toLowerCase();
+  if (mode === "online") mode = "classico";
+  if (mode === "ranked") mode = r.team ? "equipe" : "ranqueada";
+  if (!MH_MODES[mode]) mode = "solo";
+  if (r.team && mode === "ranqueada") mode = "equipe";
+  var place = ci(r.place, 0, 14);
+  return { matchId:r.matchId || null, mode:mode, place:place,
+    total:ci(r.total,0,14), teamPlace:ci(r.teamPlace,0,14),
+    teamCount:ci(r.teamCount,0,14), kills:ci(r.kills,0,20),
+    capas:ci(r.capas,0,20), dmg:ci(r.dmg,0,99999),
+    seconds:ci(r.seconds,0,3600),
+    delta:(mode === "ranqueada" || mode === "equipe") && r.delta != null
+      ? ci(r.delta,-200,200) : null,
+    quit:!!r.quit, penalty:ci(r.penalty,0,200),
+    won:place === 1 && !r.quit, at:ci(r.at,0,4102444800000) || Date.now() };
+}
+function myMatchHistory(){
+  var list = (account.profile && account.profile.matchHistory) ||
+             (typeof localLevel !== "undefined" && localLevel.matchHistory) || [];
+  if (!list.length && typeof localLevel !== "undefined" &&
+      Array.isArray(localLevel.rankedHistory) && localLevel.rankedHistory.length)
+    list = localLevel.rankedHistory.map(function(h){
+      return Object.assign({}, h, { mode:h.team ? "equipe" : "ranqueada" }); });
+  return list.map(cleanMatchEntryClient)
+    .sort(function(a,b){ return b.at - a.at; }).slice(0, 30);
+}
+function pushLocalMatchHistory(raw){
+  if (typeof localLevel === "undefined") return;
+  if (!Array.isArray(localLevel.matchHistory)) localLevel.matchHistory = [];
+  var e = cleanMatchEntryClient(raw);
+  if (e.matchId && localLevel.matchHistory.some(function(h){
+        return h && h.matchId === e.matchId && h.mode === e.mode; })) return;
+  localLevel.matchHistory.push(e);
+  localLevel.matchHistory.sort(function(a,b){ return a.at - b.at; });
+  if (localLevel.matchHistory.length > 30)
+    localLevel.matchHistory = localLevel.matchHistory.slice(-30);
+  saveLocalLevel();
+}
+function mhDate(at){
+  var d = new Date(at || Date.now());
+  function p2(n){ return ("0" + n).slice(-2); }
+  return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear() +
+    " · " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+}
+function mhTime(secs){
+  secs = Math.max(0, Math.floor(secs || 0));
+  return Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
+}
+function mhKey(h){ return (h.matchId || "") + "|" + h.mode + "|" + h.at; }
+function matchCardHtml(h){
+  var booyah = h.won || h.place === 1;
+  var placeTxt = booyah ? "BOOYAH!" : h.place ? "#" + h.place : "—";
+  var sub = booyah ? "#1" : h.total ? "de " + h.total : "COLOCAÇÃO";
+  var delta = h.delta != null
+    ? '<span class="mhDelta ' + (h.delta >= 0 ? "plus" : "minus") + '">' +
+      (h.delta >= 0 ? "+" : "") + h.delta + '<small>PONTOS</small></span>' : "";
+  return '<button type="button" class="mhCard' + (booyah ? " booyah" :
+      h.place && h.place <= 3 ? " top3" : "") + '" data-mh="' +
+    escHtml(mhKey(h)) + '">' +
+    '<span class="mhPlace"><span class="n">' + placeTxt + '</span>' +
+    '<span class="t">' + sub + '</span></span>' +
+    '<span class="mhMain"><span class="mhMode">' + MH_MODES[h.mode] +
+    (h.quit ? " · 🚪 quitou" : "") + '</span>' +
+    '<span class="mhDate" style="display:block">' + mhDate(h.at) + '</span>' +
+    '<span class="mhStats">' +
+    '<span>💀 ' + h.kills + '<small>ELIMINAÇÕES</small></span>' +
+    '<span>🎯 ' + h.dmg.toLocaleString("pt-BR") + '<small>DANO</small></span>' +
+    '<span>⏱️ ' + mhTime(h.seconds) + '<small>TEMPO</small></span>' +
+    '</span></span>' + delta + '</button>';
+}
+function renderMatchCards(el, list, emptyText){
+  if (!el) return;
+  el.innerHTML = list.length ? list.map(matchCardHtml).join("")
+    : '<div class="mhEmpty">' + emptyText + '</div>';
+}
+function openMatchDetail(h){
+  if (!h) return;
+  var booyah = h.won || h.place === 1;
+  var placeEl = $("mhDetPlace");
+  placeEl.textContent = booyah ? "🏆 BOOYAH!" : h.place ? "#" + h.place : "—";
+  placeEl.className = "mhDetPlace" + (booyah ? " booyah" : "");
+  $("mhDetMode").textContent = MH_MODES[h.mode] + (h.quit ? " · 🚪 quitou" : "");
+  $("mhDetDate").textContent = mhDate(h.at);
+  var cells = [
+    ["💀 ELIMINAÇÕES", h.kills], ["🎯 CAPAS", h.capas],
+    ["💥 DANO", h.dmg.toLocaleString("pt-BR")],
+    ["⏱️ TEMPO", mhTime(h.seconds)]
+  ];
+  if (h.place) cells.push(["🏅 COLOCAÇÃO",
+    "#" + h.place + (h.total ? " de " + h.total : "")]);
+  if (h.mode === "equipe" && h.teamPlace)
+    cells.push(["👥 EQUIPE", "#" + h.teamPlace +
+      (h.teamCount ? " de " + h.teamCount : "")]);
+  if (h.delta != null) cells.push(["🏆 PONTOS",
+    (h.delta >= 0 ? "+" : "") + h.delta]);
+  if (h.quit && h.penalty) cells.push(["🚪 PUNIÇÃO", "-" + h.penalty]);
+  $("mhDetGrid").innerHTML = cells.map(function(a){
+    return '<div class="pfStat"><div class="v">' + a[1] +
+      '</div><div class="l">' + a[0] + '</div></div>';
+  }).join("");
+  $("mhDetailOverlay").style.display = "flex";
+}
+var pfHistShowAll = false;
+function renderProfileHistory(){
+  var el = $("pfHistory"); if (!el) return;
+  var list = myMatchHistory();
+  renderMatchCards(el, pfHistShowAll ? list : list.slice(0, 10),
+    "Nenhuma partida ainda. Joga uma que ela aparece aqui! 🎮");
+  var more = $("pfHistMore");
+  if (more){
+    more.style.display = list.length > 10 ? "" : "none";
+    more.textContent = pfHistShowAll ? "VER MENOS"
+      : "VER TODAS (" + list.length + ")";
+  }
+}
+document.addEventListener("click", function(e){
+  var card = e.target.closest ? e.target.closest("[data-mh]") : null;
+  if (!card) return;
+  var key = card.getAttribute("data-mh");
+  var h = myMatchHistory().filter(function(x){ return mhKey(x) === key; })[0];
+  openMatchDetail(h);
+});
+$("btnMhDetClose").addEventListener("click", function(){
+  $("mhDetailOverlay").style.display = "none";
+});
+$("mhDetailOverlay").addEventListener("click", function(e){
+  if (e.target === this) this.style.display = "none";
+});
+$("pfHistMore").addEventListener("click", function(){
+  pfHistShowAll = !pfHistShowAll; renderProfileHistory();
+});
+/* REGRA DO TELAR (Vice): tela SO quem te matou, em qualquer modo
+   (solo e equipe). Sem setas/lista pra trocar. Se quem te matou
+   morrer, segue a cadeia (quem matou ele) ou volta pro resultado. */
+function specAlive(b){
+  return b.alive && (!b.dropPhase || b.dropPhase === "landed") && b.drop !== 1;
+}
+function specChainBot(){
+  var id = spectate.chainId || spectate.killerId;
+  var name = spectate.chainName || spectate.killerName;
   return bots.filter(function(b){
-    return b.alive && (!b.dropPhase || b.dropPhase === "landed") &&
-           b.drop !== 1;
-  }).sort(function(a, b){
-    var am = isTeammate(a) ? 0 : 1, bm = isTeammate(b) ? 0 : 1;
-    if (am !== bm) return am - bm;
-    return String(a.name).localeCompare(String(b.name));
-  });
+    return specAlive(b) && ((id && b.id === id) ||
+      (!id && name && b.name === name));
+  })[0] || null;
+}
+function specTargets(){
+  var t = specChainBot();
+  return t ? [t] : [];
+}
+function endSpectateToResult(){
+  stopSpectate();
+  if (spectate.resultShown) $("endOverlay").style.display = "flex";
+  else if (online.active && !online.ranked)
+    feed("👀 Fim do telar — voltando já…");
+  else feed("🏆 Fim do telar. Resultado aí!");
+}
+function advanceSpecChain(deadBot){
+  if (!spectate.on) return;
+  var next = null;
+  if (deadBot && (deadBot.killedById || deadBot.killedByName))
+    next = bots.filter(function(b){
+      return specAlive(b) && b !== deadBot &&
+        ((deadBot.killedById && b.id === deadBot.killedById) ||
+         (!deadBot.killedById && b.name === deadBot.killedByName));
+    })[0] || null;
+  if (next){
+    spectate.chainId = next.id || null;
+    spectate.chainName = next.name;
+    setSpecTarget(next);
+    feed("👀 " + deadBot.name + " caiu! Telando quem matou ele: " + next.name);
+  } else endSpectateToResult();
 }
 function specTarget(){
   if (spectate.targetBot && spectate.targetBot.alive) return spectate.targetBot;
@@ -12907,20 +13177,19 @@ function setSpecTarget(bot){
 }
 function startSpectate(preferId){
   var list = specTargets();
-  if (!list.length){ feed("👀 Ninguém vivo pra telar agora."); return false; }
+  if (!list.length){
+    feed("👀 Quem te matou já caiu também.");
+    if (spectate.resultShown) $("endOverlay").style.display = "flex";
+    return false;
+  }
   spectate.on = true; spectate.ended = false;
   document.body.classList.add("spectating");
   $("spectateHud").classList.add("on");
   $("respawnMsg").style.display = "none";
   input.firing = false; input.aiming = false; input.joyX = 0; input.joyY = 0;
-  var pick = null;
-  if (preferId) pick = list.filter(function(b){ return b.id === preferId; })[0];
-  if (!pick && spectate.killerId)
-    pick = list.filter(function(b){ return b.id === spectate.killerId; })[0];
-  if (!pick) pick = list.filter(function(b){ return isTeammate(b); })[0];
-  setSpecTarget(pick || list[0]);
-  feed("👀 Telando " + (pick || list[0]).name +
-       " · setas trocam de jogador · 👍 LIKE nele!");
+  var pick = list[0];   /* so quem te matou (cadeia), qualquer modo */
+  setSpecTarget(pick);
+  feed("👀 Telando " + pick.name + " (quem te matou) · 👍 LIKE nele!");
   return true;
 }
 function stopSpectate(){
@@ -12959,6 +13228,11 @@ function renderSpectateHud(){
   $("specHpFill").style.width = Math.max(0, Math.min(100, hp / maxHp * 100)) + "%";
   $("specHpFill").style.background = hp <= 60
     ? "linear-gradient(90deg,#ff4757,#ff8a5c)" : "linear-gradient(90deg,#37d67a,#b6ff5e)";
+  var canCycle = false;   /* sem setas/lista: so quem te matou */
+  ["btnSpecPrev", "btnSpecNext", "btnSpecList"].forEach(function(id){
+    var b = $(id); if (b) b.style.display = canCycle ? "" : "none";
+  });
+  if (!canCycle) spectate.listOpen = false;
   var liked = !!spectate.liked[t.id || t.name];
   var lb = $("btnSpecLike");
   lb.classList.toggle("liked", liked);
@@ -12983,15 +13257,12 @@ function renderSpectateHud(){
 }
 function updateSpectate(dt){
   if (!spectate.on) return;
-  var t = specTarget();
-  if (!t){
-    if (!spectate.ended){
-      spectate.ended = true;
-      feed("🏆 Partida acabou! Toca em SAIR pra voltar ao lobby.");
-      renderSpectateHud();
-    }
-    return;
+  if (spectate.targetBot && !spectate.targetBot.alive){
+    advanceSpecChain(spectate.targetBot);
+    if (!spectate.on) return;
   }
+  var t = specTarget();
+  if (!t){ endSpectateToResult(); return; }
   if (t !== spectate.targetBot) setSpecTarget(t);
   var pos = t.parts.group.position;
   if (player){
@@ -13008,12 +13279,8 @@ function updateSpectate(dt){
   if (spectate._hudT <= 0){ spectate._hudT = 0.25; renderSpectateHud(); }
 }
 function resultLikeTarget(){
-  if (spectate.resultBot) return spectate.resultBot;
-  if (spectate.resultTargetId)
-    return bots.filter(function(b){ return b.id === spectate.resultTargetId; })[0] || null;
-  if (spectate.killerId)
-    return bots.filter(function(b){ return b.id === spectate.killerId; })[0] || null;
-  return specTarget();
+  return specChainBot() ||
+    (spectate.resultBot && spectate.resultBot.alive ? spectate.resultBot : null);
 }
 function updateResultLikeBtn(){
   var btn = $("btnEndLike"); if (!btn) return;
@@ -13357,16 +13624,22 @@ function resolveAxis(pos, radius, axis, prev){
       var faceL = o.x - o.hw - radius, faceR = o.x + o.hw + radius;
       if (prev <= faceL + 0.001 && pos.x > faceL) pos.x = faceL;
       else if (prev >= faceR - 0.001 && pos.x < faceR) pos.x = faceR;
+      else if (Math.abs(prev - o.x) < o.hw && Math.abs(dz) < o.hd &&
+               Math.abs(pos.x - o.x) < Math.abs(prev - o.x))
+        pos.x = prev;   /* ja dentro: nao anda pro meio nem atravessa */
     } else {
       var faceB = o.z - o.hd - radius, faceF = o.z + o.hd + radius;
       if (prev <= faceB + 0.001 && pos.z > faceB) pos.z = faceB;
       else if (prev >= faceF - 0.001 && pos.z < faceF) pos.z = faceF;
+      else if (Math.abs(prev - o.z) < o.hd && Math.abs(dx) < o.hw &&
+               Math.abs(pos.z - o.z) < Math.abs(prev - o.z))
+        pos.z = prev;
     }
   }
 }
 /* Nasceu/teleportou/gelo colocado DENTRO de um obstaculo: sai pelo lado
    mais perto (menor penetracao), nunca atravessando a casa. */
-function depenetrate(pos, radius){
+function depenetrate(pos, radius, fromPos){
   for (var pass=0; pass<3; pass++){
     var moved = false;
     for (var i=0;i<obstacles.length;i++){
@@ -13376,8 +13649,14 @@ function depenetrate(pos, radius){
       var penX = o.hw + radius - Math.abs(dx);
       var penZ = o.hd + radius - Math.abs(dz);
       if (penX <= 0.001 || penZ <= 0.001) continue;
-      if (penX < penZ) pos.x = o.x + (dx >= 0 ? o.hw + radius : -o.hw - radius);
-      else pos.z = o.z + (dz >= 0 ? o.hd + radius : -o.hd - radius);
+      /* sai pelo lado de onde veio (nunca cuspido pro outro lado do
+         gelo/parede fina); sem origem, pelo lado mais perto */
+      var sideX = fromPos && Math.abs(fromPos.x - o.x) >= o.hw
+        ? (fromPos.x >= o.x ? 1 : -1) : (dx >= 0 ? 1 : -1);
+      var sideZ = fromPos && Math.abs(fromPos.z - o.z) >= o.hd
+        ? (fromPos.z >= o.z ? 1 : -1) : (dz >= 0 ? 1 : -1);
+      if (penX < penZ) pos.x = o.x + sideX * (o.hw + radius);
+      else pos.z = o.z + sideZ * (o.hd + radius);
       moved = true;
     }
     if (!moved) break;
@@ -13385,6 +13664,7 @@ function depenetrate(pos, radius){
 }
 /* Move um eixo de cada vez em passinhos: desliza pela parede e nao tunela */
 function moveActor(pos, dx, dz, radius){
+  var startPos = { x:pos.x, z:pos.z };
   var steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / 0.16));
   var sx = dx/steps, sz = dz/steps;
   for (var i=0;i<steps;i++){
@@ -13392,7 +13672,7 @@ function moveActor(pos, dx, dz, radius){
     pos.x += sx; resolveAxis(pos, radius, "x", prevX);
     pos.z += sz; resolveAxis(pos, radius, "z", prevZ);
   }
-  depenetrate(pos, radius);
+  depenetrate(pos, radius, startPos);
   pos.x = Math.max(-MAP_HALF+1, Math.min(MAP_HALF-1, pos.x));
   pos.z = Math.max(-MAP_HALF+1, Math.min(MAP_HALF-1, pos.z));
 }
@@ -13472,6 +13752,9 @@ function killBot(bot, killerBot, capa){
   if (!bot.alive) return;
   stopEmoteOn(bot.parts);
   bot.alive = false; bot.deadT = 0;
+  bot.killedById = killerBot ? (killerBot.id || null) : null;
+  bot.killedByName = killerBot ? killerBot.name : null;
+  if (spectate.on && spectate.targetBot === bot) advanceSpecChain(bot);
   if (killerBot && killerBot.alive && !online.active && Math.random() < 0.35 &&
       (!killerBot.dropPhase || killerBot.dropPhase === "landed")){
     var botEmotes = ["comemorar", "passinho", "rir", "forte"];
@@ -13522,8 +13805,12 @@ function endMatch(won, killerName){
   spectate.killerName = killerName && killerName !== "__granada" ? killerName : null;
   var killerBot = killerName ? bots.filter(function(b){
     return b.name === killerName && b.alive; })[0] : null;
-  spectate.resultBot = killerBot || specTargets()[0] || null;
-  spectate.resultTargetId = spectate.resultBot ? spectate.resultBot.id : null;
+  spectate.resultBot = killerBot || null;
+  spectate.resultTargetId = killerBot ? killerBot.id : null;
+  spectate.killerId = killerBot ? (killerBot.id || null) : null;
+  spectate.chainId = spectate.killerId;
+  spectate.chainName = spectate.killerName;
+  spectate.resultShown = true;
   $("endTitle").textContent = won ? "🏆 BOOYAH!" : "💀 Você caiu";
   $("endSub").textContent = won
     ? "Você foi o último vivo. Mandou bem!"
@@ -13545,6 +13832,7 @@ function endMatch(won, killerName){
   paintXpBar("endLevel", "endXpFill", "endXpTxt", infoBefore);
   reportMatchXp({ matchId:state.matchId || newMatchId("solo"), mode:"solo", countMatch:true,
                   kills:state.kills, capas:state.headKills || 0,
+                  dmg:Math.round(state.dmgDealt || 0), total:bots.length + 1,
                   seconds:secs, place:place, won:won })
     .then(function(r){
       $("endGold").textContent = "🪙 " +
@@ -14537,9 +14825,182 @@ function menuIconSvg(kind){
   if (kind === "dance") return emoteIconSvg("danca_fogo");
   return equipIconSvg("coin", 0);
 }
+
+/* ===== ICONES DESENHADOS estilo FF no lugar dos emojis (pedido do Vice) =====
+   Desenho proprio (SVG) no mesmo espirito do Free Fire: diamante, ouro,
+   patente/trofeu, like, caveira, coroa, estrela, botoes etc. Um vigia
+   troca o emoji por desenho em toda tela que aparece: perfil, lobby,
+   loja, cofre, resultado, telar, avisos. Nome de jogador/skin continua. */
+function zfIconSvg(name){
+  var P = {
+    like:'<path d="M3 11h4v11H3z" fill="#2e7bff"/><path d="M8 22V11.5L13.5 3c1.8 0 2.9 1.3 2.6 3L15.4 10H21c1.2 0 2 1 1.8 2.2l-1.2 7.6c-.2 1.3-1.3 2.2-2.6 2.2H8z" fill="#ffc400" stroke="#b97e00" stroke-width="1.1"/>',
+    skull:'<path d="M12 2a8 8 0 0 1 8 8c0 3-1.6 5-4 6v4H8v-4C5.6 15 4 13 4 10a8 8 0 0 1 8-8z" fill="#eef3f8"/><circle cx="8.6" cy="11" r="2.3" fill="#14100c"/><circle cx="15.4" cy="11" r="2.3" fill="#14100c"/><path d="M12 13.5 10.4 17h3.2z" fill="#14100c"/><path d="M9.5 20v2M12 20v2M14.5 20v2" stroke="#14100c" stroke-width="1.4"/>',
+    trophy:'<path d="M6 3h12v5a6 6 0 0 1-12 0z" fill="#ffc400" stroke="#d99a00"/><path d="M6 5H3a3 3 0 0 0 3.4 3M18 5h3a3 3 0 0 1-3.4 3" fill="none" stroke="#d99a00" stroke-width="2"/><rect x="10.6" y="13.5" width="2.8" height="4" fill="#d99a00"/><rect x="7" y="17.5" width="10" height="3.4" rx="1" fill="#8a5a00"/><path d="M12 5l.9 1.9 2.1.3-1.5 1.5.4 2.1L12 9.8 10.1 10.8l.4-2.1L9 7.2l2.1-.3z" fill="#fff3c4"/>',
+    star:'<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd23e" stroke="#d99a00" stroke-width="1.1" stroke-linejoin="round"/>',
+    crown:'<path d="M3 18 2 7l6 4.5L12 4l4 7.5L22 7l-1 11z" fill="#ffc400" stroke="#d99a00" stroke-linejoin="round"/><rect x="3" y="18" width="18" height="3.4" rx="1.4" fill="#f5a623"/><circle cx="12" cy="14.6" r="1.9" fill="#e02b3a"/>',
+    users:'<circle cx="9" cy="8.5" r="3.6" fill="#e8b08a"/><path d="M2.5 21c.6-4 3.2-6 6.5-6s5.9 2 6.5 6z" fill="#1769c9"/><circle cx="17.2" cy="9.5" r="2.9" fill="#c98d5f"/><path d="M15.6 15.2c3 .2 5.2 2.1 5.8 5.8h-4.6c-.2-2.4-.6-4.3-1.2-5.8z" fill="#2ea6ff"/>',
+    user:'<circle cx="12" cy="8" r="4.4" fill="#e8b08a"/><path d="M4 22c.8-4.6 4-7 8-7s7.2 2.4 8 7z" fill="#1769c9"/>',
+    globe:'<circle cx="12" cy="12" r="9.5" fill="#35c4ff"/><path d="M2.5 12h19M12 2.5c2.8 2.7 4 6 4 9.5s-1.2 6.8-4 9.5c-2.8-2.7-4-6-4-9.5s1.2-6.8 4-9.5z" fill="none" stroke="#1769c9" stroke-width="1.7"/>',
+    pad:'<path d="M7 7h10a6 6 0 0 1 6 6.6c0 2.7-2.9 4.3-5.2 2.8L15.6 15H8.4L6.2 16.4C3.9 17.9 1 16.3 1 13.6A6 6 0 0 1 7 7z" fill="#39424f"/><path d="M7.5 10v5M5 12.5h5" stroke="#e8edf2" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="11" r="1.4" fill="#ff4d6d"/><circle cx="19" cy="14" r="1.4" fill="#ffd23e"/>',
+    bolt:'<path d="M13.5 1.5 4 14h6l-1.8 8.5L18.5 10h-6.2z" fill="#ffe93e" stroke="#d99a00" stroke-linejoin="round"/>',
+    fire:'<path d="M12 1.5c1 4.6 6.5 6.8 6.5 12a6.5 6.5 0 0 1-13 0c0-3 1.7-4.9 3-7 .6 1.6 1.5 2.6 2.8 3.2C10.7 6.6 11 4 12 1.5z" fill="#ff6b1e"/><path d="M12 11c1.6 1.8 3 3 3 5a3 3 0 0 1-6 0c0-2 1.4-3.2 3-5z" fill="#ffd23e"/>',
+    check:'<circle cx="12" cy="12" r="10" fill="#37d67a"/><path d="M7 12.6 10.4 16 17 8.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    x:'<circle cx="12" cy="12" r="10" fill="#e02b3a"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>',
+    warn:'<path d="M12 3 22 20.5H2z" fill="#ffd23e" stroke="#d99a00" stroke-linejoin="round"/><rect x="11" y="9.5" width="2" height="6" fill="#5a3d00"/><circle cx="12" cy="18" r="1.3" fill="#5a3d00"/>',
+    pin:'<path d="M12 22S4.5 15.4 4.5 9.6A7.5 7.5 0 0 1 19.5 9.6C19.5 15.4 12 22 12 22z" fill="#e02b3a"/><circle cx="12" cy="9.6" r="3" fill="#fff"/>',
+    plane:'<path d="M2 12 22 3l-6.5 18-3.4-7.2z" fill="#e8edf2" stroke="#8a93a1" stroke-linejoin="round"/><path d="M12.1 13.8 22 3" stroke="#8a93a1" stroke-width="1.6"/>',
+    chute:'<path d="M3 11a9 8 0 0 1 18 0z" fill="#ff8a1e"/><path d="M3 11h18" stroke="#d96a00" stroke-width="1.6"/><path d="M4.5 11 10 18M19.5 11 14 18M12 11v7" stroke="#8a93a1" stroke-width="1.5"/><rect x="8.6" y="18" width="6.8" height="4.6" rx="1" fill="#8a5a33"/>',
+    box:'<path d="M3 8 12 3l9 5v8l-9 5-9-5z" fill="#b07a3f"/><path d="M3 8l9 5 9-5M12 13v8" fill="none" stroke="#7a4a1e" stroke-width="1.7"/><path d="M7.5 5.5 16.5 10.5" stroke="#ffd23e" stroke-width="2.2"/>',
+    gear:'<path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5z" fill="#e8edf2"/><path d="M12 2l1.2 3.2 3-1.4 1 3.2 3.3-.3-.4 3.3 2.9 1.6-2 2.7 2 2.7-2.9 1.6.4 3.3-3.3-.3-1 3.2-3-1.4L12 26l-1.2-3.2-3 1.4-1-3.2-3.3.3.4-3.3L1 16.4l2-2.7L1 11l2.9-1.6-.4-3.3 3.3.3 1-3.2 3 1.4z" fill="#8a93a1" transform="scale(.92) translate(1 -1)"/>',
+    lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.4" fill="#39424f"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#c9ced6" stroke-width="2.6"/><circle cx="12" cy="15" r="2" fill="#ffd23e"/><rect x="11.2" y="16" width="1.6" height="3" fill="#ffd23e"/>',
+    target:'<circle cx="12" cy="12" r="9.5" fill="#e8edf2"/><circle cx="12" cy="12" r="6.4" fill="#e02b3a"/><circle cx="12" cy="12" r="3.2" fill="#e8edf2"/><circle cx="12" cy="12" r="1.4" fill="#e02b3a"/>',
+    gun:'<path d="M1.5 10 8 7.5h9l1.6 1.8H23v2.6h-4.8l-1.4 1.6h-4.6L11 17.6H7.6l.9-4.1H4.4l-.9 2.7H1.2l.8-3.7L.5 13.6z" fill="#2b3038"/><rect x="12" y="4.6" width="2.4" height="3.2" fill="#ff8a1e"/><rect x="8.6" y="13.5" width="2.8" height="3.4" transform="rotate(14 10 15)" fill="#171b21"/>',
+    shirt:'<path d="M9 3 3 6.5 5.6 11 8 9.6V21h8V9.6l2.4 1.4L21 6.5 15 3c-.6 1.8-1.7 2.7-3 2.7S9.6 4.8 9 3z" fill="#2e7bff"/><path d="M8 16.5h8" stroke="rgba(0,0,0,.35)" stroke-width="2"/>',
+    tag:'<path d="M3 3h8.4L21 12.6a2 2 0 0 1 0 2.8l-5.6 5.6a2 2 0 0 1-2.8 0L3 11.4z" fill="#ff8a1e"/><circle cx="7.6" cy="7.6" r="2" fill="#fff"/>',
+    map:'<path d="M8.5 3 3 5.4v15.2L8.5 18l7 2.6L21 18.2V3L15.5 5.6z" fill="#7ec850"/><path d="M8.5 3v15M15.5 5.6v15" stroke="#4a7d2e" stroke-width="1.7"/><path d="M5.5 14c3-4.5 6-1.5 8.5-5" fill="none" stroke="#e02b3a" stroke-width="1.8" stroke-dasharray="2.6 2.2"/>',
+    door:'<rect x="4" y="2.5" width="11" height="19" rx="1.6" fill="#1769c9"/><path d="M6 5l7 1.6v10.8L6 19z" fill="#35c4ff"/><circle cx="11.6" cy="12" r="1.3" fill="#ffd23e"/><path d="M15.5 12H22M19 8.6 22.4 12 19 15.4" fill="none" stroke="#ff8a1e" stroke-width="2.4" stroke-linecap="round"/>',
+    plus:'<circle cx="12" cy="12" r="10" fill="#37d67a"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>',
+    eye:'<path d="M1.5 12S5.5 4.8 12 4.8 22.5 12 22.5 12 18.5 19.2 12 19.2 1.5 12 1.5 12z" fill="#e8edf2"/><circle cx="12" cy="12" r="4.4" fill="#1769c9"/><circle cx="12" cy="12" r="2" fill="#10151d"/>',
+    heart:'<path d="M12 21S3.5 15.6 3.5 9.9A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 8.5 3.5C20.5 15.6 12 21 12 21z" fill="#ff4d6d"/>',
+    clock:'<circle cx="12" cy="12" r="9.5" fill="#e8edf2"/><path d="M12 6.5V12l4 2.6" fill="none" stroke="#39424f" stroke-width="2.4" stroke-linecap="round"/>',
+    shield:'<path d="M12 2.5 20 5v6.5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V5z" fill="#2ea6ff" stroke="#1769c9" stroke-linejoin="round"/><path d="M8.4 11.8 11 14.4 15.8 8.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+    snow:'<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M12 2l-2.4 3M12 2l2.4 3M12 22l-2.4-3M12 22l2.4-3" stroke="#7fd4f7" stroke-width="2.1" stroke-linecap="round"/>',
+    scope:'<circle cx="11" cy="11" r="7" fill="rgba(127,220,255,.35)" stroke="#39424f" stroke-width="2.6"/><path d="M11 5.5v11M5.5 11h11" stroke="#e02b3a" stroke-width="1.7"/><path d="M16.4 16.4 22 22" stroke="#39424f" stroke-width="3.4" stroke-linecap="round"/>',
+    save:'<path d="M4 3h13l4 4v14H4z" fill="#2e7bff"/><rect x="7" y="3" width="9" height="6" fill="#e8edf2"/><rect x="7" y="13.5" width="10" height="7.5" fill="#e8edf2"/>',
+    copy:'<rect x="7" y="3" width="13" height="18" rx="2" fill="#e8edf2" stroke="#8a93a1"/><rect x="4" y="6" width="13" height="15" rx="2" fill="#fff" stroke="#8a93a1"/><path d="M7 11h7M7 15h7" stroke="#8a93a1" stroke-width="1.8"/>',
+    trash:'<path d="M4 6.5h16M9.5 6V3.5h5V6M6 6.5l1 14.5h10L18 6.5" fill="none" stroke="#e02b3a" stroke-width="2.2" stroke-linecap="round"/><path d="M10 10.5v7M14 10.5v7" stroke="#e02b3a" stroke-width="2"/>',
+    pencil:'<path d="M16.8 3.2a2.3 2.3 0 0 1 3.2 3.2L8.6 17.8 3.5 19.5 5.2 14.4z" fill="#ffd23e" stroke="#d99a00" stroke-linejoin="round"/><path d="M14.8 5.2l3.2 3.2" stroke="#d99a00" stroke-width="1.8"/>',
+    refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20.5 2.8v5h-5" fill="none" stroke="#2ea6ff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    sos:'<circle cx="12" cy="12" r="9.5" fill="#e8edf2"/><circle cx="12" cy="12" r="4.4" fill="#fff"/><path d="M5.2 5.2l4 4M18.8 5.2l-4 4M5.2 18.8l4-4M18.8 18.8l-4-4" stroke="#e02b3a" stroke-width="3.4"/>',
+    signal:'<rect x="3" y="15" width="3.4" height="6" fill="#37d67a"/><rect x="8.6" y="11.5" width="3.4" height="9.5" fill="#37d67a"/><rect x="14.2" y="8" width="3.4" height="13" fill="#ffd23e"/><rect x="19.8" y="4.5" width="3.4" height="16.5" fill="#8a93a1" transform="translate(-1.6 0)"/>',
+    mega:'<path d="M3 10v4.5h3.4L17 20V4.5L6.4 10z" fill="#ff8a1e"/><path d="M19.5 8.5a5 5 0 0 1 0 7.5" fill="none" stroke="#ffd23e" stroke-width="2.4" stroke-linecap="round"/><path d="M7 14.5 8.4 21h3.4l-1.2-5.4z" fill="#39424f"/>',
+    gift:'<rect x="4" y="10" width="16" height="11" fill="#e02b3a"/><rect x="3" y="6.5" width="18" height="4" fill="#ff4d6d"/><rect x="10.8" y="6.5" width="2.6" height="14.5" fill="#ffd23e"/><path d="M12 6.5C9 6.5 6.8 5 7.4 3.2 8 1.6 11 2 12 6.5zm0 0c3 0 5.2-1.5 4.6-3.3C16 1.6 13 2 12 6.5z" fill="#ffd23e"/>',
+    bat:'<path d="M5.5 3.5a2.4 2.4 0 0 1 3.4 0l9.6 9.6c1.8 1.8.6 4.9-2 4.9a3.4 3.4 0 0 1-2.4-1L4.5 7.4a2.4 2.4 0 0 1 0-3.4z" fill="#c98d5f"/><path d="M4.8 16.4 8 19.6l-2.4 2.4-3.2-3.2z" fill="#8a5a33"/>',
+    idcard:'<rect x="2.5" y="5" width="19" height="14" rx="2.4" fill="#1769c9"/><circle cx="8" cy="10.6" r="2.4" fill="#e8b08a"/><path d="M4.8 17.4c.5-2.2 1.7-3.3 3.2-3.3s2.7 1.1 3.2 3.3z" fill="#35c4ff"/><path d="M13.6 9.6h5M13.6 13h5M13.6 16.4h3.4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>',
+    scroll:'<path d="M6 3h12a2 2 0 0 1 2 2v13a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 2-3z" fill="#f2e3bb"/><path d="M7.5 8h8M7.5 12h8M7.5 16h5" stroke="#8a5a33" stroke-width="1.9" stroke-linecap="round"/>',
+    chart:'<path d="M4 3v17h17" fill="none" stroke="#8a93a1" stroke-width="2.4" stroke-linecap="round"/><rect x="7.5" y="13" width="3.4" height="6" fill="#2ea6ff"/><rect x="12.4" y="9.5" width="3.4" height="9.5" fill="#37d67a"/><rect x="17.3" y="6" width="3.4" height="13" fill="#ffc400"/>',
+    chat:'<path d="M4 4h16a1.6 1.6 0 0 1 1.6 1.6v10A1.6 1.6 0 0 1 20 17.2h-9L5.6 21v-3.8H4A1.6 1.6 0 0 1 2.4 15.6v-10A1.6 1.6 0 0 1 4 4z" fill="#37d67a"/><circle cx="8" cy="10.6" r="1.5" fill="#fff"/><circle cx="12" cy="10.6" r="1.5" fill="#fff"/><circle cx="16" cy="10.6" r="1.5" fill="#fff"/>',
+    music:'<path d="M9.5 18.5V5l10-2v13" fill="none" stroke="#b45cff" stroke-width="2.4"/><circle cx="6.8" cy="18.6" r="3" fill="#b45cff"/><circle cx="16.8" cy="16.6" r="3" fill="#ff4dd2"/>',
+    play:'<path d="M7 4.5v15l13-7.5z" fill="#37d67a"/>',
+    home:'<path d="M12 3 2.5 11h3v10h13V11h3z" fill="#ff8a1e"/><rect x="9.6" y="14.5" width="4.8" height="6.5" fill="#7a3b00"/>',
+    spark:'<path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" fill="#ffe93e"/><path d="M19 15l.9 3 3 .9-3 .9-.9 3-.9-3-3-.9 3-.9z" fill="#7fdcff"/>',
+    party:'<path d="M4 20 14.5 4.5 20 10 9 20.5z" fill="#ff4dd2"/><path d="M14.5 4.5 20 10l-3.4.6L13.9 7.9z" fill="#ffd23e"/><circle cx="5" cy="6" r="1.7" fill="#37d67a"/><circle cx="10" cy="3.4" r="1.5" fill="#2ea6ff"/><path d="M3 11c1.8.6 2.6 1.8 2.4 3.6" stroke="#ffd23e" stroke-width="2" fill="none"/>',
+    dragon:'<path d="M4 19c4-1 5-4 5-8L5 8l5 .6C11.4 5.4 14.5 3.6 18 4l-1.8 2.6C19.6 7.4 21 10 20.4 13L17 11.4c-.4 4.4-3.6 7.6-8 8.2z" fill="#37d67a"/><circle cx="15.6" cy="8.6" r="1.5" fill="#10151d"/><path d="M18 4l2.6-1.6L20 5.6" fill="#ffd23e"/>',
+    medal:'<path d="M8.5 3 12 9.5 15.5 3h4L14.6 12H9.4L4.5 3z" fill="#2e7bff"/><circle cx="12" cy="16.4" r="5.4" fill="#ffc400" stroke="#d99a00" stroke-width="1.6"/><path d="M12 13.2l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1L9 15.4l2.1-.3z" fill="#fff3c4"/>',
+    wave:'<path d="M8 21v-8.5a1.8 1.8 0 0 1 3.6 0V6a1.7 1.7 0 0 1 3.4 0v-1a1.7 1.7 0 0 1 3.4 0v6.4a1.7 1.7 0 0 1 3.3.6c.5 5-2.4 9-7 9z" fill="#e8b08a" stroke="#c98d5f"/>',
+    palette:'<circle cx="12" cy="12" r="9.5" fill="#f2e3bb"/><circle cx="8" cy="9" r="2" fill="#e02b3a"/><circle cx="14.5" cy="7.6" r="2" fill="#2e7bff"/><circle cx="17" cy="13" r="2" fill="#37d67a"/><circle cx="10" cy="16.6" r="2" fill="#ffc400"/>',
+    bot:'<rect x="5" y="8" width="14" height="11" rx="2.6" fill="#8a93a1"/><path d="M12 8V4.5M12 4.5h.01" stroke="#8a93a1" stroke-width="2.6" stroke-linecap="round"/><circle cx="9.4" cy="13" r="1.7" fill="#35c4ff"/><circle cx="14.6" cy="13" r="1.7" fill="#35c4ff"/><path d="M9.5 16.6h5" stroke="#39424f" stroke-width="1.8" stroke-linecap="round"/>',
+    camera:'<rect x="3" y="7.5" width="18" height="13" rx="2.4" fill="#39424f"/><path d="M8.5 7.5 10 4.5h4l1.5 3" fill="#39424f"/><circle cx="12" cy="14" r="3.8" fill="#7fdcff"/><circle cx="12" cy="14" r="1.8" fill="#1769c9"/>',
+    rocket:'<path d="M12 2c3.4 2.6 5 6.6 4.6 11l-4.6 4.6L7.4 13C7 8.6 8.6 4.6 12 2z" fill="#e8edf2"/><circle cx="12" cy="9" r="2.4" fill="#35c4ff"/><path d="M7.6 13.4 4 18l3.8-.6M16.4 13.4 20 18l-3.8-.6" fill="#e02b3a"/><path d="M10.2 18.4c.4 2 1 3.2 1.8 4 .8-.8 1.4-2 1.8-4z" fill="#ff8a1e"/>',
+    dotG:'<circle cx="12" cy="12" r="8.5" fill="#37d67a"/>',
+    dotY:'<circle cx="12" cy="12" r="8.5" fill="#ffd23e"/>',
+    dotR:'<circle cx="12" cy="12" r="8.5" fill="#e02b3a"/>',
+    dotW:'<circle cx="12" cy="12" r="8" fill="#e8edf2" stroke="#8a93a1"/>',
+    heartP:'<path d="M12 21S3.5 15.6 3.5 9.9A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 8.5 3.5C20.5 15.6 12 21 12 21z" fill="#b45cff"/>',
+    boom:'<path d="M12 1.5 14.4 7l5.8-2.4L17.4 10l5.4 2-5.2 2.6 3.4 5-6-1.8L13.4 23 10 18 4.6 20.6 6.4 15 1.6 12.6l5.2-2.4L4.4 4.8 10 7.2z" fill="#ff8a1e"/><circle cx="12" cy="12.4" r="3.4" fill="#ffd23e"/>',
+    bulb:'<path d="M12 2.5a7 7 0 0 1 4 12.7c-.9.7-1.4 1.4-1.6 2.8H9.6C9.4 16.6 8.9 15.9 8 15.2A7 7 0 0 1 12 2.5z" fill="#ffd23e"/><rect x="9.8" y="19" width="4.4" height="2.6" rx="1" fill="#8a93a1"/>',
+    dance:'<circle cx="13" cy="4.6" r="2.6" fill="#e8b08a"/><path d="M12.6 8 11 13.4M12 9.6 6.6 7M12.2 9.8l4.8 2.6M11 13.4 6.4 17.6l-2.2-.8M11 13.4l4.4 3.8 3.4-1" fill="none" stroke="#e8edf2" stroke-width="2.7" stroke-linecap="round"/><path d="M18.5 3.5v5M18.5 3.5c1.6-.3 2.8.3 3.4 1.7" fill="none" stroke="#ffd23e" stroke-width="2"/><circle cx="16.8" cy="9" r="1.7" fill="#ffd23e"/>'
+  };
+  if (name === "diamond") return equipIconSvg("diamond", 0).replace("<svg ", '<svg class="zfIco" ');
+  if (name === "coin") return equipIconSvg("coin", 0).replace("<svg ", '<svg class="zfIco" ');
+  if (name === "backpack") return equipIconSvg("backpack", 2).replace("<svg ", '<svg class="zfIco" ');
+  if (name === "kit") return equipIconSvg("kit", 0).replace("<svg ", '<svg class="zfIco" ');
+  if (name === "ice") return equipIconSvg("icewall", 0).replace("<svg ", '<svg class="zfIco" ');
+  if (name === "vault") return menuIconSvg("vault").replace("<svg ", '<svg class="zfIco" ');
+  if (name === "shop") return menuIconSvg("shop").replace("<svg ", '<svg class="zfIco" ');
+  return '<svg class="zfIco" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || P.star) + "</svg>";
+}
+var ZF_EMOJI_ICON = {
+  "💎":"diamond","🪙":"coin","🏆":"trophy","👍":"like","💀":"skull","👑":"crown",
+  "⭐":"star","🌟":"star","👥":"users","👤":"user","🌐":"globe","🎮":"pad","⚡":"bolt",
+  "🔥":"fire","✅":"check","✔":"check","❌":"x","✖":"x","⚠":"warn","📍":"pin",
+  "✈":"plane","🪂":"chute","📦":"box","⚙":"gear","🔒":"lock","🔐":"lock","🎯":"target",
+  "🔫":"gun","👕":"shirt","🏷":"tag","💃":"dance","🗺":"map","🚪":"door","➕":"plus",
+  "👀":"eye","❤":"heart","💜":"heartP","⏱":"clock","🕐":"clock","🛡":"shield","❄":"snow",
+  "🔭":"scope","💾":"save","📋":"copy","🗑":"trash","✏":"pencil","🔄":"refresh","🆘":"sos",
+  "📶":"signal","📣":"mega","🎁":"gift","🏏":"bat","🆔":"idcard","🧾":"scroll","📊":"chart",
+  "💬":"chat","🎵":"music","▶":"play","🏠":"home","✨":"spark","🎉":"party","🐉":"dragon",
+  "🥇":"medal","🏅":"medal","👋":"wave","🎨":"palette","🤖":"bot","📷":"camera","🚀":"rocket",
+  "🟢":"dotG","🟡":"dotY","🔴":"dotR","⚪":"dotW","💥":"boom","💡":"bulb","🎒":"backpack",
+  "✚":"kit","🧊":"ice","🛒":"shop","🏦":"vault","🎖":"medal","🔔":"mega","📱":"camera",
+  "🌌":"spark","💫":"spark","🙏":"wave","😀":"wave","🔊":"mega","🔇":"x","⛶":"camera",
+  "↩":"refresh","⬆":"bolt","⬇":"bolt","🔝":"crown","💰":"coin","💵":"coin","🧢":"shirt",
+  "👟":"shirt","🥽":"scope","🧤":"shirt","🪖":"shield","🦺":"shield","💊":"kit","🧨":"boom",
+  "🔑":"lock","📦":"box","🎲":"target","🏁":"trophy","🥊":"boom","🗡":"gun","⚔":"gun"
+};
+var ZF_EMOJI_RE = new RegExp(Object.keys(ZF_EMOJI_ICON).map(function(k){
+  return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}).join("|"), "g");
+function iconifyText(t){
+  return String(t == null ? "" : t).replace(/️/g, "").replace(ZF_EMOJI_RE, function(m){
+    return zfIconSvg(ZF_EMOJI_ICON[m]);
+  });
+}
+var zfIconBusy = false;
+function zfIconifyNode(root){
+  if (!root || zfIconBusy) return;
+  zfIconBusy = true;
+  try {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(n){
+        var p = n.parentNode;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        var tag = p.nodeName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" ||
+            tag === "INPUT" || tag === "OPTION" || tag === "CANVAS")
+          return NodeFilter.FILTER_REJECT;
+        if (p.closest && p.closest("[data-no-icon]")) return NodeFilter.FILTER_REJECT;
+        ZF_EMOJI_RE.lastIndex = 0;
+        return ZF_EMOJI_RE.test(n.nodeValue || "") ? NodeFilter.FILTER_ACCEPT
+                                                   : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(tn){
+      if (!tn.parentNode) return;
+      var span = document.createElement("span");
+      span.innerHTML = iconifyText(tn.nodeValue)
+        .replace(/&/g, "&amp;").replace(/&amp;(lt|gt|quot);/g, "&$1");
+      /* o texto original nao tem HTML: escapa antes de trocar icone */
+      var safe = String(tn.nodeValue).replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      span.innerHTML = iconifyText(safe);
+      while (span.firstChild) tn.parentNode.insertBefore(span.firstChild, tn);
+      tn.parentNode.removeChild(tn);
+    });
+  } catch(e){}
+  zfIconBusy = false;
+}
+function zfStartIcons(){
+  if (!document.body) return;
+  zfIconifyNode(document.body);
+  if (typeof MutationObserver === "undefined") return;
+  var queue = [], scheduled = false;
+  new MutationObserver(function(muts){
+    if (zfIconBusy) return;
+    muts.forEach(function(m){
+      if (m.type === "characterData" && m.target.parentNode)
+        queue.push(m.target.parentNode);
+      if (m.type === "childList")
+        m.addedNodes.forEach(function(nd){
+          queue.push(nd.nodeType === 3 ? nd.parentNode : nd);
+        });
+    });
+    if (!queue.length || scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function(){
+      scheduled = false;
+      var roots = queue; queue = [];
+      roots.forEach(function(r){ if (r && r.isConnected !== false) zfIconifyNode(r); });
+    });
+  }).observe(document.body, { childList:true, subtree:true, characterData:true });
+}
+
 document.querySelectorAll("[data-menu-icon]").forEach(function(el){
   el.innerHTML = menuIconSvg(el.getAttribute("data-menu-icon"));
 });
+zfStartIcons();
 /* icone desenhado de um item da loja/cofre/painel (por id/slot) */
 
 /* ===== SKIN COM A CARA DA ARMA CERTA (pedido do Vice) =====
@@ -15254,7 +15715,7 @@ function pickupItem(p){
     var curDur = isVest ? state.vestDur : state.helmDur;
     var icon = isVest ? "🦺" : "🪖";
     var nome = isVest ? "Colete" : "Capacete";
-    if (!armorSwapWorth(p.type, cur, curDur, p.level)){
+    if (!armorSwapWorth(p.type, cur, curDur, p.level, p.dur)){
       feed(icon + " Tu já tem " + nome + " Nv." + cur +
            (p.level === cur ? " (igual e ainda bom)" : " (melhor)") + " 🛡️");
       return;
@@ -15263,6 +15724,10 @@ function pickupItem(p){
                : Math.max(1, Math.min(armorMaxDur(p.type, p.level), p.dur));
     if (isVest){ state.vest = p.level; state.vestDur = newDur; }
     else { state.helm = p.level; state.helmDur = newDur; }
+    /* marca o recem-pego: snapshot que chega antes do /api/state subir
+       nao pode apagar o colete/capacete que acabou de equipar */
+    state.armorPending = state.armorPending || {};
+    state.armorPending[p.type] = Date.now() + 4000;
     if (playerParts.setArmor) playerParts.setArmor(state.vest, state.helm);
     feed(icon + " " + nome + " Nv." + p.level + " equipado 🛡️ (-" +
          Math.round(armorReduction(state.vest, state.helm, !isVest) * 100) +
@@ -15422,9 +15887,9 @@ function renderLootPanel(){
     var b = document.createElement("button");
     b.type = "button";
     var dim = state && ((it.type === "vest" &&
-        !armorSwapWorth("vest", state.vest, state.vestDur, it.level)) ||
+        !armorSwapWorth("vest", state.vest, state.vestDur, it.level, it.dur)) ||
       (it.type === "helm" &&
-        !armorSwapWorth("helm", state.helm, state.helmDur, it.level)) ||
+        !armorSwapWorth("helm", state.helm, state.helmDur, it.level, it.dur)) ||
       (it.type === "backpack" && it.level <= state.backpack));
     b.className = "lootItem" + (it.level ? " lv" + Math.min(4, it.level) : "") +
       (dim ? " dim" : "");
@@ -16733,7 +17198,7 @@ function updateZone(dt){
     /* online: a zona vem do servidor (igual pra todos); aqui so avisa */
     updateZoneMesh();
     var pdOn = Math.hypot(player.position.x - zone.x, player.position.z - zone.z);
-    if (pdOn > zone.r && !online.dead && !state.over &&
+    if (pdOn > zone.r && !online.dead && !state.over && !isDropping() &&
         performance.now() - (online.zoneWarnAt || 0) > 2500){
       online.zoneWarnAt = performance.now();
       feed("⚠ Você está fora da zona!");
@@ -16778,11 +17243,14 @@ function updateZone(dt){
     }
     bots.forEach(function(b){
       if (!b.alive) return;
+      if (b.dropPhase && b.dropPhase !== "landed") return; /* no aviao/caindo: sem dano do gas */
       var bd = Math.hypot(b.parts.group.position.x - zone.x, b.parts.group.position.z - zone.z);
       if (bd > zone.r){
         b.hp -= dmg * 2;
         if (b.hp <= 0){
           b.alive = false; b.deadT = 0; b.barBg.visible = false;
+          b.killedById = null; b.killedByName = null;
+          if (spectate.on && spectate.targetBot === b) advanceSpecChain(b);
           dropBotLoot(b);
           feed("🌀 A zona eliminou " + b.name);
           updateHUD();
@@ -16851,7 +17319,7 @@ function botCollectPickup(bot, pk){
     } else br.weapon2 = pk.weapon;
   } else if (pk.type === "kit"){ if (br.kits >= 3) return false; br.kits++; }
   else if (pk.type === "vest"){
-    if (pk.level <= bot.vest) return false;
+    if (pk.level < bot.vest) return false; /* igual: renova a durabilidade */
     bot.vest = pk.level; bot.vestDur = armorMaxDur("vest", pk.level);
     if (bot.parts.setArmor) bot.parts.setArmor(bot.vest, bot.helm);
   } else if (pk.type === "helm"){
@@ -16878,7 +17346,7 @@ function botLootScore(bot, pk){
     return (BOT_WPN_TIER[pk.weapon] || 0) > (BOT_WPN_TIER[bot.weapon] || 0) ? 90
       : pk.weapon !== bot.weapon && pk.weapon !== br.weapon2 ? 35 : -1;
   if (pk.type === "kit") return bot.hp < 130 || br.kits < 2 ? 80 : 20;
-  if (pk.type === "vest") return pk.level > bot.vest ? 75 : -1;
+  if (pk.type === "vest") return pk.level >= bot.vest ? 75 : -1;
   if (pk.type === "helm") return pk.level > bot.helm ? 70 : -1;
   if (pk.type === "scope") return (bot.scope || 0) < pk.level ? 55 : -1;
   if (pk.type === "grenade") return br.grenades < 2 ? 45 : 10;
@@ -18182,10 +18650,23 @@ function clearRemotes(){
 var onlineXp = null;   /* { matchId, segment, kills, capas, startAt } */
 function resetOnlineXp(){
   onlineXp = { matchId:newMatchId("on"), segment:0, kills:0, capas:0,
-               startAt:Date.now(), counted:false };
+               startAt:Date.now(), counted:false,
+               totalKills:0, totalCapas:0, startedAt:Date.now(), histSent:false };
 }
 function reportOnlineXp(finalReport){
   if (!onlineXp) return;
+  /* classico online: 1 card no historico ao sair da sala */
+  if (finalReport && !online.ranked && !onlineXp.histSent){
+    var totalSecs = Math.floor((Date.now() - (onlineXp.startedAt || Date.now())) / 1000);
+    if ((onlineXp.totalKills || 0) > 0 || totalSecs >= 45){
+      onlineXp.histSent = true;
+      reportMatchXp({ matchId:onlineXp.matchId + "-hist", historyOnly:true,
+        mode:"classico", place:0, kills:onlineXp.totalKills || 0,
+        capas:onlineXp.totalCapas || 0,
+        dmg:state ? Math.round(state.dmgDealt || 0) : 0,
+        seconds:totalSecs }).then(function(){ updateCoinHud(); });
+    }
+  }
   var seconds = Math.floor((Date.now() - onlineXp.startAt) / 1000);
   var stats = { matchId:onlineXp.matchId + "-s" + onlineXp.segment,
                 mode:"online", kills:onlineXp.kills, capas:onlineXp.capas,
@@ -18461,9 +18942,10 @@ function onSelfDeath(killerName, killerId){
   if (state){ state.hp = 0; state.over = true; updateHUD(); }
   if (killerName) spectate.killerName = killerName;
   if (killerId) spectate.killerId = killerId;
+  spectate.chainId = spectate.killerId;
+  spectate.chainName = spectate.killerName;
   flashDamage(); SFX.lose();
-  /* morreu = tela quem te matou / companheiro vivo (equipe toda
-     morta continua telando os vivos ate acabar) */
+  /* morreu = tela SO quem te matou, em qualquer modo */
   setTimeout(function(){ if (online.dead) startSpectate(spectate.killerId); }, 650);
   if (online.ranked && online.ranked.state === "playing"){
     /* ranqueada: sem respawn — resultado com colocacao/pontos vem do servidor */
@@ -18492,6 +18974,7 @@ function onSelfRespawn(x, z){
   if (state && player){
     state.hp = MAX_HP; state.over = false;
     state.vest = 0; state.helm = 0; state.vestDur = 0; state.helmDur = 0;
+    state.armorPending = {};
     state.backpack = 0;               /* e a mochila (comeca sem, igual ao pouso) */
     if (playerParts.setBackpack) playerParts.setBackpack(0);
     state.pose = 0; playerParts.poseCur = 0; stopEmoteOn(playerParts);
@@ -18573,12 +19056,18 @@ function applySnapshot(snap){
             (state.vest !== (p.vest || 0) || state.helm !== (p.helm || 0) ||
              Math.ceil(state.vestDur || 0) !== (p.vd || 0) ||
              Math.ceil(state.helmDur || 0) !== (p.hd || 0))){
-          /* servidor manda na durabilidade/quebra; nivel novo que eu peguei
-             e ainda nao subiu nao e apagado (so aceita igual/menor ou dur) */
-          if ((p.vest || 0) <= state.vest) state.vest = p.vest || 0;
-          if ((p.helm || 0) <= state.helm) state.helm = p.helm || 0;
-          if (state.vest === (p.vest || 0)) state.vestDur = p.vd || 0;
-          if (state.helm === (p.helm || 0)) state.helmDur = p.hd || 0;
+          /* servidor manda na durabilidade/quebra; mas nivel recem-pego
+             que ainda nao subiu NAO e apagado pelo snapshot velho
+             (era o bug: pegava colete/capacete e nao equipava online) */
+          var pend = state.armorPending || {};
+          [["vest","vd"],["helm","hd"]].forEach(function(pr){
+            var kind = pr[0], srv = p[kind] || 0;
+            if (srv < state[kind] && Date.now() < (pend[kind] || 0)) return;
+            if (srv !== state[kind]) state[kind] = srv;
+            if (state[kind] === srv && srv > 0 &&
+                Date.now() >= (pend[kind] || 0))
+              state[kind + "Dur"] = p[pr[1]] || 0;
+          });
           if (playerParts.setArmor) playerParts.setArmor(state.vest, state.helm);
           updateHUD();
         }
@@ -18785,6 +19274,13 @@ function applyOnlineEvent(ev){
   if (ev.kind === "join"){ feed("🌐 " + ev.name + " entrou na sala!"); SFX.pickup(); return; }
   if (ev.kind === "leave"){ feed("👋 " + ev.name + " saiu da sala"); return; }
   if (ev.kind === "death"){
+    var victimBot = bots.filter(function(b){ return b.id === ev.victimId; })[0];
+    if (victimBot){
+      victimBot.killedById = ev.killerId || null;
+      victimBot.killedByName = ev.killerName || null;
+      if (spectate.on && spectate.targetBot === victimBot)
+        advanceSpecChain(victimBot);
+    }
     if (ev.victimId === online.id){
       spectate.killerId = ev.killerId || spectate.killerId;
       spectate.killerName = ev.killerName || spectate.killerName;
@@ -18795,8 +19291,9 @@ function applyOnlineEvent(ev){
       updateResultLikeBtn();
     }
     else if (ev.killerId === online.id){
-      if (onlineXp){ onlineXp.kills++;
-        if (ev.head || ev.cause === "cabeca") onlineXp.capas++; }
+      if (onlineXp){ onlineXp.kills++; onlineXp.totalKills = (onlineXp.totalKills || 0) + 1;
+        if (ev.head || ev.cause === "cabeca"){
+          onlineXp.capas++; onlineXp.totalCapas = (onlineXp.totalCapas || 0) + 1; } }
       if (ev.head || ev.cause === "cabeca"){
         showCapaFx(true);
         feedHtml("💀 CAPA! Você eliminou " + remoteNameHtml(ev.victimName) + "!");
@@ -19426,11 +19923,24 @@ function gunSkinDef(id){
    (id "skin@arma" na conta). equipped.gun = espelho da principal. */
 var GUN_WEAPONS = ["pistola","rifle","escopeta","fuzil","mp40","ump","awm","scar","uzi"];
 var gunPickWeapon = "rifle";   /* arma escolhida na loja/cofre/painel */
+var LEGACY_PHOTO_GUNS = ["arma_dragao_fogo","arma_caveira_neon",
+                         "arma_samurai_gelo","arma_rei_galaxia"];
 function equippedGuns(){
   var eq = (typeof account !== "undefined" && account.profile &&
             account.profile.equipped) || null;
   if (!eq) return {};
-  if (eq.guns && typeof eq.guns === "object") return eq.guns;
+  if (eq.guns && typeof eq.guns === "object"){
+    var clean = {};
+    Object.keys(eq.guns).forEach(function(w){
+      var id = eq.guns[w];
+      if (!id) return;
+      var def = COSMETICS[id];
+      if (def && def.custom){ if (def.weapon === w) clean[w] = id; return; }
+      if (w === "rifle" && LEGACY_PHOTO_GUNS.indexOf(id) >= 0) clean[w] = id;
+      /* skin removida ou em outra arma: volta pra arma normal */
+    });
+    return clean;
+  }
   var out = {};   /* conta antiga sem mapa: skin unica valia em todas */
   if (eq.gun) GUN_WEAPONS.forEach(function(w){ out[w] = eq.gun; });
   return out;
@@ -19454,29 +19964,26 @@ function ownsGunSkin(itemId, weapon){
   if (items.indexOf(itemId) >= 0) return true;        /* legado: compra antiga */
   return !!weapon && items.indexOf(itemId + "@" + weapon) >= 0;
 }
-var LEGACY_PHOTO_GUNS = ["arma_dragao_fogo","arma_caveira_neon",
-                         "arma_samurai_gelo","arma_rei_galaxia"];
-var LEGACY_RIFLE_WEAPONS = ["rifle","fuzil","scar"];
+
 /* Skins que aparecem pra UMA arma: as individuais dela + legado que
    ele ja tem naquela arma (4 fuzis de foto nas armas de fuzil;
    qualquer legado equipado/comprado naquela arma continua visivel,
    sem sumir e sem recobrar). Nada de todas as skins em todas. */
 function gunItemsForWeapon(items, weapon){
+  /* SO skin do Rifle Rapido (pedido do Vice): as 4 dele no rifle;
+     nas outras armas, so skin criada por ele no painel pra aquela
+     arma. Roupas/titulos/animacoes nao mudam. */
   var ownedItems = (account.profile && account.profile.items) || [];
   return (items || []).filter(function(it){
     if (it.slot !== "gun") return false;
-    if (it.weapon){
+    if (it.custom){
       if (it.weapon !== weapon) return false;
       if (!it.deleted) return true;
       return gunSkinForWeapon(weapon) === it.id ||
         ownedItems.indexOf(it.id + "@" + weapon) >= 0 ||
         ownedItems.indexOf(it.id) >= 0;
     }
-    if (gunSkinForWeapon(weapon) === it.id) return true;
-    if (ownedItems.indexOf(it.id + "@" + weapon) >= 0) return true;
-    return LEGACY_PHOTO_GUNS.indexOf(it.id) >= 0 &&
-      LEGACY_RIFLE_WEAPONS.indexOf(weapon) >= 0 &&
-      ownsGunSkin(it.id, weapon);
+    return weapon === "rifle" && LEGACY_PHOTO_GUNS.indexOf(it.id) >= 0;
   });
 }
 function itemPriceFor(it, weapon){
@@ -19870,6 +20377,7 @@ function xpForMatchClient(st){
   return Math.min(400, xp);
 }
 var localLevel = { xp:0, gold:0, reported:[], rankedPoints:1000, rankedReports:[],
+  rankedHistory:[], matchHistory:[],
   stats:{ matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 } };
 try{
   var savedLocalLevel = JSON.parse(localStorage.getItem("zf3d-level") || "null");
@@ -19882,6 +20390,14 @@ try{
       Math.floor(Number(savedLocalLevel.rankedPoints) || 1000));
     localLevel.rankedReports = Array.isArray(savedLocalLevel.rankedReports)
       ? savedLocalLevel.rankedReports.slice(-80) : [];
+    localLevel.rankedHistory = Array.isArray(savedLocalLevel.rankedHistory)
+      ? savedLocalLevel.rankedHistory.slice(-20) : [];
+    localLevel.matchHistory = Array.isArray(savedLocalLevel.matchHistory)
+      ? savedLocalLevel.matchHistory.slice(-30) : [];
+    if (!localLevel.matchHistory.length && localLevel.rankedHistory.length)
+      localLevel.matchHistory = localLevel.rankedHistory.map(function(h){
+        return Object.assign({}, h,
+          { mode:h.team ? "equipe" : "ranqueada" }); });
     if (savedLocalLevel.stats && typeof savedLocalLevel.stats === "object")
       ["matches","kills","capas","booyahs","bestPlace"].forEach(function(k){
         localLevel.stats[k] = Math.max(0, Math.floor(Number(savedLocalLevel.stats[k]) || 0));
@@ -19984,6 +20500,13 @@ function reportMatchXp(stats){
 }
 function reportLocalXp(stats){
   var before = levelFromXpClient(localLevel.xp);
+  if (stats.historyOnly){
+    pushLocalMatchHistory(stats);
+    return { ok:true, historyOnly:true, xpGained:0, goldGained:0,
+             level:before.level, leveledUp:false, bonusCoins:0, bonusGold:0,
+             xpInto:before.into, xpNext:before.next, maxed:before.maxed,
+             local:true };
+  }
   if (localLevel.reported.indexOf(stats.matchId) >= 0)
     return { ok:true, already:true, xpGained:0, goldGained:0, level:before.level,
              leveledUp:false, bonusCoins:0, bonusGold:0, xpInto:before.into,
@@ -20005,6 +20528,7 @@ function reportLocalXp(stats){
       if (stats.won && place === 1) st.booyahs += 1;
     }
   })();
+  if (stats.countMatch) pushLocalMatchHistory(stats);
   var goldGained = goldForMatchClient(stats);
   localLevel.gold = (localLevel.gold || 0) + goldGained;
   localLevel.reported.push(stats.matchId);
@@ -20028,17 +20552,20 @@ function importLocalXp(){
   var hasStats = localLevel.stats && (localLevel.stats.matches > 0 || localLevel.stats.kills > 0);
   if (!account.token || !account.profile ||
       !(localLevel.xp > 0 || localLevel.gold > 0 || hasStats ||
+        (localLevel.matchHistory && localLevel.matchHistory.length) ||
         (localLevel.rankedPoints || 1000) > 1000))
     return Promise.resolve();
   var amount = localLevel.xp, goldAmount = localLevel.gold || 0;
   return apiPost("/api/loja/xp-import", { token:account.token, xp:amount,
     gold:goldAmount, stats:localLevel.stats,
+    matchHistory:(localLevel.matchHistory || []).slice(-30),
     rankedPoints:localLevel.rankedPoints || 1000 })
     .then(function(j){
       if (j && j.ok){
         if (j.profile) account.profile = j.profile;
         localLevel = { xp:0, gold:0, reported:localLevel.reported,
           rankedPoints:1000, rankedReports:localLevel.rankedReports || [],
+          rankedHistory:[], matchHistory:[],
           stats:{ matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 } };
         saveLocalLevel();
         updateCoinHud(); renderShop();
@@ -20177,26 +20704,23 @@ function updateRankedUi(){
     plate.textContent = "🏆 " + info.label;
     plate.style.borderColor = info.color; plate.style.color = info.color;
   }
-  var hist = (account.profile && account.profile.ranked &&
-              account.profile.ranked.history) ||
-             (localLevel && localLevel.rankedHistory) || [];
+  var histAll = myMatchHistory();
+  var hist = histAll.filter(function(h){
+    return h.mode === "ranqueada" || h.mode === "equipe"; });
   var histEl = $("rkHistory");
   if (histEl){
-    histEl.innerHTML = hist.length ? hist.slice(-6).reverse().map(function(h){
-      return '<div class="rkRow"><span class="pos">#' + h.place + '</span>' +
-        '<span class="grow">' + (h.quit ? "🚪 quitou" : "🏆 jogou") +
-        (h.team ? " em equipe" : "") + " · " + h.kills + " eliminações</span>" +
-        '<span class="pts" style="color:' + (h.delta >= 0 ? "#3ddc74" : "#ff5a5a") +
-        '">' + (h.delta >= 0 ? "+" : "") + h.delta + " pts</span></div>";
-    }).join("") : '<p class="note">Nenhuma partida ranqueada ainda.</p>';
+    histEl.className = "mhList";
+    renderMatchCards(histEl, hist.slice(0, 6),
+      "Nenhuma partida ranqueada ainda.");
   }
   var pfHist = $("pfRankHist");
   if (pfHist && hist.length){
-    var lastH = hist[hist.length - 1];
+    var lastH = hist[0];
     pfHist.textContent = "Última ranqueada: #" + lastH.place + " · " +
       (lastH.quit ? "quitou " : "") +
       (lastH.delta >= 0 ? "+" : "") + lastH.delta + " pontos";
   }
+  if (typeof renderProfileHistory === "function") renderProfileHistory();
   var pf = $("pfRankRow");
   if (pf) pf.innerHTML = rankIconSvg(info) + "<span style=\"color:" +
     info.color + "\">" + escHtml(info.label) + "</span><span>" +
@@ -20349,6 +20873,7 @@ function onRankedStart(r){
   beginPlay(true);
 }
 function showRankedResult(ev){
+  spectate.resultShown = true;
   var place = ev.place || 14;
   var won = place === 1;
   var infoBefore = myRankedInfo();
@@ -20374,6 +20899,12 @@ function showRankedResult(ev){
         penalty:ev.penalty || 0, team:ev.mode === "equipe", at:Date.now() });
       if (localLevel.rankedHistory.length > 20)
         localLevel.rankedHistory = localLevel.rankedHistory.slice(-20);
+      pushLocalMatchHistory({ matchId:ev.matchId || null,
+        mode:ev.mode === "equipe" ? "equipe" : "ranqueada", place:place,
+        total:ev.total, teamPlace:ev.teamPlace, teamCount:ev.teamCount,
+        kills:ev.kills || 0, capas:ev.capas || 0, dmg:ev.dmg || 0,
+        seconds:ev.seconds || 0, delta:delta, quit:!!ev.quit,
+        penalty:ev.penalty || 0, at:Date.now() });
       saveLocalLevel();
       after = rankFromPointsClient(localLevel.rankedPoints);
     }
@@ -21493,10 +22024,7 @@ function renderProfile(){
   if (!logged) $("pfRenameBox").classList.remove("open");
   else if ($("pfRenameBox").classList.contains("open")) paintRenameCost();
   paintXpBar("pfLevel", "pfXpFill", "pfXpTxt", info);
-  $("pfLikeRow").innerHTML = logged
-    ? likeChipHtml(account.profile.likes || 0) +
-      '<span style="font-weight:900;color:#ffe9b8">likes recebidos</span>'
-    : likeChipHtml(0) + '<span style="font-weight:900;color:#ffe9b8">entra na conta pra receber likes</span>';
+  $("pfLikeRow").innerHTML = likeChipHtml(logged ? account.profile.likes || 0 : 0);
   var av = $("pfAvatar");
   av.innerHTML = SKIN_PHOTOS[eq.skin] ? skinPhotoHtml(eq.skin)
                                        : pfAvatarSvg(eq.skin);
@@ -21539,6 +22067,7 @@ function renderProfile(){
     });
     wrapSlots.appendChild(b);
   });
+  renderProfileHistory();
   $("pfAuthBox").style.display = logged ? "none" : "block";
   $("pfBtnLogout").innerHTML = '<span class="menuIco">' +
     menuIconSvg(logged ? "exit" : "account") + '</span><span>' +

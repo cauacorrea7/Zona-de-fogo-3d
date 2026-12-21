@@ -27,24 +27,20 @@ const ITEMS = [
   { id: "skin_caveira_neon", slot: "skin", name: "💀 Caveira Neon", icon: "💀", price: 999, color: 0x14101f, rarity: "epica", desc: "Moletom preto com capuz, máscara de caveira e brilho neon roxo e azul" },
   { id: "skin_samurai_gelo", slot: "skin", name: "❄️ Samurai de Gelo", icon: "❄️", price: 1200, color: 0xd9f2ff, rarity: "lendaria", desc: "Armadura samurai branca e azul gelo cristalina, máscara oni e katana de gelo nas costas" },
   { id: "skin_rei_galaxia", slot: "skin", name: "👑 Rei Galáxia Dourado", icon: "👑", price: 2000, color: 0x1a1030, rarity: "mitica", desc: "Preto e dourado com galáxia roxa brilhante, coroa dourada, óculos roxos e capa longa" },
-  { id: "arma_ouro",  slot: "gun",   name: "Arma Dourada", icon: "🔫", price: 400,  color: 0xffc400, desc: "Ouro desenhado brilhante · bala dourada" },
-  { id: "arma_neon",  slot: "gun",   name: "Arma Neon", icon: "✨", price: 600,  color: 0x00e6b0, desc: "Desenho neon brilhante · bala verde neon" },
   /* Skins de arma com desenho + brilho + bala na cor da skin (so visual).
      Quem ja comprou Dourada/Neon mantem: elas tambem ganharam desenho,
      brilho e bala colorida. Preco em diamantes, editavel no painel. */
-  { id: "arma_chamas",  slot: "gun", name: "🔥 Chamas",       icon: "🔥", price: 650,  color: 0xff6b1e, desc: "Desenho de fogo brilhante · bala laranja fogo" },
-  { id: "arma_gelo",    slot: "gun", name: "❄️ Gelo Cristal", icon: "❄️", price: 650,  color: 0x9fe4ff, desc: "Cristais de gelo brilhantes · bala azul gelo" },
-  { id: "arma_raio",    slot: "gun", name: "⚡ Raio Neon",    icon: "⚡", price: 800,  color: 0x7a3cff, desc: "Raio neon brilhante · bala roxa elétrica" },
-  { id: "arma_caveira", slot: "gun", name: "💀 Caveira",      icon: "💀", price: 800,  color: 0xe8e2d4, desc: "Caveiras desenhadas · bala branca osso" },
-  { id: "arma_galaxia", slot: "gun", name: "🌌 Galáxia",      icon: "🌌", price: 1000, color: 0x2a1450, desc: "Estrelas e nebulosa rosa · bala rosa galáxia" },
-  { id: "arma_dragao",  slot: "gun", name: "🐉 Dragão",       icon: "🐉", price: 1200, color: 0x0f5a34, desc: "Escamas de dragão douradas · bala verde dragão" },
-  /* 4 skins de arma das fotos dos personagens (v00:20), COM atributo
+  /* SO as 4 skins do Rifle Rapido (pedido do Vice): as outras skins
+     de arma sairam do cofre/loja; quem tinha equipada em outra arma
+     volta pra arma normal (normalizeEquipped limpa, saldo intacto).
+     Roupas/titulos/animacoes continuam. Skin criada no painel fica.
+     4 skins de arma das fotos dos personagens (v00:20), COM atributo
      estilo Free Fire: attrs generico {velocidade:+2} = cadencia +10%.
      Preco editavel no painel; banco antigo ganha no merge automatico. */
-  { id: "arma_dragao_fogo", slot: "gun", name: "🐉 Fuzil Dragão de Fogo", icon: "🐉", price: 1500, color: 0xff3b12, rarity: "lendaria", attrs: { velocidade: 2 }, desc: "Preto com lava vermelha brilhante · bala laranja fogo · ⚡ Velocidade +2" },
-  { id: "arma_caveira_neon", slot: "gun", name: "💀 Fuzil Caveira Neon", icon: "💀", price: 1200, color: 0x9b30ff, rarity: "epica", attrs: { velocidade: 2 }, desc: "Preto com caveira e neon roxo · bala roxa neon · ⚡ Velocidade +2" },
-  { id: "arma_samurai_gelo", slot: "gun", name: "❄️ Fuzil Samurai de Gelo", icon: "❄️", price: 1300, color: 0x7fdcff, rarity: "lendaria", attrs: { velocidade: 2 }, desc: "Gelo azul cristalino · bala azul gelo · ⚡ Velocidade +2" },
-  { id: "arma_rei_galaxia", slot: "gun", name: "👑 Fuzil Rei Galáxia", icon: "👑", price: 2000, color: 0xffc400, rarity: "mitica", attrs: { velocidade: 2 }, desc: "Preto, dourado e galáxia roxa · bala roxa dourada · ⚡ Velocidade +2" },
+  { id: "arma_dragao_fogo", slot: "gun", weapon: "rifle", name: "🐉 Fuzil Dragão de Fogo", icon: "🐉", price: 1500, color: 0xff3b12, rarity: "lendaria", attrs: { velocidade: 2 }, desc: "Preto com lava vermelha brilhante · bala laranja fogo · ⚡ Velocidade +2" },
+  { id: "arma_caveira_neon", slot: "gun", weapon: "rifle", name: "💀 Fuzil Caveira Neon", icon: "💀", price: 1200, color: 0x9b30ff, rarity: "epica", attrs: { velocidade: 2 }, desc: "Preto com caveira e neon roxo · bala roxa neon · ⚡ Velocidade +2" },
+  { id: "arma_samurai_gelo", slot: "gun", weapon: "rifle", name: "❄️ Fuzil Samurai de Gelo", icon: "❄️", price: 1300, color: 0x7fdcff, rarity: "lendaria", attrs: { velocidade: 2 }, desc: "Gelo azul cristalino · bala azul gelo · ⚡ Velocidade +2" },
+  { id: "arma_rei_galaxia", slot: "gun", weapon: "rifle", name: "👑 Fuzil Rei Galáxia", icon: "👑", price: 2000, color: 0xffc400, rarity: "mitica", attrs: { velocidade: 2 }, desc: "Preto, dourado e galáxia roxa · bala roxa dourada · ⚡ Velocidade +2" },
   { id: "titulo_fogo", slot: "title", name: "Título EM CHAMAS", icon: "🔥", price: 500, color: 0xff6b1e, title: "🔥 EM CHAMAS", desc: "Título + anel de fogo no pé" },
   { id: "titulo_lenda", slot: "title", name: "Título LENDA", icon: "👑", price: 1000, color: 0xffd23e, title: "👑 LENDA", desc: "Título + anel dourado no pé" },
   /* Animacoes (emotes) do boneco: compra 1x, fica na conta pra sempre,
@@ -448,6 +444,57 @@ function rankedPublic(p) {
     quits:p.ranked.quits || 0,
     history:(p.ranked.history || []).slice(-10) });
 }
+/* HISTORICO DE PARTIDAS estilo FF: ultimas 30, todos os modos
+   (solo/classico/ranqueada/equipe), salvo na conta. Entrada limpa
+   com tetos; dedupe por matchId+modo (report repetido nao duplica). */
+const MATCH_MODES = ["solo", "classico", "ranqueada", "equipe"];
+function cleanMatchEntry(raw) {
+  const r = (raw && typeof raw === "object") ? raw : {};
+  const ci = (v, a, b) => { const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : a; };
+  let mode = String(r.mode || "solo").toLowerCase();
+  if (mode === "online") mode = "classico";
+  if (mode === "ranked") mode = r.team ? "equipe" : "ranqueada";
+  if (!MATCH_MODES.includes(mode)) mode = "solo";
+  if (r.team && mode === "ranqueada") mode = "equipe";
+  const place = ci(r.place, 0, 14);
+  const atRaw = Math.floor(Number(r.at) || 0);
+  const now = Date.now();
+  return {
+    matchId: /^[A-Za-z0-9_-]{1,64}$/.test(String(r.matchId || ""))
+      ? String(r.matchId) : null,
+    mode, place, total: ci(r.total, 0, 14),
+    teamPlace: ci(r.teamPlace, 0, 14), teamCount: ci(r.teamCount, 0, 14),
+    kills: ci(r.kills, 0, 20), capas: ci(r.capas, 0, 20),
+    dmg: ci(r.dmg, 0, 99999), seconds: ci(r.seconds, 0, 3600),
+    delta: (mode === "ranqueada" || mode === "equipe") && r.delta != null
+      ? ci(r.delta, -200, 200) : null,
+    quit: !!r.quit, penalty: ci(r.penalty, 0, 200),
+    won: place === 1 && !r.quit,
+    at: atRaw > 0 ? Math.min(atRaw, now + 86400000) : now
+  };
+}
+function pushMatchHistory(player, raw) {
+  if (!Array.isArray(player.matchHistory)) player.matchHistory = [];
+  const e = cleanMatchEntry(raw);
+  if (e.matchId && player.matchHistory.some(
+      (h) => h && h.matchId === e.matchId && h.mode === e.mode))
+    return false;
+  player.matchHistory.push(e);
+  player.matchHistory.sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (player.matchHistory.length > 30)
+    player.matchHistory = player.matchHistory.slice(-30);
+  return true;
+}
+function matchHistoryPublic(p) {
+  if (!Array.isArray(p.matchHistory)) p.matchHistory = [];
+  /* conta antiga: historico da ranqueada vira historico geral */
+  if (!p.matchHistory.length && p.ranked &&
+      Array.isArray(p.ranked.history) && p.ranked.history.length)
+    p.ranked.history.forEach((h) => pushMatchHistory(p,
+      Object.assign({}, h, { mode: h.team ? "equipe" : "ranqueada" })));
+  return p.matchHistory.slice(-30).map(cleanMatchEntry);
+}
 
 function defaultState() {
   const itemPrices = {}, itemGoldPrices = {};
@@ -735,6 +782,11 @@ function createShop(env) {
       penalty:r.penalty || 0, team:!!st.team, at:Date.now() });
     if (player.ranked.history.length > 20)
       player.ranked.history = player.ranked.history.slice(-20);
+    pushMatchHistory(player, { matchId:matchId || null,
+      mode:st.team ? "equipe" : "ranqueada", place:r.place,
+      total:st.total, teamPlace:st.teamPlace, teamCount:st.teamCount,
+      kills:r.kills, capas:r.capas, dmg:st.dmg, seconds:st.seconds,
+      delta:r.delta, quit:!!r.quit, penalty:r.penalty || 0, at:Date.now() });
     if (matchId) {
       player.ranked.reports.push(matchId);
       if (player.ranked.reports.length > 80)
@@ -791,6 +843,8 @@ function createShop(env) {
         p.levelBonusPaidUpTo = lv; changed = true;
       }
       if (!Array.isArray(p.matchReports)) { p.matchReports = []; changed = true; }
+      if (!Array.isArray(p.matchHistory)) { p.matchHistory = []; changed = true; }
+      if (p.localHistoryImported == null) { p.localHistoryImported = false; changed = true; }
       if (p.localXpImported == null) { p.localXpImported = false; changed = true; }
       /* saldo antigo (coins) vira DIAMANTES sem perder nada; ouro comeca 0 */
       if (!Number.isFinite(Number(p.coins)) || Number(p.coins) < 0) { p.coins = 0; changed = true; }
@@ -1083,6 +1137,7 @@ function createShop(env) {
       level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
       levelMax: LEVEL_MAX, maxed: lv.maxed,
       ranked: rankedPublic(p), likes: likesOf(p),
+      matchHistory: matchHistoryPublic(p),
       stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
                            p.stats || {})
     };
@@ -1182,6 +1237,7 @@ function createShop(env) {
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           ranked: { points: RANK_START_POINTS, matches: 0, booyahs: 0, bestPlace: 0, reports: [] }, localRankedImported: false,
           likes: 0, likeDays: {}, likeMatches: {},
+          matchHistory: [], localHistoryImported: false,
           stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
           localStatsImported: false,
           localGoldImported: false,
@@ -1335,9 +1391,11 @@ function createShop(env) {
         const item = ITEM_BY_ID[String(body.itemId || "")];
         if (!item) fail(400, "Item não encontrado.");
         normalizeEquipped(player);
-        const weapon = item.slot === "gun" ? cleanGunWeapon(body.weapon) : null;
+        let weapon = item.slot === "gun" ? cleanGunWeapon(body.weapon) : null;
         if (item.slot === "gun" && body.weapon && !weapon)
           fail(400, "Arma inválida.");
+        if (item.slot === "gun" && !weapon && item.weapon)
+          weapon = item.weapon; /* skin de uma arma: equipa nela */
         const wErr = gunSkinWeaponError(item, weapon);
         if (wErr) fail(400, wErr);
         if (item.deleted && !ownsGunSkin(player, item.id, weapon))
@@ -1386,10 +1444,12 @@ function createShop(env) {
       if (!["skin", "gun", "title", "emote"].includes(slot)) fail(400, "Item inválido.");
       normalizeEquipped(player);
       const itemId = body.itemId ? String(body.itemId) : null;
-      const weapon = slot === "gun" ? cleanGunWeapon(body.weapon) : null;
+      let weapon = slot === "gun" ? cleanGunWeapon(body.weapon) : null;
       if (slot === "gun" && body.weapon && !weapon) fail(400, "Arma inválida.");
       if (itemId) {
         const item = ITEM_BY_ID[itemId];
+        if (slot === "gun" && !weapon && item && item.weapon)
+          weapon = item.weapon;
         const wErr = slot === "gun" ? gunSkinWeaponError(item, weapon) : null;
         if (wErr) fail(400, wErr);
         const owned = slot === "gun" ? ownsGunSkin(player, itemId, weapon)
@@ -1421,6 +1481,11 @@ function createShop(env) {
         fail(400, "Partida inválida.");
       return mutate((state) => {
         const { player } = authPlayer(state, body.token);
+        /* so historico (classico online ao sair): sem XP/ouro/stats */
+        if (body.historyOnly) {
+          pushMatchHistory(player, Object.assign({}, body, { matchId }));
+          return { ok: true, historyOnly: true, profile: publicProfile(player) };
+        }
         if (player.matchReports.includes(matchId)) {
           const lv = levelFromXp(player.xp || 0);
           return { __noSave: true, value: { ok: true, already: true, xpGained: 0,
@@ -1430,6 +1495,8 @@ function createShop(env) {
         }
         const gained = xpForMatch(body);
         applyMatchStats(player, body);
+        if (body.countMatch)
+          pushMatchHistory(player, Object.assign({}, body, { matchId }));
         const goldGained = goldForMatch(body, state.config.goldRewards);
         player.gold = (player.gold || 0) + goldGained;
         player.matchReports.push(matchId);
@@ -1455,7 +1522,8 @@ function createShop(env) {
       return mutate((state) => {
         const { player } = authPlayer(state, body.token);
         if (player.localXpImported && player.localGoldImported &&
-            player.localStatsImported && player.localRankedImported)
+            player.localStatsImported && player.localRankedImported &&
+            player.localHistoryImported)
           return { __noSave: true, value: { ok: true, already: true,
                                             profile: publicProfile(player) } };
         const amount = player.localXpImported ? 0 : Math.max(0, Math.min(XP_IMPORT_CAP,
@@ -1485,6 +1553,13 @@ function createShop(env) {
           const localPts = Math.max(RANK_START_POINTS, Math.min(RANK_IMPORT_CAP,
             Math.floor(Number(body.rankedPoints) || RANK_START_POINTS)));
           if (localPts > player.ranked.points) player.ranked.points = localPts;
+        }
+        /* historico jogado sem conta entra na conta 1x (dedupe) */
+        if (!player.localHistoryImported) {
+          player.localHistoryImported = true;
+          const hist = Array.isArray(body.matchHistory)
+            ? body.matchHistory.slice(-30) : [];
+          hist.forEach((h) => pushMatchHistory(player, h));
         }
         player.xp = Math.max(0, Math.floor(Number(player.xp) || 0)) + amount;
         const lv = levelFromXp(player.xp).level;
@@ -2141,7 +2216,7 @@ function createShop(env) {
         });
       } catch (e) { return null; }
     },
-    _internals: { pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, rankFromPoints, rankedDelta, rankedQuitPenalty }
+    _internals: { cleanMatchEntry, pushMatchHistory, matchHistoryPublic, pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, rankFromPoints, rankedDelta, rankedQuitPenalty }
   };
 }
 

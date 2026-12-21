@@ -38,9 +38,8 @@ const SPAWNS = [
   [-220, 0], [160, 60], [-160, -60], [60, -160], [-60, 160]
 ];
 // skins de arma validas (so visual: cor do rastro da bala pros outros)
-const GUN_SKIN_IDS = ["arma_ouro", "arma_neon", "arma_chamas", "arma_gelo",
-  "arma_raio", "arma_caveira", "arma_galaxia", "arma_dragao",
-  "arma_dragao_fogo", "arma_caveira_neon", "arma_samurai_gelo", "arma_rei_galaxia"];
+const GUN_SKIN_IDS = ["arma_dragao_fogo", "arma_caveira_neon",
+  "arma_samurai_gelo", "arma_rei_galaxia"]; /* so as do Rifle Rapido */
 /* Atributo estilo Free Fire: Velocidade +2 = cadencia +10% (+5%/ponto).
    Servidor aceita o intervalo menor SO pra quem tem a skin equipada nos
    cosmeticos da conta; teto continua (tolerancia de rede de 12ms). */
@@ -698,27 +697,62 @@ function pickFieldSpots(count,route,avoid) {
   }
   return out;
 }
-/* bot nao atravessa parede de casa: cruzar o perimetro so pela porta */
-function botMove(room, bot, nx, nz) {
-  const tryMove = (tx, tz) => {
-    for (const h of HOUSES) {
-      if (Math.abs(tx - h.x) > 9 && Math.abs(bot.x - h.x) > 9) continue;
-      if (Math.abs(tz - h.z) > 9 && Math.abs(bot.z - h.z) > 9) continue;
-      const [ax, az] = houseLocalOf(h, bot.x, bot.z);
-      const [bx, bz] = houseLocalOf(h, tx, tz);
-      const aIn = Math.abs(ax) < 5 && Math.abs(az) < 4.5;
-      const bIn = Math.abs(bx) < 5 && Math.abs(bz) < 4.5;
-      if (aIn === bIn) continue;
-      const door = houseLocalPoint(h, 0, 4.5);
-      if (distPointSeg(door[0], door[1], bot.x, bot.z, tx, tz) < 1.15) continue;
-      return false;
-    }
+/* ===== COLISAO DOS BOTS DO SERVIDOR (nao atravessa nada) =====
+   Parede de casa (so pela porta), muro, caixa, container, cerca,
+   barricada, arvore, pedra, estrutura e PAREDE DE GELO bloqueiam o
+   bot de verdade, com deslize no eixo livre pra contornar. Antes so
+   o perimetro da casa era checado: bot atravessava gelo/muro/caixa. */
+function botBlockedAt(room, bot, tx, tz) {
+  const R = 0.5;
+  for (const h of HOUSES) {
+    if (Math.abs(tx - h.x) > 9 && Math.abs(bot.x - h.x) > 9) continue;
+    if (Math.abs(tz - h.z) > 9 && Math.abs(bot.z - h.z) > 9) continue;
+    const [ax, az] = houseLocalOf(h, bot.x, bot.z);
+    const [bx, bz] = houseLocalOf(h, tx, tz);
+    const aIn = Math.abs(ax) < 5 && Math.abs(az) < 4.5;
+    const bIn = Math.abs(bx) < 5 && Math.abs(bz) < 4.5;
+    if (aIn === bIn) continue;
+    const door = houseLocalPoint(h, 0, 4.5);
+    if (distPointSeg(door[0], door[1], bot.x, bot.z, tx, tz) < 1.15) continue;
     return true;
-  };
-  if (tryMove(nx, nz)) { bot.x = nx; bot.z = nz; return true; }
-  if (tryMove(nx, bot.z)) { bot.x = nx; return true; }
-  if (tryMove(bot.x, nz)) { bot.z = nz; return true; }
+  }
+  for (const o of BLOCKERS) {
+    if ((o.y0 || 0) > 0.45 || o.h < 0.62) continue; /* laje/telhado/degrau baixo */
+    if (Math.abs(tx - o.x) >= o.hw + R || Math.abs(tz - o.z) >= o.hd + R)
+      continue;
+    /* ja estava dentro desse bloco: deixa sair, nao prende */
+    if (Math.abs(bot.x - o.x) < o.hw + R && Math.abs(bot.z - o.z) < o.hd + R)
+      continue;
+    return true;
+  }
+  if (room && room.walls) {
+    for (const w of room.walls.values()) {
+      if (Math.hypot(tx - w.x, tz - w.z) > 3.2) continue;
+      const c = Math.cos(-w.ry), sn = Math.sin(-w.ry);
+      const lx = (tx - w.x) * c - (tz - w.z) * sn;
+      const lz = (tx - w.x) * sn + (tz - w.z) * c;
+      const cx = (bot.x - w.x) * c - (bot.z - w.z) * sn;
+      const cz = (bot.x - w.x) * sn + (bot.z - w.z) * c;
+      const insideNow = Math.abs(cx) < 1.7 && Math.abs(cz) < 0.7;
+      if (!insideNow && Math.abs(lx) < 1.7 && Math.abs(lz) < 0.7) return true;
+      if (!insideNow && segmentHitsWall(bot.x, bot.z, tx, tz, w)) return true;
+    }
+  }
   return false;
+}
+function botMove(room, bot, nx, nz) {
+  const total = Math.hypot(nx - bot.x, nz - bot.z);
+  const steps = Math.max(1, Math.ceil(total / 0.35)); /* sem tunelar */
+  const sx = (nx - bot.x) / steps, sz = (nz - bot.z) / steps;
+  let moved = false;
+  for (let i = 0; i < steps; i++) {
+    const tx = bot.x + sx, tz = bot.z + sz;
+    if (!botBlockedAt(room, bot, tx, tz)) { bot.x = tx; bot.z = tz; moved = true; }
+    else if (!botBlockedAt(room, bot, tx, bot.z)) { bot.x = tx; moved = true; }
+    else if (!botBlockedAt(room, bot, bot.x, tz)) { bot.z = tz; moved = true; }
+    else break; /* preso de verdade: quem chama desvia (aiFlank/path) */
+  }
+  return moved;
 }
 function dropLootItems(rnd) {
   const items = [];
@@ -978,6 +1012,8 @@ function awardRanked(room, p, place, now, teamPlace, teamCount, opts) {
                  teamPlace:teamPlace || place, teamCount:teamCount || r.total };
   shop.applyRankedOnline(p.sessionToken,
     { matchId:r.matchId, place, kills:p.kills, capas:p.capas || 0, seconds,
+      dmg:Math.round(p.dmgDealt || 0), total:r.total,
+      teamPlace:teamPlace || place, teamCount:teamCount || r.total,
       team:r.mode === "equipe", quit })
     .then((res) => {
       sseSend(p, { type:"event", ev:Object.assign(base,
@@ -1709,7 +1745,9 @@ setInterval(() => {
       const zone = zoneAt(room, now);
       const dmg = 1.8 + zone.stage * 2.2;
       for (const p of room.players.values()) {
-        if (!p.alive || !p.started || p.drop) continue; // no aviao/caindo: sem dano da zona
+        /* no aviao/caindo de paraquedas: sem dano do gas (so depois
+           de pousar). p.y alto = ainda no ar, mesmo se o ds atrasar. */
+        if (!p.alive || !p.started || p.drop || (p.y || 0) > 6) continue;
         if (Math.hypot(p.x - zone.x, p.z - zone.z) > zone.r)
           damage(room, p, dmg, null, "zona", now);
       }
@@ -2215,13 +2253,18 @@ const server = http.createServer((req, res) => {
           const durKey = kind + "Dur";
           if (lv !== (p[kind] || 0)) {
             p[kind] = lv;
-            p[durKey] = armorMaxDur(kind, lv); // pegou outro: vem inteiro
+            /* durabilidade do item pego (chao vem inteiro; caixa do
+               morto/drop vem com a durabilidade que tinha) */
+            const claimedNew = clamp(durRaw, 0, armorMaxDur(kind, lv));
+            p[durKey] = lv > 0 && claimedNew > 0 ? claimedNew
+                        : armorMaxDur(kind, lv);
           } else if (lv > 0) {
             const claimed = clamp(durRaw, 0, armorMaxDur(kind, lv));
-            /* mesmo nivel: so aceita durabilidade maior se o atual ja
-               estava gasto (<35%) = trocou por um novo do mesmo nivel */
+            /* mesmo nivel: trocou por um com durabilidade maior; so
+               aceita se o atual ja estava gasto (<50%) — encher na mao
+               com colete quase novo o servidor recusa */
             if (claimed > (p[durKey] || 0) &&
-                (p[durKey] || 0) < armorMaxDur(kind, lv) * 0.35)
+                (p[durKey] || 0) < armorMaxDur(kind, lv) * 0.5)
               p[durKey] = claimed;
           }
         }
