@@ -1456,9 +1456,9 @@ function tickRankedBots(room, now) {
         }
       }
       /* gelo de cobertura com vida baixa e inimigo olhando */
-      if (target && bot.hp < 85 && (bot.aiIce || 0) > 0 &&
+      if (target && bot.hp < 110 && (bot.aiIce || 0) > 0 &&
           now >= (bot.aiIceAt || 0) && bot.aiTargetD < 34 && room.walls) {
-        bot.aiIce--; bot.aiIceAt = now + 12000;
+        bot.aiIce--; bot.aiIceAt = now + 9000;
         const a = Math.atan2(target.x - bot.x, target.z - bot.z);
         const wall = { id:crypto.randomBytes(6).toString("hex"), ownerId:bot.id,
           x:bot.x + Math.sin(a) * 1.9, z:bot.z + Math.cos(a) * 1.9,
@@ -2506,7 +2506,7 @@ const server = http.createServer((req, res) => {
       }
 
       if (ev.kind === "iceplace") {
-        if (t - p.lastIceAt < 400) return sendJson(res, 200, { ok: false, error: "gelo_rapido_demais" });
+        if (t - p.lastIceAt < 25)   /* gelo instantaneo: sem trava de 400ms */ return sendJson(res, 200, { ok: false, error: "gelo_rapido_demais" });
         const wx = clamp(ev.x, -MAP_HALF + 2, MAP_HALF - 2);
         const wz = clamp(ev.z, -MAP_HALF + 2, MAP_HALF - 2);
         if (Math.hypot(wx - p.x, wz - p.z) > 4.5)

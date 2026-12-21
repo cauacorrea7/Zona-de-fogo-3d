@@ -427,7 +427,9 @@ function ensureRankedPlayer(p) {
   if (!Number.isFinite(pts) || pts < RANK_START_POINTS) {
     r.points = RANK_START_POINTS; changed = true;
   } else if (r.points !== pts) { r.points = pts; changed = true; }
-  for (const k of ["matches", "booyahs", "bestPlace", "quits"]) {
+  for (const k of ["matches", "booyahs", "bestPlace", "quits",
+                   "masterSeasons", "heroSeasons",
+                   "masterSeason", "heroSeason"]) {
     const v = Math.max(0, Math.floor(Number(r[k]) || 0));
     if (r[k] !== v) { r[k] = v; changed = true; }
   }
@@ -436,12 +438,30 @@ function ensureRankedPlayer(p) {
   if (p.localRankedImported == null) { p.localRankedImported = false; changed = true; }
   return changed;
 }
+/* CONTADOR DE MESTRE estilo FF: quantas TEMPORADAS o jogador pegou
+   Mestre (3600+) — e Heroico (3200+) junto. Conta 1x por temporada
+   na primeira vez que atinge; cair de patente depois nao desconta,
+   e a proxima temporada pode contar de novo. Salvo na conta. */
+function noteRankPeak(p, season) {
+  ensureRankedPlayer(p);
+  const s = Math.max(1, Math.floor(Number(season) || 1));
+  let changed = false;
+  if (p.ranked.points >= 3200 && p.ranked.heroSeason !== s) {
+    p.ranked.heroSeason = s; p.ranked.heroSeasons += 1; changed = true;
+  }
+  if (p.ranked.points >= 3600 && p.ranked.masterSeason !== s) {
+    p.ranked.masterSeason = s; p.ranked.masterSeasons += 1; changed = true;
+  }
+  return changed;
+}
 function rankedPublic(p) {
   ensureRankedPlayer(p);
   const info = rankFromPoints(p.ranked.points);
   return Object.assign(info, { matches:p.ranked.matches,
     booyahs:p.ranked.booyahs, bestPlace:p.ranked.bestPlace,
     quits:p.ranked.quits || 0,
+    masterSeasons:p.ranked.masterSeasons || 0,
+    heroSeasons:p.ranked.heroSeasons || 0,
     history:(p.ranked.history || []).slice(-10) });
 }
 /* HISTORICO DE PARTIDAS estilo FF: ultimas 30, todos os modos
@@ -476,8 +496,15 @@ function cleanMatchEntry(raw) {
     at: atRaw > 0 ? Math.min(atRaw, now + 86400000) : now
   };
 }
+function isGhostMatchEntry(h) {
+  /* card fantasma antigo: trecho online virou "classico" sem
+     colocacao, dano 0 e matchId de segmento (-s0, -s1...) */
+  return !!h && h.mode === "classico" && !h.place && !h.dmg &&
+    /-s\d+$/.test(String(h.matchId || ""));
+}
 function pushMatchHistory(player, raw) {
   if (!Array.isArray(player.matchHistory)) player.matchHistory = [];
+  player.matchHistory = player.matchHistory.filter((h) => !isGhostMatchEntry(h));
   const e = cleanMatchEntry(raw);
   if (e.matchId && player.matchHistory.some(
       (h) => h && h.matchId === e.matchId && h.mode === e.mode))
@@ -495,6 +522,7 @@ function matchHistoryPublic(p) {
       Array.isArray(p.ranked.history) && p.ranked.history.length)
     p.ranked.history.forEach((h) => pushMatchHistory(p,
       Object.assign({}, h, { mode: h.team ? "equipe" : "ranqueada" })));
+  p.matchHistory = p.matchHistory.filter((h) => !isGhostMatchEntry(h));
   return p.matchHistory.slice(-30).map(cleanMatchEntry);
 }
 
@@ -732,6 +760,7 @@ function createShop(env) {
     let paidPlayers = 0, paidGold = 0;
     for (const p of Object.values(state.players || {})) {
       ensureRankedPlayer(p);
+      noteRankPeak(p, c.season); // fecha o contador da temporada que acaba
       const info = rankFromPoints(p.ranked.points);
       const gold = rewards[info.key] || 0;
       if (gold > 0 && p.ranked.matches > 0) {
@@ -753,6 +782,10 @@ function createShop(env) {
   function ensureRankedConfig(state) {
     let changed = cleanRankedConfig(state);
     if (rolloverRankedSeason(state, Date.now(), false)) changed = true;
+    /* quem ja esta Heroico/Mestre nesta temporada (conta antiga ou
+       pontos dados pelo dono) entra no contador 1x */
+    for (const p of Object.values(state.players || {}))
+      if (noteRankPeak(p, state.config.ranked.season)) changed = true;
     return changed;
   }
   function rankedSeasonPublic(state) {
@@ -763,7 +796,7 @@ function createShop(env) {
   }
   /* Aplica o resultado REAL da sala ranqueada (colocacao/kills do
      servidor) na conta: 1x por partida (matchId), pontos com teto. */
-  function applyRankedResult(player, st) {
+  function applyRankedResult(player, st, season) {
     ensureRankedPlayer(player);
     const matchId = String(st.matchId || "");
     const before = rankFromPoints(player.ranked.points);
@@ -796,6 +829,7 @@ function createShop(env) {
       if (player.ranked.reports.length > 80)
         player.ranked.reports = player.ranked.reports.slice(-80);
     }
+    noteRankPeak(player, season);
     const after = rankFromPoints(player.ranked.points);
     return { already:false, delta:r.delta, quit:!!r.quit,
              penalty:r.penalty || 0, place:r.place, kills:r.kills,
@@ -1499,7 +1533,11 @@ function createShop(env) {
         }
         const gained = xpForMatch(body);
         applyMatchStats(player, body);
-        if (body.countMatch)
+        /* HISTORICO sem fantasma: trecho online (mode "online") e so XP;
+           card do classico nasce 1x no historyOnly ao sair, ranqueada
+           nasce no applyRankedResult. Antes o trecho virava card
+           "Classico" sem colocacao/dano 0 gravado DEPOIS do BOOYAH. */
+        if (body.countMatch && body.mode !== "online")
           pushMatchHistory(player, Object.assign({}, body, { matchId }));
         const goldGained = goldForMatch(body, state.config.goldRewards);
         player.gold = (player.gold || 0) + goldGained;
@@ -1983,6 +2021,20 @@ function createShop(env) {
         ensureRankedPlayer(p);
         const from = p.ranked.points;
         p.ranked.points = points;
+        noteRankPeak(p, state.config.ranked.season);
+        /* dono pode ajustar o contador na mao (total de temporadas) */
+        for (const k of ["masterSeasons", "heroSeasons"]) {
+          if (body[k] == null || body[k] === "") continue;
+          const v = Math.floor(Number(body[k]));
+          if (!Number.isFinite(v) || v < 0 || v > 999)
+            fail(400, "Contador precisa ser de 0 a 999.");
+          p.ranked[k] = v;
+          /* total dado pelo dono ja inclui a temporada atual */
+          if (k === "masterSeasons" && points >= 3600)
+            p.ranked.masterSeason = state.config.ranked.season;
+          if (k === "heroSeasons" && points >= 3200)
+            p.ranked.heroSeason = state.config.ranked.season;
+        }
         const change = { type:"points", playerId:p.id || null,
           playerName:p.name, from, to:points, createdAt:Date.now() };
         state.rankedChanges.push(change);
@@ -2188,7 +2240,7 @@ function createShop(env) {
       try {
         return await mutate((state) => {
           const { player } = authPlayer(state, sessionToken);
-          const r = applyRankedResult(player, result || {});
+          const r = applyRankedResult(player, result || {}, state.config.ranked.season);
           return Object.assign({ ok:true }, r,
             { profile:publicProfile(player),
               season:rankedSeasonPublic(state) });

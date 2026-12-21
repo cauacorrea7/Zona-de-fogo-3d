@@ -1021,6 +1021,29 @@
   @keyframes rkPop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
   #pfRankRow{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:900;}
   #pfRankRow svg{width:30px;height:30px;}
+  .masterChip{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(90deg,#6d28b8,#c77dff);color:#fff;font-weight:900;border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap;}
+  .masterChip.hero{background:linear-gradient(90deg,#a81f2d,#ff5a5a);}
+  /* faixa da medalha do Mestre no perfil, layout estilo FF (desenho proprio):
+     TEMPORADA | medalha dourada | MEDALHA DO MESTRE, contadores embaixo */
+  .pfMasterBand{background:linear-gradient(180deg,rgba(24,20,10,.92),rgba(10,12,20,.94));
+    border:2px solid rgba(255,210,62,.75);border-radius:14px;padding:10px 12px 8px;
+    box-shadow:inset 0 0 24px rgba(255,176,46,.14);}
+  .pfMasterTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;}
+  .pfMasterSeason{text-align:left;line-height:1.05;}
+  .pfMasterSeason .t{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#ffd23e;}
+  .pfMasterSeason .n{font-size:30px;font-weight:900;color:#fff;}
+  .pfMasterTitle{text-align:right;line-height:1.15;font-weight:900;letter-spacing:1px;
+    color:#ffe9a8;font-size:15px;}
+  .pfMasterTitle small{display:block;color:var(--dim);font-size:11px;letter-spacing:.4px;font-weight:800;}
+  .pfMasterMedal{display:flex;justify-content:center;}
+  .pfMasterMedal svg{width:74px;height:74px;filter:drop-shadow(0 0 12px rgba(255,176,46,.65));}
+  .pfMasterMedal.off svg{filter:grayscale(1);opacity:.45;}
+  .pfMasterCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;
+    border-top:1px solid rgba(255,210,62,.35);padding-top:8px;text-align:center;}
+  .pfMasterCounts .v{font-size:19px;font-weight:900;color:#ffd23e;line-height:1.1;}
+  .pfMasterCounts .l{font-size:10px;font-weight:900;letter-spacing:.6px;color:var(--dim);}
+  @media (max-width:420px){.pfMasterMedal svg{width:58px;height:58px;}
+    .pfMasterSeason .n{font-size:24px;}.pfMasterTitle{font-size:13px;}}
   @media (orientation:landscape) and (max-height:560px){
     #modePick button{min-height:42px;font-size:14px;}
     #modePick button small{display:none;}
@@ -1215,6 +1238,18 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
 .lootItem.lv2{border-left-color:#2e9bff;} .lootItem.lv2 .lootQty{color:#7fdcff;border-color:rgba(46,155,255,.65);}
 .lootItem.lv3{border-left-color:#b45cff;} .lootItem.lv3 .lootQty{color:#d3a6ff;border-color:rgba(180,92,255,.65);}
 .lootItem.lv4{border-left-color:#ffd23e;} .lootItem.lv4 .lootQty{color:#ffd23e;}
+/* raridade estilo FF nas linhas do painel */
+.lootItem .lootRar{flex:none;font-size:9.5px;font-weight:900;letter-spacing:.6px;
+  border:1px solid currentColor;border-radius:999px;padding:2px 6px;}
+.lootItem.rar1{border-left-color:#37d67a;} .lootItem.rar1 .lootRar{color:#37d67a;}
+.lootItem.rar2{border-left-color:#2e9bff;} .lootItem.rar2 .lootRar{color:#7fdcff;}
+.lootItem.rar3{border-left-color:#b45cff;} .lootItem.rar3 .lootRar{color:#d3a6ff;}
+.lootItem.rar4{border-left-color:#ffd23e;background:rgba(255,210,62,.14);}
+.lootItem.rar4 .lootRar{color:#ffd23e;}
+#btnLootAll{flex:none;width:100%;min-height:42px;margin:0 0 7px;border:1.5px solid #ffd23e;
+  border-radius:10px;background:linear-gradient(180deg,#ffb02e,#f07d12);color:#241300;
+  font:inherit;font-weight:900;font-size:14px;cursor:pointer;touch-action:manipulation;}
+#btnLootAll:active{filter:brightness(1.15);}
 /* paisagem (celular deitado, print do Vice): painel a esquerda da coluna do
    atirar/recarregar, abaixo de emote/camera/municao, longe da mira central */
 @media (orientation:landscape) and (max-height:560px){
@@ -2075,6 +2110,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div id="lootPanel" style="display:none">
     <div class="lootHead"><h3 id="lootTitle">📦 Caixa de loot</h3>
       <button id="btnLootClose" type="button" aria-label="Fechar loot">✕</button></div>
+    <button id="btnLootAll" type="button">⚡ PEGAR TUDO</button>
     <div id="lootItems"></div>
   </div>
   <div id="downedBanner">🆘 VOCÊ CAIU!<br><span id="downedSub" style="font-size:14px">Espera teu companheiro te levantar</span></div>
@@ -2432,7 +2468,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v22:15</div>
+  <div id="buildTag">v22:50</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2559,6 +2595,7 @@ setTimeout(function(){
           <div class="rkBar"><i id="rkBarFill" style="width:0%"></i></div>
           <div class="rkNext" id="rkNext"></div>
           <div class="rkNext" id="rkSeason"></div>
+          <div class="rkNext" id="rkMasterCount"></div>
         </div>
       </div>
       <div class="rkModeTabs" id="rkModeTabs">
@@ -2806,6 +2843,7 @@ setTimeout(function(){
           <button id="pfEmoteBtn" type="button"><span class="menuIco" data-menu-icon="dance"></span><span>FAZER ANIMAÇÃO</span></button>
         </div>
         <div class="pfInfo">
+          <div id="pfMasterBand" style="margin-top:14px"></div>
           <div class="pfSec">📊 ESTATÍSTICAS</div>
           <div class="pfStats">
             <div class="pfStat"><div class="v" id="pfStMatches">0</div><div class="l">🎮 PARTIDAS</div></div>
@@ -3193,6 +3231,10 @@ setTimeout(function(){
       <input class="cfgInput" id="rankQuery" placeholder="Ex.: 100001 ou caua" autocomplete="off">
       <div class="cfgLab">Novos pontos (1000 = Bronze 1 · 3600 = Mestre)</div>
       <input class="cfgInput" id="rankPoints" type="number" min="1000" placeholder="Ex.: 2600">
+      <div class="cfgGrid">
+        <div><div class="cfgLab">👑 Temporadas de Mestre (opcional)</div><input class="cfgInput" id="rankMasterSeasons" type="number" min="0" max="999" placeholder="Ex.: 3"></div>
+        <div><div class="cfgLab">🔥 Temporadas de Heroico (opcional)</div><input class="cfgInput" id="rankHeroSeasons" type="number" min="0" max="999" placeholder="Ex.: 5"></div>
+      </div>
       <p class="note" id="rankPreview">Digita o ID ou o nome pra ver a patente atual.</p>
       <div class="panelBtns">
         <button class="btnMain" id="btnSetRankPoints">🏆 DEFINIR PONTOS</button>
@@ -11132,6 +11174,29 @@ function applyLootRoll(seed){
     if (flightLight.on) sp.pickup.group.visible = false;
   });
 }
+/* RARIDADE estilo FF: comum verde, raro azul, epico roxo,
+   lendario dourado. Manda na cor do anel/feixe de brilho no chao,
+   na borda da placa do nome e no selo da linha do painel. */
+var LOOT_RARITY = [null,
+  { name:"COMUM", css:"#37d67a", hex:0x37d67a },
+  { name:"RARO", css:"#35c4ff", hex:0x35c4ff },
+  { name:"ÉPICO", css:"#b45cff", hex:0xb45cff },
+  { name:"LENDÁRIO", css:"#ffd23e", hex:0xffd23e }];
+function lootRarity(type, weaponKey, level){
+  var tier = 1;
+  if (type === "weapon")
+    tier = weaponKey === "awm" ? 4
+      : (weaponKey === "fuzil" || weaponKey === "scar") ? 3
+      : (weaponKey === "mp40" || weaponKey === "ump" ||
+         weaponKey === "escopeta") ? 2 : 1;
+  else if (type === "scope") tier = level === 4 ? 3 : 2;
+  else if (type === "vest" || type === "helm" || type === "backpack")
+    tier = level >= 3 ? 4 : level === 2 ? 2 : 1;
+  else if (type === "ice" || type === "grenade") tier = 2;
+  var r = LOOT_RARITY[tier];
+  return { tier:tier, name:r.name, css:r.css, hex:r.hex };
+}
+var lootBeamGeo = null;
 function makePickup(type, weaponKey, x, z, level){
   var label, css, ringColor;
   level = armorLevel(level);
@@ -11160,13 +11225,25 @@ function makePickup(type, weaponKey, x, z, level){
     css = AMMO_TYPES[weaponKey].color; ringColor = 0xffd23e;
   }
   else { label = "Granada"; css = "#ffd23e"; ringColor = 0xffd23e; }
+  var rar = lootRarity(type, weaponKey, level);
+  css = rar.css; ringColor = rar.hex;
   var g = new THREE.Group();
   g.position.set(x, 0, z);
+  g.rotation.y = Math.random() * 6.28;   /* deitado, angulo fixo no chao */
   var ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.82, 28),
-    new THREE.MeshBasicMaterial({ color:ringColor, transparent:true, opacity:0.85,
+    new THREE.MeshBasicMaterial({ color:ringColor, transparent:true, opacity:0.9,
       side:THREE.DoubleSide, depthWrite:false }));
   ring.rotation.x = -Math.PI/2; ring.position.y = 0.07; ring.renderOrder = 3;
   g.add(ring);
+  /* feixe de brilho da raridade subindo do item (estilo FF) */
+  if (!lootBeamGeo)
+    lootBeamGeo = new THREE.CylinderGeometry(0.4, 0.62, 2.4, 14, 1, true);
+  var beam = new THREE.Mesh(lootBeamGeo,
+    new THREE.MeshBasicMaterial({ color:ringColor, transparent:true,
+      opacity:rar.tier >= 3 ? 0.3 : 0.15, side:THREE.DoubleSide,
+      depthWrite:false, blending:THREE.AdditiveBlending }));
+  beam.position.y = 1.2; beam.renderOrder = 4;
+  g.add(beam);
   var model = new THREE.Group();
   if (type === "weapon"){
     model.add(makeWeaponModel(weaponKey));
@@ -11255,13 +11332,18 @@ function makePickup(type, weaponKey, x, z, level){
     boxM(0.05,0.3,0.12,iMat(0xc9ced6,0.4),0.16,0.34,0,model);
     boxM(0.2,0.07,0.2,iMat(0xffd23e,0.5),0,-0.05,0.3,model);
   }
-  model.position.y = 0.62;
-  /* loot sem sombra: o anel colorido ja marca o item no chao */
+  /* DEITADO no chao igual FF (arma deitada brilhando), sem flutuar/girar */
+  model.position.y = type === "weapon" || type === "bat" ? 0.16
+    : type === "scope" ? 0.22 : type === "ammo" ? 0.24
+    : type === "kit" ? 0.3 : type === "helm" || type === "grenade" ? 0.34
+    : type === "backpack" ? 0.42 : 0.45;
   g.add(model);
-  var labelSprite = makeLabel(label, css);
+  var labelSprite = makeLabel(
+    rar.tier >= 3 ? rar.name + " · " + label : label, css);
   g.add(labelSprite);
   scene.add(g);
-  var pickupObj = { group:g, model:model, ring:ring, labelSprite:labelSprite,
+  var pickupObj = { group:g, model:model, ring:ring, beam:beam, rarity:rar,
+                 labelSprite:labelSprite,
                  taken:false, type:type,
                  weapon:weaponKey || null, level:level, label:label,
                  amount:(type === "ammo" ? AMMO_TYPES[weaponKey].pack : 0),
@@ -13088,15 +13170,36 @@ function cleanMatchEntryClient(raw){
     quit:!!r.quit, penalty:ci(r.penalty,0,200),
     won:place === 1 && !r.quit, at:ci(r.at,0,4102444800000) || Date.now() };
 }
+function isGhostMatchEntryClient(h){
+  return !!h && h.mode === "classico" && !h.place && !h.dmg &&
+    /-s\d+$/.test(String(h.matchId || ""));
+}
 function myMatchHistory(){
-  var list = (account.profile && account.profile.matchHistory) ||
-             (typeof localLevel !== "undefined" && localLevel.matchHistory) || [];
-  if (!list.length && typeof localLevel !== "undefined" &&
+  /* conta + local juntos (partida que acabou aparece NA HORA mesmo se
+     o perfil do servidor ainda nao voltou), dedupe por matchId+modo,
+     sem card fantasma, MAIS NOVA SEMPRE PRIMEIRO */
+  var fromAccount = (account.profile && account.profile.matchHistory) || [];
+  var fromLocal = (typeof localLevel !== "undefined" &&
+                   Array.isArray(localLevel.matchHistory))
+    ? localLevel.matchHistory : [];
+  if (!fromAccount.length && !fromLocal.length &&
+      typeof localLevel !== "undefined" &&
       Array.isArray(localLevel.rankedHistory) && localLevel.rankedHistory.length)
-    list = localLevel.rankedHistory.map(function(h){
+    fromLocal = localLevel.rankedHistory.map(function(h){
       return Object.assign({}, h, { mode:h.team ? "equipe" : "ranqueada" }); });
-  return list.map(cleanMatchEntryClient)
-    .sort(function(a,b){ return b.at - a.at; }).slice(0, 30);
+  var seen = {}, merged = [];
+  fromAccount.concat(fromLocal).forEach(function(raw, idx){
+    var h = cleanMatchEntryClient(raw);
+    if (isGhostMatchEntryClient(h)) return;
+    var key = h.matchId ? h.matchId + "|" + h.mode : "semid|" + idx;
+    if (seen[key]) return;
+    seen[key] = true;
+    h._seq = idx;
+    merged.push(h);
+  });
+  return merged.sort(function(a,b){
+    return (b.at - a.at) || (b._seq - a._seq);
+  }).slice(0, 30);
 }
 function pushLocalMatchHistory(raw){
   if (typeof localLevel === "undefined") return;
@@ -16023,15 +16126,43 @@ function renderLootPanel(){
       (it.type === "helm" &&
         !armorSwapWorth("helm", state.helm, state.helmDur, it.level, it.dur)) ||
       (it.type === "backpack" && it.level <= state.backpack));
-    b.className = "lootItem" + (it.level ? " lv" + Math.min(4, it.level) : "") +
-      (dim ? " dim" : "");
+    var rar = lootRarity(it.type, it.weapon, it.level);
+    b.className = "lootItem rar" + rar.tier +
+      (it.level ? " lv" + Math.min(4, it.level) : "") + (dim ? " dim" : "");
     b.innerHTML = lootItemIcon(it) +
       "<span class=\"lootNm\">" + escHtml(lootRowName(it)) + "</span>" +
+      "<span class=\"lootRar\">" + rar.name + "</span>" +
       "<span class=\"lootQty\">" + escHtml(lootRowQty(it)) + "</span>";
-    b.addEventListener("click", function(){ takeLootItem(box, it); });
+    /* pegar rapido no toque (soltou sem arrastar = pegou; arrastar
+       continua rolando a lista sem pegar sem querer) */
+    var downAt = 0, downX = 0, downY = 0;
+    b.addEventListener("pointerdown", function(e){
+      downAt = performance.now(); downX = e.clientX; downY = e.clientY;
+    });
+    b.addEventListener("pointerup", function(e){
+      if (performance.now() - downAt < 400 &&
+          Math.hypot(e.clientX - downX, e.clientY - downY) < 12)
+        takeLootItem(box, it);
+    });
     wrap.appendChild(b);
   });
   panel.style.display = "flex";
+}
+/* PEGAR TUDO estilo FF: tenta cada item 1x, em sequencia (online o
+   servidor valida cada um; o que nao couber fica na caixa) */
+function takeAllLoot(){
+  var box = null;
+  for (var i = 0; i < lootBoxes.length; i++)
+    if (lootBoxes[i].id === openLootBoxId) box = lootBoxes[i];
+  if (!box || !box.items.length) return;
+  var items = box.items.slice();
+  items.reduce(function(chain, it){
+    return chain.then(function(){
+      if (openLootBoxId !== box.id) return null;
+      if (box.items.indexOf(it) < 0) return null;
+      return takeLootItem(box, it);
+    });
+  }, Promise.resolve());
 }
 function openLootPanel(box){
   if (openLootBoxId === box.id){ renderLootPanel(); return; }
@@ -16624,7 +16755,7 @@ function spawnIceWall(data){
   }
   var cracks1 = crackGroup(), cracks2 = crackGroup();
   cracks2.rotation.z = 0.55; cracks2.scale.set(1.3, 1.15, 1);
-  mesh.scale.y = 0.01;
+  mesh.scale.y = 1;   /* GELO INSTANTANEO (Vice): nasce altura cheia, sem subir */
   group.add(mesh);
   scene.add(group);
   var ry = data.ry || 0;
@@ -16684,11 +16815,10 @@ function updateIceWalls(dt){
   for (var i=iceWalls.length-1; i>=0; i--){
     var wall = iceWalls[i];
     var age = (now - wall.born) / 1000;
-    var rise = Math.min(1, age / 0.22);
     var left = wall.ttl - age;
     if (!wall.online && left <= 0){ removeIceWall(wall, false); continue; }
     var melt = left < 2 ? Math.max(0.05, left / 2) : 1;
-    wall.mesh.scale.y = Math.max(0.01, rise * melt);
+    wall.mesh.scale.y = melt;   /* sem animacao de subir: instantaneo */
     wall.mesh.position.y = 0;
     if (left < 2) wall.mat.opacity = Math.min(wall.mat.opacity, 0.25 + melt * 0.5);
   }
@@ -16699,7 +16829,7 @@ function placeIce(){
   if (online.active && online.downed) return;
   if (state.ice <= 0){ feed("❄️ Sem gelo! Pegue um dentro de uma casa 🏠"); return; }
   if (state.iceCd > 0) return;
-  state.iceCd = 0.45;
+  state.iceCd = 0.08;   /* gelo instantaneo: pode tacar um atras do outro */
   var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
   var px = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.x + fwd.x * 1.7));
   var pz = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.z + fwd.z * 1.7));
@@ -16718,7 +16848,8 @@ function placeIce(){
         feed("❄️ Não consegui colocar o gelo."); return;
       }
       if (tmpWall){ tmpWall.id = j.wall.id; tmpWall.hp = j.wall.hp;
-        tmpWall.ttl = j.wall.ttl; tmpWall.born = performance.now(); }
+        /* nao reinicia born: parede ja esta de pe, sem piscar/subir de novo */
+        tmpWall.ttl = j.wall.ttl + (performance.now() - tmpWall.born) / 1000; }
     }).catch(function(){
       if (tmpWall) removeIceWall(tmpWall, false);
       state.ice++; updateHUD();
@@ -17686,8 +17817,8 @@ function updateBot(bot, dt){
     else if (combat.dist < (idealFar ? 24 : idealNear ? 6 : 11))
       move.add(toTargetC.clone().normalize().multiplyScalar(-0.75));
     /* gelo de cobertura com vida baixa */
-    if (bot.hp < 85 && br.ice > 0 && br.iceCd <= 0 && combat.dist < 32){
-      br.ice--; br.iceCd = 12;
+    if (bot.hp < 110 && br.ice > 0 && br.iceCd <= 0 && combat.dist < 32){
+      br.ice--; br.iceCd = 9;
       var iceA = Math.atan2(toTargetC.x, toTargetC.z);
       spawnIceWall({ id:"botice" + (++iceWallSeq),
         x:pos.x + Math.sin(iceA) * 1.9, z:pos.z + Math.cos(iceA) * 1.9,
@@ -18119,10 +18250,12 @@ function updatePlayer(dt){
     var ndz = np.group.position.z - player.position.z;
     var ndist = Math.hypot(ndx, ndz);
     if (ndist < 22){
-      np.model.rotation.y += dt * 1.5;
-      np.model.position.y = 0.62 + Math.sin(nowMs*0.0035 + np.phase) * 0.13;
+      /* item parado deitado no chao; so o anel/feixe da raridade pulsa */
       var pulse = 1 + Math.sin(nowMs*0.005 + np.phase) * 0.16;
       np.ring.scale.set(pulse, pulse, pulse);
+      if (np.beam) np.beam.material.opacity =
+        ((np.rarity && np.rarity.tier >= 3) ? 0.3 : 0.15) *
+        (0.82 + 0.18 * Math.sin(nowMs*0.004 + np.phase));
     }
     if (ndist < nearestD && player.position.y < 2.2 && !state.over &&
         nowMs >= (np.graceUntil || 0)){
@@ -18133,8 +18266,20 @@ function updatePlayer(dt){
       (nearest.type === "ammo" ||
        (nearest.type === "kit" && state.kits < lootCap()) ||
        (nearest.type === "ice" && state.ice < lootCap()) ||
-       (nearest.type === "grenade" && state.grenades < lootCap()))){
-    pickupItem(nearest);                          /* encostou: pegou kit/granada */
+       (nearest.type === "grenade" && state.grenades < lootCap()) ||
+       /* pegar rapido igual FF: equipamento MELHOR equipa ao encostar */
+       (nearest.type === "vest" &&
+         armorSwapWorth("vest", state.vest, state.vestDur,
+                        nearest.level, nearest.dur)) ||
+       (nearest.type === "helm" &&
+         armorSwapWorth("helm", state.helm, state.helmDur,
+                        nearest.level, nearest.dur)) ||
+       (nearest.type === "backpack" && nearest.level > state.backpack) ||
+       (nearest.type === "scope" &&
+         (state.bar || []).some(function(wk){
+           return wk && scopeCompatible(wk) && scopeOf(wk) < nearest.level;
+         })))){
+    pickupItem(nearest);                          /* encostou: pegou na hora */
     nearest = null;
   }
   currentPickup = nearest;
@@ -18789,6 +18934,7 @@ holdButton("btnPickup", function(){
   else if (nearLootBox){ lootDismissedId = null; openLootPanel(nearLootBox); }
 }, null);
 tapButton("btnLootClose", function(){ closeLootPanel(true); });
+tapButton("btnLootAll", function(){ takeAllLoot(); });
 
 addEventListener("keydown", function(e){
   input.keys[e.code] = true;
@@ -20766,7 +20912,7 @@ function reportLocalXp(stats){
       if (stats.won && place === 1) st.booyahs += 1;
     }
   })();
-  if (stats.countMatch) pushLocalMatchHistory(stats);
+  if (stats.countMatch && stats.mode !== "online") pushLocalMatchHistory(stats);
   var goldGained = goldForMatchClient(stats);
   localLevel.gold = (localLevel.gold || 0) + goldGained;
   localLevel.reported.push(stats.matchId);
@@ -20950,6 +21096,47 @@ function rankIconSvg(info){
     '<path d="M24 9.5 L33.5 12.8 V21 C33.5 28.4 29.6 34.4 24 38.8 C18.4 34.4 14.5 28.4 14.5 21 V12.8 Z" fill="' + a.dark + '" opacity=".82"/>' +
     emblem + pips + '</svg>';
 }
+/* Contador de Mestre estilo FF: 👑 Mestre xN = N temporadas pegando
+   Mestre. Heroico xN aparece junto quando nao tem Mestre (compacto)
+   ou sempre na versao grande (perfil/tela da ranqueada). */
+function masterCountHtml(info, big){
+  if (!info) return "";
+  var m = Math.max(0, Math.floor(Number(info.masterSeasons) || 0));
+  var h = Math.max(0, Math.floor(Number(info.heroSeasons) || 0));
+  var out = "";
+  if (m > 0) out += '<span class="masterChip">👑 Mestre ×' + m + '</span>';
+  if (h > 0 && (big || !m))
+    out += (out ? " " : "") + '<span class="masterChip hero">🔥 Heroico ×' + h + '</span>';
+  return out;
+}
+/* Medalha do Mestre desenhada (propria): escudo dourado com asas e coroa */
+function masterMedalSvg(){
+  return '<svg width="74" height="74" viewBox="0 0 96 96" aria-hidden="true">' +
+    '<path d="M30 34 L8 22 L16 40 L6 40 L20 54 L30 50 Z" fill="#c77d1e"/>' +
+    '<path d="M66 34 L88 22 L80 40 L90 40 L76 54 L66 50 Z" fill="#c77d1e"/>' +
+    '<path d="M34 20 L38 8 L45 16 L48 6 L51 16 L58 8 L62 20 Z" fill="#ffd23e" stroke="#a85f00" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M48 20 L68 27 V48 C68 64 59 76 48 84 C37 76 28 64 28 48 V27 Z" fill="#ffb02e" stroke="#ffe9a8" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M48 27 L61 31.5 V48 C61 59 55.5 68 48 74 C40.5 68 35 59 35 48 V31.5 Z" fill="#7a3d00" opacity=".85"/>' +
+    '<path d="M48 34 L52.5 44.5 L64 45.5 L55.5 53 L58 64 L48 58 L38 64 L40.5 53 L32 45.5 L43.5 44.5 Z" fill="#ffd23e"/>' +
+    '</svg>';
+}
+/* Faixa do perfil igual ao print: TEMPORADA N | medalha | MEDALHA DO
+   MESTRE, Sem Mestre ainda: medalha apagada. */
+function masterBandHtml(info){
+  if (!info) return "";
+  var m = Math.max(0, Math.floor(Number(info.masterSeasons) || 0));
+  var h = Math.max(0, Math.floor(Number(info.heroSeasons) || 0));
+  var season = rankedSeasonInfo();
+  var seasonN = season && season.season ? season.season : 1;
+  var cell = function(v, l){
+    return '<div><div class="v">' + v + '</div><div class="l">' + l + '</div></div>'; };
+  return '<div class="pfMasterBand"><div class="pfMasterTop">' +
+    '<div class="pfMasterSeason"><div class="t">TEMPORADA</div>' +
+      '<div class="n">' + seasonN + '</div></div>' +
+    '<div class="pfMasterMedal' + (m > 0 ? "" : " off") + '">' + masterMedalSvg() + '</div>' +
+    '<div class="pfMasterTitle">MEDALHA<br>DO MESTRE</div>' +
+    '</div></div>';
+}
 function myRankedInfo(){
   if (account.profile && account.profile.ranked)
     return account.profile.ranked;
@@ -20979,12 +21166,14 @@ function updateRankedUi(){
   if (chip){
     chip.className = gameMode === "ranqueada" ? "on" : "";
     chip.innerHTML = rankIconSvg(info) + "<span>" + escHtml(info.label) +
-      " · " + info.points.toLocaleString("pt-BR") + " pts</span>";
+      " · " + info.points.toLocaleString("pt-BR") + " pts</span>" +
+      masterCountHtml(info);
   }
   var plate = $("lobbyPlateRank");
   if (plate){
     plate.style.display = "inline-flex";
-    plate.innerHTML = rankIconSvg(info) + "<span>" + escHtml(info.label) + "</span>";
+    plate.innerHTML = rankIconSvg(info) + "<span>" + escHtml(info.label) + "</span>" +
+      masterCountHtml(info);
     plate.style.borderColor = info.color; plate.style.color = info.color;
   }
   var histAll = myMatchHistory();
@@ -21004,6 +21193,8 @@ function updateRankedUi(){
     (info.nextAt ? "<span style=\"color:var(--dim);font-size:12.5px\">faltam " +
       (info.nextAt - info.points).toLocaleString("pt-BR") + " pra subir</span>"
       : "<span style=\"color:var(--dim);font-size:12.5px\">patente máxima</span>");
+  var band = $("pfMasterBand");
+  if (band) band.innerHTML = masterBandHtml(info);
 }
 function rkMsg(t){ var el = $("rkMsg"); if (el) el.textContent = t || ""; }
 function renderRankedScreen(){
@@ -21019,6 +21210,9 @@ function renderRankedScreen(){
     ? "Faltam " + (info.nextAt - info.points).toLocaleString("pt-BR") +
       " pontos pra " + rankFromPointsClient(info.nextAt).label
     : "👑 Patente máxima — defende teus pontos!";
+  var mc = $("rkMasterCount");
+  if (mc) mc.innerHTML = masterCountHtml(info, true) ||
+    "👑 Pegue Mestre (3.600 pts) pra começar teu contador de temporadas!";
   var season = rankedSeasonInfo();
   $("rkSeason").textContent = season
     ? "Temporada " + season.season + " · termina em " +
@@ -21070,7 +21264,8 @@ function loadRanking(){
         medal + '</span>' + rankIconSvg(p.ranked) +
         '<span class="grow">' + nameWithBadge(p.name, p.influencer, p.nameColor) +
         '<br><small style="color:' + p.ranked.color + '">' + escHtml(p.ranked.label) +
-        ' · Lv. ' + p.level + '</small></span><span class="pts">' +
+        ' · Lv. ' + p.level + '</small> ' + masterCountHtml(p.ranked) +
+        '</span><span class="pts">' +
         p.ranked.points.toLocaleString("pt-BR") + ' pts</span></div>';
     }).join("");
   }).catch(function(){
@@ -21158,6 +21353,12 @@ function showRankedResult(ev){
     delta = ev.result.delta;
     after = ev.result.rankAfter;
     if (ev.result.profile) account.profile = ev.result.profile;
+    else pushLocalMatchHistory({ matchId:ev.matchId || null,
+      mode:ev.mode === "equipe" ? "equipe" : "ranqueada", place:place,
+      total:ev.total, teamPlace:ev.teamPlace, teamCount:ev.teamCount,
+      kills:ev.kills || 0, capas:ev.capas || 0, dmg:ev.dmg || 0,
+      seconds:ev.seconds || 0, delta:delta, quit:!!ev.quit,
+      rankPts:after.points, penalty:ev.penalty || 0, at:Date.now() });
   } else {
     /* sem conta: pontos guardados neste celular, 1x por partida */
     if (!Array.isArray(localLevel.rankedReports)) localLevel.rankedReports = [];
@@ -22356,6 +22557,7 @@ function renderProfile(){
     });
     wrapSlots.appendChild(b);
   });
+  if (typeof updateRankedUi === "function") updateRankedUi();
   renderProfileHistory();
   $("pfAuthBox").style.display = logged ? "none" : "block";
   $("pfBtnLogout").innerHTML = '<span class="menuIco">' +
@@ -22394,7 +22596,7 @@ function frRowHtml(p, btnsHtml){
     '<div class="frSub">🆔 ID ' + (p.id || "—") + ' · Lv. ' + (p.level || 1) +
       ' · 👍 ' + likeCountOf(p).toLocaleString("pt-BR") +
       (p.ranked ? ' · <span class="rkInline">' + rankIconSvg(p.ranked) +
-      escHtml(p.ranked.label) + '</span>' : "") +
+      escHtml(p.ranked.label) + '</span> ' + masterCountHtml(p.ranked) : "") +
       ' · ' + (p.online ? "🟢 online agora" : "⚪ offline") + '</div></div>' +
     '<div class="frBtns">' + (btnsHtml || "") +
       frBtn("profile", p.id, "👤 PERFIL", "") + '</div></div>';
@@ -22407,7 +22609,8 @@ function openVisitProfile(p){
   $("visitMeta").innerHTML = "🆔 ID " + (p.id || "—") + " · Lv. " + (p.level || 1) +
     (p.ranked ? '<br><span class="rkInline big">' + rankIconSvg(p.ranked) +
       escHtml(p.ranked.label) + "</span> · " +
-      Number(p.ranked.points || 0).toLocaleString("pt-BR") + " pontos" : "") +
+      Number(p.ranked.points || 0).toLocaleString("pt-BR") + " pontos " +
+      masterCountHtml(p.ranked, true) : "") +
     "<br>" + (p.online ? "🟢 online agora" : "⚪ offline");
   $("visitLikeChip").innerHTML = likeChipHtml(likeCountOf(p));
   $("visitAvatar").innerHTML = (p.skin && SKIN_PHOTOS[p.skin])
@@ -23802,7 +24005,8 @@ function loadOwnerPanel(){
         " · 🪙 " + (p.gold || 0).toLocaleString("pt-BR") + " · " + p.items + " itens" +
         (p.ranked ? ' · <span class="rkInline">' + rankIconSvg(p.ranked) +
       escHtml(p.ranked.label) + "</span> (" +
-          p.ranked.points.toLocaleString("pt-BR") + " pts)" : "");
+          p.ranked.points.toLocaleString("pt-BR") + " pts) " +
+          masterCountHtml(p.ranked) : "");
       var row = document.createElement("div"); row.className = "cfgGrid"; row.style.marginTop = "8px";
       var sel = document.createElement("select"); sel.className = "cfgInput"; sel.style.margin = "0";
       sel.innerHTML = '<option value="diamonds">💎 Diamantes</option><option value="gold">🪙 Ouro</option>';
@@ -24063,7 +24267,9 @@ function renderRankPreview(){
   el.textContent = target
     ? "🏆 " + target.name + " (ID " + target.id + ") está " +
       (target.ranked ? target.ranked.label + " com " +
-        target.ranked.points.toLocaleString("pt-BR") + " pontos" : "sem patente")
+        target.ranked.points.toLocaleString("pt-BR") + " pontos · 👑 Mestre ×" +
+        (target.ranked.masterSeasons || 0) + " · 🔥 Heroico ×" +
+        (target.ranked.heroSeasons || 0) : "sem patente")
     : "Digita o ID ou o nome pra ver a patente atual.";
 }
 if ($("rankQuery")) $("rankQuery").addEventListener("input", renderRankPreview);
@@ -24071,12 +24277,17 @@ if ($("btnSetRankPoints")) $("btnSetRankPoints").addEventListener("click", funct
   var q = $("rankQuery").value.trim();
   var pts = parseInt($("rankPoints").value, 10);
   if (!q || !(pts >= 1000)){ ownerMsg("✏️ Digita o jogador e os pontos (1000+)."); return; }
-  apiPost("/api/dono/ranked-pontos", { ownerToken:ownerToken, query:q, points:pts })
+  var body = { ownerToken:ownerToken, query:q, points:pts };
+  var ms = $("rankMasterSeasons").value, hs = $("rankHeroSeasons").value;
+  if (ms !== "") body.masterSeasons = parseInt(ms, 10);
+  if (hs !== "") body.heroSeasons = parseInt(hs, 10);
+  apiPost("/api/dono/ranked-pontos", body)
     .then(function(r){
       if (!r.ok){ ownerMsg(shopErr(r)); return; }
       loadOwnerPanel().then(function(){
         ownerMsg("🏆 " + r.name + " agora está " + r.ranked.label +
-                 " (" + r.points.toLocaleString("pt-BR") + " pontos).");
+                 " (" + r.points.toLocaleString("pt-BR") + " pontos · 👑 Mestre ×" +
+                 (r.ranked.masterSeasons || 0) + ").");
       });
     }).catch(function(){ ownerMsg("❌ Sem conexão."); });
 });
