@@ -1272,16 +1272,20 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
 .ffDetPrev img.gunPhoto{height:170px;width:100%;}
 .bPrev img.gunPhoto{height:96px;width:100%;max-width:52vw;}
 .vaultSlot .ic img.gunPhoto{height:58px;width:100%;}
-.attrPanel{margin:10px 0 2px;background:rgba(10,16,28,.72);border:1px solid rgba(127,220,255,.35);border-radius:12px;padding:9px 12px;text-align:left;}
-.attrTitle{font-size:11px;font-weight:900;letter-spacing:2px;color:#7fdcff;margin-bottom:6px;}
-.attrRow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#cfe3f5;margin:3px 0;}
-.attrLb{width:104px;flex:none;}
-.attrBar{flex:1;height:9px;background:rgba(255,255,255,.14);border-radius:5px;overflow:hidden;}
-.attrBar i{display:block;height:100%;background:linear-gradient(90deg,#2e9bff,#37d67a);border-radius:5px;}
-.attrRow.up .attrLb,.attrRow.up .attrVal{color:#4dff88;}
-.attrRow.up .attrBar i{background:linear-gradient(90deg,#37d67a,#a8ff5c);box-shadow:0 0 8px rgba(77,255,136,.8);}
-.attrVal{width:52px;flex:none;text-align:right;font-weight:900;}
-.attrNote{margin-top:6px;font-size:12px;font-weight:800;color:#4dff88;}
+.attrBox{margin-top:10px;background:rgba(4,12,24,.72);border:1.5px solid rgba(127,220,255,.45);border-radius:12px;padding:9px 11px;max-width:330px}
+.attrBox h4{margin:0 0 7px;font-size:12px;letter-spacing:.14em;color:#7fdcff}
+.attrRow{display:flex;align-items:center;gap:7px;margin:4px 0;font-size:12.5px;font-weight:800}
+.attrRow .al{flex:0 0 76px;color:#eaf4ff}
+.attrSegs{flex:1;display:flex;gap:2px}
+.attrSegs i{flex:1;height:9px;background:rgba(255,255,255,.14);transform:skewX(-14deg);border-radius:1px}
+.attrSegs i.on{background:linear-gradient(180deg,#fff,#b9d4ea)}
+.attrSegs i.plus{background:linear-gradient(180deg,#a8ff5c,#25b85c);box-shadow:0 0 6px rgba(77,255,136,.8)}
+.attrSegs i.minus{background:linear-gradient(180deg,#ff8a8a,#d92b3a);box-shadow:0 0 6px rgba(255,70,70,.8)}
+.attrDelta{flex:0 0 30px;text-align:right;font-weight:900}
+.attrDelta.plus{color:#37d67a}.attrDelta.minus{color:#ff5c5c}
+.attrStats{margin-top:7px;font-size:12.5px;font-weight:800;color:#37d67a;line-height:1.4}
+.vaultSelAttrs .attrBox{max-width:none;margin-top:7px;padding:7px 9px}
+@media(max-height:560px){.attrBox{padding:7px 9px}.attrRow{margin:2px 0;font-size:11.5px}.attrSegs i{height:7px}.attrStats{font-size:11.5px}}
 .attrNone{font-size:13px;color:#8fa2b8;font-weight:700;text-align:center;}
 .attrChip{display:block;margin:2px auto 0;font-size:12px;font-weight:900;color:#062b16;background:linear-gradient(90deg,#37d67a,#a8ff5c);border-radius:999px;padding:2px 9px;width:fit-content;box-shadow:0 0 10px rgba(77,255,136,.55);}
 /* LOOT estilo Free Fire: painel LATERAL estreito na direita, lista vertical,
@@ -1441,6 +1445,155 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   .emoWrap.emo-coracao,.pfCharWrap.emo-coracao{animation:vcCoracao .8s ease-in-out infinite alternate;}
   .emoWrap.emo-danca_fogo,.pfCharWrap.emo-danca_fogo{animation:vcFogo .42s ease-in-out infinite alternate;}
   .emoWrap.emo-sentar,.pfCharWrap.emo-sentar{transform:translateY(16px) scaleY(.86);}
+
+  /* ===== DETALHE PROFISSIONAL estilo FF (v08:20, pedido do Vice) =====
+     Fundo em gradiente com brilho, arma em palco com sombra/anel,
+     caixa de atributos polida, tipografia e botao FF — sem cortar:
+     o veu rola e o card usa margin:auto (nunca corta topo/baixo). */
+  .ffVeil{background:radial-gradient(90% 90% at 50% 38%,rgba(28,58,102,.55),rgba(3,6,12,.86) 72%);
+    backdrop-filter:blur(3px);overflow-y:auto;padding:10px;}
+  .ffDet{margin:auto;width:min(880px,98vw);max-height:none;overflow:visible;gap:18px;
+    padding:20px 20px 18px;border:2px solid rgba(255,196,64,.85);border-radius:20px;
+    background:
+      radial-gradient(62% 78% at 24% 46%,rgba(255,176,46,.34),rgba(255,176,46,0) 66%),
+      radial-gradient(46% 60% at 88% 8%,rgba(53,196,255,.20),rgba(53,196,255,0) 70%),
+      linear-gradient(155deg,#223c63 0%,#12263f 46%,#081426 100%);
+    box-shadow:0 26px 60px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.28),
+      inset 0 0 42px rgba(255,176,46,.14);}
+  .ffDet::before{content:"";position:absolute;top:0;left:22px;right:22px;height:4px;border-radius:0 0 6px 6px;
+    background:linear-gradient(90deg,transparent,#ffd23e 28%,#ff8a1e 72%,transparent);}
+  .ffDetPrev{flex:1 1 46%;min-width:0;position:relative;padding:14px 6px 20px;border-radius:16px;
+    background:radial-gradient(78% 68% at 50% 46%,rgba(127,220,255,.20),rgba(0,0,0,0) 72%),
+      linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.20));
+    border:1.5px solid rgba(255,255,255,.16);box-shadow:inset 0 0 30px rgba(0,0,0,.35);}
+  .ffDetPrev::after{content:"";position:absolute;left:12%;right:12%;bottom:9px;height:20px;border-radius:50%;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(255,196,64,.55),rgba(255,196,64,0) 72%);}
+  .ffDetPrev img.gunPhoto,.ffDetPrev svg.gunArt{height:auto;max-height:min(44dvh,300px);width:100%;
+    filter:drop-shadow(0 18px 20px rgba(0,0,0,.72)) drop-shadow(0 0 14px rgba(255,196,64,.28));}
+  .ffDetPrev svg,.ffDetPrev img.skinPhoto{max-width:100%;}
+  .ffDetInfo{flex:1 1 46%;}
+  .ffDetName{font-size:29px;letter-spacing:.01em;padding-right:54px;
+    background:linear-gradient(180deg,#fff 30%,#cfe6ff);-webkit-background-clip:text;background-clip:text;
+    color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45));}
+  .ffDetRar{display:inline-block;margin:7px 0 2px;padding:4px 11px;border-radius:7px;transform:skewX(-8deg);
+    background:linear-gradient(90deg,rgba(255,196,64,.30),rgba(255,138,30,.16));
+    border:1.5px solid rgba(255,210,62,.75);color:#ffe9b8;}
+  .ffDetDesc{margin-top:8px;color:#d7e6f5;font-size:14.5px;}
+  .ffDet .attrBox{max-width:none;margin-top:12px;padding:12px 14px 11px;border-radius:15px;
+    background:linear-gradient(180deg,rgba(10,26,46,.88),rgba(4,12,24,.88));
+    border:1.5px solid rgba(127,220,255,.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.42);}
+  .ffDet .attrBox h4{font-size:12.5px;letter-spacing:.18em;color:#9be7ff;padding-bottom:7px;
+    border-bottom:1.5px solid rgba(127,220,255,.28);}
+  .ffDet .attrRow{margin:6px 0;font-size:13px;}
+  .ffDet .attrRow .al{flex-basis:82px;color:#f2f8ff;text-shadow:0 2px 4px rgba(0,0,0,.6);}
+  .ffDet .attrSegs{gap:3px;}
+  .ffDet .attrSegs i{height:11px;border-radius:2px;background:rgba(255,255,255,.13);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.55);}
+  .ffDet .attrSegs i.on{background:linear-gradient(180deg,#fff,#9fc6e8);
+    box-shadow:0 0 5px rgba(180,225,255,.55),inset 0 -3px 4px rgba(70,130,190,.55);}
+  .ffDet .attrDelta{flex-basis:34px;}
+  .ffDet .attrDelta.plus,.ffDet .attrDelta.minus{border-radius:999px;padding:1px 0;text-align:center;}
+  .ffDet .attrDelta.plus{background:rgba(55,214,122,.20);border:1.5px solid rgba(55,214,122,.75);}
+  .ffDet .attrDelta.minus{background:rgba(255,92,92,.18);border:1.5px solid rgba(255,92,92,.75);}
+  .ffDet .attrStats{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);
+    color:#b9f5cf;font-size:12.5px;}
+  .ffDetPrice{font-size:25px;margin:13px 0 1px;text-shadow:0 3px 0 rgba(0,0,0,.45);}
+  .ffDetBtns{margin-top:12px;}
+  .ffDetBtns button{position:relative;overflow:hidden;min-height:54px;border-radius:13px;
+    transform:skewX(-5deg);letter-spacing:.02em;}
+  .ffDetBtns button::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 48%);}
+  .ffDetBtns button:active{transform:skewX(-5deg) translateY(3px);}
+  .ffBuy{box-shadow:0 6px 0 #a85a00,0 14px 26px rgba(0,0,0,.45);}
+  .ffEquipB{box-shadow:0 6px 0 #146c35,0 14px 26px rgba(0,0,0,.45);}
+  .ffDetClose{top:12px;right:12px;border-radius:13px;background:rgba(4,10,20,.68);
+    border-color:rgba(255,210,62,.65);box-shadow:0 8px 18px rgba(0,0,0,.5);}
+  @media (orientation:landscape) and (max-height:560px){
+    .ffDet{padding:14px 16px 13px;gap:14px;}
+    .ffDetPrev{padding:8px 4px 15px;}
+    .ffDetPrev img.gunPhoto,.ffDetPrev svg.gunArt{max-height:min(58dvh,250px);}
+    .ffDetPrev svg,.ffDetPrev img.skinPhoto{height:min(58dvh,250px);max-width:100%;}
+    .ffDetName{font-size:23px;} .ffDetDesc{font-size:13px;margin-top:6px;}
+    .ffDet .attrBox{margin-top:9px;padding:9px 11px 8px;}
+    .ffDet .attrRow{margin:3.5px 0;font-size:12px;} .ffDet .attrSegs i{height:8.5px;}
+    .ffDet .attrStats{font-size:11.5px;margin-top:7px;padding-top:6px;}
+    .ffDetPrice{font-size:21px;margin-top:9px;} .ffDetBal{font-size:13px;}
+    .ffDetBtns{margin-top:9px;} .ffDetBtns button{min-height:48px;font-size:15.5px;}
+  }
+  @media (max-width:480px){
+    .ffDetPrev{flex:none;width:100%;}
+    .ffDetPrev img.gunPhoto,.ffDetPrev svg.gunArt{max-height:30dvh;}
+    .ffDetName{font-size:24px;padding-right:0;}
+    .ffDet .attrRow .al{flex-basis:74px;text-align:left;}
+  }
+
+  /* ===== MODELO 3 ROXO GALAXIA (v08:20) — barrinhas segmentadas de antes ===== */
+  .ffVeil{background:radial-gradient(90% 90% at 50% 38%,rgba(88,28,135,.55),rgba(5,2,16,.88) 72%);}
+  .ffDet{border-color:rgba(216,180,254,.85);
+    background:
+      radial-gradient(2px 2px at 12% 18%,#fff,transparent 60%),
+      radial-gradient(1.5px 1.5px at 32% 72%,#e9d5ff,transparent 60%),
+      radial-gradient(2px 2px at 58% 12%,#fff,transparent 60%),
+      radial-gradient(1.5px 1.5px at 76% 64%,#fbcfe8,transparent 60%),
+      radial-gradient(2px 2px at 90% 28%,#fff,transparent 60%),
+      radial-gradient(1.5px 1.5px at 44% 88%,#c4b5fd,transparent 60%),
+      radial-gradient(62% 78% at 24% 46%,rgba(168,85,247,.42),rgba(168,85,247,0) 66%),
+      radial-gradient(46% 60% at 88% 8%,rgba(236,72,153,.24),rgba(236,72,153,0) 70%),
+      linear-gradient(155deg,#3b1470 0%,#24104d 46%,#0d0524 100%);
+    box-shadow:0 26px 60px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.28),
+      inset 0 0 42px rgba(168,85,247,.22);}
+  .ffDet::before{background:linear-gradient(90deg,transparent,#c084fc 28%,#ec4899 72%,transparent);}
+  .ffDetPrev{background:radial-gradient(78% 68% at 50% 46%,rgba(216,180,254,.26),rgba(0,0,0,0) 72%),
+      linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.24));
+    border-color:rgba(216,180,254,.35);}
+  .ffDetPrev::after{background:radial-gradient(50% 50% at 50% 50%,rgba(192,132,252,.6),rgba(192,132,252,0) 72%);}
+  .ffDetPrev img.gunPhoto,.ffDetPrev svg.gunArt{transform:rotate(-3deg);
+    filter:drop-shadow(0 18px 20px rgba(0,0,0,.72)) drop-shadow(0 0 16px rgba(192,132,252,.45));}
+  .ffDetName{background:linear-gradient(180deg,#fff 30%,#e9d5ff);-webkit-background-clip:text;background-clip:text;}
+  .ffDet .attrBox{background:linear-gradient(180deg,rgba(46,16,101,.72),rgba(24,8,56,.78));
+    border-color:rgba(216,180,254,.55);backdrop-filter:blur(4px);}
+  .ffDet .attrBox h4{color:#e9d5ff;border-bottom-color:rgba(216,180,254,.32);}
+  /* Modelo 3 tambem no cofre, pra todas as armas (attrBoxHtml usa a
+     arma escolhida no chip): barra do selecionado roxa galaxia. */
+  .vaultSelBar{border-color:rgba(216,180,254,.65);
+    background:radial-gradient(2px 2px at 14% 22%,#fff,transparent 60%),
+      radial-gradient(1.5px 1.5px at 82% 68%,#fbcfe8,transparent 60%),
+      radial-gradient(56% 120% at 18% 50%,rgba(168,85,247,.34),rgba(168,85,247,0) 68%),
+      linear-gradient(155deg,rgba(59,20,112,.92),rgba(13,5,36,.94));
+    box-shadow:inset 0 0 30px rgba(168,85,247,.20),0 10px 24px rgba(0,0,0,.42);}
+  .vaultSelAttrs .attrBox{background:linear-gradient(180deg,rgba(46,16,101,.72),rgba(24,8,56,.78));
+    border-color:rgba(216,180,254,.55);}
+  .vaultSelAttrs .attrBox h4{color:#e9d5ff;}
+  /* Modelo 3 na LOJA inteira, todas as armas: tela/banner/cards/chips */
+  #shopOverlay .ffScreen{background:
+      radial-gradient(2px 2px at 8% 14%,#fff,transparent 60%),
+      radial-gradient(1.5px 1.5px at 26% 62%,#e9d5ff,transparent 60%),
+      radial-gradient(2px 2px at 54% 9%,#fff,transparent 60%),
+      radial-gradient(1.5px 1.5px at 78% 44%,#fbcfe8,transparent 60%),
+      radial-gradient(2px 2px at 93% 20%,#fff,transparent 60%),
+      radial-gradient(90% 50% at 50% -8%,rgba(168,85,247,.42),rgba(168,85,247,0) 62%),
+      radial-gradient(70% 45% at 92% 108%,rgba(236,72,153,.24),rgba(236,72,153,0) 62%),
+      linear-gradient(180deg,#2a1152 0%,#180a38 48%,#0a041e 100%);}
+  #shopOverlay .ffTop{border-bottom-color:rgba(192,132,252,.65);}
+  #shopOverlay .ffTabs button.on,#shopGunPick button.on,#vaultGunPick button.on{
+    background:linear-gradient(180deg,#c084fc,#7c3aed);border-color:#d8b4fe;color:#fff;
+    box-shadow:0 4px 0 #4c1d95,0 10px 22px rgba(0,0,0,.45);}
+  #shopGunPick button.on small,#vaultGunPick button.on small{color:#f3e8ff;}
+  #shopOverlay .ffBanner{border-color:rgba(216,180,254,.85);
+    background:radial-gradient(80% 130% at 82% 50%,rgba(192,132,252,.45),rgba(192,132,252,0) 62%),
+      linear-gradient(100deg,#2e1065,#581c87 55%,#1e0a45);
+    box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 26px rgba(168,85,247,.30);}
+  #shopOverlay .ffCard{background:radial-gradient(90% 70% at 50% 32%,rgba(192,132,252,.28),rgba(192,132,252,0) 70%),
+      linear-gradient(180deg,rgba(88,28,135,.55),rgba(20,6,46,.72));}
+  #shopOverlay .ffCard.r-rare{background:radial-gradient(90% 70% at 50% 32%,rgba(96,165,250,.30),rgba(96,165,250,0) 70%),
+      linear-gradient(180deg,rgba(76,29,149,.60),rgba(15,10,52,.72));}
+  #shopOverlay .ffCard.r-epic{background:radial-gradient(90% 70% at 50% 32%,rgba(216,180,254,.36),rgba(216,180,254,0) 70%),
+      linear-gradient(180deg,rgba(107,33,168,.62),rgba(30,8,54,.72));}
+  #shopOverlay .ffCard.r-legend{background:radial-gradient(90% 70% at 50% 32%,rgba(255,196,0,.34),rgba(255,196,0,0) 70%),
+      linear-gradient(180deg,rgba(88,28,135,.58),rgba(42,16,64,.74));}
+  #shopOverlay .ffCard.r-mythic{background:radial-gradient(90% 70% at 50% 32%,rgba(240,171,252,.40),rgba(240,171,252,0) 70%),
+      linear-gradient(180deg,rgba(126,34,206,.62),rgba(38,8,66,.76));}
   /* ===== PERFIL estilo FF ===== */
   .pfScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
     -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
@@ -1652,8 +1805,6 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     .vaultSelBar{margin-top:6px;padding:7px 10px;max-height:84px;}
     .vaultSelInfo{overflow-y:auto;min-height:0;}
     .vaultSelName{font-size:15px;} .vaultSelDesc{font-size:12px;}
-    .attrPanel{margin-top:5px;padding:6px 9px;}
-    .attrRow{font-size:11.5px;margin:1px 0;}
     #btnVaultAction{min-height:48px;min-width:118px;font-size:15px;}
     #vaultMsg{min-height:0;margin-top:3px;font-size:12.5px;}
     .ffBody .ffTabs{width:138px;padding:8px 4px 8px 8px;overflow-y:auto;}
@@ -2570,7 +2721,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v07:55</div>
+  <div id="buildTag">v08:20</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2632,12 +2783,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v07:55.", false);
+      "Confere se no canto do lobby aparece v08:20.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v07:55.", true);
+      "e confere se no canto do lobby aparece v08:20.", true);
   }
 }, 7000);
 </script>
@@ -2828,6 +2979,7 @@ setTimeout(function(){
           <div class="ffDetName" id="ffDetName">—</div>
           <div class="ffDetRar" id="ffDetRar"></div>
           <div class="ffDetDesc" id="ffDetDesc"></div>
+          <div id="ffDetAttrs"></div>
           <div class="ffDetPrice" id="ffDetPrice"></div>
           <div class="ffDetBal" id="ffDetBal"></div>
           <div class="ffConfirm" id="ffDetConfirm">
@@ -3114,6 +3266,7 @@ setTimeout(function(){
           <div class="vaultSelInfo">
             <div class="vaultSelName" id="vaultSelName">—</div>
             <div class="vaultSelDesc" id="vaultSelDesc"></div>
+            <div class="vaultSelAttrs" id="vaultSelAttrs"></div>
           </div>
           <button id="btnVaultAction">EQUIPAR</button>
         </div>
@@ -3488,7 +3641,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v07:55.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v08:20.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -12763,7 +12916,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v07:55";
+var BUILD_TAG = "v08:20";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -21087,32 +21240,37 @@ function attrText(attrs){
   });
   return out.join(" · ");
 }
-function attrPanelHtml(id, weapon){
-  var wk = weapon || gunPickWeapon || "rifle";
-  var attrs = gunAttrsOf(id, wk) || {};
-  var base = weaponAttrBase(wk);
-  var w = WEAPONS[wk] || WEAPONS.rifle;
+
+function attrBoxHtml(it, weapon){
+  if (!it || it.slot !== "gun") return "";
+  var w = WEAPONS[weapon] || WEAPONS.rifle, base = weaponAttrBase(weapon);
+  var attrs = gunAttrsOf(it.id, weapon) || {};
   var rows = ATTR_DEFS.map(function(a){
-    var v = attrs[a.key] || 0;
-    var pct = Math.max(4, Math.min(100, (base[a.key] + v) * 10));
-    var arrows = v > 0 ? " " + new Array(v + 1).join("▲") : v < 0 ? " ▼" : "";
-    return '<div class="attrRow' + (v ? " up" : "") + '"><span class="attrLb">' +
-      ({ velocidade:"⚡ ", dano:"💥 ", recarga:"🔄 ", precisao:"🎯 " }[a.key] || "") +
-      a.label + '</span>' +
-      '<span class="attrBar"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="attrVal">' + (v > 0 ? "+" + v : v < 0 ? v : "—") + arrows + '</span></div>';
+    var b = base[a.key], d = attrs[a.key] || 0;
+    var val = Math.max(0, Math.min(10, b + d));
+    var segs = "";
+    for (var s = 1; s <= 10; s++){
+      var cls = "";
+      if (d > 0 && s > b && s <= val) cls = "plus";
+      else if (d < 0 && s > val && s <= b) cls = "minus";
+      else if (s <= Math.min(b, val)) cls = "on";
+      segs += '<i' + (cls ? ' class="' + cls + '"' : "") + '></i>';
+    }
+    return '<div class="attrRow"><span class="al">' + a.label + '</span>' +
+      '<span class="attrSegs">' + segs + '</span>' +
+      '<span class="attrDelta ' + (d > 0 ? "plus" : d < 0 ? "minus" : "") + '">' +
+      (d ? (d > 0 ? "+" : "") + d : "") + '</span></div>';
   }).join("");
   var rpm = Math.round(60 / w.rate);
-  var perShot = w.dmg * Math.max(1, w.pellets || 1);
-  return '<div class="attrPanel"><div class="attrTitle">ATRIBUTOS · ' +
-    escHtml(w.name) + '</div>' + rows +
-    '<div class="attrNote">💥 ' + perShot + ' de dano por tiro · ⚡ ' + rpm +
-    ' tiros/min · pente ' + w.mag + ' · recarga ' +
-    String(w.reload).replace(".", ",") + 's' +
-    (attrs.velocidade
-      ? '<br>⚡ Velocidade +2 nesta skin: cadência +10% no Rifle Rápido'
-      : '<br>Skin só visual nesta arma — sem atributo') +
-    '</div></div>';
+  var stats = "💥 " + w.dmg + (w.pellets > 1 ? "×" + w.pellets : "") +
+    " de dano por tiro · ⚡ " + rpm + " tiros/min · pente " + w.mag +
+    " · recarga " + String(w.reload).replace(".", ",") + "s";
+  var note = Object.keys(attrs).length
+    ? "Atributo da skin valendo nesta arma."
+    : "Skin só visual nesta arma — sem atributo";
+  return '<div class="attrBox"><h4>ATRIBUTOS · ' +
+    escHtml(w.name.toUpperCase()) + '</h4>' + rows +
+    '<div class="attrStats">' + stats + '<br>' + note + '</div></div>';
 }
 function myGunAttrs(){ return gunAttrsOf(myGunSkinId(),
   (typeof state !== "undefined" && state && state.weapon) || null) || {}; }
@@ -22987,8 +23145,8 @@ function renderShopDetail(){
       'border-radius:50%;background:' + hexCss(gdef.bullet) +
       ';box-shadow:0 0 7px ' + hexCss(gdef.bullet) +
       ';vertical-align:-1px"></span> Bala ' + escHtml(gdef.bulletName) + "." : "") +
-    (it.slot === "gun" ? attrPanelHtml(it.id, gunPickWeapon)
-      : " Item só visual, sem vantagem.");
+    (it.slot === "gun" ? "" : " Item só visual, sem vantagem.");
+  $("ffDetAttrs").innerHTML = attrBoxHtml(it, gunPickWeapon);
   $("ffDetPrice").textContent = owned ? "✅ Já é teu"
     : "💎 " + price.toLocaleString("pt-BR") + " diamantes";
   var bal = myDiamonds();
@@ -24194,11 +24352,12 @@ function renderVault(){
     var equipped2 = vaultEquipped(sel);
     $("vaultSelName").innerHTML = itemIconSvg(sel, sel.slot === "gun" ? gunPickWeapon : null) + " " + escHtml(sel.slot === "gun" ? gunDisplayName(sel, gunPickWeapon) : sel.name);
     $("vaultSelDesc").innerHTML = escHtml(sel.slot === "gun" ? gunDescFor(sel, gunPickWeapon) : sel.desc) +
-      (sel.slot === "gun" ? attrPanelHtml(sel.id, gunPickWeapon) : "") +
+
       (sel.free ? " · grátis pra todo mundo"
        : owned2 ? (sel.slot === "emote" ? " · já é tua, usa no botão 💃 EMOTE"
                   : equipped2 ? " · equipado agora" : " · já é teu")
        : " · ainda não é teu");
+    $("vaultSelAttrs").innerHTML = attrBoxHtml(sel, gunPickWeapon);
     if (sel.slot === "emote" && owned2){ act.textContent = "💃 DEMONSTRAR"; act.className = ""; }
     else if (!owned2){ act.textContent = "🛒 COMPRAR NA LOJA · 💎 " + itemPriceFor(sel, gunPickWeapon).toLocaleString("pt-BR"); act.className = "buy"; }
     else if (equipped2){ act.textContent = "📦 GUARDAR"; act.className = "guard"; }
@@ -24213,6 +24372,7 @@ function renderVault(){
       ? "Sem skin ainda pra " + WEAPONS[gunPickWeapon].name +
         " — cria no Painel do dono 🎨"
       : "Compra na Loja com 💎 diamantes 🛒";
+    $("vaultSelAttrs").innerHTML = "";
     act.style.display = "none";
   }
   renderVaultChar();
