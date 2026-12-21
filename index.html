@@ -62,7 +62,7 @@
   #hpWrap{width:min(220px,44vw);}
   #hpLabel{font-size:12px;font-weight:800;letter-spacing:.14em;text-shadow:0 1px 3px rgba(0,0,0,.7);}
   #hpBar{height:14px;margin-top:3px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.65);border-radius:4px;overflow:hidden;}
-  #hpFill{height:100%;width:100%;background:linear-gradient(90deg,#25b85c,var(--good));}
+  #hpFill{height:100%;width:100%;background:linear-gradient(90deg,#25b85c,var(--good));-out;}
   #hpFill.low{background:linear-gradient(90deg,#d92b3a,var(--bad));}
   /* barrinhas do colete e do capacete estilo FF, junto da vida */
   #armorBars{margin-top:5px;display:flex;flex-direction:column;gap:3px;}
@@ -73,7 +73,7 @@
   .armorRow .aLv{min-width:32px;letter-spacing:.04em;}
   .armorTrack{flex:1;height:7px;background:rgba(0,0,0,.55);
     border:1px solid rgba(255,255,255,.5);border-radius:3px;overflow:hidden;}
-  .armorFill{height:100%;width:0%;}
+  .armorFill{height:100%;width:0%;-out;}
   .armorRow .aDur{min-width:30px;text-align:right;font-variant-numeric:tabular-nums;}
   .armorRow.empty{opacity:.38;}
   #stats{margin-top:7px;display:flex;gap:8px;font-size:14px;font-weight:800;}
@@ -92,8 +92,8 @@
   .ffCount b{font-size:21px;font-weight:900;font-style:italic;line-height:1;color:#fff;
     font-variant-numeric:tabular-nums;text-shadow:0 2px 4px rgba(0,0,0,.85);display:inline-block;}
   .ffCount.kill b{color:#ffd23e;}
-  .ffCount b.pop{animation:ffPop .12s ease-out;}
-  @keyframes ffPop{0%{transform:scale(1)}35%{transform:scale(1.55)}100%{transform:scale(1)}}
+  .ffCount b.pop{animation:ffPop .2s ease-out;}
+  @keyframes ffPop{0%{transform:scale(1)}35%{transform:scale(1.32)}100%{transform:scale(1)}}
   @media (orientation:landscape) and (max-height:560px){
     #ffCounter{gap:11px;padding:4px 13px;top:calc(8px + env(safe-area-inset-top,0px));}
     .ffCount svg{width:18px;height:18px;} .ffCount b{font-size:18px;}
@@ -170,7 +170,8 @@
     30%{scale:1;rotate:0deg}78%{opacity:1}100%{opacity:0;scale:1.04;margin-top:-26px}}
   /* pino da marcacao flutuando na tela com a distancia */
   #markPin{position:absolute;transform:translate(-50%,-100%);text-align:center;
-    pointer-events:none;z-index:12;display:none;}
+    pointer-events:none;z-index:12;display:none;
+    transition:left .14s linear,top .14s linear;}
   #markPin .pin{font-size:30px;line-height:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.8));}
   #markPin .dist{display:inline-block;background:rgba(10,18,30,.78);border:1.5px solid #ffd23e;
     color:#ffd23e;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:900;
@@ -659,7 +660,7 @@
   .vaultSelInfo{flex:1;min-width:0;}
   .vaultSelName{font-weight:900;font-size:17px;line-height:1.2;}
   .vaultSelDesc{color:var(--dim);font-size:13px;line-height:1.35;}
-  #btnVaultAction{flex:0 0 auto;min-height:58px;min-width:138px;border:0;border-radius:12px;cursor:pointer;font:inherit;
+  #btnVaultAction{flex:0 0 auto;min-height:58px;min-width:138px;border:0;border-radius:12px;cursor:pointer;font:inherit;touch-action:manipulation;
     font-weight:900;font-style:italic;font-size:17px;padding:8px 14px;
     background:linear-gradient(180deg,#7dffb0,#25b85c);color:#06280f;box-shadow:0 5px 0 #146c35;}
   #btnVaultAction.buy{background:linear-gradient(180deg,#ffd23e,#ff8a1e);color:#241300;box-shadow:0 5px 0 #a85a00;}
@@ -981,7 +982,8 @@
   #rankChip svg{width:22px;height:22px;}
   #lobbyPlateRank{display:none;margin-left:6px;background:rgba(8,16,28,.75);
     border:1.5px solid #ffd23e;color:#ffd23e;font-size:12.5px;font-weight:900;
-    border-radius:7px;padding:2px 8px;}
+    border-radius:7px;padding:2px 8px;align-items:center;gap:5px;vertical-align:middle;}
+  #lobbyPlateRank svg{width:18px;height:18px;flex:none;}
   .rkScroll{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 22px;
     -webkit-overflow-scrolling:touch;}
   .rkHero{display:flex;gap:14px;align-items:center;background:rgba(8,16,28,.66);
@@ -1706,6 +1708,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     display:none;background:rgba(120,10,20,.9);border:2.5px solid #ff8a8a;border-radius:15px;
     padding:11px 18px;color:#fff;font-weight:900;font-size:17px;text-align:center;pointer-events:none;}
   .teamArrow{position:absolute;transform:translate(-50%,-50%);z-index:18;pointer-events:none;
+    transition:left .14s linear,top .14s linear;
     text-align:center;font-weight:900;font-size:11px;color:#7dffb0;
     text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,0,.8);display:none;}
   .teamArrow .arr{display:block;font-size:21px;line-height:1;color:#37d67a;}
@@ -1929,7 +1932,21 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     18%{opacity:1;transform:translateY(0) scale(1.18) rotate(4deg)}
     38%{transform:translateY(-24px) scale(1)}
     100%{opacity:0;transform:translateY(-130px) scale(1.05) rotate(-5deg)}}
-  .zfIco{width:1.08em;height:1.08em;vertical-align:-.2em;display:inline-block;flex:none}
+  .zfIco{width:1.08em;height:1.08em;max-width:64px;max-height:64px;vertical-align:-.2em;display:inline-block;flex:none}
+  /* TRAVA anti-icone-gigante (escudo da patente estourou no resultado):
+     SVG sem tamanho proprio nasce pequeno (1.15em); toda regra de tela
+     que ja dimensiona (cofre/loja/perfil/lobby/resultado/mira/boneco)
+     tem especificidade maior que :where() e continua mandando. */
+  :where(svg:not(.dropIcon)){width:1.15em;height:1.15em;max-width:100%;flex:none}
+  .rkIcoSvg{width:1.3em;height:1.3em;max-width:96px;max-height:96px;
+    vertical-align:-.3em;display:inline-block;flex:none}
+  .rkInline{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+  .rkInline svg{width:17px;height:17px;flex:none}
+  .rkInline.big svg{width:22px;height:22px}
+  #endRankInfo svg,.rkNext svg{width:22px;height:22px;vertical-align:-5px}
+  #endRanked svg{max-width:58px;max-height:58px}
+  .mhCard svg,.mhDetCard svg{max-width:30px;max-height:30px}
+  #specName svg,#specMeta svg{max-width:26px;max-height:26px}
 .likeChip{display:inline-flex;align-items:center;gap:5px;background:rgba(194,24,71,.88);
     border:2px solid rgba(255,255,255,.65);color:#fff;border-radius:999px;padding:3px 11px;
     font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.45);white-space:nowrap;}
@@ -2037,8 +2054,8 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="fpsChip" style="margin-top:7px;width:max-content;background:rgba(10,18,28,.6);color:#b8ecff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;pointer-events:none;font-variant-numeric:tabular-nums">-- FPS</div>
   </div>
   <div id="ffCounter" aria-label="Jogadores vivos e eliminações">
-    <span class="ffCount alive" title="Vivos"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">14</b></span>
-    <span class="ffCount kill" title="Eliminações"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><path d="M21 38v-5M27 38v-5"/></svg><b id="killNum">0</b></span>
+    <span class="ffCount alive" title="Vivos"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">14</b></span>
+    <span class="ffCount kill" title="Eliminações"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><path d="M21 38v-5M27 38v-5"/></svg><b id="killNum">0</b></span>
   </div>
   <button id="btnMap" data-icon="map" aria-label="Abrir o mapa"></button>
   <button id="miniMap" aria-label="Minimapa — tocar abre o mapa grande"><canvas id="miniMapCanvas" width="236" height="236"></canvas></button>
@@ -2333,7 +2350,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <span class="spark" style="left:80%;bottom:20%;animation-delay:4s"></span>
     <div id="lobbyFallback" aria-hidden="true">
       <div id="lobbyFallbackChar">
-        <svg viewBox="0 0 220 300" role="img" aria-label="Teu personagem">
+        <svg width="110" height="150" viewBox="0 0 220 300" role="img" aria-label="Teu personagem">
           <rect x="58" y="98" width="104" height="86" rx="16" fill="#1d5f86"/>
           <path d="M82 174 L76 248 L99 248 L105 198 L115 198 L121 248 L144 248 L138 174 Z" fill="#173f5c"/>
           <rect x="72" y="246" width="30" height="16" rx="5" fill="#1c2735"/>
@@ -2371,7 +2388,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   </div>
   <div id="lobbyTop">
     <button id="lobbyProfile" aria-label="Minha conta">
-      <span id="lobbyAvatar"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg></span>
+      <span id="lobbyAvatar"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg></span>
       <span id="lobbyProfileTxt">
       <span id="lobbyName">Visitante</span>
       <span id="lobbyId">Toca pra entrar ou criar conta</span>
@@ -2394,13 +2411,13 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div class="lobbySide" id="lobbySideL">
     <button class="bigbtn" id="btnShop"><span class="dotNew" id="dotShop"></span><span class="menuIco" data-menu-icon="shop"></span><span class="lab">LOJA</span></button>
     <button class="bigbtn" id="btnVault"><span class="dotNew" id="dotVault"></span><span class="menuIco" data-menu-icon="vault"></span><span class="lab">COFRE</span></button>
-    <button class="bigbtn" id="btnFriends"><span class="frBadgeCnt" id="friendsBadge"></span><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="17" r="7"/><path d="M4 41c1.5-8 6.5-12 13-12s11.5 4 13 12"/><circle cx="34" cy="19" r="5.5"/><path d="M33 30c6 .5 10 4 11 11"/></svg><span class="lab">AMIGOS</span></button>
+    <button class="bigbtn" id="btnFriends"><span class="frBadgeCnt" id="friendsBadge"></span><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="17" r="7"/><path d="M4 41c1.5-8 6.5-12 13-12s11.5 4 13 12"/><circle cx="34" cy="19" r="5.5"/><path d="M33 30c6 .5 10 4 11 11"/></svg><span class="lab">AMIGOS</span></button>
     <button class="bigbtn" id="btnEmoteLobby"><span class="menuIco" data-menu-icon="dance"></span><span class="lab">EMOTE</span></button>
   </div>
   <div class="lobbySide" id="lobbySideR">
-    <button class="bigbtn" id="btnAccount"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg><span class="lab" id="btnAccountLab">ENTRAR / CRIAR</span></button>
-    <button class="bigbtn" id="btnSettingsMenu"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="13.5" stroke-width="6"/><path d="M24 3.5v7M24 37.5v7M3.5 24h7M37.5 24h7M9.5 9.5l5 5M33.5 33.5l5 5M38.5 9.5l-5 5M14.5 33.5l-5 5" stroke-width="6.5"/><circle cx="24" cy="24" r="4.6" fill="#fff" stroke="none"/></svg><span class="lab">AJUSTES</span></button>
-    <button class="bigbtn" id="btnFullscreenLobby" aria-label="Colocar em tela cheia"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 18V7h11M30 7h11v11M41 30v11H30M18 41H7V30"/></svg><span class="lab">TELA CHEIA</span></button>
+    <button class="bigbtn" id="btnAccount"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg><span class="lab" id="btnAccountLab">ENTRAR / CRIAR</span></button>
+    <button class="bigbtn" id="btnSettingsMenu"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="13.5" stroke-width="6"/><path d="M24 3.5v7M24 37.5v7M3.5 24h7M37.5 24h7M9.5 9.5l5 5M33.5 33.5l5 5M38.5 9.5l-5 5M14.5 33.5l-5 5" stroke-width="6.5"/><circle cx="24" cy="24" r="4.6" fill="#fff" stroke="none"/></svg><span class="lab">AJUSTES</span></button>
+    <button class="bigbtn" id="btnFullscreenLobby" aria-label="Colocar em tela cheia"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 18V7h11M30 7h11v11M41 30v11H30M18 41H7V30"/></svg><span class="lab">TELA CHEIA</span></button>
   </div>
   <div id="lobbyBottom">
     <div id="loadMsg"></div>
@@ -2415,7 +2432,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v21:50 · só skin do rifle</div>
+  <div id="buildTag">v22:15</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2768,7 +2785,7 @@ setTimeout(function(){
             <div class="pfXpRow"><span class="pfLvBadge" id="pfLevel">Lv. 1</span>
               <span class="pfXpBar"><span class="pfXpFill" id="pfXpFill" style="display:block"></span></span>
               <span class="pfXpTxt" id="pfXpTxt">0/40 XP</span></div>
-            <div id="pfRankRow"></div><div id="pfLikeRow"></div><div id="pfRankHist" class="rkNext"></div>
+            <div id="pfRankRow"></div><div id="pfLikeRow"></div>
           </div>
         </div>
         <div class="pfWallet">
@@ -2860,7 +2877,7 @@ setTimeout(function(){
         <div class="vaultCharTitle" id="vaultCharTitle"></div>
         <div class="vaultCharName" id="vaultCharName"></div>
         <div class="vaultCharWrap" id="vaultCharWrap">
-          <svg viewBox="0 0 220 300" role="img" aria-label="Teu personagem">
+          <svg width="110" height="150" viewBox="0 0 220 300" role="img" aria-label="Teu personagem">
             <ellipse id="vcGlow" cx="110" cy="150" rx="88" ry="128" fill="#ffb02e" opacity="0.14"/>
             <ellipse cx="110" cy="278" rx="76" ry="16" fill="#0a1420"/>
             <ellipse id="vcRing" cx="110" cy="278" rx="70" ry="14" fill="none" stroke="#ffb02e" stroke-width="5" opacity="0"/>
@@ -8226,7 +8243,7 @@ var HUD_ICONS = {
   skull:'<path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#fff" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#fff" stroke="none"/><path d="M21 38v-5M27 38v-5"/>'
 };
 function hudIcon(name){
-  return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+  return '<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">' +
          (HUD_ICONS[name] || "") + "</svg>";
 }
 /* desenho de cada arma pra barra (silhueta branca, visual proprio) */
@@ -8244,7 +8261,7 @@ function weaponIconSvg(kind){
     bastao:'<path d="M10 24 L42 5q6-3 9 1t-2 8L24 27Z"/><rect x="5" y="20" width="12" height="6" rx="2" transform="rotate(-32 11 23)"/>',
     vazio:'<rect x="10" y="7" width="44" height="15" rx="3" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="5 4"/>'
   }[kind] || "";
-  return '<svg viewBox="0 0 64 30" aria-hidden="true">' + b + "</svg>";
+  return '<svg width="46" height="22" viewBox="0 0 64 30" aria-hidden="true">' + b + "</svg>";
 }
 document.querySelectorAll("[data-icon]").forEach(function(el){
   el.insertAdjacentHTML("afterbegin", hudIcon(el.getAttribute("data-icon")));
@@ -10869,9 +10886,10 @@ function iMat(color, rough){
   if (!itemMatCache[k]) itemMatCache[k] = mat(color, rough==null?0.7:rough);
   return itemMatCache[k];
 }
-function makeLabel(text, cssColor, influencer, nameColor){
+function makeLabel(text, cssColor, influencer, nameColor, rankInfo){
   var key = text + "|" + cssColor + (influencer ? "|inf" : "") +
-            "|" + (nameColor || "");
+            "|" + (nameColor || "") + "|" +
+            (rankInfo ? rankInfo.key + rankInfo.div : "");
   if (!labelMatCache[key]){
     var cv = document.createElement("canvas"); cv.width = 384; cv.height = 96;
     var cx = cv.getContext("2d");
@@ -10882,7 +10900,13 @@ function makeLabel(text, cssColor, influencer, nameColor){
     cx.strokeStyle = validNameColor(nameColor) || cssColor;
     cx.lineWidth = 6; cx.stroke();
     cx.fillStyle = validNameColor(nameColor) || "#ffffff";
-    cx.font = "900 40px system-ui, sans-serif";
+    /* nome longo (Lv. + patente + titulo + nome) encolhe a fonte pra
+       caber na placa em vez de estourar/cortar */
+    var fs = 40, maxTw = (influencer ? 292 : 344) - (rankInfo ? 56 : 0);
+    cx.font = "900 " + fs + "px system-ui, sans-serif";
+    while (fs > 19 && cx.measureText(text).width > maxTw){
+      fs -= 2; cx.font = "900 " + fs + "px system-ui, sans-serif";
+    }
     cx.textAlign = "center"; cx.textBaseline = "middle";
     if (influencer){
       /* selo dourado de influenciador ao lado do nome */
@@ -10904,7 +10928,48 @@ function makeLabel(text, cssColor, influencer, nameColor){
       cx.closePath(); cx.fill();
       cx.fillStyle = validNameColor(nameColor) || "#ffffff";
       cx.fillText(text, 192 + 24, 50, 300);
-    } else cx.fillText(text, 192, 50);
+    } else cx.fillText(text, 192 + (rankInfo ? 28 : 0), 50, maxTw);
+    if (rankInfo){
+      /* escudinho da patente desenhado na placa, do lado do nome */
+      var ra = (typeof RANK_ART !== "undefined" && RANK_ART[rankInfo.key]) ||
+               { main:"#c47b4a", dark:"#7a4522", light:"#f0b27a" };
+      var tw2 = Math.min(maxTw, cx.measureText(text).width);
+      var sx = 192 + (rankInfo ? 28 : 0) - tw2 / 2 - 30, sy = 48;
+      if ((rankInfo.tier || 0) >= 2){
+        cx.fillStyle = ra.dark;
+        cx.beginPath();
+        cx.moveTo(sx - 8, sy - 12); cx.lineTo(sx - 24, sy - 18);
+        cx.lineTo(sx - 9, sy - 2); cx.closePath(); cx.fill();
+        cx.beginPath();
+        cx.moveTo(sx - 8, sy + 2); cx.lineTo(sx - 23, sy - 2);
+        cx.lineTo(sx - 9, sy + 10); cx.closePath(); cx.fill();
+      }
+      cx.beginPath();
+      cx.moveTo(sx, sy - 21); cx.lineTo(sx + 15, sy - 15);
+      cx.lineTo(sx + 15, sy + 2);
+      cx.quadraticCurveTo(sx + 15, sy + 14, sx, sy + 22);
+      cx.quadraticCurveTo(sx - 15, sy + 14, sx - 15, sy + 2);
+      cx.lineTo(sx - 15, sy - 15); cx.closePath();
+      cx.fillStyle = ra.main; cx.fill();
+      cx.lineWidth = 3; cx.strokeStyle = ra.light; cx.stroke();
+      cx.fillStyle = ra.light;
+      cx.beginPath();
+      for (var si2 = 0; si2 < 10; si2++){
+        var ang2 = -Math.PI / 2 + si2 * Math.PI / 5;
+        var rad2 = si2 % 2 ? 4.2 : 9.5;
+        var px2 = sx + Math.cos(ang2) * rad2, py2 = sy - 3 + Math.sin(ang2) * rad2;
+        if (si2 === 0) cx.moveTo(px2, py2); else cx.lineTo(px2, py2);
+      }
+      cx.closePath(); cx.fill();
+      var dv = Math.max(1, Math.min(4, rankInfo.div || 1));
+      for (var di2 = 0; di2 < dv; di2++){
+        var dx = sx + (di2 - (dv - 1) / 2) * 8;
+        cx.beginPath();
+        cx.moveTo(dx, sy + 11); cx.lineTo(dx + 3, sy + 14.5);
+        cx.lineTo(dx, sy + 18); cx.lineTo(dx - 3, sy + 14.5);
+        cx.closePath(); cx.fill();
+      }
+    }
     var tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
     labelMatCache[key] = new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false });
@@ -12270,7 +12335,8 @@ function ensurePlaneMesh(){
     cSph(prop, 0.2, accentMat, 0, 0, 0.08);
     g.add(prop); flight.props.push(prop);
   });
-  g.traverse(function(o){ if (o.isMesh){ o.castShadow = false; o.receiveShadow = false; } });
+  g.traverse(function(o){ o.frustumCulled = false;
+    if (o.isMesh){ o.castShadow = false; o.receiveShadow = false; } });
   g.visible = false;
   scene.add(g);
   flight.mesh = g;
@@ -12359,7 +12425,7 @@ function setDropHud(){
     var el = $(id); if (el) el.style.display = dropping ? "none" : "";
   });
   $("joyBase").style.display = phase === "plane" ? "none" : "";
-  $("btnJumpPlane").style.display = phase === "plane" && flight.elapsed >= 0 ? "flex" : "none";
+  $("btnJumpPlane").style.display = phase === "plane" ? "flex" : "none";
   var fb = $("btnFollowJump");
   if (fb){
     var showFollow = phase === "plane" && flight.elapsed >= 0 && canFollowLeader();
@@ -12390,10 +12456,22 @@ function setupFlightForMatch(){
     route = online.planeRoute;
     if (route && route.startAt){
       elapsed = (Date.now() + (online.serverOffset || 0) - route.startAt) / 1000;
-      joinPlane = elapsed < route.dur - 0.2;   /* chegou depois do voo: nasce no chao */
-      if (online.selfStarted && !online.selfDrop)
-        joinPlane = false;   /* reconectou ja pousado: continua no chao */
-    } else route = null;
+      /* TODA partida comeca no aviao (solo, classico, ranqueada e
+         JOGAR OUTRA): se o relogio da rota ja venceu enquanto o
+         celular carregava, volta o relogio local pra ainda ver o
+         aviao e ter tempo de pular — nunca comeca no chao/invisivel */
+      joinPlane = true;
+      if (elapsed >= route.dur - 0.2){
+        var back = elapsed - (route.dur - 8);
+        route = Object.assign({}, route,
+          { startAt: route.startAt + back * 1000 });
+        elapsed = route.dur - 8;
+      }
+    } else {
+      /* sem rota do servidor (falha de rede): rota local pra comecar
+         no aviao do mesmo jeito */
+      route = makeRoute(); elapsed = 0; joinPlane = true;
+    }
   } else {
     route = makeRoute(); elapsed = 0; joinPlane = true;
   }
@@ -12410,6 +12488,9 @@ function setupFlightForMatch(){
     if (playerParts.bat) playerParts.bat.visible = false;
     var dir = routeDir(flight.route);
     camYaw = Math.atan2(dir.x, -dir.z); camPitch = -0.32; camInit = false;
+    /* camera nasce atras do aviao: ancora/olhar da partida anterior
+       nao podem deixar a camera longe ou olhando pro nada */
+    _planeAnchor = null; _camLookInit = false; _dropHudKey = "";
     var pp = planePosAt(flight.route, Math.max(0, flight.elapsed) / flight.route.dur);
     player.position.set(pp.x, pp.y - 1.2, pp.z);
     player.rotation.set(0, Math.atan2(dir.x, dir.z), 0);
@@ -12497,8 +12578,9 @@ function assignBotDrops(){
     bot.barBg.visible = false;
     if (!bot.label){
       bot.label = makeLabel(bot.name, "#ff8a5c", false, null);
-      bot.label.scale.set(3.2, 0.68, 1);
-      bot.label.position.y = 3.05;
+      bot.labelBaseW = 2.2;
+      bot.label.scale.set(2.2, 0.47, 1);
+      bot.label.position.y = 2.88;
       bot.parts.group.add(bot.label);
     }
     var pp = planePosAt(route, 0);
@@ -12513,9 +12595,11 @@ function assignBotDrops(){
 function updateFlight(dt){
   if (!flight.route) return;
   var route = flight.route;
-  if (online.active && route.startAt)
-    flight.elapsed = (Date.now() + (online.serverOffset || 0) - route.startAt) / 1000;
-  else flight.elapsed += dt;
+  if (online.active && route.startAt){
+    var elWant = (Date.now() + (online.serverOffset || 0) - route.startAt) / 1000;
+    flight.elapsed = Math.abs(elWant - flight.elapsed) > 0.6 ? elWant
+      : flight.elapsed + (elWant - flight.elapsed) * dampK(12, dt);
+  } else flight.elapsed += dt;
   var t = flight.elapsed / route.dur;
   var mesh = ensurePlaneMesh();
   if (t > 1.08){
@@ -12529,8 +12613,8 @@ function updateFlight(dt){
   var pp = planePosAt(route, Math.max(0, t), _planePos);
   var dir = flightDir(route);
   mesh.visible = true;
-  mesh.position.set(pp.x, pp.y + Math.sin(flight.elapsed * 1.7) * 0.35, pp.z);
-  mesh.rotation.set(0, Math.atan2(dir.x, dir.z), Math.sin(flight.elapsed * 0.9) * 0.03);
+  mesh.position.set(pp.x, pp.y + Math.sin(flight.elapsed * 1.7) * 0.16, pp.z);
+  mesh.rotation.set(0, Math.atan2(dir.x, dir.z), Math.sin(flight.elapsed * 0.9) * 0.014);
   flight.props.forEach(function(p, i){ p.rotation.z += dt * (38 + i * 3); });
   if (state && state.dropPhase === "plane"){ setDropHud(); checkFollowLeader(); }
 }
@@ -12635,7 +12719,8 @@ function updateDropPlayer(dt){
     setDropHud();
   }
   if (playerParts.chute && playerParts.chute.visible){
-    var cs = Math.min(1, playerParts.chute.scale.x + dt * 3.2);
+    var cs = playerParts.chute.scale.x +
+      (1 - playerParts.chute.scale.x) * dampK(5.5, dt);
     playerParts.chute.scale.set(cs, cs, cs);
   }
   applyDropPose(playerParts, state.dropPhase, performance.now() / 1000);
@@ -12694,12 +12779,13 @@ function updateBotDrop(bot, dt){
     openChuteFor(bot.parts);
   }
   if (bot.parts.chute && bot.parts.chute.visible){
-    var cs = Math.min(1, bot.parts.chute.scale.x + dt * 3.2);
+    var cs = bot.parts.chute.scale.x +
+      (1 - bot.parts.chute.scale.x) * dampK(5.5, dt);
     bot.parts.chute.scale.set(cs, cs, cs);
   }
   applyDropPose(bot.parts, bot.dropPhase, performance.now() / 1000 + bot.walkPhase);
   bot.barBg.position.y = bot.dropPhase === "chute" ? 4.8 : 2.5;
-  if (bot.label) bot.label.position.y = bot.dropPhase === "chute" ? 5.4 : 3.05;
+  if (bot.label) bot.label.position.y = bot.dropPhase === "chute" ? 5.2 : 2.88;
   bot.barBg.lookAt(camera.position.x, pos.y + bot.barBg.position.y, camera.position.z);
   if (landed !== null){
     bot.dropPhase = "landed"; bot.dropVy = 0;
@@ -12997,6 +13083,8 @@ function cleanMatchEntryClient(raw){
     seconds:ci(r.seconds,0,3600),
     delta:(mode === "ranqueada" || mode === "equipe") && r.delta != null
       ? ci(r.delta,-200,200) : null,
+    rankPts:(mode === "ranqueada" || mode === "equipe") && r.rankPts != null
+      ? ci(r.rankPts,1000,99999) : null,
     quit:!!r.quit, penalty:ci(r.penalty,0,200),
     won:place === 1 && !r.quit, at:ci(r.at,0,4102444800000) || Date.now() };
 }
@@ -13046,7 +13134,13 @@ function matchCardHtml(h){
     '<span class="mhPlace"><span class="n">' + placeTxt + '</span>' +
     '<span class="t">' + sub + '</span></span>' +
     '<span class="mhMain"><span class="mhMode">' + MH_MODES[h.mode] +
-    (h.quit ? " · 🚪 quitou" : "") + '</span>' +
+    (h.quit ? " · 🚪 quitou" : "") +
+    ((h.mode === "ranqueada" || h.mode === "equipe")
+      ? ' <span class="rkInline">' + rankIconSvg(rankFromPointsClient(
+          h.rankPts || myRankedInfo().points)) +
+        escHtml(rankFromPointsClient(
+          h.rankPts || myRankedInfo().points).label) + '</span>' : "") +
+    '</span>' +
     '<span class="mhDate" style="display:block">' + mhDate(h.at) + '</span>' +
     '<span class="mhStats">' +
     '<span>💀 ' + h.kills + '<small>ELIMINAÇÕES</small></span>' +
@@ -13079,6 +13173,11 @@ function openMatchDetail(h){
       (h.teamCount ? " de " + h.teamCount : "")]);
   if (h.delta != null) cells.push(["🏆 PONTOS",
     (h.delta >= 0 ? "+" : "") + h.delta]);
+  if (h.mode === "ranqueada" || h.mode === "equipe"){
+    var rkInfo = rankFromPointsClient(h.rankPts || myRankedInfo().points);
+    cells.push(["PATENTE", '<span class="rkInline big">' +
+      rankIconSvg(rkInfo) + escHtml(rkInfo.label) + "</span>"]);
+  }
   if (h.quit && h.penalty) cells.push(["🚪 PUNIÇÃO", "-" + h.penalty]);
   $("mhDetGrid").innerHTML = cells.map(function(a){
     return '<div class="pfStat"><div class="v">' + a[1] +
@@ -13172,6 +13271,11 @@ function setSpecTarget(bot){
   var pos = bot.parts.group.position;
   camYaw = Math.PI - bot.parts.group.rotation.y;
   camPitch = -0.16; camInit = false;
+  /* ancora SUAVE da camera do telar nasce no alvo (sem pulo) */
+  spectate.sx = pos.x; spectate.sy = pos.y; spectate.sz = pos.z;
+  spectate.sYaw = camYaw; spectate.camT = 1;
+  if (state){ state.shake = 0; state.recoil = 0; state.kickYaw = 0;
+              state.kickPitch = 0; state.landDip = 0; }
   if (player) player.position.copy(pos);
   renderSpectateHud();
 }
@@ -13265,15 +13369,41 @@ function updateSpectate(dt){
   if (!t){ endSpectateToResult(); return; }
   if (t !== spectate.targetBot) setSpecTarget(t);
   var pos = t.parts.group.position;
+  /* CAMERA DO TELAR SUAVE (Vice: "nao deixa tremendo"): a posicao do
+     remoto chega em pacotes e a rotacao dele muda em degraus; copiar
+     isso direto pra camera fazia tremer/pular atras do jogador.
+     Agora a camera segue uma ANCORA interpolada (posicao + direcao),
+     com dt travado pra giro de tela/tela cheia nao dar tranco. */
+  var sdt = Math.max(0.001, Math.min(0.05, dt || 0.016));
+  if (spectate.sx == null ||
+      Math.hypot(pos.x - spectate.sx, pos.z - spectate.sz) > 7 ||
+      Math.abs(pos.y - spectate.sy) > 7){
+    spectate.sx = pos.x; spectate.sy = pos.y; spectate.sz = pos.z;
+    spectate.sYaw = Math.PI - t.parts.group.rotation.y;
+  } else {
+    var kp = dampK(7, sdt);
+    spectate.sx += (pos.x - spectate.sx) * kp;
+    spectate.sz += (pos.z - spectate.sz) * kp;
+    spectate.sy += (pos.y - spectate.sy) * dampK(9, sdt);
+    spectate.sYaw = angleLerp(spectate.sYaw,
+      Math.PI - t.parts.group.rotation.y, dampK(5, sdt));
+  }
   if (player){
-    player.position.copy(pos);
+    player.position.set(spectate.sx, spectate.sy, spectate.sz);
     player.visible = false;
   }
   t.parts.group.visible = true;
+  /* placa/barra do telado somem: nome e vida ja estao na barra do telar
+     (de perto a placa tampava a tela) */
+  if (t.label) t.label.visible = false;
+  if (t.barBg) t.barBg.visible = false;
   if (!lookId){
-    var wantYaw = Math.PI - t.parts.group.rotation.y;
-    camYaw = angleLerp(camYaw, wantYaw, dampK(2.2, dt || 0.016));
-    camPitch += (-0.16 - camPitch) * dampK(2.2, dt || 0.016);
+    var yawDiff = ((spectate.sYaw - camYaw + Math.PI * 3) %
+                   (Math.PI * 2)) - Math.PI;
+    if (Math.abs(yawDiff) > 0.015)   /* zona morta: micro-giro nao treme */
+      camYaw += Math.max(-1.9 * sdt, Math.min(1.9 * sdt,
+                        yawDiff * dampK(3.6, sdt)));
+    camPitch += (-0.16 - camPitch) * dampK(3.6, sdt);
   }
   spectate._hudT = (spectate._hudT || 0) - (dt || 0.016);
   if (spectate._hudT <= 0){ spectate._hudT = 0.25; renderSpectateHud(); }
@@ -14053,7 +14183,7 @@ function scopeReticleSvg(level){
               '<circle cx="' + (200 + d) + '" cy="200" r="2.4" fill="#111"/>';
     });
   }
-  return '<svg viewBox="0 0 400 400" aria-hidden="true">' +
+  return '<svg width="400" height="400" viewBox="0 0 400 400" aria-hidden="true">' +
     '<circle cx="200" cy="200" r="196" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>' +
     '<line x1="4" y1="200" x2="396" y2="200" stroke="#111" stroke-width="' + (level === 4 ? 2.4 : 3) + '"/>' +
     '<line x1="200" y1="4" x2="200" y2="396" stroke="#111" stroke-width="' + (level === 4 ? 2.4 : 3) + '"/>' +
@@ -14101,8 +14231,10 @@ function updateCrosshair(){
     return;
   }
   var half = (innerHeight || 360) / 2;
-  var gap = Math.max(2.5, Math.min(52, currentSpread() * half));
-  if (Math.abs(gap - _crossGap) > 0.4){
+  var gapWant = Math.max(2.5, Math.min(52, currentSpread() * half));
+  var gap = _crossGap < 0 ? gapWant
+    : _crossGap + (gapWant - _crossGap) * 0.45;
+  if (Math.abs(gap - _crossGap) > 0.15){
     _crossGap = gap;
     el.style.setProperty("--gap", gap.toFixed(1) + "px");
   }
@@ -14689,7 +14821,7 @@ function equipIconSvg(kind, level){
   var lvCss = (typeof LV_CSS !== "undefined" && LV_CSS) ||
               ["#8a93a1", "#3fae4a", "#2e7bff", "#8b46e8", "#23232b"];
   var col = lvCss[lv] || lvCss[0], trim = lv >= 4 ? "#ffc400" : "rgba(0,0,0,.45)";
-  var o = '<svg viewBox="0 0 48 40" aria-hidden="true">';
+  var o = '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true">';
   if (kind === "vest") return o +
     '<path d="M14 4 L22 4 Q24 10 26 4 L34 4 L38 12 L36 36 L12 36 L10 12 Z" fill="' + col + '"/>' +
     '<path d="M14 4 L22 4 Q24 10 26 4 L34 4 L35 9 L13 9 Z" fill="' + trim + '"/>' +
@@ -14772,7 +14904,7 @@ function emoteIconSvg(id){
     sentar:'<path d="M20 14 L20 25 M20 17 L12 23 M20 17 L29 21 M20 25 L31 25 L33 36 M20 25 L28 31"/>' +
            '<path d="M8 37 L40 37" stroke="#8a93a1"/>'
   };
-  return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+  return '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true">' +
     '<circle cx="24" cy="9" r="5" fill="#e8b48a"/>' +
     '<g stroke="#e8edf2" stroke-width="4" stroke-linecap="round" fill="none">' +
     (poses[id] || poses.acenar) + '</g></svg>';
@@ -14782,7 +14914,7 @@ function emoteIconSvg(id){
    coroa do dono, conta e danca. Mesmos desenhos no perfil, lobby,
    loja e cofre — nada de emoji nesses botoes. */
 function menuIconSvg(kind){
-  var o = '<svg viewBox="0 0 48 40" aria-hidden="true">';
+  var o = '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true">';
   if (kind === "vault") return o +
     '<path d="M7 17 Q7 7 24 7 Q41 7 41 17 L41 20 L7 20 Z" fill="#7a3fd1"/>' +
     '<path d="M7 17 Q7 7 24 7 Q41 7 41 17" fill="none" stroke="#b45cff" stroke-width="2.6"/>' +
@@ -14901,14 +15033,14 @@ function zfIconSvg(name){
     bulb:'<path d="M12 2.5a7 7 0 0 1 4 12.7c-.9.7-1.4 1.4-1.6 2.8H9.6C9.4 16.6 8.9 15.9 8 15.2A7 7 0 0 1 12 2.5z" fill="#ffd23e"/><rect x="9.8" y="19" width="4.4" height="2.6" rx="1" fill="#8a93a1"/>',
     dance:'<circle cx="13" cy="4.6" r="2.6" fill="#e8b08a"/><path d="M12.6 8 11 13.4M12 9.6 6.6 7M12.2 9.8l4.8 2.6M11 13.4 6.4 17.6l-2.2-.8M11 13.4l4.4 3.8 3.4-1" fill="none" stroke="#e8edf2" stroke-width="2.7" stroke-linecap="round"/><path d="M18.5 3.5v5M18.5 3.5c1.6-.3 2.8.3 3.4 1.7" fill="none" stroke="#ffd23e" stroke-width="2"/><circle cx="16.8" cy="9" r="1.7" fill="#ffd23e"/>'
   };
-  if (name === "diamond") return equipIconSvg("diamond", 0).replace("<svg ", '<svg class="zfIco" ');
-  if (name === "coin") return equipIconSvg("coin", 0).replace("<svg ", '<svg class="zfIco" ');
-  if (name === "backpack") return equipIconSvg("backpack", 2).replace("<svg ", '<svg class="zfIco" ');
-  if (name === "kit") return equipIconSvg("kit", 0).replace("<svg ", '<svg class="zfIco" ');
-  if (name === "ice") return equipIconSvg("icewall", 0).replace("<svg ", '<svg class="zfIco" ');
-  if (name === "vault") return menuIconSvg("vault").replace("<svg ", '<svg class="zfIco" ');
-  if (name === "shop") return menuIconSvg("shop").replace("<svg ", '<svg class="zfIco" ');
-  return '<svg class="zfIco" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || P.star) + "</svg>";
+  if (name === "diamond") return equipIconSvg("diamond", 0).replace("<svg ", '<svg class="zfIco" width="24" height="24" ');
+  if (name === "coin") return equipIconSvg("coin", 0).replace("<svg ", '<svg class="zfIco" width="24" height="24" ');
+  if (name === "backpack") return equipIconSvg("backpack", 2).replace("<svg ", '<svg class="zfIco" width="24" height="24" ');
+  if (name === "kit") return equipIconSvg("kit", 0).replace("<svg ", '<svg class="zfIco" width="24" height="24" ');
+  if (name === "ice") return equipIconSvg("icewall", 0).replace("<svg ", '<svg class="zfIco" width="24" height="24" ');
+  if (name === "vault") return menuIconSvg("vault").replace("<svg ", '<svg class="zfIco" width="24" height="24" ');
+  if (name === "shop") return menuIconSvg("shop").replace("<svg ", '<svg class="zfIco" width="24" height="24" ');
+  return '<svg class="zfIco" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || P.star) + "</svg>";
 }
 var ZF_EMOJI_ICON = {
   "💎":"diamond","🪙":"coin","🏆":"trophy","👍":"like","💀":"skull","👑":"crown",
@@ -15064,7 +15196,7 @@ function gunSkinArtHtml(it, weapon){
     ouro:'<path d="M12 25 L26 8 M26 25 L40 8 M40 25 L52 10" stroke="rgba(122,74,0,.55)" stroke-width="3"/>',
     neon:'<path d="M8 18 L24 18 L24 10 L44 10" stroke="#a8ffe9" stroke-width="2.6" fill="none"/><circle cx="8" cy="18" r="2.4" fill="#a8ffe9"/>'
   }[gd.design] || "";
-  return '<svg class="gunArt" data-weapon="' + w + '" viewBox="0 0 64 32" aria-hidden="true" style="filter:drop-shadow(0 0 5px ' + bullet + ')">' +
+  return '<svg class="gunArt" width="64" height="32" data-weapon="' + w + '" viewBox="0 0 64 32" aria-hidden="true" style="filter:drop-shadow(0 0 5px ' + bullet + ')">' +
     '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0" stop-color="' + glow + '"/><stop offset=".55" stop-color="' + col + '"/>' +
     '<stop offset="1" stop-color="' + bullet + '"/></linearGradient></defs>' +
@@ -15103,7 +15235,7 @@ function itemIconSvg(it, weapon){
       cristal:'<path d="M17 8 L21 16 L17 24 L13 16Z" fill="#dff6ff"/>',
       reigalaxia:'<path d="M10 22 L12 12 L17 17 L22 10 L24 22Z" fill="#ffd23e"/>'
     }[gd ? gd.design : "ouro"] || "";
-    return '<svg viewBox="0 0 48 40" aria-hidden="true" style="filter:drop-shadow(0 0 3px ' + bc2 + ')"><g fill="' + gc + '">' +
+    return '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true" style="filter:drop-shadow(0 0 3px ' + bc2 + ')"><g fill="' + gc + '">' +
       '<rect x="4" y="15" width="26" height="7" rx="2"/>' +
       '<rect x="28" y="16.5" width="13" height="3.6"/>' +
       '<path d="M6 22 L13 22 L11 31 L5 31 Z"/>' +
@@ -15113,11 +15245,11 @@ function itemIconSvg(it, weapon){
       '<rect x="42" y="17" width="5.5" height="2.6" rx="1.3" fill="' + bc2 + '"/></svg>';
   }
   if (slot === "title" || id.indexOf("titulo_") === 0){
-    if (id === "titulo_lenda") return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+    if (id === "titulo_lenda") return '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true">' +
       '<path d="M8 30 L6 14 L16 21 L24 9 L32 21 L42 14 L40 30 Z" fill="#ffc400"/>' +
       '<rect x="8" y="30" width="32" height="4.5" rx="2" fill="#d99a00"/>' +
       '<circle cx="24" cy="24" r="3" fill="#e02b3a"/></svg>';
-    return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+    return '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true">' +
       '<path d="M24 3 Q33 14 31 22 Q37 18 36 27 Q35 37 24 37 Q13 37 12 27 Q11 18 17 22 Q15 14 24 3Z" fill="#ff6b1e"/>' +
       '<path d="M24 18 Q29 24 27 29 Q26 34 24 34 Q22 34 21 29 Q19 24 24 18Z" fill="#ffd23e"/></svg>';
   }
@@ -15126,13 +15258,13 @@ function itemIconSvg(it, weapon){
     return skinPhotoHtml(id);
   /* roupa/skin: camiseta na cor do item (caveira = mascara) */
   var col = (COSMETICS[id] && hexCss(COSMETICS[id].color)) || "#2e7bff";
-  if (id === "skin_caveira") return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+  if (id === "skin_caveira") return '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true">' +
     '<path d="M13 8 Q24 2 35 8 L37 24 Q37 31 30 32 L30 37 L18 37 L18 32 Q11 31 11 24 Z" fill="#eef3f8"/>' +
     '<ellipse cx="18" cy="19" rx="4.4" ry="5.2" fill="#10151d"/>' +
     '<ellipse cx="30" cy="19" rx="4.4" ry="5.2" fill="#10151d"/>' +
     '<path d="M24 23 L21.5 28 L26.5 28 Z" fill="#10151d"/>' +
     '<path d="M19 33 L19 37 M24 33 L24 37 M29 33 L29 37" stroke="#10151d" stroke-width="2"/></svg>';
-  return '<svg viewBox="0 0 48 40" aria-hidden="true">' +
+  return '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true">' +
     '<path d="M17 6 L8 12 L13 20 L16 17 L16 35 L32 35 L32 17 L35 20 L40 12 L31 6 Q24 11 17 6Z" fill="' + col + '"/>' +
     '<path d="M16 27 L32 27" stroke="rgba(0,0,0,.35)" stroke-width="3"/></svg>';
 }
@@ -15142,14 +15274,14 @@ function bpGunSvg(kind){
   var accent = kind === "escopeta" ? "#e02b3a" : kind === "fuzil" ? "#b45cff"
     : kind === "awm" ? "#c9a7ff" : kind === "scar" ? "#b09a6a"
     : kind === "mp40" || kind === "ump" || kind === "uzi" ? "#7dffb0" : "#ff8a1e";
-  if (kind === "pistola") return '<svg class="gun" viewBox="0 0 220 54">' +
+  if (kind === "pistola") return '<svg class="gun" width="110" height="27" viewBox="0 0 220 54">' +
     '<rect x="52" y="14" width="96" height="15" rx="3" fill="' + body + '"/>' +
     '<rect x="140" y="17" width="22" height="9" fill="' + dark + '"/>' +
     '<rect x="58" y="8" width="7" height="8" fill="' + accent + '"/>' +
     '<rect x="128" y="8" width="6" height="8" fill="' + dark + '"/>' +
     '<path d="M66 29 L88 29 L82 50 L60 50 Z" fill="' + dark + '"/>' +
     '<rect x="52" y="22" width="96" height="4" fill="' + accent + '"/></svg>';
-  if (kind === "bastao") return '<svg class="gun" viewBox="0 0 220 54">' +
+  if (kind === "bastao") return '<svg class="gun" width="110" height="27" viewBox="0 0 220 54">' +
     '<path d="M58 44 L150 10 L162 18 L76 50 Z" fill="#b98a55"/>' +
     '<path d="M44 50 L62 42 L70 50 L54 54 Z" fill="#6b4a2c"/>' +
     '<rect x="132" y="12" width="20" height="9" transform="rotate(-24 142 16)" fill="#ff8a1e"/></svg>';
@@ -15163,7 +15295,7 @@ function bpGunSvg(kind){
   var stock = kind === "escopeta"
     ? '<path d="M8 34 L52 20 L56 32 L20 44 Z" fill="' + wood + '"/>'
     : '<path d="M10 36 L54 19 L58 31 L24 45 Z" fill="' + dark + '"/>';
-  return '<svg class="gun" viewBox="0 0 220 54">' + stock +
+  return '<svg class="gun" width="110" height="27" viewBox="0 0 220 54">' + stock +
     '<rect x="50" y="17" width="104" height="14" rx="3" fill="' + body + '"/>' +
     '<rect x="150" y="20" width="58" height="7" fill="' + dark + '"/>' +
     '<rect x="202" y="17" width="10" height="13" fill="' + accent + '"/>' +
@@ -15180,24 +15312,24 @@ function bpItemSvg(type){
       bullets += '<rect x="' + x + '" y="12" width="8" height="17" fill="#d8a83a"/>' +
                  '<path d="M' + x + ' 12 L' + (x+4) + ' 2 L' + (x+8) + ' 12 Z" fill="#b87333"/>';
     });
-    return '<svg viewBox="0 0 52 34">' + bullets +
+    return '<svg width="44" height="29" viewBox="0 0 52 34">' + bullets +
       '<rect x="2" y="26" width="48" height="6" fill="' + col + '"/></svg>';
   }
-  if (type === "kit") return '<svg viewBox="0 0 52 34">' +
+  if (type === "kit") return '<svg width="44" height="29" viewBox="0 0 52 34">' +
     '<rect x="6" y="6" width="40" height="24" rx="4" fill="#e8edf2"/>' +
     '<rect x="21" y="10" width="10" height="16" fill="#e02b3a"/>' +
     '<rect x="15" y="13" width="22" height="10" fill="#e02b3a"/></svg>';
-  if (type === "grenade") return '<svg viewBox="0 0 52 34">' +
+  if (type === "grenade") return '<svg width="44" height="29" viewBox="0 0 52 34">' +
     '<ellipse cx="26" cy="20" rx="13" ry="12" fill="#3d5a2a"/>' +
     '<rect x="21" y="3" width="10" height="8" fill="#8a8f96"/>' +
     '<path d="M31 5 Q42 2 40 12" stroke="#c9ced6" stroke-width="3" fill="none"/></svg>';
-  return '<svg viewBox="0 0 52 34">' +
+  return '<svg width="44" height="29" viewBox="0 0 52 34">' +
     '<path d="M10 30 L14 8 L30 3 L44 12 L42 30 Z" fill="#9fe4ff" opacity=".9"/>' +
     '<path d="M14 8 L30 3 L44 12 L30 14 Z" fill="#ffffff"/>' +
     '<path d="M20 28 L28 14" stroke="#e8fbff" stroke-width="3"/></svg>';
 }
 function bpAccIconSvg(i){
-  var o = '<svg viewBox="0 0 48 40" aria-hidden="true">';
+  var o = '<svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true">';
   if (i === 0) return o + /* mira telescopica */
     '<rect x="6" y="16" width="30" height="9" rx="4" fill="#1b1f26"/>' +
     '<rect x="34" y="14" width="9" height="13" rx="3" fill="#1b1f26"/>' +
@@ -15302,7 +15434,7 @@ function renderBackpack(){
       if (!wk){
         div.innerHTML = '<div class="ammoTxt">— / —</div>' +
           '<span class="wnm">' + (slot === 4 ? "Melee" : "Espaço vazio") + '</span>' +
-          '<svg class="gun" viewBox="0 0 220 54"><rect x="30" y="18" width="160" height="16" ' +
+          '<svg class="gun" width="110" height="27" viewBox="0 0 220 54"><rect x="30" y="18" width="160" height="16" ' +
           'fill="none" stroke="rgba(255,255,255,.35)" stroke-dasharray="6 5"/></svg>' +
           bpAccessories("rifle").replace(/ full/g, "")
             .replace(/ scopeBtn/g, "").replace(/ data-scope-wk="[^"]*"/g, "");
@@ -16985,8 +17117,9 @@ function drawWorldMap(c, S, big, view){
     }
   });
   c.save();
-  c.translate(px(player.position.x), pz(player.position.z));
-  c.rotate(camYaw);
+  c.translate(px(view && view.px != null ? view.px : player.position.x),
+              pz(view && view.pz != null ? view.pz : player.position.z));
+  c.rotate(view && view.yaw != null ? view.yaw : camYaw);
   var as = big ? 17 : 9;
   c.beginPath();
   c.moveTo(0,-as); c.lineTo(as*0.66,as*0.78); c.lineTo(-as*0.66,as*0.78); c.closePath();
@@ -17011,12 +17144,28 @@ function updateMiniMapVisibility(){
   var el = $("miniMap");
   if (el) el.style.display = settings.minimap ? "" : "none";
 }
+var _miniSm = null;
 function drawMiniMap(){
   if (!settings.minimap || !inGame || !player || mapOpen) return;
   var cv = $("miniMapCanvas");
   if (!cv) return;
+  /* centro e setinha interpolados: redesenho 5x/s sem o mapa pular */
+  var now = performance.now();
+  if (!_miniSm || Math.hypot(player.position.x - _miniSm.x,
+                             player.position.z - _miniSm.z) > 30)
+    _miniSm = { x:player.position.x, z:player.position.z,
+                yaw:camYaw, t:now };
+  else {
+    var mdt = Math.max(0.001, Math.min(0.4, (now - _miniSm.t) / 1000));
+    var k = dampK(9, mdt);
+    _miniSm.x += (player.position.x - _miniSm.x) * k;
+    _miniSm.z += (player.position.z - _miniSm.z) * k;
+    _miniSm.yaw = angleLerp(_miniSm.yaw, camYaw, dampK(14, mdt));
+    _miniSm.t = now;
+  }
   drawWorldMap(cv.getContext("2d"), cv.width, false,
-    { cx: player.position.x, cz: player.position.z, half: 95 });
+    { cx:_miniSm.x, cz:_miniSm.z, px:_miniSm.x, pz:_miniSm.z,
+      yaw:_miniSm.yaw, half:95 });
 }
 function openMap(){
   if (!inGame || !state) return;
@@ -18017,6 +18166,12 @@ function updateCamera(dt){
     var route = flight.route;
     var pp = planePosAt(route, Math.max(0, flight.elapsed) / route.dur, _planePos);
     if (!_camTmp){ _camTmp = new THREE.Vector3(); _camTmp2 = new THREE.Vector3(); }
+    /* ancora suave do aviao: relogio do servidor/pacote nao treme a camera */
+    var pdt = Math.max(0.001, Math.min(0.05, dt || 0.016));
+    if (!_planeAnchor) _planeAnchor = new THREE.Vector3(pp.x, pp.y, pp.z);
+    if (_planeAnchor.distanceTo(pp) > 25) _planeAnchor.copy(pp);
+    else _planeAnchor.lerp(pp, dampK(10, pdt));
+    pp = _planeAnchor;
     var cp = Math.cos(camPitch);
     var viewDir = _camTmp2.set(Math.sin(camYaw) * cp, Math.sin(camPitch),
                                -Math.cos(camYaw) * cp);
@@ -18024,13 +18179,19 @@ function updateCamera(dt){
       .addScaledVector(viewDir, -30)
       .addScaledVector(_camTmp2.set(Math.cos(camYaw), 0, Math.sin(camYaw)), 6);
     if (!camInit || dt >= 1){ camera.position.copy(desiredP); camInit = true; }
-    else camera.position.lerp(desiredP, dampK(11, dt));
-    camera.lookAt(pp.x + Math.sin(camYaw) * cp * 20,
-                  pp.y + 2 + Math.sin(camPitch) * 20,
-                  pp.z - Math.cos(camYaw) * cp * 20);
+    else camera.position.lerp(desiredP, dampK(9, pdt));
+    if (!_camLookSm) _camLookSm = new THREE.Vector3();
+    _camTmp.set(pp.x + Math.sin(camYaw) * cp * 20,
+                pp.y + 2 + Math.sin(camPitch) * 20,
+                pp.z - Math.cos(camYaw) * cp * 20);
+    if (!_camLookInit || _camLookSm.distanceTo(_camTmp) > 30){
+      _camLookSm.copy(_camTmp); _camLookInit = true;
+    } else _camLookSm.lerp(_camTmp, dampK(12, pdt));
+    camera.lookAt(_camLookSm);
     player.visible = false;
     if (Math.abs(camera.fov - 62) > 0.05){
-      camera.fov = 62; camera.updateProjectionMatrix();
+      camera.fov += (62 - camera.fov) * dampK(8, pdt);
+      camera.updateProjectionMatrix();
     }
     if (sunLight){
       sunLight.position.set(pp.x + 50, pp.y + 60, pp.z + 30);
@@ -18038,8 +18199,8 @@ function updateCamera(dt){
     }
     return;
   }
-  var aimK = state ? state.aim || 0 : 0;
-  var dist = isDropping() ? 8.6 : 6.4 - 3.7 * aimK;   /* mirando aproxima */
+  var aimK = spectate.on ? 0 : state ? state.aim || 0 : 0;
+  var dist = spectate.on ? 6.8 : isDropping() ? 8.6 : 6.4 - 3.7 * aimK;
   /* vetores reaproveitados: mirar/atirar nao aloca nada por frame */
   if (!_camFwd){
     _camFwd = new THREE.Vector3(); _camRight = new THREE.Vector3();
@@ -18047,14 +18208,25 @@ function updateCamera(dt){
     _camLook = new THREE.Vector3(); _camEye = new THREE.Vector3();
     _camDir = new THREE.Vector3();
   }
-  var viewYaw = camYaw + (state ? state.kickYaw || 0 : 0);
+  var viewYaw = camYaw + (spectate.on ? 0 : state ? state.kickYaw || 0 : 0);
   var fwd = _camFwd.set(Math.sin(viewYaw), 0, -Math.cos(viewYaw));
   var right = _camRight.set(Math.cos(viewYaw), 0, Math.sin(viewYaw));
-  var head = _camHead.copy(player.position);
-  head.y += isDropping() ? 1.2 : POSE_EYE[state && state.pose ? state.pose : 0];
-  var recoilPitch = state ? state.recoil * 0.035 + (state.kickPitch || 0) : 0;
+  /* ANCORA SUAVE: a fisica anda em passos de 1/60 e o remoto em pacotes;
+     a camera segue a ancora interpolada, nao o passo seco (sem tremer
+     andando/correndo/caindo/telando, sem atrasar a mira: yaw e direto) */
+  var cdt = Math.max(0.001, Math.min(0.05, dt || 0.016));
+  if (!_camAnchor) _camAnchor = new THREE.Vector3().copy(player.position);
+  if (!camInit || _camAnchor.distanceTo(player.position) > 7)
+    _camAnchor.copy(player.position);
+  else _camAnchor.lerp(player.position,
+    dampK(spectate.on ? 10 : isDropping() ? 12 : 22, cdt));
+  var head = _camHead.copy(_camAnchor);
+  head.y += isDropping() && !spectate.on ? 1.2
+    : POSE_EYE[!spectate.on && state && state.pose ? state.pose : 0];
+  var recoilPitch = spectate.on ? 0
+    : state ? state.recoil * 0.035 + (state.kickPitch || 0) : 0;
   var pitch = camPitch + recoilPitch;
-  if (isFirstPerson()){
+  if (!spectate.on && isFirstPerson()){
     /* 1a pessoa: olhos na altura da pose, arma e maos na frente */
     var eye = _camEye.copy(player.position);
     eye.y += POSE_EYE[state && state.pose ? state.pose : 0];
@@ -18066,9 +18238,10 @@ function updateCamera(dt){
     camera.lookAt(_camLook.copy(camera.position).addScaledVector(lookDir, 12));
     player.visible = !scopeAdsLevel();   /* luneta: so circulo+zoom */
     if (state && state.shake > 0.002){
-      camera.position.x += (Math.random()*2-1) * state.shake * 0.2;
-      camera.position.y += (Math.random()*2-1) * state.shake * 0.18;
-      state.shake *= Math.exp(-7 * Math.min(dt, 0.05));
+      state.shakePhase = (state.shakePhase || 0) + cdt * 46;
+      camera.position.x += Math.sin(state.shakePhase) * state.shake * 0.14;
+      camera.position.y += Math.cos(state.shakePhase * 1.31) * state.shake * 0.12;
+      state.shake *= Math.exp(-7 * cdt);
     }
     var fpZoom = scopeZoomFov(state.weapon);
     var wantFpFov = 62 + (fpZoom - 62) * aimK;
@@ -18085,36 +18258,55 @@ function updateCamera(dt){
   var desired = _camDesired.copy(head)
     .addScaledVector(fwd, -dist * Math.cos(pitch))
     .addScaledVector(right, 0.85 - 0.3 * aimK);         /* ombro: personagem fora da mira */
-  desired.y += (isDropping() ? 2.3 : state && state.pose === 2 ? 0.85
-    : state && state.pose === 1 ? 1.25 : 1.5) - Math.sin(pitch) * dist * 0.85;
+  desired.y += (isDropping() && !spectate.on ? 2.3
+    : !spectate.on && state && state.pose === 2 ? 0.85
+    : !spectate.on && state && state.pose === 1 ? 1.25 : 1.5)
+    - Math.sin(pitch) * dist * 0.85;
   desired.y = Math.max(0.65, desired.y);
 
-  /* encostou na casa/muro: camera chega perto em vez de entrar na parede */
+  /* encostou na casa/muro: camera chega perto em vez de entrar na parede.
+     Telando, o t e SUAVIZADO: parede entrando/saindo do caminho nao faz
+     a camera pular pra frente e pra tras. */
   var t = cameraFreeT(head, desired);
+  if (_camTsm == null || !camInit) _camTsm = t;
+  _camTsm += (t - _camTsm) * dampK(t < _camTsm ? 30 : 9, cdt);
+  t = _camTsm;
   if (t < 1) desired.lerpVectors(head, desired, Math.max(0.1, t * 0.9));
   desired.y = Math.max(0.55, desired.y);
 
   if (!camInit || dt >= 1){ camera.position.copy(desired); camInit = true; }
-  else camera.position.lerp(desired, dampK(t < 1 ? 26 : 15, dt));
+  else camera.position.lerp(desired,
+    dampK(spectate.on ? 8.5 : t < 0.98 ? 24 : 16, cdt));
 
-  var dip = state ? state.landDip : 0;
+  var dip = spectate.on ? 0 : state ? state.landDip : 0;
   var look = _camLook.copy(head)
     .addScaledVector(fwd, 12)
     .addScaledVector(right, 0.85 - 0.3 * aimK);
   look.y += Math.tan(pitch) * 12 - 0.35 - dip;
   camera.position.y -= dip * 0.35;
-  camera.lookAt(look);
+  if (!_camLookSm) _camLookSm = new THREE.Vector3().copy(look);
+  if (!camInit || _camLookSm.distanceTo(look) > 25) _camLookSm.copy(look);
+  else _camLookSm.lerp(look, dampK(spectate.on ? 11 : 26, cdt));
+  camera.lookAt(_camLookSm);
   player.visible = !spectate.on && camera.position.distanceTo(head) > 2.0 &&
                    !scopeAdsLevel();     /* luneta: boneco/arma somem */
-  if (state && state.shake > 0.002){
-    camera.position.x += (Math.random()*2-1) * state.shake * 0.35;
-    camera.position.y += (Math.random()*2-1) * state.shake * 0.3;
-    state.shake *= Math.exp(-7 * Math.min(dt, 0.05));
+  if (!spectate.on && state && state.shake > 0.002){
+    state.shakePhase = (state.shakePhase || 0) + cdt * 46;
+    camera.position.x += Math.sin(state.shakePhase) * state.shake * 0.22;
+    camera.position.y += Math.cos(state.shakePhase * 1.31) * state.shake * 0.19;
+    state.shake *= Math.exp(-7 * cdt);
   }
 
   var zoomFov = state ? scopeZoomFov(state.weapon) : 52;
-  var wantFov = aimK > 0.02 ? 62 + (zoomFov - 62) * aimK
-              : (state && state.speed > 7.4 && state.grounded) ? 67 : 62;
+  if (state){
+    if (!state._fovRun && state.speed > 7.6 && state.grounded)
+      state._fovRun = true;
+    else if (state._fovRun && (state.speed < 6.8 || !state.grounded))
+      state._fovRun = false;
+  }
+  var wantFov = spectate.on ? 62
+              : aimK > 0.02 ? 62 + (zoomFov - 62) * aimK
+              : (state && state._fovRun) ? 67 : 62;
     if (Math.abs(camera.fov - wantFov) > 0.05){
     camera.fov += (wantFov - camera.fov) * dampK(12, Math.min(dt, 0.05));
     camera.updateProjectionMatrix();
@@ -18128,6 +18320,8 @@ function updateCamera(dt){
 var loopTimers = { mark:0, cull:0, cross:0 };
 var _shadowFlip = false;
 var _camTmp = null, _camTmp2 = null;
+var _camAnchor = null, _camLookSm = null, _camLookInit = false;
+var _planeAnchor = null, _camTsm = null;
 var _camFwd = null, _camRight = null, _camHead = null, _camDesired = null,
     _camLook = null, _camEye = null, _camDir = null;
 /* ===== FISICA EM PASSO FIXO (60 Hz) =====
@@ -18228,8 +18422,9 @@ if (inGame && !paused && state){
       if (cu.details){
         /* janela/porta/movel/copa de arvore: so de perto (LOD).
            De longe a casa continua casa, sem 13 desenhos a mais. */
+        var detLim = knobs.detail * (cu._detOn ? 1.12 : 1);
         var detOn = cu.obj.visible && !droppingNow &&
-                    cd2 < knobs.detail * knobs.detail;
+                    cd2 < detLim * detLim;
         if (cu._detOn !== detOn){
           cu._detOn = detOn;
           for (var di=0; di<cu.details.length; di++)
@@ -18238,8 +18433,9 @@ if (inGame && !paused && state){
       }
       /* sombra so de perto: longe nao entra no passe de sombra */
       if (knobs.shadowDist > 0){
+        var shLim = knobs.shadowDist * (cu._shadowOn ? 1.12 : 1);
         var shOn = cu.obj.visible && !droppingNow &&
-                   cd2 < knobs.shadowDist * knobs.shadowDist;
+                   cd2 < shLim * shLim;
         if (cu._shadowOn !== shOn){
           cu._shadowOn = shOn;
           if (!cu._shadowMeshes){
@@ -18265,16 +18461,36 @@ if (inGame && !paused && state){
         ? ((b.parts.group.position.x - player.position.x) * cfx +
            (b.parts.group.position.z - player.position.z) * cfz) / bDistNow
         : 1;
-      b.parts.group.visible = fallingB
-        ? (!isDropping() || bDistNow < 150)
-        : bDistNow < botDist && (bDistNow < 24 || bDot > -0.3 ||
-            (b.remote && typeof isTeammate === "function" && isTeammate(b)));
+      /* histerese em tudo: no limite da distancia/direcao nada pisca
+         (liga num raio, so desliga um pouco mais longe) */
+      var mateB = b.remote && typeof isTeammate === "function" && isTeammate(b);
+      if (fallingB) b._visOn = !isDropping() ||
+        bDistNow < (b._visOn ? 158 : 150);
+      else if (b._visOn)
+        b._visOn = bDistNow < botDist * 1.08 &&
+          (bDistNow < 27 || bDot > -0.45 || mateB);
+      else b._visOn = bDistNow < botDist &&
+        (bDistNow < 24 || bDot > -0.3 || mateB);
+      b.parts.group.visible = !!b._visOn;
       if (b.parts.group.visible){
         applyBotLod(b.parts, bDistNow > knobs.lod);
-        if (b.barBg) b.barBg.visible =
-          bDistNow < (fallingB ? 90 : 45) && b.alive !== false;
-        if (b.label) b.label.visible = fallingB ? bDistNow < 150
-          : !!(b.remote && bDistNow < 45);
+        var specThis = spectate.on && b === spectate.targetBot;
+        b._barOn = bDistNow < (fallingB ? (b._barOn ? 96 : 90)
+                                        : (b._barOn ? 49 : 45));
+        if (b.barBg) b.barBg.visible = !specThis && b._barOn &&
+          b.alive !== false;
+        if (b.label){
+          b._labelOn = fallingB ? bDistNow < (b._labelOn ? 158 : 150)
+            : !!(b.remote && bDistNow < (b._labelOn ? 49 : 45));
+          b.label.visible = !specThis && b._labelOn;
+          if (b.label.visible){
+            var lf = Math.max(0.6, Math.min(2.3, bDistNow / 15));
+            var lwWant = (b.labelBaseW || 2.2) * lf;
+            var lw = b.label.scale.x +
+              (lwWant - b.label.scale.x) * 0.45;  /* escala sem degrau */
+            b.label.scale.set(lw, lw * 0.214, 1);
+          }
+        }
       }
     });
   }
@@ -18739,7 +18955,7 @@ function remoteLabelText(p){
   var title = cos.title && COSMETICS[cos.title];
   var lv = Math.max(1, Math.min(100,
     Math.floor(Number(p.level != null ? p.level : cos.level) || 1)));
-  var rk = cos.ranked && cos.ranked.label ? "🏆" + cos.ranked.label + " " : "";
+  var rk = cos.ranked && cos.ranked.label ? cos.ranked.label + " " : "";
   var mate = (typeof isTeammate === "function" && isTeammate(p)) ? "👥 " : "";
   return mate + "Lv." + lv + " " + rk + (title ? title.title + " " : "") + p.name;
 }
@@ -18769,9 +18985,9 @@ function ensureRemote(p){
   var label = makeLabel(remoteLabelText(p),
     (typeof isTeammate === "function" && isTeammate(p)) ? "#37d67a"
       : cos0.influencer || title0 ? "#ffd23e" : "#4db2ff", !!cos0.influencer,
-    cos0.nameColor);
-  label.scale.set(title0 ? 4.1 : 3.2, 0.68, 1);
-  label.position.y = 3.05;
+    cos0.nameColor, cos0.ranked || null);
+  label.scale.set(title0 ? 2.6 : 2.2, 0.47, 1);
+  label.position.y = 2.88;
   parts.group.add(label);
   attachChute(parts, p.color);
   var remote = {
@@ -18782,7 +18998,8 @@ function ensureRemote(p){
     teamId:p.team || null, downed:!!p.downed, serverHp:p.hp, predDmg:0,
     vel:new THREE.Vector3(), speed:0,
     walkPhase:Math.random()*6, barBg:barBg, barFg:barFg, deadT:0,
-    label:label, cosKey:JSON.stringify(cos0), cosmetics:cos0, ring:null
+    label:label, labelBaseW:(title0 ? 2.6 : 2.2),
+    cosKey:JSON.stringify(cos0), cosmetics:cos0, ring:null
   };
   if (title0){ remote.ring = makeRing(title0.color); parts.group.add(remote.ring); }
   hitbox.userData.bot = remote;
@@ -18822,9 +19039,10 @@ function updateRemoteCosmetics(remote, p){
   remote.label = makeLabel(remoteLabelText(p),
     (typeof isTeammate === "function" && isTeammate(p)) ? "#37d67a"
       : cos.influencer || title ? "#ffd23e" : "#4db2ff", !!cos.influencer,
-    cos.nameColor);
-  remote.label.scale.set(title ? 4.1 : 3.2, 0.68, 1);
-  remote.label.position.y = 3.05;
+    cos.nameColor, cos.ranked || null);
+  remote.labelBaseW = title ? 2.6 : 2.2;
+  remote.label.scale.set(remote.labelBaseW, 0.47, 1);
+  remote.label.position.y = 2.88;
   remote.parts.group.add(remote.label);
   if (remote.ring){ remote.parts.group.remove(remote.ring); remote.ring = null; }
   if (title){ remote.ring = makeRing(title.color); remote.parts.group.add(remote.ring); }
@@ -18866,14 +19084,15 @@ function updateRemote(bot, dt){
     if (bot.parts.chute){
       bot.parts.chute.visible = bot.drop === 3;
       if (bot.drop === 3){
-        var rcs = Math.min(1, bot.parts.chute.scale.x + dt * 3.2);
+        var rcs = bot.parts.chute.scale.x +
+          (1 - bot.parts.chute.scale.x) * dampK(5.5, dt);
         bot.parts.chute.scale.set(rcs, rcs, rcs);
       } else bot.parts.chute.scale.set(0.25, 0.25, 0.25);
     }
     applyDropPose(bot.parts, bot.drop === 3 ? "chute" : "fall",
                   performance.now() / 1000 + bot.walkPhase);
     bot.barBg.position.y = bot.drop === 3 ? 4.8 : 2.5;
-    if (bot.label) bot.label.position.y = bot.drop === 3 ? 5.4 : 3.05;
+    if (bot.label) bot.label.position.y = bot.drop === 3 ? 5.2 : 2.88;
     bot.barBg.lookAt(camera.position.x, pos.y + bot.barBg.position.y, camera.position.z);
     return;
   }
@@ -18885,7 +19104,7 @@ function updateRemote(bot, dt){
   bot.barBg.visible = true;
   bot.parts.group.rotation.x = Math.min(0.1, bot.speed * 0.014);
   /* interpolacao suave entre os pacotes do servidor (10x/segundo) */
-  var k = dampK(13, dt);
+  var k = dampK(10.5, dt);
   var dx = bot.tx - pos.x, dz = bot.tz - pos.z;
   if (Math.hypot(dx, dz) > 14){ pos.set(bot.tx, bot.ty, bot.tz); }  /* respawn/teleporte */
   else {
@@ -18893,7 +19112,7 @@ function updateRemote(bot, dt){
     pos.z += dz * k;
     pos.y += (bot.ty - pos.y) * dampK(16, dt);
   }
-  bot.parts.group.rotation.y = angleLerp(bot.parts.group.rotation.y, bot.try_, dampK(12, dt));
+  bot.parts.group.rotation.y = angleLerp(bot.parts.group.rotation.y, bot.try_, dampK(9, dt));
   bot.speed += (bot.tspeed - bot.speed) * dampK(8, dt);
   bot.walkPhase += bot.speed * dt * 1.55;
   var aiming = performance.now() < bot.firingUntil && bot.weapon !== "maos";
@@ -18923,7 +19142,7 @@ function updateRemote(bot, dt){
   bot.hitbox.scale.set(1, poseY, bot.pose === 2 ? 2.2 : 1);
   bot.hitbox.position.y = 1.05 * poseY;
   bot.barBg.position.y = bot.pose === 2 ? 1.35 : bot.pose === 1 ? 2.0 : 2.5;
-  if (bot.label) bot.label.position.y = bot.pose === 2 ? 1.9 : bot.pose === 1 ? 2.55 : 3.05;
+  if (bot.label) bot.label.position.y = bot.pose === 2 ? 1.75 : bot.pose === 1 ? 2.4 : 2.88;
   bot.barBg.lookAt(camera.position.x, pos.y + bot.barBg.position.y, camera.position.z);
 }
 function onSelfDeath(killerName, killerId){
@@ -19412,17 +19631,18 @@ function updateReviveBtn(){
   btn.style.display = best ? "block" : "none";
   if (best) btn.textContent = "🆘 LEVANTAR " + best.name;
 }
+var _teamArrowEls = {};
 function updateTeamArrows(){
   var wrap = $("teamArrows");
   if (!wrap) return;
   if (!online.active || !online.started || !player || mapOpen){
-    wrap.innerHTML = ""; return;
+    if (wrap.firstChild){ wrap.innerHTML = ""; _teamArrowEls = {}; }
+    return;
   }
   var mates = bots.filter(function(b){
     return b.remote && b.alive && isTeammate(b) && b.drop !== 1; });
-  if (!mates.length){ if (wrap.innerHTML) wrap.innerHTML = ""; return; }
   var W = innerWidth || 390, H = innerHeight || 760;
-  var html = "";
+  var seen = {};
   mates.forEach(function(b){
     var pos = b.parts.group.position;
     var d = Math.hypot(pos.x - player.position.x, pos.z - player.position.z);
@@ -19442,14 +19662,32 @@ function updateTeamArrows(){
       sy = H/2 - Math.cos(rel) * R;
       rot = rel;
     }
-    html += '<div class="teamArrow' + (b.downed ? " downed" : "") +
-      '" style="display:block;left:' + Math.max(34, Math.min(W-34, sx)) +
-      'px;top:' + Math.max(58, Math.min(H-64, sy)) + 'px">' +
-      '<span class="arr" style="transform:rotate(' + rot + 'rad)">' +
-      (b.downed ? "🆘" : "▲") + '</span>' +
-      escHtml(b.name) + ' · ' + Math.round(d) + 'm</div>';
+    var key = String(b.id);
+    seen[key] = 1;
+    var el = _teamArrowEls[key];
+    if (!el){
+      el = document.createElement("div");
+      el.innerHTML = '<span class="arr">▲</span><span class="who"></span>';
+      _teamArrowEls[key] = el;
+      wrap.appendChild(el);
+    }
+    el.className = "teamArrow" + (b.downed ? " downed" : "");
+    el.style.display = "block";
+    el.style.left = Math.max(34, Math.min(W-34, sx)) + "px";
+    el.style.top = Math.max(58, Math.min(H-64, sy)) + "px";
+    var arr = el.firstChild, who = el.lastChild;
+    arr.textContent = b.downed ? "🆘" : "▲";
+    arr.style.transform = "rotate(" + rot + "rad)";
+    var txt = b.name + " · " + Math.round(d) + "m";
+    if (who.textContent !== txt) who.textContent = txt;
   });
-  if (wrap.innerHTML !== html) wrap.innerHTML = html;
+  Object.keys(_teamArrowEls).forEach(function(k){
+    if (!seen[k]){
+      var el = _teamArrowEls[k];
+      if (el.parentNode) el.parentNode.removeChild(el);
+      delete _teamArrowEls[k];
+    }
+  });
 }
 function connectOnline(){
   if (online.es){ try{ online.es.close(); }catch(e){} }
@@ -20652,20 +20890,65 @@ tapButton("btnQuitConfirm", function(){
     feed("🚪 Tu quitou da ranqueada e perdeu ponto. Tá no histórico aí embaixo.");
   }, 900);
 });
-/* icone de patente desenhado (escudo proprio, cor por patente) */
+/* Insignia de patente desenhada estilo FF (arte propria): escudo com
+   cor da patente, asas que crescem conforme sobe (Ouro+), emblema no
+   meio (montanha -> estrela -> gema -> chama -> coroa) e risquinhos
+   da divisao embaixo. Bronze 1 ate Mestre, sempre no tamanho certo. */
+var RANK_ART = {
+  bronze:  { main:"#c47b4a", dark:"#7a4522", light:"#f0b27a" },
+  prata:   { main:"#cfd8e3", dark:"#7e8ea3", light:"#ffffff" },
+  ouro:    { main:"#ffd23e", dark:"#b8860b", light:"#fff3b0" },
+  platina: { main:"#4de3c2", dark:"#15967c", light:"#c8fff2" },
+  diamante:{ main:"#53c8ff", dark:"#1c6fb8", light:"#d6f3ff" },
+  heroico: { main:"#ff5a5a", dark:"#a81f2d", light:"#ffd0c2" },
+  mestre:  { main:"#c77dff", dark:"#6d28b8", light:"#f0d6ff" }
+};
 function rankIconSvg(info){
-  var c = (info && info.color) || "#c47b4a";
-  var tier = info ? info.tier : 0;
-  var star = tier >= 5
-    ? '<path d="M24 12l3.2 7 7.6.8-5.7 5.1 1.6 7.5L24 28.6l-6.7 3.8 1.6-7.5-5.7-5.1 7.6-.8Z" fill="#fff7dd"/>'
-    : '<path d="M15 30l6-11 4 6 4-8 5 13Z" fill="#fff7dd"/>';
-  var wings = tier >= 4
-    ? '<path d="M8 20l-5-3 3 7-4 1 6 4Z M40 20l5-3-3 7 4 1-6 4Z" fill="' + c + '"/>' : "";
-  return '<svg viewBox="0 0 48 48" aria-hidden="true">' + wings +
-    '<path d="M24 3l15 5v13c0 10-6.5 18-15 24C15.5 39 9 31 9 21V8Z" fill="' + c +
-    '" stroke="#fff3d6" stroke-width="2.4" stroke-linejoin="round"/>' +
-    '<path d="M24 8l10.5 3.5V21c0 7.4-4.6 13.4-10.5 17.8C18.1 34.4 13.5 28.4 13.5 21V11.5Z" fill="rgba(0,0,0,.28)"/>' +
-    star + '</svg>';
+  var tier = info && isFinite(info.tier) ? Math.max(0, Math.min(6, info.tier)) : 0;
+  var div = info && isFinite(info.div) ? Math.max(1, Math.min(4, info.div)) : 1;
+  var key = (info && info.key) || ["bronze","prata","ouro","platina",
+    "diamante","heroico","mestre"][tier];
+  var a = RANK_ART[key] || RANK_ART.bronze;
+  /* asas: nascem no Ouro e crescem ate o Mestre */
+  var wl = [0, 0, 6, 8, 10, 11, 12][tier], wings = "";
+  if (wl){
+    wings =
+      '<path d="M12 17 L' + (12 - wl) + ' 11 L13 21 Z" fill="' + a.dark + '"/>' +
+      '<path d="M12 23 L' + (11 - wl) + ' 19 L13 27 Z" fill="' + a.main + '"/>' +
+      '<path d="M12 29 L' + (12 - wl + 2) + ' 27 L13 33 Z" fill="' + a.dark + '"/>' +
+      '<path d="M36 17 L' + (36 + wl) + ' 11 L35 21 Z" fill="' + a.dark + '"/>' +
+      '<path d="M36 23 L' + (37 + wl) + ' 19 L35 27 Z" fill="' + a.main + '"/>' +
+      '<path d="M36 29 L' + (36 + wl - 2) + ' 27 L35 33 Z" fill="' + a.dark + '"/>';
+  }
+  /* emblema do meio por patente */
+  var emblem;
+  if (tier === 0) emblem = '<path d="M15 29 L21 19 L25 25 L28 21 L33 29 Z" fill="' + a.light + '"/>';
+  else if (tier === 1) emblem = '<path d="M16 31 L24 20 L32 31 L28.5 31 L24 25 L19.5 31 Z" fill="' + a.light + '"/>' +
+    '<circle cx="24" cy="16.5" r="2.6" fill="' + a.light + '"/>';
+  else if (tier === 2) emblem = '<path d="M24 13.5 L27.4 21 L35.5 22 L29.4 27.4 L31.2 35 L24 30.6 L16.8 35 L18.6 27.4 L12.5 22 L20.6 21 Z" fill="' + a.light + '"/>';
+  else if (tier === 3) emblem = '<path d="M24 13 L33 24 L24 35 L15 24 Z" fill="' + a.light + '"/>' +
+    '<path d="M24 18 L28.5 24 L24 30 L19.5 24 Z" fill="' + a.dark + '"/>';
+  else if (tier === 4) emblem = '<path d="M17 16 L31 16 L35 22 L24 35 L13 22 Z" fill="' + a.light + '"/>' +
+    '<path d="M17 16 L21 22 L24 35 L13 22 Z M31 16 L27 22 L24 35 L35 22 Z" fill="' + a.main + '" opacity=".55"/>' +
+    '<path d="M13 22 L35 22" stroke="' + a.dark + '" stroke-width="1.6"/>';
+  else if (tier === 5) emblem = '<path d="M24 11 C27 16 31 18.5 31 24.5 a7 7 0 1 1 -14 0 C17 19 21 16.5 24 11 Z" fill="' + a.light + '"/>' +
+    '<path d="M24 19 C25.8 22 27.5 23.4 27.5 26.5 a3.5 3.5 0 1 1 -7 0 C20.5 23.4 22.2 22 24 19 Z" fill="#ff8a1e"/>';
+  else emblem = '<path d="M15 29 L13.5 17 L20 22 L24 14 L28 22 L34.5 17 L33 29 Z" fill="' + a.light + '"/>' +
+    '<rect x="15" y="30.5" width="18" height="3.4" rx="1.6" fill="' + a.light + '"/>' +
+    '<circle cx="24" cy="24" r="2.4" fill="' + a.dark + '"/>';
+  /* risquinhos da divisao (1 a 4) numa faixa embaixo do escudo */
+  var pips = "", pw = div * 6 - 2, px = 24 - pw / 2;
+  for (var i = 0; i < div; i++)
+    pips += '<path d="M' + (px + i * 6 + 2) + ' 37.6 l2.2 2.2 l-2.2 2.2 l-2.2 -2.2 Z" fill="' + a.light + '"/>';
+  var crownTop = tier >= 5
+    ? '<path d="M18 6.5 L19.5 2.8 L22.5 5.6 L24 2 L25.5 5.6 L28.5 2.8 L30 6.5 Z" fill="' + a.main +
+      '" stroke="' + a.light + '" stroke-width="1.1" stroke-linejoin="round"/>' : "";
+  return '<svg class="rkIcoSvg" width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">' +
+    wings + crownTop +
+    '<path d="M24 5 L37 9.5 V21 C37 30.5 31.5 38 24 43.5 C16.5 38 11 30.5 11 21 V9.5 Z" fill="' + a.main +
+    '" stroke="' + a.light + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M24 9.5 L33.5 12.8 V21 C33.5 28.4 29.6 34.4 24 38.8 C18.4 34.4 14.5 28.4 14.5 21 V12.8 Z" fill="' + a.dark + '" opacity=".82"/>' +
+    emblem + pips + '</svg>';
 }
 function myRankedInfo(){
   if (account.profile && account.profile.ranked)
@@ -20700,8 +20983,8 @@ function updateRankedUi(){
   }
   var plate = $("lobbyPlateRank");
   if (plate){
-    plate.style.display = "inline-block";
-    plate.textContent = "🏆 " + info.label;
+    plate.style.display = "inline-flex";
+    plate.innerHTML = rankIconSvg(info) + "<span>" + escHtml(info.label) + "</span>";
     plate.style.borderColor = info.color; plate.style.color = info.color;
   }
   var histAll = myMatchHistory();
@@ -20712,13 +20995,6 @@ function updateRankedUi(){
     histEl.className = "mhList";
     renderMatchCards(histEl, hist.slice(0, 6),
       "Nenhuma partida ranqueada ainda.");
-  }
-  var pfHist = $("pfRankHist");
-  if (pfHist && hist.length){
-    var lastH = hist[0];
-    pfHist.textContent = "Última ranqueada: #" + lastH.place + " · " +
-      (lastH.quit ? "quitou " : "") +
-      (lastH.delta >= 0 ? "+" : "") + lastH.delta + " pontos";
   }
   if (typeof renderProfileHistory === "function") renderProfileHistory();
   var pf = $("pfRankRow");
@@ -20896,6 +21172,7 @@ function showRankedResult(ev){
       if (!Array.isArray(localLevel.rankedHistory)) localLevel.rankedHistory = [];
       localLevel.rankedHistory.push({ place:place, kills:ev.kills || 0,
         capas:ev.capas || 0, delta:delta, quit:!!ev.quit,
+        rankPts:localLevel.rankedPoints,
         penalty:ev.penalty || 0, team:ev.mode === "equipe", at:Date.now() });
       if (localLevel.rankedHistory.length > 20)
         localLevel.rankedHistory = localLevel.rankedHistory.slice(-20);
@@ -20904,6 +21181,7 @@ function showRankedResult(ev){
         total:ev.total, teamPlace:ev.teamPlace, teamCount:ev.teamCount,
         kills:ev.kills || 0, capas:ev.capas || 0, dmg:ev.dmg || 0,
         seconds:ev.seconds || 0, delta:delta, quit:!!ev.quit,
+        rankPts:localLevel.rankedPoints,
         penalty:ev.penalty || 0, at:Date.now() });
       saveLocalLevel();
       after = rankFromPointsClient(localLevel.rankedPoints);
@@ -21181,7 +21459,7 @@ try{ ownerToken = sessionStorage.getItem("zf3d-owner") || null; }catch(e){}
    mostrar nome+badge em perfil/lobby/loja/cofre/painel. */
 function influencerBadgeSvg(){
   return '<span class="infBadge" title="Influenciador" aria-label="Influenciador">' +
-    '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+    '<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">' +
     '<path d="M24 3 L29 10 L37 7 L36 16 L44 19 L38 25 L42 33 L33 33 L31 42 L24 37 L17 42 L15 33 L6 33 L10 25 L4 19 L12 16 L11 7 L19 10 Z" fill="#ffb02e" stroke="#ff7a1e" stroke-width="2.4" stroke-linejoin="round"/>' +
     '<circle cx="24" cy="24" r="12.5" fill="#ff8a1e" stroke="#ffe9b0" stroke-width="2.2"/>' +
     '<path d="M24 15.5 L26.6 21.4 L33 22 L28.2 26.2 L29.7 32.5 L24 29 L18.3 32.5 L19.8 26.2 L15 22 L21.4 21.4 Z" fill="#fff7dd"/>' +
@@ -21388,7 +21666,7 @@ function shopCharSvg(skinId, gunId){
       '<path d="M81 56 Q83 26 110 26 Q137 26 139 56 Q110 45 81 56 Z" fill="' + shirt + '"/>' +
       '<path d="M79 56 Q110 44 148 54 Q150 63 139 63 Q108 54 83 63 Q75 63 79 56 Z" fill="' + vest + '"/>' +
       '<rect x="103" y="34" width="14" height="10" rx="2" fill="#ffd23e"/>';
-  return '<svg viewBox="0 0 220 300" role="img" aria-label="Personagem">' +
+  return '<svg width="110" height="150" viewBox="0 0 220 300" role="img" aria-label="Personagem">' +
     '<ellipse cx="110" cy="150" rx="88" ry="128" fill="#ffb02e" opacity="0.13"/>' +
     '<ellipse cx="110" cy="278" rx="76" ry="16" fill="#0a1420"/>' +
     '<ellipse cx="110" cy="274" rx="58" ry="11" fill="#24374f"/>' +
@@ -21893,57 +22171,68 @@ function buyItem(itemId, btn, currency, weapon){
     else if (btn) btn.disabled = false;
   });
 }
+/* EQUIPAR/GUARDAR responde SEMPRE no 1o toque: visual muda na hora
+   (otimista), sem trava global e sem botao disabled preso — servidor
+   confirma atras numa fila serializada (toques rapidos em itens
+   diferentes nao se atropelam nem voltam atras). */
+var equipSeq = 0, equipChain = Promise.resolve();
 function equipItem(slot, itemId, btn, weapon){
-  if (account.busy) return;
-  account.busy = true;
-  var prevId = account.profile
-    ? (slot === "gun" && weapon ? gunSkinForWeapon(weapon)
-                                : account.profile.equipped[slot]) : null;
-  /* equipa NA HORA na tela; servidor confirma atras */
-  if (account.profile){
+  if (!account.profile || !account.token){
+    vaultMsg("Entra na tua conta pra equipar. 👤");
+    shopMsg("Entra na tua conta pra equipar. 👤");
+    return;
+  }
+  var seq = ++equipSeq;
+  var prevId = slot === "gun" && weapon ? gunSkinForWeapon(weapon)
+                                        : account.profile.equipped[slot];
+  function applyLocal(id){
+    if (!account.profile) return;
     if (slot === "gun" && weapon){
       account.profile.gunSkins = account.profile.gunSkins || {};
-      if (itemId) account.profile.gunSkins[weapon] = itemId;
+      if (id) account.profile.gunSkins[weapon] = id;
       else delete account.profile.gunSkins[weapon];
-    } else account.profile.equipped[slot] = itemId;
+    } else account.profile.equipped[slot] = id;
     applyCosmetics();
     if ($("vaultOverlay").style.display === "flex") renderVault();
     if (shopDetailId) renderShopDetail();
-  }
-  if (btn){ btn.disabled = true; btn.textContent = itemId ? "✅ EQUIPADO" : "GUARDADO"; }
-  apiPost("/api/loja/equipar", { token:account.token, slot:slot, itemId:itemId,
-    weapon:weapon || null }).then(function(j){
-    account.busy = false;
-    if (!j.ok){
-      if (account.profile){ /* desfaz o equip otimista */
-        if (slot === "gun" && weapon){
-          account.profile.gunSkins = account.profile.gunSkins || {};
-          if (prevId) account.profile.gunSkins[weapon] = prevId;
-          else delete account.profile.gunSkins[weapon];
-        } else account.profile.equipped[slot] = prevId;
-        applyCosmetics();
-      }
-      shopMsg(shopErr(j)); vaultMsg(shopErr(j));
-      if (shopDetailId) renderShopDetail();
-      if ($("vaultOverlay").style.display === "flex") renderVault();
-      return;
-    }
-    account.profile = j.profile;
-    applyCosmetics(); updateCoinHud();
-    if (prevId && prevId !== itemId) updateShopCard(prevId);
-    if (itemId) updateShopCard(itemId);
-    if (shopDetailId) renderShopDetail();
-    if ($("vaultOverlay").style.display === "flex") renderVault();
     if ($("profileOverlay").style.display === "flex") renderProfile();
-    shopMsg(itemId ? "✅ Equipado!" + (weapon ? " (" + WEAPONS[weapon].name + ")" : "")
-                   : "Item guardado no cofre. 🔐");
-    vaultMsg(itemId ? "✅ Equipado!" + (weapon ? " (" + WEAPONS[weapon].name + ")" : "")
-                    : "Guardado no cofre. 🔐");
-  }).catch(function(){
-    account.busy = false;
-    shopMsg("❌ Sem conexão com a loja."); vaultMsg("❌ Sem conexão com a loja.");
-    if (shopDetailId) renderShopDetail();
-    if ($("vaultOverlay").style.display === "flex") renderVault();
+  }
+  applyLocal(itemId);   /* equipado na hora na tela, mesmo com servidor lento */
+  if (btn && btn.id !== "btnVaultAction")
+    btn.textContent = itemId ? "✅ EQUIPADO" : "GUARDADO";
+  vaultMsg(itemId ? "✅ Equipado!" +
+      (weapon ? " (" + WEAPONS[weapon].name + ")" : "")
+    : "Guardado no cofre. 🔐");
+  shopMsg(itemId ? "✅ Equipado!" : "Item guardado no cofre. 🔐");
+  equipChain = equipChain.then(function(){
+    function send(tries){
+      return apiPost("/api/loja/equipar", { token:account.token, slot:slot,
+        itemId:itemId, weapon:weapon || null }).then(function(j){
+        if (!j.ok){
+          if (seq === equipSeq){ applyLocal(prevId);   /* desfaz otimista */
+            shopMsg(shopErr(j)); vaultMsg(shopErr(j)); }
+          return;
+        }
+        if (seq === equipSeq){
+          account.profile = j.profile;
+          applyCosmetics(); updateCoinHud();
+          if (prevId && prevId !== itemId) updateShopCard(prevId);
+          if (itemId) updateShopCard(itemId);
+          if (shopDetailId) renderShopDetail();
+          if ($("vaultOverlay").style.display === "flex") renderVault();
+          if ($("profileOverlay").style.display === "flex") renderProfile();
+        }
+      }).catch(function(){
+        if (tries < 1) return new Promise(function(r){
+          setTimeout(r, 1500); }).then(function(){ return send(tries + 1); });
+        if (seq === equipSeq){
+          applyLocal(prevId);
+          shopMsg("❌ Sem conexão com a loja. Tenta de novo.");
+          vaultMsg("❌ Sem conexão com a loja. Tenta de novo.");
+        }
+      });
+    }
+    return send(0);
   });
 }
 function openAccount(){ openProfile(); }
@@ -22003,7 +22292,7 @@ function pfAvatarSvg(skinId){
       '<path d="M41 60 Q50 65 59 60" stroke="#a96f47" stroke-width="3" fill="none" stroke-linecap="round"/>' +
       '<path d="M26 40 Q28 14 50 14 Q72 14 74 40 Q50 30 26 40 Z" fill="' + shirt + '"/>' +
       '<rect x="44" y="20" width="12" height="9" rx="2" fill="#ffd23e"/>';
-  return '<svg viewBox="0 0 100 100" role="img" aria-label="Avatar">' +
+  return '<svg width="48" height="48" viewBox="0 0 100 100" role="img" aria-label="Avatar">' +
     '<rect width="100" height="100" fill="#16283f"/>' +
     '<ellipse cx="50" cy="46" rx="40" ry="42" fill="#ffb02e" opacity="0.16"/>' +
     '<path d="M14 100 Q18 74 50 72 Q82 74 86 100 Z" fill="' + shirt + '"/>' +
@@ -22104,7 +22393,8 @@ function frRowHtml(p, btnsHtml){
       nameWithBadge(p.name, p.influencer, p.nameColor) + '</div>' +
     '<div class="frSub">🆔 ID ' + (p.id || "—") + ' · Lv. ' + (p.level || 1) +
       ' · 👍 ' + likeCountOf(p).toLocaleString("pt-BR") +
-      (p.ranked ? ' · 🏆 ' + escHtml(p.ranked.label) : "") +
+      (p.ranked ? ' · <span class="rkInline">' + rankIconSvg(p.ranked) +
+      escHtml(p.ranked.label) + '</span>' : "") +
       ' · ' + (p.online ? "🟢 online agora" : "⚪ offline") + '</div></div>' +
     '<div class="frBtns">' + (btnsHtml || "") +
       frBtn("profile", p.id, "👤 PERFIL", "") + '</div></div>';
@@ -22115,7 +22405,8 @@ function openVisitProfile(p){
   visitPlayer = p;
   $("visitName").innerHTML = nameWithBadge(p.name, p.influencer, p.nameColor);
   $("visitMeta").innerHTML = "🆔 ID " + (p.id || "—") + " · Lv. " + (p.level || 1) +
-    (p.ranked ? "<br>🏆 " + escHtml(p.ranked.label) + " · " +
+    (p.ranked ? '<br><span class="rkInline big">' + rankIconSvg(p.ranked) +
+      escHtml(p.ranked.label) + "</span> · " +
       Number(p.ranked.points || 0).toLocaleString("pt-BR") + " pontos" : "") +
     "<br>" + (p.online ? "🟢 online agora" : "⚪ offline");
   $("visitLikeChip").innerHTML = likeChipHtml(likeCountOf(p));
@@ -22795,7 +23086,7 @@ function renderVault(){
     else if (equipped2){ act.textContent = "📦 GUARDAR"; act.className = "guard"; }
     else { act.textContent = "✅ EQUIPAR" + (sel.slot === "gun"
       ? " NA " + WEAPONS[gunPickWeapon].name.toUpperCase() : ""); act.className = ""; }
-    act.style.display = "";
+    act.style.display = ""; act.disabled = false;
     var selInfo = document.querySelector(".vaultSelInfo");
     if (selInfo) selInfo.scrollTop = 0;
   } else {
@@ -23509,7 +23800,8 @@ function loadOwnerPanel(){
         " · <span class='xpBadge'>Lv. " + (p.level || 1) + "</span>" +
         " · 💎 " + (p.diamonds != null ? p.diamonds : p.coins).toLocaleString("pt-BR") +
         " · 🪙 " + (p.gold || 0).toLocaleString("pt-BR") + " · " + p.items + " itens" +
-        (p.ranked ? " · 🏆 " + escHtml(p.ranked.label) + " (" +
+        (p.ranked ? ' · <span class="rkInline">' + rankIconSvg(p.ranked) +
+      escHtml(p.ranked.label) + "</span> (" +
           p.ranked.points.toLocaleString("pt-BR") + " pts)" : "");
       var row = document.createElement("div"); row.className = "cfgGrid"; row.style.marginTop = "8px";
       var sel = document.createElement("select"); sel.className = "cfgInput"; sel.style.margin = "0";
@@ -23885,9 +24177,13 @@ var lobby = { ready:false, scene:null, cam:null, parts:null, yaw:0.45,
               prevYawVel:0, prevBodyY:0, blob:null };
 /* mola simples (posicao/velocidade): barata, sem fisica pesada */
 function springStep(sp, target, stiff, damp, dt){
-  var acc = (target - sp.x) * stiff - sp.v * damp;
-  sp.v += acc * dt;
-  sp.x += sp.v * dt;
+  /* subpassos: a mola nao oscila/treme quando o lobby roda a 30fps */
+  var n = Math.max(1, Math.ceil(dt / 0.016)), h = dt / n;
+  for (var i = 0; i < n; i++){
+    var acc = (target - sp.x) * stiff - sp.v * damp;
+    sp.v += acc * h;
+    sp.x += sp.v * h;
+  }
   return sp.x;
 }
 /* inercia do giro: solta e continua girando, freando suave */
@@ -23988,7 +24284,8 @@ function updateLobby(dt){
       lobby.yawVel = inertiaStep(lobby.yawVel, dt);
     } else if (lobby.idleT > 3.5) lobby.yaw += dt * 0.35;
   }
-  parts.group.rotation.y = lobby.yaw;
+  parts.group.rotation.y = angleLerp(parts.group.rotation.y, lobby.yaw,
+    dampK(20, dt));   /* giro do boneco sem degrau */
   animateWalk(parts, t * 0.9, 0, true, 0);   /* pose base segurando a arma */
   var emoting = !!(parts.emoteId && updateEmotePose(parts));
   if (!emoting && parts.gun) parts.gun.visible = true;
@@ -24052,7 +24349,7 @@ function updateLobby(dt){
       parts.armL.rotation.x -= wave * 2.1;
       parts.armL.rotation.z += wave * 0.5;
       if (parts.foreL)
-        parts.foreL.rotation.z += Math.sin(t * 16) * 0.45 * wave;
+        parts.foreL.rotation.z += Math.sin(t * 11) * 0.45 * wave;
     }
   }
 

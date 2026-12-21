@@ -469,6 +469,8 @@ function cleanMatchEntry(raw) {
     dmg: ci(r.dmg, 0, 99999), seconds: ci(r.seconds, 0, 3600),
     delta: (mode === "ranqueada" || mode === "equipe") && r.delta != null
       ? ci(r.delta, -200, 200) : null,
+    rankPts: (mode === "ranqueada" || mode === "equipe") && r.rankPts != null
+      ? ci(r.rankPts, 1000, 99999) : null,
     quit: !!r.quit, penalty: ci(r.penalty, 0, 200),
     won: place === 1 && !r.quit,
     at: atRaw > 0 ? Math.min(atRaw, now + 86400000) : now
@@ -779,6 +781,7 @@ function createShop(env) {
       player.ranked.bestPlace = r.place;
     player.ranked.history.push({ matchId:matchId || null, place:r.place,
       kills:r.kills, capas:r.capas, delta:r.delta, quit:!!r.quit,
+      rankPts:player.ranked.points,
       penalty:r.penalty || 0, team:!!st.team, at:Date.now() });
     if (player.ranked.history.length > 20)
       player.ranked.history = player.ranked.history.slice(-20);
@@ -786,7 +789,8 @@ function createShop(env) {
       mode:st.team ? "equipe" : "ranqueada", place:r.place,
       total:st.total, teamPlace:st.teamPlace, teamCount:st.teamCount,
       kills:r.kills, capas:r.capas, dmg:st.dmg, seconds:st.seconds,
-      delta:r.delta, quit:!!r.quit, penalty:r.penalty || 0, at:Date.now() });
+      delta:r.delta, quit:!!r.quit, rankPts:player.ranked.points,
+      penalty:r.penalty || 0, at:Date.now() });
     if (matchId) {
       player.ranked.reports.push(matchId);
       if (player.ranked.reports.length > 80)

@@ -2206,19 +2206,29 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === "/api/plane-start") {
-      // primeiro a jogar liga o relogio do aviao; os outros pegam a mesma rota.
-      // quem chama depois do voo recebe a rota vencida e nasce no chao.
-      if (!room.plane) room.plane = makePlaneRoute();
-      if (!room.plane.startAt) room.plane.startAt = t + PLANE_DELAY_MS;
-      const route = room.plane;
-      const elapsed = (t - route.startAt) / 1000;
+      // plane-start = comeco de partida de quem chamou (JOGAR / JOGAR
+      // OUTRA): TODA partida comeca no aviao. Rota vencida ou acabando
+      // (ultimos 6s) vira rota NOVA com relogio novo — era isso que
+      // fazia o JOGAR OUTRA do classico nascer no chao sem ver aviao.
+      // Ranqueada em andamento nao troca a rota (bots ja estao nela).
+      const rankedPlaying = room.ranked && room.ranked.state === "playing";
+      let route = room.plane;
+      let elapsed = route && route.startAt ? (t - route.startAt) / 1000 : -999;
+      if (!rankedPlaying && (!route || !route.startAt ||
+          elapsed >= Math.max(0, route.dur - 6))) {
+        room.plane = makePlaneRoute();
+        room.plane.startAt = t + PLANE_DELAY_MS;
+        route = room.plane;
+        elapsed = (t - route.startAt) / 1000;
+      }
       const flying = elapsed < route.dur - 0.2;
-      if (flying && !(p.started && !p.drop)) {
-        /* entrou no comeco / atrasado mas com o aviao voando: cai dele */
+      if (flying) {
+        /* comecou a partida: dentro do aviao, sempre */
         p.drop = 1; p.y = PLANE_Y - 1.2; p.grounded = false;
+        p._landedOnce = false;
         const pp = planePosAt(route, Math.max(0, elapsed / route.dur));
         p.x = pp.x; p.z = pp.z;
-      } else if (!flying && p.drop === 1) p.drop = 0;
+      } else if (p.drop === 1) p.drop = 0;
       return sendJson(res, 200, { ok: true, plane: publicPlane(room),
         serverNow: t, ds: p.drop || 0, started: !!p.started });
     }
@@ -2231,7 +2241,9 @@ const server = http.createServer((req, res) => {
       if (p.drop === 1) {
         const rt = room.plane;
         const flying = rt && rt.startAt &&
-          (t - rt.startAt) / 1000 < rt.dur;
+          ((t - rt.startAt) / 1000 < rt.dur ||
+           (room.ranked && room.ranked.state === "playing" &&
+            !p._landedOnce));
         if (!flying || (p.started && p._landedOnce)) p.drop = 0;
       }
       if (p.drop === 0 && p.started) p._landedOnce = true;
