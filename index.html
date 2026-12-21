@@ -1303,8 +1303,15 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   background:rgba(217,43,58,.85);color:#fff;font-size:16px;font-weight:900;cursor:pointer;padding:0;
   touch-action:manipulation;}
 #lootItems{display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;
-  touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;}
-#lootItems::-webkit-scrollbar{display:none;}
+  flex:1 1 auto;min-height:0;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(255,176,46,.85) rgba(255,255,255,.12);}
+#lootItems::-webkit-scrollbar{width:5px;}
+#lootItems::-webkit-scrollbar-thumb{background:rgba(255,176,46,.85);border-radius:99px;}
+#lootItems::-webkit-scrollbar-track{background:rgba(255,255,255,.12);border-radius:99px;}
+/* arrastar pra baixo/cima rola a lista: sem isto o #hud button
+   (touch-action:none) vencia e o dedo nao rolava o loot (v08:45) */
+#hud #lootPanel #lootItems .lootItem{touch-action:pan-y;}
 .lootItem{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;flex:none;
   background:rgba(255,255,255,.09);border:1.5px solid rgba(255,176,46,.45);border-left:5px solid #ffb02e;
   color:#fff;border-radius:10px;padding:6px 8px;font:inherit;font-weight:800;font-size:13.5px;
@@ -1328,10 +1335,6 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
 .lootItem.rar3{border-left-color:#b45cff;} .lootItem.rar3 .lootRar{color:#d3a6ff;}
 .lootItem.rar4{border-left-color:#ffd23e;background:rgba(255,210,62,.14);}
 .lootItem.rar4 .lootRar{color:#ffd23e;}
-#btnLootAll{flex:none;width:100%;min-height:42px;margin:0 0 7px;border:1.5px solid #ffd23e;
-  border-radius:10px;background:linear-gradient(180deg,#ffb02e,#f07d12);color:#241300;
-  font:inherit;font-weight:900;font-size:14px;cursor:pointer;touch-action:manipulation;}
-#btnLootAll:active{filter:brightness(1.15);}
 /* paisagem (celular deitado, print do Vice): painel a esquerda da coluna do
    atirar/recarregar, abaixo de emote/camera/municao, longe da mira central */
 @media (orientation:landscape) and (max-height:560px){
@@ -2383,7 +2386,6 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div id="lootPanel" style="display:none">
     <div class="lootHead"><h3 id="lootTitle">📦 Caixa de loot</h3>
       <button id="btnLootClose" type="button" aria-label="Fechar loot">✕</button></div>
-    <button id="btnLootAll" type="button">⚡ PEGAR TUDO</button>
     <div id="lootItems"></div>
   </div>
   <div id="downedBanner">🆘 VOCÊ CAIU!<br><span id="downedSub" style="font-size:14px">Espera teu companheiro te levantar</span></div>
@@ -2741,7 +2743,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v08:40</div>
+  <div id="buildTag">v08:45</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2803,12 +2805,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v08:40.", false);
+      "Confere se no canto do lobby aparece v08:45.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v08:40.", true);
+      "e confere se no canto do lobby aparece v08:45.", true);
   }
 }, 7000);
 </script>
@@ -3661,7 +3663,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v08:40.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v08:45.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -12936,7 +12938,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v08:40";
+var BUILD_TAG = "v08:45";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -17234,7 +17236,7 @@ function renderLootPanel(){
     dropIconHtml(26) + " DROP — loot forte!";
   else $("lootTitle").textContent =
     "📦 Loot" + (box.from ? " de " + box.from : "");
-  var wrap = $("lootItems"); wrap.innerHTML = "";
+  var wrap = $("lootItems"); var keepScroll = wrap.scrollTop; wrap.innerHTML = "";
   box.items.forEach(function(it){
     var b = document.createElement("button");
     b.type = "button";
@@ -17257,29 +17259,17 @@ function renderLootPanel(){
       downAt = performance.now(); downX = e.clientX; downY = e.clientY;
     });
     b.addEventListener("pointerup", function(e){
-      if (performance.now() - downAt < 400 &&
+      if (downAt && performance.now() - downAt < 400 &&
           Math.hypot(e.clientX - downX, e.clientY - downY) < 12)
         takeLootItem(box, it);
+      downAt = 0;
     });
+    /* arrastou pra rolar: navegador cancela o toque, nao pega item */
+    b.addEventListener("pointercancel", function(){ downAt = 0; });
     wrap.appendChild(b);
   });
   panel.style.display = "flex";
-}
-/* PEGAR TUDO estilo FF: tenta cada item 1x, em sequencia (online o
-   servidor valida cada um; o que nao couber fica na caixa) */
-function takeAllLoot(){
-  var box = null;
-  for (var i = 0; i < lootBoxes.length; i++)
-    if (lootBoxes[i].id === openLootBoxId) box = lootBoxes[i];
-  if (!box || !box.items.length) return;
-  var items = box.items.slice();
-  items.reduce(function(chain, it){
-    return chain.then(function(){
-      if (openLootBoxId !== box.id) return null;
-      if (box.items.indexOf(it) < 0) return null;
-      return takeLootItem(box, it);
-    });
-  }, Promise.resolve());
+  wrap.scrollTop = keepScroll;  /* nao volta pro topo ao pegar/renderizar */
 }
 function openLootPanel(box){
   if (openLootBoxId === box.id){ renderLootPanel(); return; }
@@ -20075,7 +20065,6 @@ holdButton("btnPickup", function(){
   else if (nearLootBox){ lootDismissedId = null; openLootPanel(nearLootBox); }
 }, null);
 tapButton("btnLootClose", function(){ closeLootPanel(true); });
-tapButton("btnLootAll", function(){ takeAllLoot(); });
 
 addEventListener("keydown", function(e){
   input.keys[e.code] = true;
