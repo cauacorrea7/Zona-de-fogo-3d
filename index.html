@@ -1765,10 +1765,183 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     #menu .lobbySide .bigbtn{width:84px;min-height:56px;}
     #menu #buildTag{top:calc(112px + env(safe-area-inset-top,0px));bottom:auto;}
   }
+
+  /* ===== CARREGAMENTO ZONA DE FOGO (arte propria, leve) ===== */
+  #loadingScreen{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;overflow:hidden;text-align:center;
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));
+    background:
+      radial-gradient(90% 55% at 50% 78%,rgba(255,122,26,.55),rgba(255,122,26,0) 62%),
+      radial-gradient(70% 45% at 82% 8%,rgba(255,210,62,.28),rgba(255,210,62,0) 60%),
+      linear-gradient(180deg,#101d3d 0%,#3d3f7d 34%,#a34a63 58%,#e8763f 78%,#2a1a12 100%);
+    transition:opacity .45s ease;animation:loadFailsafe .6s ease 6s forwards;}
+  #loadingScreen.hide{opacity:0;pointer-events:none;}
+  @keyframes loadFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+  #loadingScreen:before{content:"";position:absolute;left:-10%;right:-10%;bottom:-4%;height:34%;
+    background:linear-gradient(175deg,transparent 0 38%,#17110d 39% 100%);
+    clip-path:polygon(0 62%,14% 42%,28% 58%,42% 34%,56% 55%,70% 38%,84% 56%,100% 40%,100% 100%,0 100%);}
+  #loadingScreen:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;
+    background-image:radial-gradient(circle,#ffd98a 1.3px,transparent 1.8px),
+      radial-gradient(circle,#ff9a3e 1px,transparent 1.6px);
+    background-size:97px 83px,61px 71px;background-position:8px 20px,34px 52px;
+    animation:sparksRise 2.8s linear infinite;}
+  @keyframes sparksRise{from{background-position:8px 90px,34px 110px}to{background-position:8px -40px,34px -30px}}
+  .loadInner{position:relative;z-index:2;width:min(560px,94vw);}
+  .loadKicker{font-size:13px;font-weight:900;letter-spacing:.34em;color:#ffe9b8;text-shadow:0 2px 8px #000;}
+  .loadTitle{margin:4px 0 2px;font-size:clamp(52px,15vw,96px);line-height:.92;font-weight:900;
+    font-style:italic;letter-spacing:.01em;color:#fff;
+    text-shadow:0 4px 0 #7a2b00,0 9px 28px rgba(0,0,0,.75);}
+  .loadTitle span{color:#ffb02e;}
+  .loadSub{font-size:clamp(14px,4vw,18px);font-weight:900;letter-spacing:.18em;color:#fff3c4;
+    text-shadow:0 2px 8px #000;margin-bottom:26px;}
+  .loadTrack{height:18px;border-radius:999px;overflow:hidden;background:rgba(0,0,0,.58);
+    border:2px solid rgba(255,233,184,.85);box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  #loadFill{height:100%;width:8%;border-radius:999px;position:relative;
+    background:linear-gradient(90deg,#ff5a1e,#ffb02e,#ffe93e);
+    transition:width .35s cubic-bezier(.2,.8,.25,1);}
+  #loadFill:after{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.35) 0 10px,transparent 10px 20px);
+    animation:loadStripes .7s linear infinite;}
+  @keyframes loadStripes{to{transform:translateX(28px)}}
+  .loadMeta{display:flex;justify-content:space-between;gap:12px;margin-top:9px;
+    font-size:14px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000;}
+  #loadTip{margin-top:22px;font-size:15px;font-weight:800;line-height:1.45;color:#ffe9b8;
+    text-shadow:0 2px 8px #000;min-height:44px;}
+  /* ===== RESULTADO estilo FF (visual proprio) ===== */
+  #endOverlay{background:radial-gradient(85% 70% at 50% 18%,rgba(255,176,46,.34),rgba(0,0,0,0) 58%),
+    linear-gradient(180deg,rgba(5,10,20,.62),rgba(5,8,16,.92));padding:10px;}
+  #endOverlay .panel{width:min(920px,98vw);max-height:98dvh;overflow-y:auto;background:transparent;
+    border:0;box-shadow:none;padding:8px 6px;}
+  .endHero{display:flex;align-items:center;gap:clamp(8px,3vw,28px);justify-content:center;}
+  .endChar{flex:0 0 auto;text-align:center;position:relative;}
+  .endChar:before{content:"";position:absolute;left:50%;bottom:4%;width:82%;height:18%;
+    transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(ellipse,rgba(255,196,0,.75),rgba(255,122,26,0) 68%);}
+  #endCharArt{position:relative;line-height:0;filter:drop-shadow(0 16px 20px rgba(0,0,0,.65));}
+  #endCharArt svg,#endCharArt img.skinPhotoBig{height:min(42dvh,340px);width:auto;max-width:34vw;}
+  .endMain{flex:1;min-width:0;text-align:center;}
+  #endPlaceBig{font-size:clamp(64px,17vw,132px);line-height:.9;font-weight:900;font-style:italic;
+    color:#fff;text-shadow:0 5px 0 #8a3a08,0 12px 34px rgba(0,0,0,.8);}
+  #endPlaceBig.booyah{color:#ffe93e;font-size:clamp(48px,13vw,104px);
+    text-shadow:0 5px 0 #b3540a,0 0 34px rgba(255,196,0,.75),0 12px 34px rgba(0,0,0,.8);
+    animation:rkPop .8s ease-in-out 3;}
+  #endTitle{font-size:clamp(24px,6vw,40px);}
+  #endSub{margin-bottom:10px;}
+  .endStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .endStats div{background:rgba(8,16,28,.78);border:2px solid rgba(255,210,62,.45);}
+  #endRanked,#endXp{background:rgba(8,16,28,.82);}
+  #endRankShield{display:inline-block;vertical-align:middle;line-height:0;margin-right:8px;}
+  #endRankShield svg{width:58px;height:58px;}
+  #endOverlay .panelBtns{flex-direction:row;align-items:stretch;margin-top:14px;}
+  #endOverlay .panelBtns button{flex:1;min-height:58px;padding:8px 6px;}
+  #btnAgain{flex:1.45 !important;font-size:21px;box-shadow:0 6px 0 #b35a00,0 14px 28px rgba(0,0,0,.5);}
+  #btnEndLike{background:linear-gradient(180deg,#ff4d6d,#c21847);color:#fff;
+    box-shadow:0 6px 0 #7d0f2e;}
+  #btnEndLike.liked{filter:grayscale(.35) brightness(.8);}
+  @media (orientation:portrait){
+    .endHero{flex-direction:column;gap:0;}
+    #endCharArt svg,#endCharArt img.skinPhotoBig{height:min(24dvh,220px);max-width:52vw;}
+    #endPlaceBig{font-size:clamp(58px,20vw,96px);}
+    .endStats{grid-template-columns:repeat(2,1fr);}
+    #endOverlay .panelBtns{flex-wrap:wrap;}
+    #btnAgain{flex:1 1 100% !important;order:-1;}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #endCharArt svg,#endCharArt img.skinPhotoBig{height:min(58dvh,250px);}
+    #endPlaceBig{font-size:clamp(52px,15dvh,86px);}
+    #endTitle{font-size:24px;} #endSub{margin-bottom:6px;font-size:14px;}
+    .endStats div{padding:6px 2px;} .endStats b{font-size:21px;}
+    #endXp,#endRanked{padding:8px 10px;margin-top:7px;}
+    #endRankDelta{font-size:23px;} #endRankShield svg{width:40px;height:40px;}
+    #endOverlay .panelBtns button{min-height:50px;}
+  }
+  /* ===== TELAR estilo FF ===== */
+  #spectateHud{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);z-index:18;display:none;width:min(680px,96vw);
+    pointer-events:none !important;text-align:center;}
+  #spectateHud.on{display:block;}
+  .specBar{display:flex;align-items:center;gap:8px;background:rgba(5,10,20,.82);
+    border:2px solid rgba(255,210,62,.75);border-radius:18px;padding:9px;
+    box-shadow:0 14px 34px rgba(0,0,0,.55);}
+  .specArrow{flex:0 0 54px;min-height:58px;border-radius:14px;border:2px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:28px;font-weight:900;cursor:pointer;}
+  .specWho{flex:1;min-width:0;}
+  #specName{font-size:clamp(19px,5vw,27px);font-weight:900;font-style:italic;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 6px #000;}
+  #specMeta{font-size:13.5px;font-weight:900;color:#ffe9b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .specHp{height:11px;border-radius:999px;overflow:hidden;background:rgba(0,0,0,.65);
+    border:1.5px solid rgba(255,255,255,.55);margin-top:5px;}
+  #specHpFill{height:100%;width:100%;background:linear-gradient(90deg,#37d67a,#b6ff5e);
+    transition:width .25s ease;}
+  .specBtns{display:flex;gap:8px;margin-top:8px;}
+  .specBtns button{flex:1;min-height:52px;border:0;border-radius:14px;font:inherit;
+    font-weight:900;font-style:italic;font-size:16px;cursor:pointer;}
+  #btnSpecLike{background:linear-gradient(180deg,#ff4d6d,#c21847);color:#fff;box-shadow:0 5px 0 #7d0f2e;}
+  #btnSpecLike.liked{filter:grayscale(.35) brightness(.8);}
+  #btnSpecList{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.4);}
+  #btnSpecExit{background:linear-gradient(180deg,#ffb02e,#ff8a1e);color:#241300;box-shadow:0 5px 0 #a85a00;}
+  #specList{display:none;margin-top:8px;background:rgba(5,10,20,.92);border:2px solid rgba(255,255,255,.3);
+    border-radius:16px;padding:8px;max-height:34dvh;overflow-y:auto;pointer-events:auto !important;}
+  #specList.on{display:block;}
+  #specList button{display:flex;width:100%;justify-content:space-between;gap:10px;min-height:48px;
+    border:0;border-radius:11px;background:rgba(255,255,255,.08);color:#fff;font:inherit;
+    font-weight:900;padding:10px 12px;margin-bottom:6px;cursor:pointer;text-align:left;}
+  #specList button.on{background:rgba(255,196,0,.28);outline:2px solid #ffc400;}
+  body.spectating #joyBase,body.spectating #btnFire,body.spectating #btnJump,
+  body.spectating #btnReload,body.spectating #weaponBar,body.spectating #ammo,
+  body.spectating #btnKit,body.spectating #btnGrenade,body.spectating #btnIce,
+  body.spectating #btnAim,body.spectating #btnCrouch,body.spectating #btnProne,
+  body.spectating #btnRun,body.spectating #btnHolster,body.spectating #btnPickup,
+  body.spectating #crosshair{display:none !important;}
+  /* like subindo na tela */
+  #likeFx{position:fixed;right:18px;bottom:22%;z-index:120;pointer-events:none;text-align:center;}
+  .likePop{font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 0 #c21847,0 8px 22px rgba(0,0,0,.7);
+    animation:likeRise 1.7s ease-out forwards;}
+  .likePop small{display:block;font-size:15px;color:#ffd9e2;}
+  @keyframes likeRise{0%{opacity:0;transform:translateY(34px) scale(.55) rotate(-8deg)}
+    18%{opacity:1;transform:translateY(0) scale(1.18) rotate(4deg)}
+    38%{transform:translateY(-24px) scale(1)}
+    100%{opacity:0;transform:translateY(-130px) scale(1.05) rotate(-5deg)}}
+  .likeChip{display:inline-flex;align-items:center;gap:5px;background:rgba(194,24,71,.88);
+    border:2px solid rgba(255,255,255,.65);color:#fff;border-radius:999px;padding:3px 11px;
+    font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.45);white-space:nowrap;}
+  #pfLikeRow{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  #lobbyPlateLikes{margin-top:5px;}
+  /* perfil visitado */
+  #visitOverlay{z-index:65;background:rgba(3,6,12,.78);}
+  .visitCard{width:min(560px,96vw);max-height:96dvh;overflow-y:auto;border-radius:22px;
+    background:linear-gradient(160deg,#123a6b,#2b1b4d 58%,#4d2208);
+    border:3px solid rgba(255,196,0,.75);box-shadow:0 24px 60px rgba(0,0,0,.7);padding:18px;}
+  .visitHead{display:flex;gap:14px;align-items:center;}
+  #visitAvatar{width:96px;height:96px;flex:0 0 auto;border-radius:20px;overflow:hidden;line-height:0;
+    border:4px solid #ffc400;background:#0d1a2c;}
+  #visitAvatar svg,#visitAvatar img{width:100%;height:100%;object-fit:cover;}
+  #visitName{font-size:clamp(26px,7vw,38px);font-weight:900;font-style:italic;line-height:1.05;}
+  #visitMeta{font-weight:900;color:#ffe9b8;line-height:1.55;margin-top:4px;}
+  #visitChar{text-align:center;line-height:0;margin-top:8px;}
+  #visitChar svg,#visitChar img.skinPhotoBig{height:min(30dvh,260px);width:auto;max-width:70vw;
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.6));}
+  .visitBtns{display:flex;gap:9px;margin-top:14px;}
+  .visitBtns button{flex:1;min-height:58px;border:0;border-radius:14px;font:inherit;
+    font-weight:900;font-style:italic;font-size:17px;cursor:pointer;padding:8px 5px;}
+  #btnVisitLike{background:linear-gradient(180deg,#ff4d6d,#c21847);color:#fff;box-shadow:0 6px 0 #7d0f2e;}
+  #btnVisitLike.liked{filter:grayscale(.4) brightness(.78);}
+  #btnVisitClose{background:rgba(255,255,255,.13);color:#fff;border:2px solid rgba(255,255,255,.4);}
+  #visitMsg{min-height:22px;text-align:center;font-weight:900;color:#ffe9b8;margin-top:9px;}
 </style>
 </head>
 <body>
 
+<div id="loadingScreen" role="status" aria-label="Carregando Zona de Fogo">
+  <div class="loadInner">
+    <div class="loadKicker">BATTLE ROYALE</div>
+    <div class="loadTitle">ZONA DE<br><span>FOGO</span></div>
+    <div class="loadSub">SOBREVIVA · LOOTEIE · BOOYAH</div>
+    <div class="loadTrack"><div id="loadFill"></div></div>
+    <div class="loadMeta"><span id="loadStep">Preparando o lobby…</span><span id="loadPct">8%</span></div>
+    <div id="loadTip">💡 Dica: parede de gelo protege do tiro e da granada.</div>
+  </div>
+</div>
 <div id="game"></div>
 <div id="dmgVin"></div>
 <div id="fsMsg" role="status" aria-live="polite"></div>
@@ -1815,6 +1988,23 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div id="downedBanner">🆘 VOCÊ CAIU!<br><span id="downedSub" style="font-size:14px">Espera teu companheiro te levantar</span></div>
   <button id="btnRevive" type="button">🆘 LEVANTAR COMPANHEIRO</button>
   <div id="teamArrows"></div>
+  <div id="spectateHud" aria-label="Telando jogador">
+    <div class="specBar">
+      <button class="specArrow" id="btnSpecPrev" type="button" aria-label="Jogador anterior">‹</button>
+      <div class="specWho">
+        <div id="specName">👀 TELANDO</div>
+        <div id="specMeta">Escolhe um jogador vivo</div>
+        <div class="specHp"><div id="specHpFill"></div></div>
+      </div>
+      <button class="specArrow" id="btnSpecNext" type="button" aria-label="Próximo jogador">›</button>
+    </div>
+    <div id="specList"></div>
+    <div class="specBtns">
+      <button id="btnSpecLike" type="button">👍 LIKE</button>
+      <button id="btnSpecList" type="button">👥 JOGADORES</button>
+      <button id="btnSpecExit" type="button">🏠 SAIR</button>
+    </div>
+  </div>
   <div id="respawnMsg">💀 Você caiu!<br><span id="respawnCount" style="font-size:16px;color:var(--dim)">Voltando em 4…</span></div>
   <div id="ammo"><div id="weaponName">Pistola</div><span class="ammoIco" id="ammoIco"></span> <span class="mag" id="magNum">12</span> <span class="res" id="ammoRes">/ 36</span></div>
   <button class="cbtn invbtn dim" id="btnKit" data-icon="kit" aria-label="Usar kit médico"><span class="cnt" id="kitNum">0</span></button>
@@ -1851,6 +2041,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
 <div id="dropBanner">✈️ DROP A CAMINHO!</div>
 <div id="emoteFx" aria-hidden="true"></div>
 <div id="levelUpFx" aria-hidden="true"></div>
+<div id="likeFx" aria-hidden="true"></div>
 <div id="emoteWheel" role="dialog" aria-label="Animações do boneco">
   <div class="ewHead"><span>💃 Animações</span><button id="btnEmoteClose" aria-label="Fechar animações">✕</button></div>
   <div id="emoteGrid"></div>
@@ -2122,6 +2313,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="lobbyPlateTitle"></div>
     <div id="lobbyPlateName">Visitante</div>
     <div><span id="lobbyPlateLevel">Lv. 1</span><span id="lobbyPlateRank"></span></div>
+    <div id="lobbyPlateLikes"></div>
     <div id="lobbyDragHint">↔ arrasta pra girar o personagem</div>
   </div>
   <div class="lobbySide" id="lobbySideL">
@@ -2148,7 +2340,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v20:05 · geral cai do avião</div>
+  <div id="buildTag">v21:12 · parede protege + mato + telar/like</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2501,7 +2693,7 @@ setTimeout(function(){
             <div class="pfXpRow"><span class="pfLvBadge" id="pfLevel">Lv. 1</span>
               <span class="pfXpBar"><span class="pfXpFill" id="pfXpFill" style="display:block"></span></span>
               <span class="pfXpTxt" id="pfXpTxt">0/40 XP</span></div>
-            <div id="pfRankRow"></div><div id="pfRankHist" class="rkNext"></div>
+            <div id="pfRankRow"></div><div id="pfLikeRow"></div><div id="pfRankHist" class="rkNext"></div>
           </div>
         </div>
         <div class="pfWallet">
@@ -3143,12 +3335,27 @@ setTimeout(function(){
 
 <div class="overlay" id="endOverlay">
   <div class="panel">
-    <h2 id="endTitle">🏆 BOOYAH!</h2>
-    <p id="endSub">Você foi o último vivo!</p>
-    <div class="endStats">
-      <div><b id="endKills">0</b><span>ELIMINAÇÕES</span></div>
-      <div><b id="endPlace">#1</b><span>POSIÇÃO</span></div>
-      <div><b id="endTime">0:00</b><span>TEMPO</span></div>
+    <div class="endHero">
+      <div class="endChar"><div id="endCharArt"></div></div>
+      <div class="endMain">
+        <div id="endPlaceBig">#1</div>
+        <h2 id="endTitle">🏆 BOOYAH!</h2>
+        <p id="endSub">Você foi o último vivo!</p>
+        <div class="endStats">
+          <div><b id="endKills">0</b><span>ELIMINAÇÕES</span></div>
+          <div><b id="endDmg">0</b><span>DANO</span></div>
+          <div><b id="endTime">0:00</b><span>TEMPO</span></div>
+          <div><b id="endGold">🪙 0</b><span>OURO GANHO</span></div>
+        </div>
+        <div style="display:none"><b id="endPlace">#1</b></div>
+      </div>
+    </div>
+    <div id="endRanked">
+      <div style="font-weight:900">🏆 RANQUEADA</div>
+      <div><span id="endRankShield"></span><span id="endRankDelta">+0 pontos</span></div>
+      <div id="endRankPromo"></div>
+      <div id="endRankInfo" class="rkNext"></div>
+      <div class="rkBar"><i id="endRankFill" style="width:0%"></i></div>
     </div>
     <div id="endXp">
       <div id="endXpGain">⭐ +0 XP</div>
@@ -3156,18 +3363,32 @@ setTimeout(function(){
       <div id="endLevelUp"></div>
       <p class="note" id="endXpNote" style="margin:8px 0 0"></p>
     </div>
-    <div id="endRanked">
-      <div style="font-weight:900">🏆 RANQUEADA</div>
-      <div id="endRankDelta">+0 pontos</div>
-      <div id="endRankPromo"></div>
-      <div id="endRankInfo" class="rkNext"></div>
-      <div class="rkBar"><i id="endRankFill" style="width:0%"></i></div>
-    </div>
     <div class="panelBtns">
-      <button class="btnMain" id="btnAgain">JOGAR DE NOVO</button>
-      <button class="btnGhost" id="btnSpectate" style="display:none">👀 ASSISTIR</button>
-      <button class="btnGhost" id="btnEndMenu">MENU</button>
+      <button class="btnGhost" id="btnEndMenu">🏠 MENU</button>
+      <button class="btnGhost" id="btnSpectate" style="display:none">👀 TELAR</button>
+      <button id="btnEndLike" type="button">👍 LIKE</button>
+      <button class="btnMain" id="btnAgain">▶ JOGAR OUTRA</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="visitOverlay">
+  <div class="visitCard">
+    <div class="visitHead">
+      <div id="visitAvatar"></div>
+      <div style="flex:1;min-width:0">
+        <div id="visitName">Jogador</div>
+        <div id="visitMeta"></div>
+        <div id="visitLikeChip" style="margin-top:7px"></div>
+      </div>
+    </div>
+    <div id="visitChar"></div>
+    <div class="pfStats" id="visitStats"></div>
+    <div class="visitBtns">
+      <button id="btnVisitLike" type="button">👍 DAR LIKE</button>
+      <button id="btnVisitClose" type="button">FECHAR</button>
+    </div>
+    <div id="visitMsg"></div>
   </div>
 </div>
 
@@ -11026,6 +11247,9 @@ function buildWorld(){
     wall(-segC, d/2 - t/2, segW, t);                             /* frente, esquerda da porta */
     wall( segC, d/2 - t/2, segW, t);                             /* frente, direita da porta */
     boxM(doorW, hh - doorH, t, wallMat, 0, (hh+doorH)/2, d/2 - t/2, g);  /* verga sobre a porta */
+    var vp = houseLocal(info, 0, d/2 - t/2);
+    obstacles.push({ x:vp[0], z:vp[1], hw:(sideways?t:doorW)/2,
+                     hd:(sideways?doorW:t)/2, h:hh, y0:doorH });
 
     var roof = new THREE.Mesh(new THREE.ConeGeometry(7.8, 2.7, 4),
       texMat("roof", roofColors[idx % roofColors.length], 0.9, 5, 2));
@@ -12100,19 +12324,77 @@ function setupFlightForMatch(){
   setFlightLight(!!(joinPlane && flight.route));
   setDropHud();
 }
+/* ===== BOTS CAINDO ESPALHADOS NO MATO (solo) =====
+   Campo aberto: longe de casa/vila/estrutura/rua, longe um do outro
+   e do jogador, alcancavel guiando a queda da rota. Depois pousam
+   e correm pra lootear nas casas. */
+function fieldSpotOkClient(x, z, route, relax){
+  if (Math.abs(x) > MAP_HALF-16 || Math.abs(z) > MAP_HALF-16) return false;
+  var houseD = relax ? 22 : 32, roadD = relax ? 9 : 13;
+  for (var i=0;i<housesInfo.length;i++)
+    if (Math.hypot(x-housesInfo[i].x, z-housesInfo[i].z) < houseD) return false;
+  for (var j=0;j<structuresInfo.length;j++){
+    var st = structuresInfo[j];
+    if (Math.hypot(x-st.x, z-st.z) < Math.max(st.w,st.d)/2 + (relax ? 10 : 16))
+      return false;
+  }
+  var roads = [0,72,-72,144,-144];
+  for (var r=0;r<roads.length;r++)
+    if (Math.abs(x-roads[r]) < roadD || Math.abs(z-roads[r]) < roadD) return false;
+  if (Math.hypot(x+24, z-65) < (relax ? 28 : 42)) return false;
+  if (route){
+    var dir = routeDir(route);
+    var proj = ((x-route.x1)*dir.x + (z-route.z1)*dir.z) / dir.len;
+    var px = route.x1 + dir.x*dir.len*proj, pz = route.z1 + dir.z*dir.len*proj;
+    if (proj < 0.04 || proj > 0.96 ||
+        Math.hypot(x-px, z-pz) > (relax ? 125 : 96)) return false;
+  }
+  return true;
+}
+function pickFieldSpots(count, route){
+  if (count <= 0) return [];
+  var cand = [];
+  for (var relax=0; relax<3 && cand.length < count*8; relax++){
+    cand = [];
+    for (var gx=-240; gx<=240; gx+=16)
+      for (var gz=-240; gz<=240; gz+=16){
+        var x = gx + (Math.random()*2-1)*6, z = gz + (Math.random()*2-1)*6;
+        if (fieldSpotOkClient(x, z, route, relax)) cand.push([x,z]);
+      }
+  }
+  var out = [];
+  while (out.length < count && cand.length){
+    var best = null, bestScore = -1;
+    cand.forEach(function(c){
+      var minD = 1e9;
+      out.forEach(function(o){
+        minD = Math.min(minD, Math.hypot(c[0]-o[0], c[1]-o[1])); });
+      minD = Math.min(minD, Math.hypot(c[0]+24, c[1]-65) * 1.25);
+      var score = out.length ? minD : Math.random()*1000;
+      if (score > bestScore){ bestScore = score; best = c; }
+    });
+    out.push(best);
+    cand = cand.filter(function(c){
+      return Math.hypot(c[0]-best[0], c[1]-best[1]) > 18; });
+  }
+  while (out.length < count){
+    var a = Math.random()*Math.PI*2, rad = 90 + Math.random()*130;
+    out.push([Math.max(-MAP_HALF+18, Math.min(MAP_HALF-18, Math.sin(a)*rad)),
+              Math.max(-MAP_HALF+18, Math.min(MAP_HALF-18, Math.cos(a)*rad))]);
+  }
+  return out;
+}
 function assignBotDrops(){
   if (online.active || !flight.route) return;
   var route = flight.route, dir = routeDir(route);
+  var fieldSpots = pickFieldSpots(bots.length, route);
   bots.forEach(function(bot, i){
     attachChute(bot.parts, bot.parts.shirtMat.color.getHex());
-    var tx = bot.parts.group.position.x, tz = bot.parts.group.position.z;
-    for (var hi=0; hi<housesInfo.length; hi++){
-      var hh = housesInfo[hi];
-      if (Math.abs(tx - hh.x) < 6 && Math.abs(tz - hh.z) < 6){
-        tx = hh.doorX; tz = hh.doorZ; break;   /* mira na porta, nao no telhado */
-      }
-    }
+    var spot = fieldSpots[i] || [0, 120];
+    var tx = spot[0], tz = spot[1];
     bot.dropTarget = { x:tx, z:tz };
+    bot.dropField = true;
+    bot.path = []; bot.retarget = 0.2;
     var proj = ((tx - route.x1) * dir.x + (tz - route.z1) * dir.z) / dir.len;
     bot.jumpT = Math.max(0.04, Math.min(0.96, proj + (Math.random()*2 - 1) * 0.035));
     bot.dropPhase = "plane"; bot.dropVy = 0; bot.chutePop = 0;
@@ -12330,7 +12612,7 @@ function updateBotDrop(bot, dt){
     bot.vel.set(0,0,0); bot.speed = 0;
     resetDropPose(bot.parts);
     bot.barBg.position.y = 2.5;
-    bot.retarget = 0.5 + Math.random() * 2;
+    bot.retarget = 0.15; bot.foeScanT = 0;
     bot.path = [];
   }
 }
@@ -12346,6 +12628,10 @@ function clearBots(){
 }
 
 function startMatch(){
+  stopSpectate();
+  spectate.liked = {}; spectate.killerId = null; spectate.killerName = null;
+  spectate.targetId = null; spectate.targetBot = null;
+  spectate.resultTargetId = null; spectate.resultBot = null;
   var d = DIFFS[settings.diff];
   clearBots();
   /* loot aleatorio: solo sorteia novo a cada partida; online usa a
@@ -12364,7 +12650,7 @@ function startMatch(){
 
   state = {
     hp:MAX_HP, weapon:"pistola", mag:WEAPONS.pistola.mag, kits:1, grenades:0, ice:2, vest:0, helm:0, vestDur:0, helmDur:0, pose:0,
-    reloading:0, fireCd:0, grenadeCd:0, iceCd:0, shake:0, kills:0,
+    reloading:0, fireCd:0, grenadeCd:0, iceCd:0, shake:0, kills:0, dmgDealt:0,
     vy:0, grounded:true, walkPhase:0, moving:false, speed:0,
     vel:new THREE.Vector3(), recoil:0, squash:0, landDip:0,
     coyote:0, jumpBuffer:0, lean:0,
@@ -12472,7 +12758,7 @@ function startMatch(){
       vestDur:armorMaxDur("vest", botVest), helmDur:armorMaxDur("helm", botHelm), armorMsg:false,
       gunSkin:botGunSkin, weapon:botWeapon, scope:botScope,
       walkPhase:Math.random()*6, strafeDir:Math.random()<0.5?-1:1, strafeT:0,
-      barBg:barBg, barFg:barFg, deadT:0
+      barBg:barBg, barFg:barFg, deadT:0, kills:0, likes:0
     };
     hitbox.userData.bot = bot;
     bots.push(bot);
@@ -12512,6 +12798,304 @@ function updateZoneMesh(){
   if (!zoneMesh || !zone) return;
   zoneMesh.scale.set(zone.r, 1, zone.r);
   zoneMesh.position.x = zone.x; zoneMesh.position.z = zone.z;
+}
+
+
+/* ===== CARREGAMENTO + TELAR + LIKE + RESULTADO FF ===== */
+var spectate = { on:false, targetId:null, targetBot:null, killerId:null,
+                 killerName:null, resultTargetId:null, resultBot:null,
+                 liked:{}, listOpen:false, ended:false };
+var LOAD_TIPS = [
+  "💡 Dica: parede de gelo protege do tiro e da granada.",
+  "💡 Dica: dentro de casa, fica longe da porta — tiro só entra por ela.",
+  "💡 Dica: bots pousam espalhados no mato e correm pra lootear.",
+  "💡 Dica: morreu? Tela teu time, troca de jogador nas setas e dá 👍 LIKE.",
+  "💡 Dica: agachar e deitar diminui teu alvo e melhora a mira.",
+  "💡 Dica: like no perfil é 1 por dia; telando é 1 por partida."
+];
+var loadTipIdx = 0, loadShownAt = Date.now(), loadHideTimer = null;
+function updateLoading(step, pct){
+  var el = $("loadingScreen"); if (!el) return;
+  el.classList.remove("hide"); el.style.display = "flex";
+  el.style.animation = "none"; void el.offsetWidth;
+  el.style.animation = "";
+  if (step) $("loadStep").textContent = step;
+  if (pct != null){
+    pct = Math.max(0, Math.min(100, Math.round(pct)));
+    $("loadFill").style.width = pct + "%";
+    $("loadPct").textContent = pct + "%";
+  }
+  $("loadTip").textContent = LOAD_TIPS[loadTipIdx % LOAD_TIPS.length];
+}
+function showLoading(step, pct){
+  loadShownAt = Date.now();
+  loadTipIdx++;
+  updateLoading(step || "Preparando…", pct == null ? 8 : pct);
+  if (loadHideTimer){ clearTimeout(loadHideTimer); loadHideTimer = null; }
+  /* failsafe: nunca prende o jogador na tela de carregamento */
+  loadHideTimer = setTimeout(function(){ hideLoading(true); }, 9000);
+}
+function hideLoading(force){
+  var el = $("loadingScreen"); if (!el) return;
+  var wait = force ? 0 : Math.max(0, 850 - (Date.now() - loadShownAt));
+  setTimeout(function(){
+    updateLoading("Pronto!", 100);
+    setTimeout(function(){
+      el.classList.add("hide");
+      setTimeout(function(){ el.style.display = "none"; }, 480);
+    }, 140);
+  }, wait);
+  if (loadHideTimer){ clearTimeout(loadHideTimer); loadHideTimer = null; }
+}
+setInterval(function(){
+  var el = $("loadingScreen");
+  if (el && el.style.display !== "none" && !el.classList.contains("hide")){
+    loadTipIdx++;
+    $("loadTip").textContent = LOAD_TIPS[loadTipIdx % LOAD_TIPS.length];
+  }
+}, 2600);
+
+function likeCountOf(p){
+  if (!p) return 0;
+  if (p.likes != null) return Math.max(0, Math.floor(Number(p.likes) || 0));
+  if (p.cosmetics && p.cosmetics.likes != null)
+    return Math.max(0, Math.floor(Number(p.cosmetics.likes) || 0));
+  return 0;
+}
+function likeChipHtml(n){
+  return '<span class="likeChip">👍 ' +
+    Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("pt-BR") + ' likes</span>';
+}
+function showLikeFx(fromName, likes){
+  var box = $("likeFx"); if (!box) return;
+  var el = document.createElement("div");
+  el.className = "likePop";
+  el.innerHTML = "👍" + (likes != null ? " " + Number(likes).toLocaleString("pt-BR") : "") +
+    (fromName ? "<small>" + escHtml(fromName) + " te deu like!</small>" : "<small>LIKE!</small>");
+  box.appendChild(el);
+  setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1800);
+  if (typeof SFX !== "undefined" && SFX.pickup) SFX.pickup();
+}
+function specTargets(){
+  return bots.filter(function(b){
+    return b.alive && (!b.dropPhase || b.dropPhase === "landed") &&
+           b.drop !== 1;
+  }).sort(function(a, b){
+    var am = isTeammate(a) ? 0 : 1, bm = isTeammate(b) ? 0 : 1;
+    if (am !== bm) return am - bm;
+    return String(a.name).localeCompare(String(b.name));
+  });
+}
+function specTarget(){
+  if (spectate.targetBot && spectate.targetBot.alive) return spectate.targetBot;
+  var list = specTargets();
+  for (var i=0;i<list.length;i++)
+    if (spectate.targetId && list[i].id === spectate.targetId) return list[i];
+  return list[0] || null;
+}
+function setSpecTarget(bot){
+  if (!bot) return;
+  spectate.targetBot = bot;
+  spectate.targetId = bot.id || bot.name;
+  spectate.resultTargetId = bot.id || null;
+  spectate.resultBot = bot;
+  var pos = bot.parts.group.position;
+  camYaw = Math.PI - bot.parts.group.rotation.y;
+  camPitch = -0.16; camInit = false;
+  if (player) player.position.copy(pos);
+  renderSpectateHud();
+}
+function startSpectate(preferId){
+  var list = specTargets();
+  if (!list.length){ feed("👀 Ninguém vivo pra telar agora."); return false; }
+  spectate.on = true; spectate.ended = false;
+  document.body.classList.add("spectating");
+  $("spectateHud").classList.add("on");
+  $("respawnMsg").style.display = "none";
+  input.firing = false; input.aiming = false; input.joyX = 0; input.joyY = 0;
+  var pick = null;
+  if (preferId) pick = list.filter(function(b){ return b.id === preferId; })[0];
+  if (!pick && spectate.killerId)
+    pick = list.filter(function(b){ return b.id === spectate.killerId; })[0];
+  if (!pick) pick = list.filter(function(b){ return isTeammate(b); })[0];
+  setSpecTarget(pick || list[0]);
+  feed("👀 Telando " + (pick || list[0]).name +
+       " · setas trocam de jogador · 👍 LIKE nele!");
+  return true;
+}
+function stopSpectate(){
+  spectate.on = false; spectate.listOpen = false;
+  document.body.classList.remove("spectating");
+  var hud = $("spectateHud"); if (hud) hud.classList.remove("on");
+  var list = $("specList"); if (list) list.classList.remove("on");
+  if (player && state && state.hp > 0) player.visible = true;
+}
+function specCycle(dir){
+  var list = specTargets(); if (!list.length) return;
+  var cur = specTarget(), idx = list.indexOf(cur);
+  if (idx < 0) idx = 0;
+  setSpecTarget(list[(idx + dir + list.length) % list.length]);
+}
+function renderSpectateHud(){
+  if (!spectate.on) return;
+  var t = specTarget();
+  var listEl = $("specList");
+  if (!t){
+    $("specName").textContent = "🏆 PARTIDA ACABOU";
+    $("specMeta").textContent = "Ninguém vivo pra telar";
+    $("specHpFill").style.width = "0%";
+    return;
+  }
+  var hp = Math.max(0, Math.ceil(t.downed ? (t.serverHp || t.hp || 0) : (t.hp || 0)));
+  var maxHp = t.maxHp || 200;
+  $("specName").innerHTML = "👀 " + escHtml(t.name) +
+    (isTeammate(t) ? " <small>👥 TEU TIME</small>" : "");
+  $("specMeta").textContent =
+    (t.downed ? "🆘 CAÍDO · " : "") + "❤️ " + hp + "/" + maxHp +
+    " · 💀 " + (t.kills || 0) + " eliminações · " +
+    ((WEAPONS[t.weapon] && WEAPONS[t.weapon].name) || t.weapon || "arma") +
+    " · 👍 " + likeCountOf(t).toLocaleString("pt-BR") +
+    (online.active && !online.ranked && online.dead ? " · voltando já…" : "");
+  $("specHpFill").style.width = Math.max(0, Math.min(100, hp / maxHp * 100)) + "%";
+  $("specHpFill").style.background = hp <= 60
+    ? "linear-gradient(90deg,#ff4757,#ff8a5c)" : "linear-gradient(90deg,#37d67a,#b6ff5e)";
+  var liked = !!spectate.liked[t.id || t.name];
+  var lb = $("btnSpecLike");
+  lb.classList.toggle("liked", liked);
+  lb.textContent = liked ? "👍 LIKE DADO" : "👍 LIKE";
+  if (spectate.listOpen){
+    listEl.classList.add("on");
+    listEl.innerHTML = "";
+    specTargets().forEach(function(b){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = b === t ? "on" : "";
+      btn.innerHTML = "<span>" + (isTeammate(b) ? "👥 " : "") + escHtml(b.name) +
+        "</span><span>❤️ " + Math.max(0, Math.ceil(b.hp || 0)) +
+        " · 💀 " + (b.kills || 0) + " · 👍 " + likeCountOf(b) + "</span>";
+      btn.addEventListener("click", function(){
+        setSpecTarget(b); spectate.listOpen = false; renderSpectateHud();
+      });
+      listEl.appendChild(btn);
+    });
+  } else listEl.classList.remove("on");
+  updateResultLikeBtn();
+}
+function updateSpectate(dt){
+  if (!spectate.on) return;
+  var t = specTarget();
+  if (!t){
+    if (!spectate.ended){
+      spectate.ended = true;
+      feed("🏆 Partida acabou! Toca em SAIR pra voltar ao lobby.");
+      renderSpectateHud();
+    }
+    return;
+  }
+  if (t !== spectate.targetBot) setSpecTarget(t);
+  var pos = t.parts.group.position;
+  if (player){
+    player.position.copy(pos);
+    player.visible = false;
+  }
+  t.parts.group.visible = true;
+  if (!lookId){
+    var wantYaw = Math.PI - t.parts.group.rotation.y;
+    camYaw = angleLerp(camYaw, wantYaw, dampK(2.2, dt || 0.016));
+    camPitch += (-0.16 - camPitch) * dampK(2.2, dt || 0.016);
+  }
+  spectate._hudT = (spectate._hudT || 0) - (dt || 0.016);
+  if (spectate._hudT <= 0){ spectate._hudT = 0.25; renderSpectateHud(); }
+}
+function resultLikeTarget(){
+  if (spectate.resultBot) return spectate.resultBot;
+  if (spectate.resultTargetId)
+    return bots.filter(function(b){ return b.id === spectate.resultTargetId; })[0] || null;
+  if (spectate.killerId)
+    return bots.filter(function(b){ return b.id === spectate.killerId; })[0] || null;
+  return specTarget();
+}
+function updateResultLikeBtn(){
+  var btn = $("btnEndLike"); if (!btn) return;
+  var t = resultLikeTarget();
+  if (!t){ btn.style.display = "none"; return; }
+  btn.style.display = "";
+  var liked = !!spectate.liked[t.id || t.name];
+  btn.classList.toggle("liked", liked);
+  btn.textContent = liked ? "👍 LIKE DADO" :
+    "👍 LIKE · " + String(t.name || "").slice(0, 12);
+}
+function giveMatchLike(target, btn){
+  if (!target){ feed("👍 Escolhe um jogador pra dar like."); return; }
+  var key = target.id || target.name;
+  if (spectate.liked[key]){
+    feed("👍 Tu já deu like em " + target.name + " nesta partida.");
+    return;
+  }
+  if (btn) btn.disabled = true;
+  function done(likes, already){
+    if (btn) btn.disabled = false;
+    spectate.liked[key] = 1;
+    if (likes != null){
+      target.likes = likes;
+      if (target.cosmetics) target.cosmetics.likes = likes;
+    }
+    if (!already) showLikeFx(null, likeCountOf(target));
+    feed(already ? "👍 Tu já tinha dado like em " + target.name + " nesta partida."
+                 : "👍 Like dado em " + target.name + "! Total dele: " +
+                   likeCountOf(target).toLocaleString("pt-BR"));
+    renderSpectateHud(); updateResultLikeBtn();
+  }
+  if (online.active && target.id){
+    sendOnlineEvent({ kind:"like", target:target.id }).then(function(j){
+      if (btn) btn.disabled = false;
+      if (!j || !j.ok){ feed("👍 Não deu pra dar like agora. Tenta de novo."); return; }
+      done(j.likes, j.already);
+    });
+  } else {
+    target.likes = likeCountOf(target) + 1;
+    done(target.likes, false);
+  }
+}
+function fillEndChar(){
+  var el = $("endCharArt"); if (!el) return;
+  var eq = equippedCosmetics();
+  el.innerHTML = SKIN_PHOTOS[eq.skin]
+    ? skinPhotoHtml(eq.skin, "skinPhotoBig")
+    : shopCharSvg(eq.skin, eq.gun);
+}
+function fillResultCommon(place, won, kills, dmg, secs, gold){
+  fillEndChar();
+  var big = $("endPlaceBig");
+  big.textContent = won ? "BOOYAH!" : "#" + place;
+  big.className = won ? "booyah" : "";
+  $("endKills").textContent = kills || 0;
+  $("endDmg").textContent = Math.round(dmg || 0).toLocaleString("pt-BR");
+  $("endTime").textContent = Math.floor((secs || 0) / 60) + ":" +
+    ("0" + ((secs || 0) % 60)).slice(-2);
+  $("endGold").textContent = "🪙 " + Math.max(0, Math.round(gold || 0)).toLocaleString("pt-BR");
+  updateResultLikeBtn();
+}
+function animateRankResult(before, after, delta, quit, penalty){
+  var shield = $("endRankShield");
+  if (shield) shield.innerHTML = rankIconSvg(after);
+  var dEl = $("endRankDelta");
+  dEl.className = delta >= 0 ? "plus" : "minus";
+  var fill = $("endRankFill");
+  var fromPct = before.nextAt ? Math.max(0, Math.min(100, before.into / before.span * 100)) : 100;
+  var toPct = after.nextAt ? Math.max(0, Math.min(100, after.into / after.span * 100)) : 100;
+  fill.style.transition = "none"; fill.style.width = fromPct + "%";
+  var t0 = performance.now();
+  function frame(now){
+    var k = Math.min(1, (now - t0) / 1100);
+    var e = 1 - Math.pow(1 - k, 3);
+    var shown = Math.round(delta * e);
+    dEl.textContent = quit ? "quitou " + shown + " pontos"
+      : (shown > 0 ? "+" : "") + shown + " pontos";
+    fill.style.width = (fromPct + (toPct - fromPct) * e) + "%";
+    if (k < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 }
 
 function aliveCount(){
@@ -12652,26 +13236,77 @@ function addTracer(from, to, color){
 
 var raycaster = null;
 var _upVec = null; /* criado no boot do 3D */
-function hasLOS(from, to){
-  if (!raycaster) raycaster = new THREE.Raycaster();
-  var dir = to.clone().sub(from);
-  var dist = dir.length();
-  raycaster.set(from, dir.normalize());
-  raycaster.far = dist - 0.6;
-  return raycaster.intersectObjects(shootables, false).length === 0;
+/* ===== LINHA DE VISAO ANALITICA (parede protege de verdade) =====
+   Segmento x caixas dos obstaculos + telhado das casas/estruturas.
+   Nao depende de mesh visivel/LOD/culling nem da camera: tiro so
+   acerta com visao limpa; so a porta aberta deixa passar. */
+var LOS_ROOFS = [
+  {x:44,z:-44,hw:6.5,hd:4.8,h:4.55,y0:4.2},       /* galpao */
+  {x:-16,z:-60,hw:5.5,hd:4.5,h:4.0,y0:3.6},       /* mercadinho */
+  {x:-16,z:-56,hw:1.1,hd:0.22,h:3.6,y0:2.7},      /* verga mercadinho */
+  {x:-12,z:93,hw:1.1,hd:0.22,h:3.6,y0:2.7},       /* verga predio */
+  {x:-48,z:14,hw:3.4,hd:3.4,h:9.15,y0:7.45}       /* telhado torre */
+];
+function segBoxTClient(from, to, o){
+  var dx = to.x-from.x, dy = to.y-from.y, dz = to.z-from.z;
+  var t0 = 0, t1 = 1;
+  var axes = [[from.x,dx,o.x-o.hw,o.x+o.hw],
+              [from.y,dy,o.y0||0,o.h],
+              [from.z,dz,o.z-o.hd,o.z+o.hd]];
+  for (var i=0;i<3;i++){
+    var a = axes[i];
+    if (Math.abs(a[1]) < 1e-9){
+      if (a[0] < a[2] || a[0] > a[3]) return -1;
+    } else {
+      var ta = (a[2]-a[0])/a[1], tb = (a[3]-a[0])/a[1];
+      if (ta > tb){ var tmp = ta; ta = tb; tb = tmp; }
+      t0 = Math.max(t0,ta); t1 = Math.min(t1,tb);
+      if (t0 > t1) return -1;
+    }
+  }
+  return t0;
 }
+function losHit(from, to, ignoreIceWall){
+  if (!from || !to) return null;
+  var dist = from.distanceTo(to);
+  if (dist < 0.05) return null;
+  var eps = Math.min(0.45, 0.18 / dist);
+  var minX = Math.min(from.x,to.x), maxX = Math.max(from.x,to.x);
+  var minZ = Math.min(from.z,to.z), maxZ = Math.max(from.z,to.z);
+  var best = null, bestT = 1;
+  function check(o){
+    if (o.x+o.hw < minX || o.x-o.hw > maxX ||
+        o.z+o.hd < minZ || o.z-o.hd > maxZ) return;
+    if (ignoreIceWall && o.iceWall === ignoreIceWall) return;
+    var t = segBoxTClient(from, to, o);
+    if (t > eps && t < 1-eps && t < bestT){
+      bestT = t;
+      best = { obstacle:o, iceWall:o.iceWall || null, t:t,
+               point:new THREE.Vector3(
+                 from.x+(to.x-from.x)*t,
+                 from.y+(to.y-from.y)*t,
+                 from.z+(to.z-from.z)*t) };
+    }
+  }
+  for (var i=0;i<obstacles.length;i++) check(obstacles[i]);
+  for (var j=0;j<houseVolumes.length;j++){
+    var hv = houseVolumes[j];
+    check({ x:hv.x, z:hv.z, hw:hv.hw+0.15, hd:hv.hd+0.15, h:6.7, y0:4.15 });
+  }
+  for (var k=0;k<LOS_ROOFS.length;k++) check(LOS_ROOFS[k]);
+  /* pocos das vilas: telhadinho bloqueia tiro de cima */
+  for (var v=0;v<structuresInfo.length;v++){
+    var st = structuresInfo[v];
+    if (st.name && st.name.indexOf("Vila") === 0)
+      check({ x:st.x, z:st.z, hw:2, hd:2, h:3.65, y0:2.55 });
+  }
+  return best;
+}
+function hasLOS(from, to){ return !losHit(from, to); }
 /* parede de gelo bloqueando a visao? devolve {wall, point} pro bot atirar nela */
 function iceBlocking(from, to){
-  if (!iceWalls.length) return null;
-  if (!raycaster) raycaster = new THREE.Raycaster();
-  var dir = to.clone().sub(from);
-  var dist = dir.length();
-  raycaster.set(from, dir.normalize());
-  raycaster.far = dist - 0.6;
-  var hits = raycaster.intersectObjects(shootables, false);
-  if (hits.length && hits[0].object.userData.iceWall)
-    return { wall:hits[0].object.userData.iceWall, point:hits[0].point };
-  return null;
+  var hit = losHit(from, to);
+  return hit && hit.iceWall ? { wall:hit.iceWall, point:hit.point } : null;
 }
 
 /* ===== Fisica: colisao com deslize, sem atravessar nem prender no canto ===== */
@@ -12794,6 +13429,18 @@ function cameraFreeT(from, to){
 }
 
 function damagePlayer(amount, fromBot, cause, fromPos){
+  /* defesa em profundidade: tiro/granada de bot sem visao limpa nao machuca */
+  if ((cause === "tiro" || cause === "granada") && fromBot && player && state){
+    var srcPos = fromPos || (fromBot.parts ? fromBot.parts.group.position : null);
+    if (srcPos){
+      var eyeP2 = player.position.clone();
+      eyeP2.y += POSE_TARGET_Y[state.pose || 0];
+      var srcEye = srcPos.clone ? srcPos.clone() : new THREE.Vector3(srcPos.x,1.5,srcPos.z);
+      if (!fromPos) srcEye.y = srcPos.y + 1.55;
+      else srcEye.y = Math.max(0.5, srcPos.y + 0.5);
+      if (!hasLOS(srcEye, eyeP2)) return;
+    }
+  }
   if (state && state.healing){ var hb = $("healBar");
     if (hb){ hb.classList.add("hurt");
       setTimeout(function(){ hb.classList.remove("hurt"); }, 350); } }
@@ -12833,6 +13480,7 @@ function killBot(bot, killerBot, capa){
   bot.barBg.visible = false;
   dropBotLoot(bot);   /* caixa de loot do morto, estilo FF */
   if (killerBot){
+    killerBot.kills = (killerBot.kills || 0) + 1;
     feed("💥 " + killerBot.name + " eliminou " + bot.name);
   } else {
     state.kills++;
@@ -12847,6 +13495,11 @@ function killBot(bot, killerBot, capa){
 /* bot apanhando de outro bot: revida mirando em quem atirou */
 function damageBotByBot(victim, amount, attacker){
   if (!victim.alive || victim.remote) return;
+  if (attacker && attacker.parts){
+    var aEye = attacker.parts.group.position.clone(); aEye.y += 1.55;
+    var vEye = victim.parts.group.position.clone(); vEye.y += 1.3;
+    if (!hasLOS(aEye, vEye)) return;
+  }
   stopEmoteOn(victim.parts);   /* apanhou: para de dancar */
   var apB = applyArmorDamage(victim, amount, false);
   if (apB.broken && victim.parts.setArmor)
@@ -12865,31 +13518,38 @@ function endMatch(won, killerName){
   cancelMyEmote();
   input.firing = false;
   var secs = Math.floor((performance.now() - state.startAt)/1000);
-  var mm = Math.floor(secs/60), ss = ("0"+(secs%60)).slice(-2);
-  $("endTitle").textContent = ev.quit ? "🚪 Você quitou"
-    : won ? "🏆 BOOYAH!" : "💀 Você caiu";
+  var place0 = won ? 1 : aliveCount() + 1;
+  spectate.killerName = killerName && killerName !== "__granada" ? killerName : null;
+  var killerBot = killerName ? bots.filter(function(b){
+    return b.name === killerName && b.alive; })[0] : null;
+  spectate.resultBot = killerBot || specTargets()[0] || null;
+  spectate.resultTargetId = spectate.resultBot ? spectate.resultBot.id : null;
+  $("endTitle").textContent = won ? "🏆 BOOYAH!" : "💀 Você caiu";
   $("endSub").textContent = won
     ? "Você foi o último vivo. Mandou bem!"
     : (killerName === "__granada" ? "Sua própria granada te pegou. Tenta de novo!"
        : killerName ? killerName + " te eliminou. Tenta de novo!" : "A zona te pegou. Tenta de novo!");
-  $("endKills").textContent = state.kills;
-  $("endPlace").textContent = "#" + (won ? 1 : aliveCount() + 1);
-  $("endTime").textContent = mm + ":" + ss;
+  $("endPlace").textContent = "#" + place0;
+  fillResultCommon(place0, won, state.kills, state.dmgDealt || 0, secs, 0);
   if (won) SFX.win(); else SFX.lose();
   /* XP da partida: servidor valida/credita 1x (ou local sem conta) */
-  var place = won ? 1 : aliveCount() + 1;
+  var place = place0;
   var infoBefore = myLevelInfo();
   $("endXpGain").textContent = "⭐ Calculando XP…";
   $("endLevelUp").style.display = "none";
   $("endXpNote").textContent = "";
   $("endRanked").style.display = "none";
-  $("btnSpectate").style.display = "none";
-  $("btnAgain").textContent = "JOGAR DE NOVO";
+  $("endXp").style.display = "";
+  $("btnSpectate").style.display = !won && specTargets().length ? "" : "none";
+  $("btnAgain").textContent = "▶ JOGAR OUTRA";
   paintXpBar("endLevel", "endXpFill", "endXpTxt", infoBefore);
   reportMatchXp({ matchId:state.matchId || newMatchId("solo"), mode:"solo", countMatch:true,
                   kills:state.kills, capas:state.headKills || 0,
                   seconds:secs, place:place, won:won })
     .then(function(r){
+      $("endGold").textContent = "🪙 " +
+        Math.max(0, (r.goldGained || 0) + (r.bonusGold || r.bonusCoins || 0))
+          .toLocaleString("pt-BR");
       $("endXpGain").textContent = "⭐ +" + (r.xpGained || 0) + " XP" +
         (r.goldGained > 0 ? "  ·  +🪙 " + r.goldGained.toLocaleString("pt-BR") + " ouro" : "") +
         ((r.bonusGold || r.bonusCoins) > 0 ? "  ·  bônus level +🪙 " + (r.bonusGold || r.bonusCoins).toLocaleString("pt-BR") : "");
@@ -12911,6 +13571,7 @@ function endMatch(won, killerName){
 }
 
 function endToMenu(){
+  stopSpectate();
   cancelMyEmote();
   closeEmoteWheel();
   if (online.active) leaveOnline();
@@ -12991,16 +13652,10 @@ function updateAimAssist(dt){
         _assistDir = new THREE.Vector3();
       }
       if (_assistFrom){
-        if (!raycaster) raycaster = new THREE.Raycaster();
         _assistFrom.set(player.position.x, eyeY, player.position.z);
         var bp2 = best.parts.group.position;
         _assistTo.set(bp2.x, bp2.y + POSE_TARGET_Y[best.pose || 0], bp2.z);
-        _assistDir.copy(_assistTo).sub(_assistFrom);
-        var dLen = _assistDir.length();
-        raycaster.set(_assistFrom, _assistDir.normalize());
-        raycaster.far = Math.max(0.1, dLen - 0.7);
-        aimAssistState.losOk =
-          raycaster.intersectObjects(shootables, false).length === 0;
+        aimAssistState.losOk = hasLOS(_assistFrom, _assistTo);
       } else aimAssistState.losOk = true;
     }
     if (aimAssistState.losOk){
@@ -13289,6 +13944,16 @@ function bulletImpact(b, point, object, faceNormal){
   if (faceNormal) normal.copy(faceNormal).transformDirection(object.matrixWorld);
   var bot = object.userData.bot;
   var iceWall = object.userData.iceWall;
+  /* tiro sai da ARMA/olho, nao da camera: parede entre a arma e o
+     alvo bloqueia mesmo se a camera enxerga por cima/do lado */
+  if (b.eye && (bot || iceWall)){
+    var block = losHit(b.eye, point, iceWall || null);
+    if (block){
+      spawnParticles(block.point, normal, block.iceWall ? 0x9fe4ff : bc, 7, 3.2, 0.4, 0.9);
+      if (block.iceWall) damageIceWall(block.iceWall, weaponDamage(w, b.traveled, false));
+      return;
+    }
+  }
   if (iceWall){
     spawnParticles(point, normal, 0x9fe4ff, 8, 3.4, 0.45, 1);
     if (gunSkinDef(b.skin)) spawnParticles(point, normal, bc, 6, 3.8, 0.4, 0.9);
@@ -13316,6 +13981,7 @@ function bulletImpact(b, point, object, faceNormal){
       var hitPoint = point.clone();
       var pred = bot.downed ? dmg
         : armorDamage(dmg, bot.vest || 0, bot.helm || 0, headshot);
+      if (state) state.dmgDealt = (state.dmgDealt || 0) + pred;
       bot.predDmg = (bot.predDmg || 0) + pred;
       bot.hp = Math.max(0, (bot.serverHp != null ? bot.serverHp : bot.hp) - bot.predDmg);
       updateBotBar(bot);
@@ -13353,6 +14019,7 @@ function bulletImpact(b, point, object, faceNormal){
     } else {
       var apHit = applyArmorDamage(bot, dmg, headshot);
       var applied = apHit.dmg;
+      if (state) state.dmgDealt = (state.dmgDealt || 0) + applied;
       if (apHit.broken){
         if (bot.parts.setArmor) bot.parts.setArmor(bot.vest, bot.helm);
         feed(apHit.broken === "vest" ? "🛡️💥 Colete de " + bot.name + " quebrou!"
@@ -13448,6 +14115,9 @@ function meleeSwing(punch){
     var dist = Math.hypot(dx, dz);
     if (dist > bestDist) return;
     if (dist > 0.4 && (dx * fwd.x + dz * fwd.z) / dist < 0.3) return;
+    var mEye = player.position.clone(); mEye.y += 1.45;
+    var mChest = bp.clone(); mChest.y += 1.25;
+    if (!hasLOS(mEye, mChest)) return; /* parede bloqueia bastao/soco */
     best = bot; bestDist = dist;
   });
   if (!best){ feed(punch ? "👊 Soco no vento! Chega mais perto" : "🏏 Errou! Chega mais perto pra bater"); return; }
@@ -13457,6 +14127,7 @@ function meleeSwing(punch){
   if (best.remote){
     var meleePoint = bp2.clone(); meleePoint.y = 1.4;
     var mPred = best.downed ? dmg : armorDamage(dmg, best.vest || 0, best.helm || 0, false);
+    if (state) state.dmgDealt = (state.dmgDealt || 0) + mPred;
     best.predDmg = (best.predDmg || 0) + mPred;
     best.hp = Math.max(0, (best.serverHp != null ? best.serverHp : best.hp) - best.predDmg);
     updateBotBar(best);
@@ -13476,6 +14147,7 @@ function meleeSwing(punch){
   } else {
     var apM = applyArmorDamage(best, dmg, false);
     var meleeApplied = apM.dmg;
+    if (state) state.dmgDealt = (state.dmgDealt || 0) + meleeApplied;
     if (apM.broken && best.parts.setArmor)
       best.parts.setArmor(best.vest, best.helm);
     stopEmoteOn(best.parts);
@@ -13549,6 +14221,7 @@ function playerShoot(){
     raycaster.setFromCamera(_ndcTmp, camera);
     raycaster.ray.at(convDist, _aimPoint);
     _shotDir.copy(_aimPoint).sub(from).normalize();
+    raycaster.set(from, _shotDir); /* acerto a partir da arma, nao da camera */
     /* DANO NA HORA (hitscan estilo FF): o acerto e calculado e conta
        NESTE instante — sem esperar a bala viajar (antes: 200ms+ a 30m
        + resposta do servidor). A bala que voa e so o visual. */
@@ -13558,6 +14231,7 @@ function playerShoot(){
       _bulletOrigin.copy(from).addScaledVector(_shotDir, 0.25),
       _shotDir, state.weapon, myGunSkinId());
     visBullet.visualOnly = true;
+    visBullet.eye = from.clone();
     if (pelletHits.length){
       var ph = pelletHits[0];
       visBullet.visualDist = ph.distance;
@@ -13566,8 +14240,9 @@ function playerShoot(){
                    ph.point, ph.object,
                    ph.face ? ph.face.normal : null);
     } else visBullet.visualDist = 170;
-    shotEnds.push([from.x + _shotDir.x * 70, from.y + _shotDir.y * 70,
-                   from.z + _shotDir.z * 70]);
+    var endDist = pelletHits.length ? pelletHits[0].distance : 70;
+    shotEnds.push([from.x + _shotDir.x * endDist, from.y + _shotDir.y * endDist,
+                   from.z + _shotDir.z * endDist]);
   }
   if (online.active)
     sendOnlineEvent({ kind:"shot", weapon:state.weapon,
@@ -15364,6 +16039,7 @@ function spawnIceWall(data){
     hp:data.hp == null ? ICE_HP : data.hp, maxHp:ICE_HP,
     born:performance.now(), ttl:data.ttl == null ? ICE_TTL : data.ttl,
     cracks1:cracks1, cracks2:cracks2, online:!!data.online };
+  obstacle.iceWall = wall;
   panelMeshes.forEach(function(m){
     m.userData.iceWall = wall;
     shootables.push(m);
@@ -15511,7 +16187,10 @@ function explodeGrenade(pos, visualOnly, fromBot){
   }
   iceWalls.slice().forEach(function(wall){
     var wd = Math.hypot(wall.group.position.x-pos.x, wall.group.position.z-pos.z);
-    if (wd <= 8) damageIceWall(wall, (15 + 85 * (1 - wd/8)) * 1.6);
+    var wEye = wall.group.position.clone(); wEye.y = 1.1;
+    var bEye = pos.clone(); bEye.y += 0.5;
+    if (wd <= 8 && !losHit(bEye, wEye, wall))
+      damageIceWall(wall, (15 + 85 * (1 - wd/8)) * 1.6);
   });
   bots.forEach(function(bot){
     if (fromBot && bot === fromBot) return;
@@ -15519,29 +16198,33 @@ function explodeGrenade(pos, visualOnly, fromBot){
     var bp = bot.parts.group.position;
     var dist = Math.hypot(bp.x-pos.x, bp.z-pos.z);
     if (dist > 8) return;
-    if (dist > 2.2){
-      var eye = bp.clone(); eye.y = 1.3;
-      var fromP = pos.clone(); fromP.y += 0.6;
-      if (!hasLOS(fromP, eye)) return;      /* parede protege da explosao */
-    }
+    var eye = bp.clone(); eye.y = bp.y + 1.3;
+    var fromP = pos.clone(); fromP.y += 0.6;
+    if (!hasLOS(fromP, eye)) return;        /* parede protege, mesmo colado */
     var boomApplied = applyArmorDamage(bot, 25 + 145 * (1 - dist/8), false).dmg;
+    if (!fromBot && state) state.dmgDealt = (state.dmgDealt || 0) + boomApplied;
     stopEmoteOn(bot.parts);
     bot.hp -= boomApplied;
-    showDamageNumber(bp.clone().setY(1.5), boomApplied, false);
-    spawnParticles(bp.clone().setY(1.2), new THREE.Vector3(0,1,0),
+    showDamageNumber(bp.clone().setY(bp.y + 1.5), boomApplied, false);
+    spawnParticles(bp.clone().setY(bp.y + 1.2), new THREE.Vector3(0,1,0),
                    (bot.vest > 0 || bot.helm > 0) ? 0x4db2ff : 0xe02b3a, 12, 3.6, 0.5, 1.1);
-    flashHit();
-    if (bot.hp <= 0) killBot(bot);
+    if (!fromBot) flashHit();
+    if (bot.hp <= 0) killBot(bot, fromBot || null);
     else updateBotBar(bot);
   });
   if (fromBot && pd <= 8 && !state.over){
-    var eyeP = player.position.clone(); eyeP.y += 1.2;
+    var eyeP = player.position.clone();
+    eyeP.y += POSE_TARGET_Y[state.pose || 0];
     var fromG = pos.clone(); fromG.y += 0.6;
-    if (pd <= 2.2 || hasLOS(fromG, eyeP))
+    if (hasLOS(fromG, eyeP))
       damagePlayer(25 + 145 * (1 - pd/8), fromBot, "granada", pos);
-  } else if (pd < 3.6 && !state.over){
+  } else if (!fromBot && pd < 3.6 && !state.over){
+    var eyeS = player.position.clone();
+    eyeS.y += POSE_TARGET_Y[state.pose || 0];
+    var fromS = pos.clone(); fromS.y += 0.6;
     var selfDmg = 65 * (1 - pd/3.6);
-    if (selfDmg > 4) damagePlayer(selfDmg, { name:"__granada" }, "granada", pos);
+    if (selfDmg > 4 && hasLOS(fromS, eyeS))
+      damagePlayer(selfDmg, { name:"__granada" }, "granada", pos);
   }
 }
 function updateGrenades(dt){
@@ -15551,29 +16234,42 @@ function updateGrenades(dt){
     gr.ttl -= dt;
     gr.vel.y -= 19 * dt;
     gr.vel.multiplyScalar(Math.exp(-0.12 * dt));      /* arrasto leve */
-    gr.group.position.addScaledVector(gr.vel, dt);
-    var gp = gr.group.position;
-    /* quica no chao/telhado/caixa e rola com atrito ate o fusivel acabar */
-    var gy = Math.max(0, groundHeightAt(gp)) + 0.32;
-    if (gp.y <= gy && gr.vel.y < 0){
-      gp.y = gy;
-      if (gr.vel.y < -2.2){
-        gr.vel.y = -gr.vel.y * 0.45;
-        gr.vel.x *= 0.72; gr.vel.z *= 0.72;
-        noiseBurst(0.05, 0.05, 700);                  /* toc da quicada */
-        spawnParticles(gp, _upVec, 0xc9b896, 3, 1.1, 0.35, 0.9);
-      } else {
-        gr.vel.y = 0;
-        var fr = Math.exp(-2.6 * dt);                 /* rolando: atrito */
-        gr.vel.x *= fr; gr.vel.z *= fr;
-        if (Math.hypot(gr.vel.x, gr.vel.z) < 0.25){ gr.vel.x = 0; gr.vel.z = 0; }
+    /* passinhos de no maximo 8cm: granada nao tunela parede de 40cm
+       nem atravessa nos primeiros instantes; telhado segura ela */
+    var subSteps = Math.max(1, Math.min(10,
+      Math.ceil(gr.vel.length() * dt / 0.08)));
+    var sdt = dt / subSteps;
+    for (var ss=0; ss<subSteps; ss++){
+      gr.group.position.addScaledVector(gr.vel, sdt);
+      var gp = gr.group.position;
+      var gy = Math.max(0, groundHeightAt(gp)) + 0.32;
+      for (var hvI=0; hvI<houseVolumes.length; hvI++){
+        var hv = houseVolumes[hvI];
+        if (Math.abs(gp.x-hv.x) < hv.hw+0.2 && Math.abs(gp.z-hv.z) < hv.hd+0.2 &&
+            gp.y > 4.1) gy = Math.max(gy, 5.55);
       }
-    }
-    /* quica em parede (reflete no eixo de menor penetracao) */
-    if (gr.ttl < 1.45){
+      for (var rfI=0; rfI<LOS_ROOFS.length; rfI++){
+        var rf = LOS_ROOFS[rfI];
+        if (Math.abs(gp.x-rf.x) < rf.hw && Math.abs(gp.z-rf.z) < rf.hd &&
+            gp.y > rf.y0 - 0.2) gy = Math.max(gy, rf.h + 0.3);
+      }
+      if (gp.y <= gy && gr.vel.y < 0){
+        gp.y = gy;
+        if (gr.vel.y < -2.2){
+          gr.vel.y = -gr.vel.y * 0.45;
+          gr.vel.x *= 0.72; gr.vel.z *= 0.72;
+          noiseBurst(0.05, 0.05, 700);
+          spawnParticles(gp, _upVec, 0xc9b896, 3, 1.1, 0.35, 0.9);
+        } else {
+          gr.vel.y = 0;
+          var fr = Math.exp(-2.6 * sdt);
+          gr.vel.x *= fr; gr.vel.z *= fr;
+          if (Math.hypot(gr.vel.x, gr.vel.z) < 0.25){ gr.vel.x = 0; gr.vel.z = 0; }
+        }
+      }
       for (var oi=0; oi<obstacles.length; oi++){
         var ob = obstacles[oi];
-        if (gp.y >= ob.h) continue;
+        if (gp.y >= ob.h || gp.y < (ob.y0 || 0) - 0.18) continue;
         var pdx = gp.x - ob.x, pdz = gp.z - ob.z;
         var penX = ob.hw + 0.18 - Math.abs(pdx);
         var penZ = ob.hd + 0.18 - Math.abs(pdz);
@@ -16044,7 +16740,7 @@ function updateZone(dt){
     }
     return;
   }
-  if (state.over) return;
+  if (state.over && !spectate.on) return;
   if (isDropping()){ updateZoneMesh(); return; }  /* zona so fecha depois do pouso */
   zone.t -= dt;
   if (zone.phase === "wait"){
@@ -16192,6 +16888,10 @@ function botLootScore(bot, pk){
 }
 function botThrowGrenade(bot, tx, tz){
   var pos = bot.parts.group.position;
+  var hidHouse = typeof houseOfPos === "function" ? houseOfPos(tx, tz) : null;
+  if (hidHouse && houseOfPos(pos.x, pos.z) !== hidHouse){
+    tx = hidHouse.doorX; tz = hidHouse.doorZ; /* explode na porta, nao dentro */
+  }
   var g = new THREE.Group();
   var body = new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10), iMat(0x3d5a2a,0.55));
   body.scale.y = 1.12; g.add(body);
@@ -16236,7 +16936,7 @@ function updateBot(bot, dt){
   var toPlayer = player.position.clone().sub(pos); toPlayer.y = 0;
   var distP = toPlayer.length();
   setGunDetail(bot.parts, distP < 38);
-  var eyeBot = pos.clone(); eyeBot.y = 1.6;
+  var eyeBot = pos.clone(); eyeBot.y = pos.y + 1.6;
   var eyePlayer = player.position.clone();
   eyePlayer.y = player.position.y + POSE_TARGET_Y[state.pose || 0];
   var bp = botWeaponProfile(bot.weapon);
@@ -16247,7 +16947,7 @@ function updateBot(bot, dt){
   /* bots tambem lutam entre si: procura outro bot visivel de tempos em
      tempos (sem raycast pra todos a cada frame) e briga com o mais perto */
   bot.foeScanT = (bot.foeScanT || 0) - dt;
-  if (!online.active && !state.over && !isDropping() && bot.foeScanT <= 0){
+  if (!online.active && (!state.over || spectate.on) && !isDropping() && bot.foeScanT <= 0){
     bot.foeScanT = 0.35 + Math.random() * 0.2;
     var bestFoe = null, bestFoeD = 46;
     for (var bi=0; bi<bots.length; bi++){
@@ -16294,7 +16994,7 @@ function updateBot(bot, dt){
   var foePos = foe ? foe.parts.group.position : null;
   var foeDist = foe ? Math.hypot(foePos.x - pos.x, foePos.z - pos.z) : 1e9;
   var foeEye = foe ? foePos.clone().setY(foePos.y + 1.3) : null;
-  var seesFoe = !!(foe && foeDist < 48 && !state.over && !isDropping() &&
+  var seesFoe = !!(foe && foeDist < 48 && (!state.over || spectate.on) && !isDropping() &&
                    hasLOS(eyeBot, foeEye));
   /* alvo do combate: o bot rival se estiver mais perto, senao o jogador */
   var combat = null;
@@ -16401,7 +17101,7 @@ function updateBot(bot, dt){
         if (Math.random() < hitChance){
           addTracer(from, target, bulletColorOf(bot.gunSkin, 0xff6b4a));
           if (combat.isPlayer)
-            damagePlayer(botShotDamage(bot.weapon, combat.dist, d.botDmg) * (0.8 + Math.random()*0.4), bot);
+            damagePlayer(botShotDamage(bot.weapon, combat.dist, d.botDmg) * (0.8 + Math.random()*0.4), bot, "tiro");
           else
             /* dano moderado: briga de bot demora, partida nao acaba sozinha */
             damageBotByBot(combat.bot, botShotDamage(bot.weapon, combat.dist, d.botDmg * 2.4) * (0.8 + Math.random()*0.4), bot);
@@ -16936,7 +17636,7 @@ function updateCamera(dt){
   look.y += Math.tan(pitch) * 12 - 0.35 - dip;
   camera.position.y -= dip * 0.35;
   camera.lookAt(look);
-  player.visible = camera.position.distanceTo(head) > 2.0 &&
+  player.visible = !spectate.on && camera.position.distanceTo(head) > 2.0 &&
                    !scopeAdsLevel();     /* luneta: boneco/arma somem */
   if (state && state.shake > 0.002){
     camera.position.x += (Math.random()*2-1) * state.shake * 0.35;
@@ -17110,7 +17810,9 @@ if (inGame && !paused && state){
       }
     });
   }
+  updateSpectate(dt);
   updateCamera(dt);
+  if (spectate.on && player) player.visible = false;
   updateParticles(dt);
   loopTimers.mark -= dt;
   if (loopTimers.mark <= 0){
@@ -17518,6 +18220,7 @@ function leaveOnline(){
   if (online.sendTimer){ clearInterval(online.sendTimer); online.sendTimer = null; }
   if (online.pingTimer){ clearInterval(online.pingTimer); online.pingTimer = null; }
   if (online.respawnTimer){ clearInterval(online.respawnTimer); online.respawnTimer = null; }
+  stopSpectate();
   online.active = false; online.started = false; online.dead = false;
   online.ranked = null;
   if (typeof rkQueueTimer !== "undefined" && rkQueueTimer){
@@ -17742,7 +18445,7 @@ function updateRemote(bot, dt){
   if (bot.label) bot.label.position.y = bot.pose === 2 ? 1.9 : bot.pose === 1 ? 2.55 : 3.05;
   bot.barBg.lookAt(camera.position.x, pos.y + bot.barBg.position.y, camera.position.z);
 }
-function onSelfDeath(killerName){
+function onSelfDeath(killerName, killerId){
   if (online.dead) return;
   online.dead = true; online.downed = false; updateDownedUi();
   cancelMyEmote(false);
@@ -17756,7 +18459,12 @@ function onSelfDeath(killerName){
     setDropHud();
   }
   if (state){ state.hp = 0; state.over = true; updateHUD(); }
+  if (killerName) spectate.killerName = killerName;
+  if (killerId) spectate.killerId = killerId;
   flashDamage(); SFX.lose();
+  /* morreu = tela quem te matou / companheiro vivo (equipe toda
+     morta continua telando os vivos ate acabar) */
+  setTimeout(function(){ if (online.dead) startSpectate(spectate.killerId); }, 650);
   if (online.ranked && online.ranked.state === "playing"){
     /* ranqueada: sem respawn — resultado com colocacao/pontos vem do servidor */
     feed(killerName ? "💀 " + killerName + " te eliminou!" : "💀 Você caiu!");
@@ -17777,6 +18485,7 @@ function onSelfDeath(killerName){
   }, 1000);
 }
 function onSelfRespawn(x, z){
+  stopSpectate();
   online.dead = false; online.downed = false; updateDownedUi();
   online.lastHp = MAX_HP;
   $("respawnMsg").style.display = "none";
@@ -17881,6 +18590,10 @@ function applySnapshot(snap){
     if (!remote) return;
     remote.name = p.name;
     remote.teamId = p.team || null;
+    remote.kills = p.kills || 0;
+    remote.accountId = p.accountId || null;
+    remote.botFlag = !!p.bot;
+    if (p.likes != null) remote.likes = p.likes;
     remote.downed = !!p.downed;
     updateRemoteCosmetics(remote, p);
     remote.tx = isFinite(p.x) ? p.x : remote.tx;
@@ -17981,8 +18694,33 @@ function applyOnlineEvent(ev){
   if (ev.kind === "ranked_result"){ showRankedResult(ev); return; }
   if (ev.kind === "ranked_end"){
     if (online.ranked) online.ranked.state = "finished";
-    if (ev.winnerId && ev.winnerId !== online.id)
+    if (ev.winnerId && ev.winnerId !== online.id){
       feed("🏆 BOOYAH de " + ev.winnerName + "!");
+      spectate.resultTargetId = ev.winnerId;
+      spectate.resultBot = bots.filter(function(b){
+        return b.id === ev.winnerId; })[0] || spectate.resultBot;
+      updateResultLikeBtn();
+    }
+    return;
+  }
+  if (ev.kind === "like"){
+    var likeTarget = bots.filter(function(b){ return b.id === ev.targetId; })[0];
+    if (likeTarget){
+      likeTarget.likes = ev.likes;
+      if (likeTarget.cosmetics) likeTarget.cosmetics.likes = ev.likes;
+    }
+    if (ev.targetId === online.id){
+      if (account.profile) account.profile.likes = ev.likes;
+      showLikeFx(ev.fromName, ev.likes);
+      feed("👍 " + ev.fromName + " te deu like! Total: " +
+           Number(ev.likes || 0).toLocaleString("pt-BR"));
+      updateCoinHud();
+      if ($("profileOverlay").style.display === "flex") renderProfile();
+    } else if (spectate.on && spectate.targetId === ev.targetId){
+      showLikeFx(ev.fromName, ev.likes);
+      renderSpectateHud();
+    }
+    updateResultLikeBtn();
     return;
   }
   if (ev.kind === "hp"){
@@ -18047,7 +18785,15 @@ function applyOnlineEvent(ev){
   if (ev.kind === "join"){ feed("🌐 " + ev.name + " entrou na sala!"); SFX.pickup(); return; }
   if (ev.kind === "leave"){ feed("👋 " + ev.name + " saiu da sala"); return; }
   if (ev.kind === "death"){
-    if (ev.victimId === online.id) onSelfDeath(ev.killerName);
+    if (ev.victimId === online.id){
+      spectate.killerId = ev.killerId || spectate.killerId;
+      spectate.killerName = ev.killerName || spectate.killerName;
+      spectate.resultTargetId = ev.killerId || spectate.resultTargetId;
+      spectate.resultBot = bots.filter(function(b){
+        return b.id === ev.killerId; })[0] || spectate.resultBot;
+      onSelfDeath(ev.killerName, ev.killerId);
+      updateResultLikeBtn();
+    }
     else if (ev.killerId === online.id){
       if (onlineXp){ onlineXp.kills++;
         if (ev.head || ev.cause === "cabeca") onlineXp.capas++; }
@@ -19642,16 +20388,16 @@ function showRankedResult(ev){
       ? "Tua equipe ficou em #" + (ev.teamPlace || place) + " de " +
         (ev.teamCount || 4) + " equipes na ranqueada."
       : "Você ficou em #" + place + " de " + (ev.total || 14) + " na ranqueada.";
-  $("endKills").textContent = ev.kills != null ? ev.kills : (state ? state.kills : 0);
   $("endPlace").textContent = "#" + (teamMode ? (ev.teamPlace || place) : place);
-  if (state) $("endTime").textContent =
-    Math.floor((performance.now() - state.startAt) / 60000) + ":" +
-    ("0" + Math.floor((performance.now() - state.startAt) / 1000) % 60).slice(-2);
+  var secsR = ev.seconds != null ? ev.seconds
+    : state ? Math.floor((performance.now() - state.startAt) / 1000) : 0;
+  var goldR = goldForMatchClient({ kills:ev.kills || 0, capas:ev.capas || 0,
+                                   seconds:secsR, mode:"online" });
+  fillResultCommon(teamMode ? (ev.teamPlace || place) : place, won,
+    ev.kills != null ? ev.kills : (state ? state.kills : 0),
+    ev.dmg != null ? ev.dmg : (state ? state.dmgDealt || 0 : 0), secsR, goldR);
+  $("endXp").style.display = "none";
   var box = $("endRanked"); box.style.display = "block";
-  var dEl = $("endRankDelta");
-  dEl.textContent = ev.quit ? "quitou " + delta + " pontos"
-    : (delta > 0 ? "+" : "") + delta + " pontos";
-  dEl.className = delta >= 0 ? "plus" : "minus";
   var promo = $("endRankPromo");
   if (ev.quit){
     promo.textContent = "Punição por quitar: -" + (ev.penalty || 0) +
@@ -19669,10 +20415,9 @@ function showRankedResult(ev){
     "<br>" + (ev.real || 1) + " players reais" +
     (ev.bots ? " + " + ev.bots + " bots" : "") +
     (account.profile ? "" : " · pontos neste celular (cria conta pra guardar)");
-  $("endRankFill").style.width = after.nextAt
-    ? Math.max(0, Math.min(100, after.into / after.span * 100)) + "%" : "100%";
-  $("btnSpectate").style.display = won ? "none" : "";
-  $("btnAgain").textContent = "🏆 JOGAR OUTRA RANQUEADA";
+  animateRankResult(infoBefore, after, delta, ev.quit, ev.penalty);
+  $("btnSpectate").style.display = !won && specTargets().length ? "" : "none";
+  $("btnAgain").textContent = "🏆 JOGAR OUTRA";
   $("respawnMsg").style.display = "none";
   $("endOverlay").style.display = "flex"; /* resultado na hora, sem espera */
   updateCoinHud();
@@ -20005,6 +20750,9 @@ function updateCoinHud(){
   var lgn = $("lobbyGoldNum");
   if (lgn) lgn.textContent = "🪙 " + gold.toLocaleString("pt-BR");
   if (lp) lp.innerHTML = account.profile ? myNameHtml() : "Visitante";
+  var lpl = $("lobbyPlateLikes");
+  if (lpl) lpl.innerHTML = account.profile
+    ? likeChipHtml(account.profile.likes || 0) : "";
   updateLevelUi();
   if (typeof updateRankedUi === "function") updateRankedUi();
 }
@@ -20745,6 +21493,10 @@ function renderProfile(){
   if (!logged) $("pfRenameBox").classList.remove("open");
   else if ($("pfRenameBox").classList.contains("open")) paintRenameCost();
   paintXpBar("pfLevel", "pfXpFill", "pfXpTxt", info);
+  $("pfLikeRow").innerHTML = logged
+    ? likeChipHtml(account.profile.likes || 0) +
+      '<span style="font-weight:900;color:#ffe9b8">likes recebidos</span>'
+    : likeChipHtml(0) + '<span style="font-weight:900;color:#ffe9b8">entra na conta pra receber likes</span>';
   var av = $("pfAvatar");
   av.innerHTML = SKIN_PHOTOS[eq.skin] ? skinPhotoHtml(eq.skin)
                                        : pfAvatarSvg(eq.skin);
@@ -20815,15 +21567,93 @@ function frAvatarHtml(p){
   return '<span class="frAv">' + inner +
     '<span class="frDot' + (p.online ? " on" : "") + '"></span></span>';
 }
+var frPlayersById = {};
 function frRowHtml(p, btnsHtml){
+  if (p && p.id) frPlayersById[p.id] = p;
   return '<div class="frRow">' + frAvatarHtml(p) +
     '<div class="frInfo"><div class="frName">' +
       nameWithBadge(p.name, p.influencer, p.nameColor) + '</div>' +
     '<div class="frSub">🆔 ID ' + (p.id || "—") + ' · Lv. ' + (p.level || 1) +
+      ' · 👍 ' + likeCountOf(p).toLocaleString("pt-BR") +
       (p.ranked ? ' · 🏆 ' + escHtml(p.ranked.label) : "") +
       ' · ' + (p.online ? "🟢 online agora" : "⚪ offline") + '</div></div>' +
-    '<div class="frBtns">' + (btnsHtml || "") + '</div></div>';
+    '<div class="frBtns">' + (btnsHtml || "") +
+      frBtn("profile", p.id, "👤 PERFIL", "") + '</div></div>';
 }
+var visitPlayer = null;
+function openVisitProfile(p){
+  if (!p) return;
+  visitPlayer = p;
+  $("visitName").innerHTML = nameWithBadge(p.name, p.influencer, p.nameColor);
+  $("visitMeta").innerHTML = "🆔 ID " + (p.id || "—") + " · Lv. " + (p.level || 1) +
+    (p.ranked ? "<br>🏆 " + escHtml(p.ranked.label) + " · " +
+      Number(p.ranked.points || 0).toLocaleString("pt-BR") + " pontos" : "") +
+    "<br>" + (p.online ? "🟢 online agora" : "⚪ offline");
+  $("visitLikeChip").innerHTML = likeChipHtml(likeCountOf(p));
+  $("visitAvatar").innerHTML = (p.skin && SKIN_PHOTOS[p.skin])
+    ? skinPhotoHtml(p.skin) : pfAvatarSvg(p.skin);
+  $("visitChar").innerHTML = (p.skin && SKIN_PHOTOS[p.skin])
+    ? skinPhotoHtml(p.skin, "skinPhotoBig") : shopCharSvg(p.skin, p.gun);
+  var st = p.stats || {};
+  $("visitStats").innerHTML =
+    [["🎮 PARTIDAS", st.matches || 0], ["🎯 ELIMINAÇÕES", st.kills || 0],
+     ["💀 CAPAS", st.capas || 0], ["🏆 BOOYAHS", st.booyahs || 0],
+     ["🥇 MELHOR LUGAR", st.bestPlace ? "#" + st.bestPlace : "—"]]
+    .map(function(a){
+      return '<div class="pfStat"><div class="v">' +
+        (typeof a[1] === "number" ? a[1].toLocaleString("pt-BR") : a[1]) +
+        '</div><div class="l">' + a[0] + '</div></div>';
+    }).join("");
+  var btn = $("btnVisitLike");
+  var self = p.relation === "self" ||
+    (account.profile && account.profile.id === p.id);
+  btn.disabled = !!self;
+  btn.classList.toggle("liked", !!p.likedToday);
+  btn.textContent = self ? "👍 ESSE É VOCÊ" :
+    p.likedToday ? "👍 LIKE DADO HOJE" : "👍 DAR LIKE";
+  $("visitMsg").textContent = self ? "" :
+    p.likedToday ? "Tu já deu like nele hoje. Amanhã pode de novo!" :
+    "1 like por dia por jogador, salvo na conta dele.";
+  $("visitOverlay").style.display = "flex";
+}
+function closeVisitProfile(){ $("visitOverlay").style.display = "none"; }
+document.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest('[data-fract="profile"]') : null;
+  if (!btn) return;
+  var p = frPlayersById[Number(btn.getAttribute("data-frid"))];
+  if (p) openVisitProfile(p);
+});
+$("btnVisitClose").addEventListener("click", closeVisitProfile);
+$("btnVisitLike").addEventListener("click", function(){
+  var p = visitPlayer, btn = this;
+  if (!p) return;
+  if (!account.token){
+    $("visitMsg").textContent = "👤 Entra na tua conta pra dar like.";
+    return;
+  }
+  btn.disabled = true; btn.textContent = "👍 ENVIANDO…";
+  apiPost("/api/amigos/like", { token:account.token, playerId:p.id })
+  .then(function(j){
+    btn.disabled = false;
+    if (!j.ok){
+      btn.textContent = "👍 DAR LIKE";
+      $("visitMsg").textContent = shopErr(j, "❌ Não deu pra dar like.");
+      return;
+    }
+    if (j.profile) account.profile = j.profile;
+    if (j.player){ visitPlayer = j.player; frPlayersById[p.id] = j.player; }
+    else { p.likes = j.likes; p.likedToday = true; }
+    if (!j.already) showLikeFx(null, j.likes);
+    openVisitProfile(visitPlayer);
+    $("visitMsg").textContent = j.already
+      ? "👍 Tu já deu like nele hoje. Amanhã pode de novo!"
+      : "👍 Like dado! Total dele: " + Number(j.likes || 0).toLocaleString("pt-BR");
+    if ($("friendsOverlay").style.display === "flex") loadFriends();
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = "👍 DAR LIKE";
+    $("visitMsg").textContent = "❌ Sem conexão. Tenta de novo.";
+  });
+});
 function frBtn(act, id, label, cls){
   return '<button type="button" class="frBtn ' + (cls || "") +
     '" data-fract="' + act + '" data-frid="' + id + '">' + label + '</button>';
@@ -22908,6 +23738,12 @@ function setLoadStep(msg, pct){
     if (pct == null){ wrap.classList.remove("on"); }
     else { wrap.classList.add("on"); bar.style.width = pct + "%"; }
   }
+  if (pct == null){
+    if (msg && msg.indexOf("❌") === 0) hideLoading(true);
+  } else {
+    if ($("loadingScreen").style.display === "none") showLoading(msg, pct);
+    else updateLoading(msg.replace(/^⏳\s*/, ""), pct);
+  }
 }
 function beginPlay(onlineMode){
   if (playLoading) return;
@@ -22923,6 +23759,7 @@ function beginPlay(onlineMode){
   if (btnO) btnO.disabled = true;
   /* em etapas, deixando a tela pintar entre uma e outra: a barra anda
      e o celular nao congela sem aviso */
+  showLoading("Preparando o jogo…", 12);
   setLoadStep("⏳ Preparando o jogo…", 12);
   yieldPaint().then(function(){
     setLoadStep("⏳ Carregando o 3D…", 30);
@@ -22947,6 +23784,8 @@ function beginPlay(onlineMode){
     onResize();
     startMatch();
     updateCamera(1);
+    setLoadStep("Entrando na partida…", 100);
+    hideLoading(false);
     setLoadStep("", null);
     playLoading = false;
     if (btnP) btnP.disabled = false;
@@ -23086,6 +23925,7 @@ $("btnOnline").addEventListener("click", function(){
   $("btnOnline").classList.add("sel"); $("btnPlay").classList.remove("sel");
 });
 $("btnAgain").addEventListener("click", function(){
+  stopSpectate();
   if (online.ranked){
     var wasTeam = online.ranked.mode === "equipe" && teamParty;
     $("endOverlay").style.display = "none";
@@ -23098,7 +23938,24 @@ $("btnAgain").addEventListener("click", function(){
 });
 $("btnSpectate").addEventListener("click", function(){
   $("endOverlay").style.display = "none";
-  feed("👀 Assistindo a partida… toca em MENU nos Ajustes pra sair.");
+  if (!spectate.on) startSpectate(spectate.killerId);
+  else renderSpectateHud();
+});
+$("btnSpecPrev").addEventListener("click", function(){ specCycle(-1); });
+$("btnSpecNext").addEventListener("click", function(){ specCycle(1); });
+$("btnSpecList").addEventListener("click", function(){
+  spectate.listOpen = !spectate.listOpen; renderSpectateHud();
+});
+$("btnSpecLike").addEventListener("click", function(){
+  giveMatchLike(specTarget(), this);
+});
+$("btnEndLike").addEventListener("click", function(){
+  giveMatchLike(resultLikeTarget(), this);
+});
+$("btnSpecExit").addEventListener("click", function(){
+  /* morto telando sai quando quiser, sem punicao de quitar */
+  stopSpectate();
+  endToMenu();
 });
 $("btnEndMenu").addEventListener("click", endToMenu);
 /* Rolagem dos menus: so bloqueia o arrasto na partida/lobby (camera).
@@ -23115,6 +23972,8 @@ document.querySelectorAll(".panel").forEach(function(panel){
   if (btns.length) btns[btns.length - 1].classList.add("stickyFoot");
 });
 window.__zfBooted = true;   /* abertura ok: botoes ligados */
+updateLoading("Lobby pronto!", 100);
+hideLoading(false);
 })();
 </script>
 </body>

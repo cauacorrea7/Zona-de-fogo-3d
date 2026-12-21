@@ -1005,6 +1005,42 @@ function createShop(env) {
   function playerById(state, id) {
     return Object.values(state.players).find((x) => x.id === Number(id)) || null;
   }
+  /* ===== LIKES estilo FF =====
+     Contador salvo na conta (p.likes). Perfil: 1 like por dia por
+     jogador (p.likeDays[targetId]=dia BR). Partida/telando: 1 like
+     por partida por jogador (p.likeMatches["match|target"]=1).
+     Servidor/loja valida: sem like em si mesmo, sem farm infinito. */
+  function likeDayKey(now) {
+    const d = new Date((now || Date.now()) - 3 * 3600 * 1000); // Brasil -03
+    return d.getUTCFullYear() + "-" + (d.getUTCMonth() + 1) + "-" + d.getUTCDate();
+  }
+  function likesOf(p) { return Math.max(0, Math.floor(Number(p && p.likes) || 0)); }
+  function likedToday(me, targetId) {
+    return !!(me && me.likeDays && me.likeDays[String(targetId)] === likeDayKey());
+  }
+  function giveLike(me, target, kind, matchKey) {
+    if (!me || !target) fail(404, "Jogador não encontrado.");
+    if (me.id === target.id) fail(400, "Não dá pra dar like em você mesmo 😄");
+    if (kind === "perfil") {
+      if (!me.likeDays || typeof me.likeDays !== "object") me.likeDays = {};
+      const day = likeDayKey();
+      if (me.likeDays[String(target.id)] === day)
+        return { already: true, likes: likesOf(target) };
+      me.likeDays[String(target.id)] = day;
+      const keys = Object.keys(me.likeDays);
+      if (keys.length > 300) for (const k of keys.slice(0, keys.length - 300)) delete me.likeDays[k];
+    } else {
+      if (!me.likeMatches || typeof me.likeMatches !== "object") me.likeMatches = {};
+      const key = String(matchKey || "partida").slice(0, 80) + "|" + target.id;
+      if (me.likeMatches[key]) return { already: true, likes: likesOf(target) };
+      me.likeMatches[key] = 1;
+      const keys = Object.keys(me.likeMatches);
+      if (keys.length > 300) for (const k of keys.slice(0, keys.length - 300)) delete me.likeMatches[k];
+    }
+    target.likes = likesOf(target) + 1;
+    return { already: false, likes: target.likes };
+  }
+
   /* cartao publico de outro jogador (amigos/busca): sem saldo nem PIN */
   function friendCard(state, p, me) {
     const rel = !me ? "none"
@@ -1017,6 +1053,11 @@ function createShop(env) {
       influencer: !!p.influencer, level: levelFromXp(p.xp || 0).level,
       ranked: rankedPublic(p),
       skin: (p.equipped && p.equipped.skin) || null,
+      gun: (p.equipped && p.equipped.gun) || null,
+      title: (p.equipped && p.equipped.title) || null,
+      likes: likesOf(p), likedToday: likedToday(me, p.id),
+      stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
+                           p.stats || {}),
       online: !!p.lastSeen && (Date.now() - p.lastSeen < 2 * 60 * 1000),
       lastSeen: p.lastSeen || 0, relation: rel
     };
@@ -1041,7 +1082,7 @@ function createShop(env) {
       equipped: Object.assign({}, p.equipped, { guns: Object.assign({}, p.equipped.guns) }),
       level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
       levelMax: LEVEL_MAX, maxed: lv.maxed,
-      ranked: rankedPublic(p),
+      ranked: rankedPublic(p), likes: likesOf(p),
       stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
                            p.stats || {})
     };
@@ -1095,7 +1136,7 @@ function createShop(env) {
       title: p.equipped.title || null,
       influencer: !!p.influencer,
       nameColor: p.nameColor || null,
-      level: levelFromXp(p.xp || 0).level,
+      level: levelFromXp(p.xp || 0).level, likes: likesOf(p),
       ranked: rankedPublic(p)
     };
   }
@@ -1140,6 +1181,7 @@ function createShop(env) {
           equipped: { skin: null, gun: null, guns: {}, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           ranked: { points: RANK_START_POINTS, matches: 0, booyahs: 0, bestPlace: 0, reports: [] }, localRankedImported: false,
+          likes: 0, likeDays: {}, likeMatches: {},
           stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
           localStatsImported: false,
           localGoldImported: false,
@@ -2031,6 +2073,17 @@ function createShop(env) {
                profile: publicProfile(me) };
     }),
 
+    /* LIKE no perfil visitado: 1 por dia por jogador, salvo na conta */
+    "/api/amigos/like": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      touchSeen(me);
+      const p = playerById(state, body.playerId);
+      if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome exato.");
+      const r = giveLike(me, p, "perfil");
+      return { ok: true, already: r.already, likes: r.likes,
+               player: friendCard(state, p, me), profile: publicProfile(me) };
+    }),
+
     "/api/amigos/limpar-convite": async (body) => mutate((state) => {
       const { player: me } = authPlayer(state, body.token);
       me.friendInvites = (me.friendInvites || [])
@@ -2060,6 +2113,22 @@ function createShop(env) {
           return Object.assign({ ok:true }, r,
             { profile:publicProfile(player),
               season:rankedSeasonPublic(state) });
+        });
+      } catch (e) { return null; }
+    },
+    /* LIKE telando/resultado: 1 por partida por jogador, salvo na
+       conta de quem recebe. Quem da precisa de conta; alvo sem conta
+       (bot/guest) volta null e o servidor conta so na sala. */
+    async applyMatchLike(sessionToken, targetAccountId, matchKey) {
+      if (!adapter || !sessionToken || !targetAccountId) return null;
+      try {
+        return await mutate((state) => {
+          const { player: me } = authPlayer(state, sessionToken);
+          const target = playerById(state, targetAccountId);
+          if (!target) return { __noSave: true, value: null };
+          const r = giveLike(me, target, "partida", matchKey);
+          return { ok: true, already: r.already, likes: r.likes,
+                   profile: publicProfile(me) };
         });
       } catch (e) { return null; }
     },

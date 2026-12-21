@@ -332,6 +332,7 @@ function newPlayer(room, name, color) {
     scope: 0,
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     bot: false, sessionToken: null, capas: 0, place: 0, rankedAwarded: false,
+    likes: 0, likedTargets: {}, lastLikeAt: 0, dmgDealt: 0,
     quit: false, disconnectedAt: 0,
     teamId: null, teamPlace: 0, downed: false, bleedHp: 0, downedUntil: 0,
     reviveBy: null, reviveUntil: 0, downedBy: null,
@@ -360,7 +361,10 @@ function publicPlayer(p, now) {
     reviving: !!(p.reviveBy && p.reviveUntil > (now || Date.now())),
     level: Math.max(1, Math.min(100, Math.floor(Number(p.cosmetics && p.cosmetics.level) || 1))),
     cosmetics: p.cosmetics || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null },
-    sc: p.scope || 0
+    sc: p.scope || 0,
+    accountId: p.cosmetics && p.cosmetics.accountId ? p.cosmetics.accountId : null,
+    likes: Math.max(0, Math.floor(Number(
+      (p.cosmetics && p.cosmetics.likes != null ? p.cosmetics.likes : p.likes)) || 0))
   };
 }
 function snapshot(room, now) {
@@ -472,27 +476,227 @@ function distPointSeg(px, pz, x1, z1, x2, z2) {
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (x1 + dx * t), pz - (z1 + dz * t));
 }
-/* linha de visao do servidor: parede de casa bloqueia (menos pela porta),
-   gelo bloqueia. Usado pelos bots pra nao atirar atraves de parede. */
-function serverLOS(room, x1, z1, x2, z2) {
-  for (const h of HOUSES) {
-    if (distPointSeg(h.x, h.z, x1, z1, x2, z2) > 8.5) continue;
-    const aIn = insideHouse(x1, z1) === h, bIn = insideHouse(x2, z2) === h;
-    if (aIn && bIn) continue;
-    const door = houseLocalPoint(h, 0, 4.5);
-    if (distPointSeg(door[0], door[1], x1, z1, x2, z2) < 1.05) continue;
-    /* segmento cruza o retangulo da casa? amostra o meio do trecho */
-    const steps = 14;
-    for (let i = 1; i < steps; i++) {
-      const t = i / steps;
-      const [lx, lz] = houseLocalOf(h, x1 + (x2 - x1) * t, z1 + (z2 - z1) * t);
-      if (Math.abs(lx) < 5 && Math.abs(lz) < 4.5) return false;
+/* ===== MAPA/BLOQUEADORES (espelho do cliente) =====
+   Parede, telhado, muro, caixa, arvore, pedra e estrutura bloqueiam
+   tiro/granada de verdade. Casa: paredes com vao de porta de verdade
+   + verga + laje/telhado; so pela porta o tiro passa. */
+const STRUCT_INFO = [
+  [-48,14,7,7],[44,-44,13,10],[-16,-60,11,9],[86,64,11,9],[-86,-86,11,9],
+  [14,60,6,6],[-12,88,13,11],[0,-24,28,4],
+  [24,8,7,2],[-24,-8,7,2],[8,-52,2,7],[-60,-14,12,2],[60,86,2,12],[-86,60,12,2],
+  [160,24,2,7],[-160,-24,2,7],[24,160,7,2],[-24,-160,7,2],
+  [196,-120,7,2],[-196,120,7,2],[120,196,2,7],[-120,-196,2,7],
+  [160,-96,12,2],[-160,96,12,2],[96,160,2,12],[-96,-160,2,12],
+  [232,96,2,12],[-232,-96,2,12],
+  [60,-14,5,5],[-60,86,5,5],[88,-64,5,5],[168,96,5,5],[-168,-96,5,5],
+  [96,-168,5,5],[-96,168,5,5],[232,-160,5,5],[-232,160,5,5],
+  [160,232,5,5],[-160,-232,5,5],
+  [-196,-196,9,9],[196,-196,9,9],[-196,196,9,9],[196,196,9,9],
+  [36,-200,9,9],[36,200,9,9],[-200,36,9,9],[200,36,9,9]
+];
+const BLOCKERS = (() => {
+  const B = [];
+  const obs = (x,z,hw,hd,h,y0) => B.push({x,z,hw,hd,h,y0:y0||0});
+  for (const house of HOUSES) {
+    const sideways = Math.abs(Math.sin(house.rot)) > 0.5;
+    const wall = (lx,lz,lw,ld,h,y0) => {
+      const wp = houseLocalPoint(house,lx,lz);
+      obs(wp[0],wp[1],(sideways?ld:lw)/2,(sideways?lw:ld)/2,h||4.2,y0||0);
+    };
+    wall(0,-4.3,10,0.4); wall(-4.8,0,0.4,8.2); wall(4.8,0,0.4,8.2);
+    wall(-2.975,4.3,4.05,0.4); wall(2.975,4.3,4.05,0.4);
+    wall(0,4.3,1.9,0.4,4.2,2.75); /* verga sobre a porta */
+    obs(house.x,house.z,sideways?4.65:5.15,sideways?5.15:4.65,6.7,4.15); /* telhado */
+    if (house.idx % 3 === 2) wall(-3.55,-3.1,1.4,1.4,2.35);
+    else wall(0,-3.4,sideways?1.2:2.6,sideways?2.6:1.2,1.05);
+  }
+  [[-16,-16,12,1.2],[18,-16,1.2,12],[-18,18,1.2,12],[16,20,12,1.2],
+   [-44,-16,12,1.2],[44,16,12,1.2],[-16,42,1.2,12],[18,44,12,1.2],
+   [0,-44,14,1.2],[0,44,14,1.2],[-44,84,12,1.2],[46,-84,12,1.2],
+   [-84,-44,1.2,12],[84,44,1.2,12],[-84,84,12,1.2],[84,-84,12,1.2],
+   [-44,-84,12,1.2],[44,86,12,1.2]].forEach(w=>obs(w[0],w[1],w[2]/2,w[3]/2,2.35));
+  const stairs=(ox,oz,lx,lz,dx,dz,steps,rise,run,width)=>{
+    for(let i=0;i<steps;i++){const top=rise*(i+1);
+      obs(ox+lx+dx*(i*run+run/2),oz+lz+dz*(i*run+run/2),
+          (dx?run:width)/2,(dz?run:width)/2,top);}
+  };
+  /* torre */
+  [[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]].forEach(p=>obs(-48+p[0],14+p[1],.24,.24,5.2));
+  obs(-48,14,2.9,2.9,5.55,5.2);
+  [[0,-2.82,5.8,.16],[-2.82,0,.16,5.8],[2.82,0,.16,5.8]].forEach(r=>obs(-48+r[0],14+r[1],r[2]/2,r[3]/2,6.4,5.55));
+  obs(-48,14,3.4,3.4,9.15,7.45); stairs(-48,14,6.6,3.6,-1,0,12,.45,.62,1.5);
+  /* galpao */
+  [[-5.6,-4.1],[0,-4.1],[5.6,-4.1],[-5.6,4.1],[5.6,4.1]].forEach(p=>obs(44+p[0],-44+p[1],.26,.26,4.2));
+  obs(44,-48.35,6.2,.2,3.4); obs(38.15,-44,.2,4.3,2.2); obs(44,-44,6.5,4.8,4.55,4.2);
+  [[-3.6,-2.4,1.6],[-1.8,-2.6,1.3],[3.8,-2.2,1.7],[3.9,1.8,1.4],[-4,2,1.5]]
+    .forEach(c=>obs(44+c[0],-44+c[1],c[2]/2,c[2]/2,c[2]));
+  obs(40.5,-46.4,.6,.6,2.8,1.6);
+  /* mercadinho */
+  obs(-16,-64,5,.22,3.6); obs(-21,-60,.22,4,3.6); obs(-11,-60,.22,4,3.6);
+  obs(-19.05,-56,1.95,.22,3.6); obs(-12.95,-56,1.95,.22,3.6);
+  obs(-16,-56,1.1,.22,3.6,2.7); obs(-16,-60,5.5,4.5,4.0,3.6);
+  [[-3,-2.6],[0,-2.6],[3,-2.6],[-3.4,1.2]].forEach(p=>obs(-16+p[0],-60+p[1],1.1,.45,1.7));
+  /* containers */
+  const containers=(x,z,flip)=>{
+    const cont=(cx,cz,cy,alongX)=>{const w=alongX?6.2:2.5,d=alongX?2.5:6.2;
+      obs(x+cx,z+cz,w/2,d/2,cy+2.6,cy);};
+    cont(0,0,0,!flip); cont(flip?.4:-.4,.3,2.6,!flip);
+    cont(flip?-3.6:3.8,flip?1.5:2.2,0,flip);
+    obs(x+(flip?3.4:-3.8),z+(flip?-2.4:2.6),.8,.8,1.55);
+  };
+  containers(86,64,false); containers(-86,-86,true);
+  /* caixa d'agua */
+  [[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]].forEach(p=>obs(14+p[0],60+p[1],.24,.24,6));
+  obs(14,60,2.45,2.45,9.15,6.05);
+  /* predio */
+  obs(-12,83,6,.22,3.6); obs(-18,88,.22,5,3.6); obs(-6,88,.22,5,3.6);
+  obs(-15.55,93,2.45,.22,3.6); obs(-8.45,93,2.45,.22,3.6); obs(-12,93,1.1,.22,3.6,2.7);
+  obs(-13.05,88,4.95,5.15,3.92,3.6); obs(-7.05,83.7,1.05,.85,3.92,3.6);
+  stairs(-12,88,4.95,4.1,0,-1,8,.49,.95,1.9);
+  [[0,-5.05,12.2,.18],[-6.05,0,.18,10.2],[0,5.05,12.2,.18],[6.05,-4.2,.18,1.8]]
+    .forEach(r=>obs(-12+r[0],88+r[1],r[2]/2,r[3]/2,4.88,3.92));
+  obs(-16.2,84.6,.8,.8,5.52,3.92);
+  /* ponte */
+  obs(0,-24,9,1.6,3.18,2.82); obs(0,-25.52,9,.12,3.95,3.18); obs(0,-22.48,9,.12,3.95,3.18);
+  [[-7,-1.2],[7,-1.2],[-7,1.2],[7,1.2],[0,-1.2],[0,1.2]].forEach(p=>obs(p[0],-24+p[1],.26,.26,3));
+  stairs(0,-24,-13.6,0,1,0,7,.45,.68,2.2); stairs(0,-24,13.6,0,-1,0,7,.45,.68,2.2);
+  /* barricadas/cercas/pedras/pocos */
+  const barricade=(x,z,alongX)=>obs(x,z,alongX?3.4:.55,alongX?.55:3.4,1.25);
+  [[24,8,1],[-24,-8,1],[8,-52,0],[160,24,0],[-160,-24,0],[24,160,1],[-24,-160,1],
+   [196,-120,1],[-196,120,1],[120,196,0],[-120,-196,0]].forEach(a=>barricade(a[0],a[1],a[2]));
+  const fence=(x,z,alongX)=>obs(x,z,alongX?6.2:.16,alongX?.16:6.2,1.3);
+  [[-60,-14,1],[60,86,0],[-86,60,1],[160,-96,1],[-160,96,1],[96,160,0],
+   [-96,-160,0],[232,96,0],[-232,-96,0]].forEach(a=>fence(a[0],a[1],a[2]));
+  [[60,-14,2.5],[-60,86,2.8],[88,-64,2.3],[168,96,2.6],[-168,-96,2.6],
+   [96,-168,2.4],[-96,168,2.4],[232,-160,2.8],[-232,160,2.8],[160,232,2.5],
+   [-160,-232,2.5]].forEach(r=>obs(r[0],r[1],r[2]*.82,r[2]*.82,r[2]*1.15));
+  for (const v of [[-196,-196],[196,-196],[-196,196],[196,196],[36,-200],[36,200],[-200,36],[200,36]]) {
+    obs(v[0],v[1],1.9,1.9,1.15); obs(v[0]+3.1,v[1]+1.8,.7,.7,1.3);
+    obs(v[0]-3.2,v[1]-1.6,.5,.5,1.0); obs(v[0],v[1],2.0,2.0,3.65,2.55);
+  }
+  /* scatter identico ao cliente (mesma seed/ordem): caixa/arvore/pedra */
+  const placed=[];
+  const spotFree=(x,z,minD)=>{
+    if(Math.abs(x)<9||Math.abs(z)<9)return false;
+    if(Math.abs(Math.abs(x)-72)<9||Math.abs(Math.abs(z)-72)<9)return false;
+    if(Math.abs(Math.abs(x)-144)<9||Math.abs(Math.abs(z)-144)<9)return false;
+    if(Math.hypot(x,z)<18||Math.hypot(x+24,z-65)<12)return false;
+    for(const h of HOUSES)if(Math.abs(x-h.x)<10&&Math.abs(z-h.z)<10)return false;
+    for(const st of STRUCT_INFO)
+      if(Math.abs(x-st[0])<st[2]/2+4&&Math.abs(z-st[1])<st[3]/2+4)return false;
+    for(const q of placed)if(Math.hypot(x-q[0],z-q[1])<minD)return false;
+    return true;
+  };
+  const scatter=(count,minD,seed)=>{
+    const R=seededRand(seed),out=[];let tries=0;
+    while(out.length<count&&tries<count*60){tries++;
+      const x=(R()*2-1)*(MAP_HALF-12),z=(R()*2-1)*(MAP_HALF-12);
+      if(!spotFree(x,z,minD))continue;
+      placed.push([x,z]);out.push([x,z]);}
+    return out;
+  };
+  scatter(46,12,424242).forEach((c,i)=>obs(c[0],c[1],.775,.775,i%3===0?2.7:1.55));
+  scatter(72,13,777001).forEach(c=>obs(c[0],c[1],.55,.55,2.7));
+  scatter(18,16,31337).forEach(c=>obs(c[0],c[1],1.5,1.5,1.9));
+  return B;
+})();
+/* segmento x caixa 3D: devolve t da entrada ou -1 */
+function segBoxT(x1,y1,z1,x2,y2,z2,o) {
+  const dx=x2-x1,dy=y2-y1,dz=z2-z1;
+  let t0=0,t1=1;
+  const axes=[[x1,dx,o.x-o.hw,o.x+o.hw],[y1,dy,o.y0||0,o.h],[z1,dz,o.z-o.hd,o.z+o.hd]];
+  for (const a of axes) {
+    if (Math.abs(a[1])<1e-9) { if(a[0]<a[2]||a[0]>a[3])return -1; }
+    else {
+      let ta=(a[2]-a[0])/a[1],tb=(a[3]-a[0])/a[1];
+      if(ta>tb){const tmp=ta;ta=tb;tb=tmp;}
+      t0=Math.max(t0,ta);t1=Math.min(t1,tb);
+      if(t0>t1)return -1;
     }
   }
-  if (room && room.walls)
-    for (const w of room.walls.values())
-      if (segmentHitsWall(x1, z1, x2, z2, w)) return false;
+  return t0;
+}
+/* linha de visao do servidor: analitica, sem amostragem. Parede,
+   telhado, muro, caixa, gelo bloqueiam; porta aberta deixa passar. */
+function serverLOS(room,x1,z1,x2,z2,y1,y2,opts) {
+  const ay=isFinite(y1)?y1:1.45, by=isFinite(y2)?y2:1.35;
+  const dist=Math.hypot(x2-x1,y2-y1,z2-z1)||Math.hypot(x2-x1,z2-z1);
+  const eps=Math.min(0.45,0.18/Math.max(0.001,dist));
+  const minX=Math.min(x1,x2),maxX=Math.max(x1,x2);
+  const minZ=Math.min(z1,z2),maxZ=Math.max(z1,z2);
+  for (const o of BLOCKERS) {
+    if(o.x+o.hw<minX||o.x-o.hw>maxX||o.z+o.hd<minZ||o.z-o.hd>maxZ)continue;
+    const t=segBoxT(x1,ay,z1,x2,by,z2,o);
+    if(t>eps&&t<1-eps)return false;
+  }
+  const wallList=(opts&&opts.walls)||(room&&room.walls?room.walls.values():[]);
+  for (const w of wallList) {
+    if(opts&&opts.ignoreWallId&&w.id===opts.ignoreWallId)continue;
+    if(Math.min(ay,by)>1.98)continue;
+    if(segmentHitsWall(x1,z1,x2,z2,w)) {
+      /* gelo colado no atirador/alvo nao bloqueia o proprio tiro */
+      const d1=Math.hypot(w.x-x1,w.z-z1),d2=Math.hypot(w.x-x2,w.z-z2);
+      if((opts&&opts.strictIce)||(d1>0.55&&d2>0.55))return false;
+    }
+  }
   return true;
+}
+function poseEyeY(p,base) {
+  return (p&&isFinite(p.y)?p.y:0)+(p&&p.pose===2?0.55:p&&p.pose===1?1.05:(base||1.45));
+}
+function poseTargetY(p) {
+  return (p&&isFinite(p.y)?p.y:0)+(p&&(p.downed||p.pose===2)?0.45:p&&p.pose===1?0.95:1.3);
+}
+/* ===== BOTS CAINDO ESPALHADOS NO MATO =====
+   Campo aberto: longe de casa/vila/estrutura/rua e um do outro,
+   alcancavel guiando a queda a partir da rota do aviao. */
+function fieldSpotOk(x,z,route,avoid,relax) {
+  if(Math.abs(x)>MAP_HALF-16||Math.abs(z)>MAP_HALF-16)return false;
+  const houseD=relax?22:32, roadD=relax?9:13;
+  for(const h of HOUSES)if(Math.hypot(x-h.x,z-h.z)<houseD)return false;
+  for(const st of STRUCT_INFO)
+    if(Math.hypot(x-st[0],z-st[1])<Math.max(st[2],st[3])/2+(relax?10:16))return false;
+  for(const r of [0,72,-72,144,-144])
+    if(Math.abs(x-r)<roadD||Math.abs(z-r)<roadD)return false;
+  if(route){
+    const d=planeDir(route);
+    const proj=((x-route.x1)*d.x+(z-route.z1)*d.z)/d.len;
+    const px=route.x1+d.x*d.len*proj,pz=route.z1+d.z*d.len*proj;
+    if(proj<0.04||proj>0.96||Math.hypot(x-px,z-pz)>(relax?125:96))return false;
+  }
+  for(const a of (avoid||[]))
+    if(Math.hypot(x-a[0],z-a[1])<(relax?26:40))return false;
+  return true;
+}
+function pickFieldSpots(count,route,avoid) {
+  if(count<=0)return [];
+  let cand=[];
+  for(let relax=0;relax<3&&cand.length<count*8;relax++){
+    cand=[];
+    for(let gx=-240;gx<=240;gx+=16)for(let gz=-240;gz<=240;gz+=16){
+      const x=gx+(Math.random()*2-1)*6,z=gz+(Math.random()*2-1)*6;
+      if(fieldSpotOk(x,z,route,avoid,relax))cand.push([x,z]);
+    }
+  }
+  const out=[];
+  while(out.length<count&&cand.length){
+    let best=null,bestScore=-1;
+    for(const c of cand){
+      let minD=1e9;
+      for(const o of out)minD=Math.min(minD,Math.hypot(c[0]-o[0],c[1]-o[1]));
+      for(const a of (avoid||[]))minD=Math.min(minD,Math.hypot(c[0]-a[0],c[1]-a[1])*1.25);
+      const score=out.length?minD:Math.random()*1000;
+      if(score>bestScore){bestScore=score;best=c;}
+    }
+    out.push(best);
+    cand=cand.filter(c=>Math.hypot(c[0]-best[0],c[1]-best[1])>18);
+  }
+  while(out.length<count){
+    const a=Math.random()*Math.PI*2,rad=90+Math.random()*130;
+    out.push([clamp(Math.sin(a)*rad,-MAP_HALF+18,MAP_HALF-18),
+              clamp(Math.cos(a)*rad,-MAP_HALF+18,MAP_HALF-18)]);
+  }
+  return out;
 }
 /* bot nao atravessa parede de casa: cruzar o perimetro so pela porta */
 function botMove(room, bot, nx, nz) {
@@ -662,6 +866,15 @@ function startRanked(room, now) {
   const closeW = ["mp40","escopeta","uzi","ump"], longW = ["fuzil","scar","awm","rifle"];
   const teamAnchor = {};
   humans.forEach((p) => { if (!teamAnchor[teamKeyOf(p)]) teamAnchor[teamKeyOf(p)] = [p.x, p.z]; });
+  /* bots inimigos/solo pousam ESPALHADOS NO MATO: ancoras em campo
+     aberto, longe das casas/vilas, da rota alcancavel e umas das outras */
+  const enemyTeams = [...new Set(botTeams.filter((tk) =>
+    tk && !humanTeams.includes(tk)))];
+  const soloBotCount = botTeams.filter((tk) => !tk).length;
+  const fieldSpots = pickFieldSpots(enemyTeams.length + soloBotCount,
+    room.plane, humans.map((h) => [h.x, h.z]));
+  enemyTeams.forEach((tk, i) => { teamAnchor[tk] = fieldSpots[i]; });
+  let fieldIdx = enemyTeams.length;
   let bi = 0;
   while (room.players.size < RANKED_TOTAL) {
     const bot = newPlayer(room, RANKED_BOT_NAMES[bi % RANKED_BOT_NAMES.length],
@@ -672,20 +885,29 @@ function startRanked(room, now) {
     bot.aiWeapon2 = closeW.includes(bot.weapon)
       ? longW[bi % longW.length] : closeW[bi % closeW.length];
     bot.teamId = botTeams[bi] || ("solo-" + bot.id);
-    const anchor = teamAnchor[bot.teamId];
-    if (anchor) { /* companheiro nasce perto da equipe */
+    const isMate = humanTeams.includes(bot.teamId);
+    let anchor = teamAnchor[bot.teamId];
+    if (!anchor) { /* bot solo: cada um no seu ponto do mato */
+      anchor = fieldSpots[fieldIdx++] ||
+        pickFieldSpots(1, room.plane, humans.map((h) => [h.x, h.z]))[0];
+      teamAnchor[bot.teamId] = anchor;
+    }
+    if (isMate) { /* companheiro de humano continua caindo perto dele */
       bot.x = clamp(anchor[0] + (Math.random() * 2 - 1) * 14, -MAP_HALF + 16, MAP_HALF - 16);
       bot.z = clamp(anchor[1] + (Math.random() * 2 - 1) * 14, -MAP_HALF + 16, MAP_HALF - 16);
     } else {
-      if (!teamAnchor[bot.teamId]) {
-        const ang = Math.random() * Math.PI * 2, rad = 60 + Math.random() * 180;
-        teamAnchor[bot.teamId] = [clamp(Math.sin(ang) * rad, -MAP_HALF + 16, MAP_HALF - 16),
-                                  clamp(Math.cos(ang) * rad, -MAP_HALF + 16, MAP_HALF - 16)];
+      /* membro da equipe inimiga: 8-16m da ancora, tambem no mato */
+      let bx = anchor[0], bz = anchor[1];
+      for (let tries = 0; tries < 24; tries++) {
+        const a = Math.random() * Math.PI * 2, rr = 8 + Math.random() * 8;
+        const cx = clamp(anchor[0] + Math.sin(a) * rr, -MAP_HALF + 16, MAP_HALF - 16);
+        const cz = clamp(anchor[1] + Math.cos(a) * rr, -MAP_HALF + 16, MAP_HALF - 16);
+        bx = cx; bz = cz;
+        if (fieldSpotOk(cx, cz, room.plane, [], true)) break;
       }
-      const a = teamAnchor[bot.teamId];
-      bot.x = clamp(a[0] + (Math.random() * 2 - 1) * 16, -MAP_HALF + 16, MAP_HALF - 16);
-      bot.z = clamp(a[1] + (Math.random() * 2 - 1) * 16, -MAP_HALF + 16, MAP_HALF - 16);
+      bot.x = bx; bot.z = bz;
     }
+    bot.dropField = !isMate;
     bot.aiTx = bot.x; bot.aiTz = bot.z; bot.aiPath = [];
     bot.aiThinkAt = now + Math.random() * 700;
     bot.aiShotAt = now + 2500 + Math.random() * 3000;
@@ -718,6 +940,7 @@ function startRanked(room, now) {
   const start = planePosAt(route, 0);
   const dir = planeDir(route);
   for (const p of room.players.values()) {
+    p.likedTargets = {}; p.dmgDealt = 0;
     if (!p.alive) continue;
     const tx = p.x, tz = p.z;   // onde ele ia nascer = alvo da queda
     p.drop = 1; p.y = PLANE_Y - 1.2;
@@ -748,6 +971,7 @@ function awardRanked(room, p, place, now, teamPlace, teamCount, opts) {
   const penalty = quit ? rankedQuitPenalty(
     p.cosmetics && p.cosmetics.ranked ? p.cosmetics.ranked.points : 1000) : 0;
   const base = { kind:"ranked_result", place, kills:p.kills, capas:p.capas || 0,
+                 dmg: Math.round(p.dmgDealt || 0),
                  quit, penalty, seconds, quitReason: quit ? (opts.reason || "saiu") : null,
                  total:r.total, real:r.real, bots:r.bots, seconds,
                  matchId:r.matchId, mode:r.mode || "solo",
@@ -1047,7 +1271,7 @@ function tickRankedBots(room, now) {
         if (teamKeyOf(other) === teamKeyOf(bot)) continue;
         const d = Math.hypot(other.x - bot.x, other.z - bot.z);
         if (d > 100) continue;
-        if (serverLOS(room, bot.x, bot.z, other.x, other.z)) {
+        if (serverLOS(room, bot.x, bot.z, other.x, other.z, poseEyeY(bot), poseTargetY(other))) {
           const score = d + (other.downed ? 55 : 0); /* em pe primeiro */
           if (score < best) { best = score; target = other; bot.aiTargetD = d; }
         } else if (!other.downed && d < hiddenD) { hiddenD = d; hiddenNear = other; }
@@ -1178,14 +1402,21 @@ function tickRankedBots(room, now) {
           (bot.aiGrenades || 0) > 0 && now >= (bot.aiBoomAt || 0) &&
           Math.random() < 0.6) {
         bot.aiGrenades--; bot.aiBoomAt = now + 9000;
+        /* granada NAO teleporta pra dentro de casa: alvo escondido
+           dentro de casa = explode na porta, do lado de fora, e a
+           parede protege quem ta dentro (LOS no dano). */
+        const hidHouse = insideHouse(hiddenNear.x, hiddenNear.z);
+        const boomX = hidHouse ? hidHouse.doorX : hiddenNear.x;
+        const boomZ = hidHouse ? hidHouse.doorZ : hiddenNear.z;
         broadcastEvent(room, { kind:"boom", id:bot.id,
-          x:r2(hiddenNear.x), y:0.4, z:r2(hiddenNear.z) });
+          x:r2(boomX), y:0.4, z:r2(boomZ) });
         for (const other of room.players.values()) {
           if (!other.alive || !other.started || other.drop) continue;
           if (teamKeyOf(other) === teamKeyOf(bot)) continue;
-          const d = Math.hypot(other.x - hiddenNear.x, other.z - hiddenNear.z);
-          if (d <= 8) damage(room, other, 25 + 145 * (1 - d / 8), bot,
-                             "granada", now, { from:[hiddenNear.x, hiddenNear.z] });
+          const d = Math.hypot(other.x - boomX, other.z - boomZ);
+          if (d <= 8 && serverLOS(room, boomX, boomZ, other.x, other.z, 1.0, poseTargetY(other), { strictIce:true }))
+            damage(room, other, 25 + 145 * (1 - d / 8), bot,
+                   "granada", now, { from:[boomX, boomZ] });
         }
       }
       /* gelo de cobertura com vida baixa e inimigo olhando */
@@ -1289,7 +1520,7 @@ function tickRankedBots(room, now) {
         now < (bot.aiShotAt || 0)) continue;
     const dNow = Math.hypot(target.x - bot.x, target.z - bot.z);
     if (dNow > wpn.range || target.drop) continue;
-    if (!serverLOS(room, bot.x, bot.z, target.x, target.z)) continue;
+    if (!serverLOS(room, bot.x, bot.z, target.x, target.z, poseEyeY(bot), poseTargetY(target))) continue;
     bot.aiShotAt = now + wpn.rate * (0.85 + Math.random() * 0.45);
     bot.ry = Math.atan2(target.x - bot.x, target.z - bot.z);
     broadcastEvent(room, { kind:"shot", id:bot.id, weapon:bot.weapon, gun:null,
@@ -1347,6 +1578,8 @@ function damage(room, victim, amount, killer, cause, now, opts) {
     const ap = applyArmor(victim, amount, !!(opts && opts.head), now);
     amount = ap.dmg; broken = ap.broken;
   }
+  if (amount > 0 && killer && killer.id !== victim.id)
+    killer.dmgDealt = (killer.dmgDealt || 0) + amount;
   if (amount > 0) clearEmote(room, victim, true);
   /* apanhou levantando alguem: o levantamento cancela */
   if (amount > 0) for (const p of room.players.values())
@@ -2068,6 +2301,42 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, { ok: true, emote: p.emote, dur });
       }
 
+      /* LIKE telando/resultado: morto pode dar; 1 por jogador por
+         partida, servidor valida. Conta salva via loja; bot/guest
+         conta na sala e quem recebe ve subindo na tela. */
+      if (ev.kind === "like") {
+        const target = room.players.get(String(ev.target || ""));
+        if (!target || target.id === p.id || !p.started)
+          return sendJson(res, 200, { ok: true, ignored: true });
+        if (t - (p.lastLikeAt || 0) < 350)
+          return sendJson(res, 200, { ok: true, throttled: true });
+        p.lastLikeAt = t;
+        if (!p.likedTargets) p.likedTargets = {};
+        const matchKey = room.ranked && room.ranked.matchId
+          ? room.ranked.matchId : ("sala-" + room.code + "-" + room.createdAt);
+        if (p.likedTargets[target.id])
+          return sendJson(res, 200, { ok: true, already: true,
+            likes: target.cosmetics && target.cosmetics.likes != null
+              ? target.cosmetics.likes : (target.likes || 0) });
+        let likes = null, already = false;
+        const targetAcc = target.cosmetics && target.cosmetics.accountId;
+        if (p.sessionToken && targetAcc) {
+          const r = await shop.applyMatchLike(p.sessionToken, targetAcc, matchKey);
+          if (r && r.ok) { likes = r.likes; already = !!r.already; }
+        }
+        if (likes == null) {
+          target.likes = (target.likes || 0) + 1;
+          likes = target.likes;
+        } else {
+          target.likes = likes;
+          if (target.cosmetics) target.cosmetics.likes = likes;
+        }
+        p.likedTargets[target.id] = 1;
+        broadcastEvent(room, { kind: "like", fromId: p.id, fromName: p.name,
+                               targetId: target.id, likes });
+        return sendJson(res, 200, { ok: true, already, likes });
+      }
+
       if (!p.alive || !p.started) return sendJson(res, 200, { ok: true, ignored: true });
 
       if (ev.kind === "revive") {
@@ -2105,6 +2374,9 @@ const server = http.createServer((req, res) => {
         const dist = Math.hypot(target.x - p.x, target.z - p.z);
         if (dist > (punch ? PUNCH_RANGE : MELEE_RANGE))
           return sendJson(res, 200, { ok: true, ignored: true });
+        if (!serverLOS(room, p.x, p.z, target.x, target.z, poseEyeY(p), poseTargetY(target)))
+          return sendJson(res, 200, { ok: true, dmg: 0, blocked: true,
+            targetHp: Math.max(0, Math.ceil(target.downed ? target.bleedHp : target.hp)) });
         p.lastMeleeAt = t;
         const applied = damage(room, target, punch ? PUNCH_DMG : MELEE_DMG,
                                p, punch ? "soco" : "bastao", t);
@@ -2158,6 +2430,11 @@ const server = http.createServer((req, res) => {
         const dist = Math.hypot(target.x - p.x, target.z - p.z);
         if (dist > (WEAPON_MAX_RANGE[ev.weapon] || 245))
           return sendJson(res, 200, { ok: true, ignored: true });
+        /* parede/telhado/muro/caixa/gelo bloqueiam: sem LOS, sem dano */
+        if (!serverLOS(room, p.x, p.z, target.x, target.z, poseEyeY(p),
+                       ev.head ? (target.y || 0) + 1.62 : poseTargetY(target)))
+          return sendJson(res, 200, { ok: true, dmg: 0, blocked: true,
+            targetHp: Math.max(0, Math.ceil(target.downed ? target.bleedHp : target.hp)) });
         p.hitWindow = p.hitWindow.filter((ts) => t - ts < 1000);
         if (p.hitWindow.length >= 30) // Uzi/MP40 rajada + bagos da escopeta
           return sendJson(res, 200, { ok: true, throttled: true });
@@ -2196,6 +2473,10 @@ const server = http.createServer((req, res) => {
         if (!wall) return sendJson(res, 200, { ok: true, ignored: true });
         if (Math.hypot(wall.x - p.x, wall.z - p.z) > 245)
           return sendJson(res, 200, { ok: true, ignored: true });
+        if (!serverLOS(room, p.x, p.z, wall.x, wall.z, poseEyeY(p), 1.1,
+                       { ignoreWallId: wall.id }))
+          return sendJson(res, 200, { ok: true, dmg: 0, blocked: true,
+            wallHp: Math.max(0, Math.ceil(wall.hp)) });
         damageWall(room, wall, clamp(ev.dmg, 1, 200));
         return sendJson(res, 200, { ok: true, wallHp: Math.max(0, Math.ceil(wall.hp)) });
       }
@@ -2214,9 +2495,11 @@ const server = http.createServer((req, res) => {
         for (const other of room.players.values()) {
           if (!other.alive || !other.started || other.drop) continue;
           const dist = Math.hypot(other.x - bx, other.z - bz);
-          // parede de gelo entre a explosao e o jogador protege
-          if (dist > 2.2 &&
-              wallsBefore.some((w) => segmentHitsWall(bx, bz, other.x, other.z, w)))
+          /* parede/telhado/muro/caixa/gelo protege da explosao,
+             mesmo colado do outro lado (sem bypass de distancia) */
+          if (!serverLOS(room, bx, bz, other.x, other.z,
+                         Math.max(0.4, by + 0.4), poseTargetY(other),
+                         { strictIce:true, walls:wallsBefore }))
             continue;
           if (other.id === p.id) {
             if (dist < 3.6) {
