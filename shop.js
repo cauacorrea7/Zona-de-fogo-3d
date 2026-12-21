@@ -50,6 +50,26 @@ function characterDiamondPrices(cfg) {
   out.corredor = 0;
   return out;
 }
+/* Pacotes de OURO comprados com DIAMANTE (dono edita no painel).
+   So diamante -> ouro; NUNCA ouro -> diamante. */
+const GOLD_PACKAGES_DEFAULT = [
+  { id: "g1000", gold: 1000, diamonds: 99 },
+  { id: "g3000", gold: 3000, diamonds: 249 },
+  { id: "g7000", gold: 7000, diamonds: 499 },
+  { id: "g15000", gold: 15000, diamonds: 999 }
+];
+function cleanGoldPackages(raw) {
+  const arr = Array.isArray(raw) ? raw : (raw && raw.goldPackages);
+  if (!Array.isArray(arr) || !arr.length) return GOLD_PACKAGES_DEFAULT.map((x)=>({...x}));
+  const out = [];
+  for (const p of arr.slice(0,8)) {
+    const gold = Math.round(Number(p && p.gold));
+    const diamonds = Math.round(Number(p && p.diamonds));
+    if (gold>=1 && gold<=1000000 && diamonds>=1 && diamonds<=1000000)
+      out.push({ id:"g"+(out.length+1)+"_"+gold, gold, diamonds });
+  }
+  return out.length ? out : GOLD_PACKAGES_DEFAULT.map((x)=>({...x}));
+}
 function ownedCharacters(p) {
   const owned = Array.isArray(p && p.characters)
     ? p.characters.filter((id) => CHARACTERS.includes(id)) : [];
@@ -599,6 +619,7 @@ function defaultState() {
       itemPrices, itemGoldPrices, customGunSkins: [],
       characterGoldPrices: Object.assign({}, CHARACTER_GOLD_PRICES_DEFAULT),
       characterDiamondPrices: Object.assign({}, CHARACTER_DIAMOND_PRICES_DEFAULT),
+      goldPackages: GOLD_PACKAGES_DEFAULT.map((x)=>({...x})),
       goldRewards: Object.assign({}, GOLD_REWARDS_DEFAULT),
       levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT),
       ranked: { season:1, endsAt:0, seasonDays:30,
@@ -783,6 +804,10 @@ function createShop(env) {
     const cdp = characterDiamondPrices(state.config);
     if (JSON.stringify(cdp) !== JSON.stringify(state.config.characterDiamondPrices || null)) {
       state.config.characterDiamondPrices = cdp; changed = true;
+    }
+    const gp = cleanGoldPackages(state.config.goldPackages);
+    if (JSON.stringify(gp) !== JSON.stringify(state.config.goldPackages || null)) {
+      state.config.goldPackages = gp; changed = true;
     }
     const gr = cleanGoldRewards(state.config.goldRewards);
     if (JSON.stringify(gr) !== JSON.stringify(state.config.goldRewards || null)) {
@@ -1276,6 +1301,7 @@ function createShop(env) {
       characters: CHARACTERS.map((id) => ({ id,
         priceGold: characterGoldPrices(state.config)[id],
         priceDiamonds: characterDiamondPrices(state.config)[id] })),
+      goldPackages: cleanGoldPackages(state.config.goldPackages),
       goldRewards: cleanGoldRewards(state.config.goldRewards),
       ranked: rankedSeasonPublic(state),
       pixReady: !!(state.config.pixKey && state.config.pixName)
@@ -1579,6 +1605,26 @@ function createShop(env) {
                currency, profile: publicProfile(player) };
     }),
 
+    /* Comprar OURO com DIAMANTE: debita diamante, credita ouro, atomico.
+       Sem caminho de volta (ouro -> diamante continua removido). */
+    "/api/loja/comprar-ouro": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "comprar-ouro", 60, 10 * 60 * 1000);
+      return mutate((state) => {
+        const { player } = authPlayer(state, body.token);
+        const pkg = cleanGoldPackages(state.config.goldPackages)
+          .find((x) => x.id === String(body.packageId || ""));
+        if (!pkg) fail(400, "Pacote de ouro não encontrado.");
+        if ((player.coins || 0) < pkg.diamonds)
+          fail(402, "💎 Diamantes insuficientes: você tem " + (player.coins || 0) +
+               " e o pacote custa " + pkg.diamonds + " diamantes.");
+        player.coins = (player.coins || 0) - pkg.diamonds;
+        player.gold = (player.gold || 0) + pkg.gold;
+        return { ok: true, gold: pkg.gold, diamonds: pkg.diamonds,
+                 profile: publicProfile(player), catalog: catalog(state) };
+      });
+    },
+
     "/api/loja/equipar": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
       const slot = String(body.slot || "");
@@ -1855,6 +1901,16 @@ function createShop(env) {
             if (!(priceCents >= 1 && priceCents <= 1000000)) fail(400, "Preço do pacote inválido.");
             return { id: "p" + (i + 1) + "_" + coins, coins, priceCents };
           });
+        }
+        if (Array.isArray(body.goldPackages)) {
+          if (body.goldPackages.length < 1 || body.goldPackages.length > 8)
+            fail(400, "Deixe de 1 a 8 pacotes de ouro.");
+          for (const p of body.goldPackages) {
+            const g = Math.round(Number(p && p.gold)), d = Math.round(Number(p && p.diamonds));
+            if (!(g>=1 && g<=1000000)) fail(400, "Ouro do pacote inválido.");
+            if (!(d>=1 && d<=1000000)) fail(400, "Diamantes do pacote de ouro inválidos.");
+          }
+          cfg.goldPackages = cleanGoldPackages(body.goldPackages);
         }
         if (body.levelRewards && typeof body.levelRewards === "object") {
           for (const k of Object.keys(LEVEL_REWARDS_DEFAULT)) {
