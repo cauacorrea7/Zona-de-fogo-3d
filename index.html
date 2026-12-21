@@ -59,12 +59,14 @@
   #hud *{pointer-events:none !important;}
   #hud button, #hud #joyBase, #hud #weaponBar{pointer-events:auto !important;}
   #topLeft{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;}
-  /* VIDA estilo FF (v00:25): MESMO visual/tamanho da v23:50, so mudou
-     de lugar a pedido do Vice: topo esquerdo, abaixo da sala/FPS, fora
-     do centro e longe das armas/botoes. Minimapa desceu pra nao sobrepor. */
-  #hpWrap{position:absolute;left:12px;transform:none;
-    top:calc(84px + env(safe-area-inset-top,0px));
-    width:min(330px,64vw);z-index:12;pointer-events:none;
+  /* VIDA estilo FF (v09:55): embaixo no centro, igual FF — EP azul
+     fino em cima, HP segmentado embaixo. No deitado fica logo ACIMA
+     dos slots de arma (bottom 64 > armas bottom 10 + 48 de altura),
+     sem tampar arma/botao e sem pegar toque. */
+  #hpWrap{position:absolute;left:50%;transform:translateX(-50%);
+    top:auto;
+    bottom:calc(150px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:min(330px,62vw);z-index:12;pointer-events:none;
     background:rgba(6,12,20,.55);border:1.5px solid rgba(255,255,255,.35);
     border-radius:12px;padding:5px 10px 7px;box-shadow:0 6px 18px rgba(0,0,0,.45);}
   #hpWrap.hurt{border-color:#ff4757;box-shadow:0 0 0 2px rgba(255,71,87,.75),0 6px 18px rgba(0,0,0,.45);}
@@ -80,6 +82,7 @@
   .armorRow .aDur{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .armorRow.empty{opacity:.38;}
   #epRow{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+  #epRow .epNum{font-size:11px;font-weight:900;color:#7fdcff;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.85);min-width:26px;text-align:right;}
   #epRow .epLbl{font-size:10px;font-weight:900;letter-spacing:.12em;color:#7fdcff;
     text-shadow:0 1px 3px rgba(0,0,0,.85);}
   #epBar{position:relative;flex:1;height:7px;background:rgba(0,0,0,.65);
@@ -404,8 +407,9 @@
     #btnHolster{right:186px;bottom:calc(166px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     #ammo{right:20px;bottom:auto;top:calc(134px + env(safe-area-inset-top,0px));}
     #lookHint{display:none !important;}
-    #hpWrap{width:min(340px,42vw);left:12px;
-      top:calc(46px + env(safe-area-inset-top,0px));bottom:auto;
+    #hpWrap{width:min(360px,40vw);left:calc(50% - 16px);
+      transform:translateX(-50%);top:auto;
+      bottom:calc(64px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
       padding:4px 9px 6px;}
     #hpBar{height:15px;} #hpNum{font-size:17px;}
     #stats{font-size:12.5px;gap:6px;} #stats .chip{padding:4px 8px;}
@@ -2346,12 +2350,12 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
 <div id="fsMsg" role="status" aria-live="polite"></div>
 
 <div id="hud">
-  <div id="hpWrap" aria-label="Vida e proteção">
+  <div id="hpWrap" aria-label="Vida e EP">
     <div id="armorBars">
       <div class="armorRow empty" id="vestRow"><span class="aIco" id="vestIco"></span><span class="aLv" id="vestLv">SEM</span><div class="armorTrack"><div class="armorFill" id="vestFill"></div></div><span class="aDur" id="vestDur"></span></div>
       <div class="armorRow empty" id="helmRow"><span class="aIco" id="helmIco"></span><span class="aLv" id="helmLv">SEM</span><div class="armorTrack"><div class="armorFill" id="helmFill"></div></div><span class="aDur" id="helmDur"></span></div>
     </div>
-    <div id="epRow"><span class="epLbl">EP</span><div id="epBar"><div id="epFill"></div></div></div>
+    <div id="epRow"><span class="epLbl">EP</span><div id="epBar"><div id="epFill"></div></div><span class="epNum" id="epNum">0</span></div>
     <div id="hpRow">
       <span id="hpHeart"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3.5 15.6 3.5 9.9A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 8.5 3.5C20.5 15.6 12 21 12 21z" fill="#ff4d6d" stroke="#fff" stroke-width="1.4"/></svg></span>
       <div id="hpLabel">HP<span id="hpNum">200 <small>/ 200</small></span></div>
@@ -2743,7 +2747,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v08:45</div>
+  <div id="buildTag">v09:55</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2805,12 +2809,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v08:45.", false);
+      "Confere se no canto do lobby aparece v09:55.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v08:45.", true);
+      "e confere se no canto do lobby aparece v09:55.", true);
   }
 }, 7000);
 </script>
@@ -3663,7 +3667,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v08:45.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v09:55.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -8542,6 +8546,7 @@ var HUD_ICONS = {
   run:'<circle cx="33" cy="8" r="4.2" fill="#fff" stroke="none"/><path d="M30 14 L24 24 L15 31 L8 30 M24 24 L32 30 L40 29 M28 17 L19 21 L14 16 M28 17 L36 22"/><path d="M4 18h7M3 26h6"/>',
   backpack:'<path d="M18 13a6 6 0 0 1 12 0"/><rect x="13" y="13" width="22" height="29" rx="7"/><rect x="19" y="27" width="10" height="10" rx="3"/><path d="M13 21h22"/>',
   kit:'<rect x="8" y="15" width="32" height="25" rx="5"/><path d="M18 15v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3"/><path d="M24 20v15M16.5 27.5h15" stroke-width="5"/>',
+  mushroom:'<path d="M6 25a18 14 0 0 1 36 0Z" fill="#d92b3a" stroke="none"/><circle cx="17" cy="18" r="3.4" fill="#fff" stroke="none"/><circle cx="29" cy="14" r="2.8" fill="#fff" stroke="none"/><circle cx="35" cy="21" r="2.4" fill="#fff" stroke="none"/><path d="M18 25h12l2.4 14a3 3 0 0 1-3 3.6h-10.8a3 3 0 0 1-3-3.6Z" fill="#f3e6cf" stroke="none"/>',
   grenade:'<ellipse cx="23" cy="30" rx="11" ry="13"/><path d="M19 17v-6h8v6M27 11q10-3 9 8"/><circle cx="34" cy="7" r="3.4"/><path d="M14 27h18M15 35h16"/>',
   icewall:'<path d="M7 42 L11 15 L21 10 L24 42 Z M24 42 L28 12 L39 16 L42 42 Z"/><path d="M15 24l4 6M33 22l-3 7M4 44h40"/>',
   scope:'<circle cx="24" cy="25" r="13"/><path d="M24 5v9M24 36v7M4 25h9M35 25h9"/><circle cx="24" cy="25" r="2.4" fill="#fff" stroke="none"/><path d="M20 8h8"/>',
@@ -9256,11 +9261,11 @@ try{
   }
 }catch(e){ hudLayouts = { portrait:{}, landscape:{} }; }
 try{
-  if (!localStorage.getItem("zf3d-hud-v2355")){
+  if (!localStorage.getItem("zf3d-hud-v0955")){
     ["portrait","landscape"].forEach(function(o){
-      if (hudLayouts[o]){ delete hudLayouts[o].hpWrap; delete hudLayouts[o].weaponBar; }
+      if (hudLayouts[o]){ delete hudLayouts[o].hpWrap; }
     });
-    localStorage.setItem("zf3d-hud-v2355", "1");
+    localStorage.setItem("zf3d-hud-v0955", "1");
   }
 }catch(e){}
 var hudLayout = hudLayouts[hudOrientation()];
@@ -9901,6 +9906,9 @@ function refreshTextures(){
    A parte do dano que o equipamento segura sai da durabilidade dele;
    durabilidade zerou = quebrou e some. Zona e queda nao sao reduzidas. */
 var MAX_HP = 200;
+/* EP azul estilo FF: cogumelo do mapa enche o EP; com HP faltando o
+   EP consome devagar curando o HP (2 HP/s gastando 2 EP/s). */
+var MAX_EP = 200, EP_PER_MUSHROOM = 60, EP_HEAL_PER_SEC = 2;
 var ARMOR_VEST_RED = [0, 0.20, 0.35, 0.45, 0.55];
 var ARMOR_HELM_RED = [0, 0.10, 0.15, 0.20, 0.25];
 var ARMOR_VEST_DUR = [0, 80, 130, 190, 260];
@@ -11695,6 +11703,8 @@ function rollLootAssignments(spots, rng){
         return supply([["ice",70],["kit",15],["grenade",15]]);
       case "bat":
         return supply([["bat",80],["grenade",20]]);
+      case "mushroom":
+        return { type:"mushroom", weapon:null, level:0 };
       default:
         return supply(SUPPLY_W);
     }
@@ -11789,7 +11799,7 @@ function lootRarity(type, weaponKey, level){
   else if (type === "scope") tier = level === 4 ? 3 : 2;
   else if (type === "vest" || type === "helm" || type === "backpack")
     tier = level >= 3 ? 4 : level === 2 ? 2 : 1;
-  else if (type === "ice" || type === "grenade") tier = 2;
+  else if (type === "ice" || type === "grenade" || type === "mushroom") tier = 2;
   var r = LOOT_RARITY[tier];
   return { tier:tier, name:r.name, css:r.css, hex:r.hex };
 }
@@ -11805,6 +11815,7 @@ function makePickup(type, weaponKey, x, z, level){
     ringColor = level >= 4 ? 0xffc400 : ARMOR_COLORS[level];
   }
   else if (type === "ice"){ label = "Gelo"; css = "#7fdcff"; ringColor = 0x7fdcff; }
+  else if (type === "mushroom"){ label = "Cogumelo"; css = "#35c4ff"; ringColor = 0x35c4ff; }
   else if (type === "backpack"){
     label = "Mochila Nv." + level;
     css = ["", "#37d67a", "#4db2ff", "#ffd23e"][level];
@@ -11901,6 +11912,22 @@ function makePickup(type, weaponKey, x, z, level){
       var tip = new THREE.Mesh(new THREE.ConeGeometry(0.055,0.16,8), iMat(0xb87333,0.4));
       tip.position.set(bx,0.67,0); model.add(tip);
     });
+  } else if (type === "mushroom"){
+    /* cogumelo estilo FF: chapeu vermelho de bolinhas brancas + um
+       menor do lado; brilho azul do EP no anel/feixe */
+    function shroom(sx, sz, sc){
+      var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.16*sc,0.22*sc,0.42*sc,10),
+        iMat(0xf3e6cf,0.8));
+      stem.position.set(sx,0.05*sc,sz); model.add(stem);
+      var cap = new THREE.Mesh(new THREE.SphereGeometry(0.42*sc,14,10,0,Math.PI*2,0,Math.PI/2),
+        iMat(0xd92b3a,0.55));
+      cap.scale.y = 0.78; cap.position.set(sx,0.26*sc,sz); model.add(cap);
+      [[0.18,0.52,0.1],[-0.2,0.48,-0.08],[0.02,0.6,-0.2],[-0.08,0.55,0.22]].forEach(function(d){
+        var dot = new THREE.Mesh(new THREE.SphereGeometry(0.07*sc,8,6), iMat(0xffffff,0.7));
+        dot.position.set(sx+d[0]*sc, d[1]*sc, sz+d[2]*sc); model.add(dot);
+      });
+    }
+    shroom(0, 0, 1.25); shroom(0.55, 0.3, 0.75); shroom(-0.5, 0.35, 0.55);
   } else if (type === "bat"){
     model.add(makeWeaponModel("bastao"));
   } else if (type === "scope"){
@@ -11932,7 +11959,8 @@ function makePickup(type, weaponKey, x, z, level){
   /* DEITADO no chao igual FF (arma deitada brilhando), sem flutuar/girar */
   model.position.y = type === "weapon" || type === "bat" ? 0.16
     : type === "scope" ? 0.22 : type === "ammo" ? 0.24
-    : type === "kit" ? 0.3 : type === "helm" || type === "grenade" ? 0.34
+    : type === "kit" ? 0.3 : type === "mushroom" ? 0.18
+    : type === "helm" || type === "grenade" ? 0.34
     : type === "backpack" ? 0.42 : 0.45;
   g.add(model);
   var labelSprite = makeLabel(
@@ -12115,6 +12143,10 @@ function buildWorld(mapId){
     var info = { x:hx, z:hz, rot:rot, idx:idx,
       doorX: hx + Math.sin(rot) * (d/2 + 2.6),
       doorZ: hz + Math.cos(rot) * (d/2 + 2.6) };
+    /* v09:55 casas estilo FF: comodo interno (parede divisoria em
+       x=1.7) com vao de passagem em z=1.8 — bot usa esse ponto */
+    var rd = houseLocal(info, 1.7, 1.8);
+    info.roomDoorX = rd[0]; info.roomDoorZ = rd[1];
     housesInfo.push(info);
     houseVolumes.push({ x:hx, z:hz, hw:(sideways?d:w)/2, hd:(sideways?w:d)/2,
                         h:hh + 2.5, house:true });
@@ -12145,15 +12177,37 @@ function buildWorld(mapId){
                      hd:(sideways?doorW:t)/2, h:hh, y0:doorH });
 
     if (theme.houseStyle === "cidade"){
+      /* predinho FF: laje com platibanda nos 4 lados + caixa de escada */
       boxM(w+0.7, 0.45, d+0.7, texMat("concrete", roofColors[idx % roofColors.length], 0.9, 4, 4), 0, hh + 0.22, 0, g);
-      boxM(w+0.7, 0.7, 0.3, mat(0x39424f,0.8), 0, hh + 0.7, d/2 + 0.2, g);
+      [[0,d/2+0.2,w+0.7,0.3],[0,-d/2-0.2,w+0.7,0.3],
+       [-w/2-0.2,0,0.3,d+0.7],[w/2+0.2,0,0.3,d+0.7]].forEach(function(pb){
+        boxM(pb[2], 0.7, pb[3], mat(0x39424f,0.8), pb[0], hh + 0.7, pb[1], g);
+      });
       boxM(2.2, 1.1, 2.2, mat(0x9aa4ae,0.6), 2.6, hh + 0.95, -2, g);
+      boxM(2.6, 1.5, 2.4, wallMat, -2.8, hh + 1.15, -2.2, g);
     } else {
-      var roofH = theme.houseStyle === "porto" ? 3.6 : 2.7;
-      var roof = new THREE.Mesh(new THREE.ConeGeometry(7.8, roofH, 4),
-        texMat("roof", roofColors[idx % roofColors.length], 0.9, 5, 2));
-      roof.position.y = hh + roofH/2; roof.rotation.y = Math.PI/4; roof.scale.set(1.05, 1, 0.95);
-      g.add(roof);
+      /* telhado de DUAS AGUAS igual casa do FF (antes era piramide):
+         2 telhas inclinadas com beiral + frontao triangular nas pontas */
+      var roofH = theme.houseStyle === "porto" ? 3.4 : 2.6;
+      var roofMat2 = texMat("roof", roofColors[idx % roofColors.length], 0.9, 6, 2);
+      var slopeLen = Math.hypot(d/2 + 0.75, roofH);
+      var slopeAng = Math.atan2(roofH, d/2 + 0.75);
+      [1,-1].forEach(function(sg){
+        var slabR = boxM(w + 1.3, 0.18, slopeLen, roofMat2,
+          0, hh + roofH/2 + 0.05, sg * (d/4 + 0.18), g);
+        slabR.rotation.x = sg * slopeAng;
+      });
+      boxM(w + 1.35, 0.22, 0.34, mat(0x5a4030,0.85), 0, hh + roofH + 0.08, 0, g); /* cumeeira */
+      [1,-1].forEach(function(sg){
+        var tri = new THREE.Shape();
+        tri.moveTo(-d/2, 0); tri.lineTo(d/2, 0); tri.lineTo(0, roofH); tri.closePath();
+        var gableMat = texMat("brick", wallColors[idx % wallColors.length], 0.92, 2, 1.6);
+        gableMat.side = THREE.DoubleSide;
+        var gable = new THREE.Mesh(new THREE.ShapeGeometry(tri), gableMat);
+        gable.rotation.y = sg * Math.PI/2;
+        gable.position.set(sg * (w/2 - 0.02), hh, 0);
+        g.add(gable);
+      });
     }
     if (idx % 2 === 0)
       houseCull.details.push(boxM(0.8,1.6,0.8,texMat("brick",0xc9a894,0.92,1,1),2.8,hh+1.6,-1.6,g));
@@ -12190,6 +12244,88 @@ function buildWorld(mapId){
         0, 2.95, d/2 + 0.8, g);
       porch.rotation.x = 0.22; houseCull.details.push(porch);
     }
+    /* ===== v09:55 fachada + interior estilo FF (detalhe LOD: some
+       de longe, nao pesa no FPS; colisao vale sempre) ===== */
+    var trimMat = mat(theme.houseStyle === "cidade" ? 0xe8ecf2 : 0xf7f2e2, 0.8);
+    var accentMat = mat(roofColors[idx % roofColors.length], 0.75);
+    /* rodape externo + cantoneiras + faixa sob o telhado */
+    [[0,d/2+0.04,w+0.15,0.14],[0,-d/2-0.04,w+0.15,0.14]].forEach(function(sk){
+      houseCull.details.push(boxM(sk[2],0.55,sk[3],foundMat,sk[0],0.28,sk[1],g));
+    });
+    houseCull.details.push(boxM(w+0.15,0.28,0.14,accentMat,0,hh-0.18,d/2+0.04,g));
+    [[-w/2,d/2],[w/2,d/2]].forEach(function(cn){
+      houseCull.details.push(boxM(0.34,hh,0.34,trimMat,cn[0],hh/2,cn[1],g));
+    });
+    /* moldura da porta + luminaria da entrada */
+    houseCull.details.push(boxM(0.22,doorH+0.15,0.2,trimMat,-doorW/2-0.1,(doorH)/2,d/2+0.08,g));
+    houseCull.details.push(boxM(0.22,doorH+0.15,0.2,trimMat, doorW/2+0.1,(doorH)/2,d/2+0.08,g));
+    houseCull.details.push(boxM(doorW+0.45,0.24,0.2,trimMat,0,doorH+0.12,d/2+0.08,g));
+    houseCull.details.push(boxM(0.34,0.34,0.18,
+      new THREE.MeshStandardMaterial({ color:0xffd98a, emissive:0xffb84d, emissiveIntensity:0.9 }),
+      doorW/2+0.75, 3.15, d/2+0.14, g));
+    /* moldura + veneziana das janelas da frente (vidro fechado:
+       entrada SO pela porta, igual FF) */
+    [-segC, segC].forEach(function(wx){
+      houseCull.details.push(boxM(1.7,1.6,0.1,trimMat,wx,2.6,d/2+0.05,g));
+      houseCull.details.push(boxM(0.42,1.5,0.08,accentMat,wx-1.02,2.6,d/2+0.1,g));
+      houseCull.details.push(boxM(0.42,1.5,0.08,accentMat,wx+1.02,2.6,d/2+0.1,g));
+    });
+    if (theme.houseStyle === "ilha"){
+      /* varandinha da ilha: 2 pilares + toldo sobre a porta */
+      [-2.3,2.3].forEach(function(px){
+        houseCull.details.push(boxM(0.24,3.0,0.24,texMat("wood",0x8a6a44,0.92),px,1.5,d/2+1.25,g));
+      });
+      var awn = boxM(5.6,0.16,2.0,texMat("roof",roofColors[idx % roofColors.length],0.9,4,1),
+        0,3.1,d/2+0.85,g);
+      awn.rotation.x = 0.24; houseCull.details.push(awn);
+    }
+    if (theme.houseStyle === "porto"){
+      /* celeiro: X de madeira na frente */
+      [0.62,-0.62].forEach(function(ra){
+        var brace = boxM(4.4,0.26,0.1,texMat("wood",0xf0e6d2,0.9),-segC,2.0,d/2+0.12,g);
+        brace.rotation.z = ra; houseCull.details.push(brace);
+      });
+    }
+    /* parede divisoria = comodo interno com vao (loot nos 2 lados) */
+    var partMat = texMat("brick", 0xf0e6d4, 0.95, 2, 1.6);
+    function partWall(lz, ld){
+      houseCull.details.push(boxM(0.32, hh, ld, partMat, 1.7, hh/2, lz, g));
+      var pp = houseLocal(info, 1.7, lz);
+      obstacles.push({ x:pp[0], z:pp[1],
+        hw:(sideways?ld:0.32)/2, hd:(sideways?0.32:ld)/2, h:hh });
+    }
+    partWall(-1.65, 5.3);   /* fundo ate o vao */
+    partWall(3.45, 1.7);    /* vao (z 1.0..2.6) ate a frente */
+    houseCull.details.push(boxM(0.32, hh-2.6, 1.6, partMat, 1.7, (hh+2.6)/2, 1.8, g));
+    var lp = houseLocal(info, 1.7, 1.8);
+    obstacles.push({ x:lp[0], z:lp[1], hw:(sideways?1.6:0.32)/2,
+                     hd:(sideways?0.32:1.6)/2, h:hh, y0:2.6 });
+    /* tapete + luminaria do teto */
+    var rug = new THREE.Mesh(new THREE.PlaneGeometry(4.6,3.4),
+      mat([0xa83a4a,0x2e6b8c,0x3f7a4a,0x8c5a2e][idx % 4], 0.98));
+    rug.rotation.x = -Math.PI/2; rug.position.set(-1.4,0.07,0.4); g.add(rug);
+    houseCull.details.push(rug);
+    houseCull.details.push(boxM(0.7,0.14,0.7,
+      new THREE.MeshStandardMaterial({ color:0xfff2cc, emissive:0xffd98a, emissiveIntensity:0.75 }),
+      -1.4, hh-0.16, 0.4, g));
+    /* sofa na sala (colisao) */
+    var sofaMat = mat([0x4a6b8c,0x8c4a3a,0x3f6b4a,0x6b4a8c][idx % 4], 0.95);
+    houseCull.details.push(boxM(2.5,0.62,1.0,sofaMat,-3.1,0.42,3.35,g));
+    houseCull.details.push(boxM(2.5,0.85,0.28,sofaMat,-3.1,0.95,3.82,g));
+    houseCull.details.push(boxM(0.3,0.75,1.0,sofaMat,-4.35,0.55,3.35,g));
+    houseCull.details.push(boxM(0.3,0.75,1.0,sofaMat,-1.85,0.55,3.35,g));
+    var sfp = houseLocal(info, -3.1, 3.45);
+    obstacles.push({ x:sfp[0], z:sfp[1],
+      hw:(sideways?1.15:2.7)/2, hd:(sideways?2.7:1.15)/2, h:1.15 });
+    /* prateleira no comodo (colisao) */
+    houseCull.details.push(boxM(0.55,2.1,2.6,texMat("wood",0x9a7448,0.9),4.35,1.05,-1.9,g));
+    [1.15].forEach(function(sy){
+      houseCull.details.push(boxM(0.62,0.09,2.5,texMat("wood",0xd8b98a,0.9),4.32,sy,-1.9,g));
+    });
+    var shp = houseLocal(info, 4.35, -1.9);
+    obstacles.push({ x:shp[0], z:shp[1],
+      hw:(sideways?2.6:0.6)/2, hd:(sideways?0.6:2.6)/2, h:2.1 });
+
     var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
       new THREE.MeshStandardMaterial({ color:0xe9e1cf, roughness:0.95,
         emissive:0x7a705c, map:makeTexture("concrete", 3, 3) }));
@@ -12216,6 +12352,10 @@ function buildWorld(mapId){
         o.castShadow = !basic; o.receiveShadow = true;
         shootables.push(o);
       }
+    });
+    /* detalhe fino nao entra no passe de sombra: FPS no celular */
+    houseCull.details.forEach(function(o){
+      o.traverse(function(m){ if (m.isMesh) m.castShadow = false; });
     });
   });
 
@@ -12778,7 +12918,7 @@ function buildWorld(mapId){
     var sp = houseLocal(h, 2.8, -2.2);
     spot("supply", sp[0], sp[1]);
     if (idx === 0 || idx % 3 === 0){
-      var tp = houseLocal(h, 2.7, 2.1);
+      var tp = houseLocal(h, 3.45, 3.15);
       spot("supply", tp[0], tp[1]);
     }
     var ap = houseLocal(h, -2.7, 2.1);
@@ -12797,6 +12937,11 @@ function buildWorld(mapId){
       var btp = houseLocal(h, -0.2, -2.6);
       spot("bat", btp[0], btp[1]);
     }
+    if (idx % 4 === 0){
+      /* cogumelo no mato do quintal, fora da casa (enche o EP) */
+      var mup = houseLocal(h, idx % 8 === 0 ? 8.2 : -8.2, 3.4);
+      spot("mushroom", mup[0], mup[1]);
+    }
   });
   [["weapon",7,7],["supply",-7,-7],["supply",72,8],["supply",-72,8],
    ["weapon",8,72],["supply",-8,-72],["supply",0,118],["weapon",118,0],
@@ -12808,6 +12953,7 @@ function buildWorld(mapId){
    ["armor",-228,-228],["backpack",228,-228],["backpack",-228,228]
   ].forEach(function(L){ spot(L[0], L[1], L[2]); });
   def.villages.forEach(function(v){
+    spot("mushroom", v[0] - 14, v[1] + 12);
     spot("weapon", v[0] + 8, v[1] + 8);
     spot("supply", v[0] - 8, v[1] - 8);
     spot("armor", v[0] + 8, v[1] - 8);
@@ -12938,7 +13084,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v08:45";
+var BUILD_TAG = "v09:55";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -13758,7 +13904,7 @@ function startMatch(){
   $("btnPickup").style.display = "none";
 
   state = {
-    hp:MAX_HP, weapon:"pistola", mag:WEAPONS.pistola.mag, kits:1, grenades:0, ice:2, vest:0, helm:0, vestDur:0, helmDur:0, pose:0,
+    hp:MAX_HP, ep:0, weapon:"pistola", mag:WEAPONS.pistola.mag, kits:1, grenades:0, ice:2, vest:0, helm:0, vestDur:0, helmDur:0, pose:0,
     reloading:0, fireCd:0, grenadeCd:0, iceCd:0, shake:0, kills:0, dmgDealt:0,
     vy:0, grounded:true, walkPhase:0, moving:false, speed:0,
     vel:new THREE.Vector3(), recoil:0, squash:0, landDip:0,
@@ -14539,7 +14685,7 @@ function updateHUD(){
   var sig = [Math.ceil(state.hp), state.kills, state.weapon, state.mag,
     state.reloading > 0 ? 1 : 0, reserveOf(state.weapon), state.kits,
     state.grenades, state.ice, state.vest, state.helm,
-    Math.ceil(state.vestDur || 0), Math.ceil(state.helmDur || 0), state.currentSlot,
+    Math.ceil(state.vestDur || 0), Math.ceil(state.helmDur || 0), Math.ceil(state.ep || 0), state.currentSlot,
     state.hasBat ? 1 : 0, state.holstered ? 1 : 0, (state.bar || []).join(","),
     state.bar ? state.bar.map(function(w){ return w ? state.ammo[w] : "-"; }).join(",") : "",
     aliveCount()].join("|");
@@ -14589,12 +14735,10 @@ function updateHUD(){
       : (LV_CSS[lv] || "#8a93a1");
     $(kind + "Dur").textContent = lv ? pct + "%" : "";
   });
-  /* EP azul = protecao do colete+capacete (media do que ta equipado) */
-  var epParts = [];
-  if (armorLevel(state.vest)) epParts.push(armorDurPct("vest", armorLevel(state.vest), state.vestDur));
-  if (armorLevel(state.helm)) epParts.push(armorDurPct("helm", armorLevel(state.helm), state.helmDur));
-  $("epFill").style.width = (epParts.length
-    ? epParts.reduce(function(a,b){ return a + b; }, 0) / epParts.length : 0) + "%";
+  /* EP azul de verdade: cogumelo enche, cura o HP devagar consumindo */
+  var epNow = Math.max(0, Math.min(MAX_EP, state.ep || 0));
+  $("epFill").style.width = (epNow / MAX_EP * 100) + "%";
+  $("epNum").textContent = Math.ceil(epNow);
   setFfCounter($("aliveNum"), aliveCount());
   setFfCounter($("killNum"), state.kills);
   var mag = $("magNum");
@@ -17088,6 +17232,13 @@ function pickupItem(p){
          "% " + (isVest ? "no corpo" : "no capa") + " · dur. " +
          armorDurPct(p.type, p.level, newDur) + "%)");
     SFX.pickup();
+  } else if (p.type === "mushroom"){
+    if ((state.ep || 0) >= MAX_EP){ feed("🍄 EP cheio! Guarda o cogumelo pra depois"); return; }
+    state.ep = Math.min(MAX_EP, (state.ep || 0) + EP_PER_MUSHROOM);
+    feed("🍄 Cogumelo! EP +" + EP_PER_MUSHROOM + " (EP " + Math.ceil(state.ep) +
+         ") — cura o HP devagar 💙");
+    if (online.active) sendOnlineEvent({ kind:"mushroom" });
+    SFX.pickup();
   } else if (p.type === "ice"){
     if (state.ice >= lootCap()){ feed("🎒 Mochila cheia de gelo!"); return; }
     state.ice++;
@@ -17119,6 +17270,7 @@ function lootItemLabel(it){
   if (it.type === "kit") return "Kit médico";
   if (it.type === "grenade") return "Granada";
   if (it.type === "ice") return "Parede de gelo";
+  if (it.type === "mushroom") return "Cogumelo";
   if (it.type === "vest") return "Colete Nv." + it.level;
   if (it.type === "helm") return "Capacete Nv." + it.level;
   if (it.type === "backpack") return "Mochila Nv." + it.level;
@@ -17132,7 +17284,8 @@ function lootItemIcon(it){
   if (it.type === "scope") return bpAccIconSvg(0);
   return hudIcon(it.type === "kit" ? "kit" : it.type === "vest" ? "vest"
     : it.type === "helm" ? "helm" : it.type === "backpack" ? "backpack"
-    : it.type === "ice" ? "icewall" : it.type === "ammo" ? "ammo" : "grenade");
+    : it.type === "ice" ? "icewall" : it.type === "ammo" ? "ammo"
+    : it.type === "mushroom" ? "mushroom" : "grenade");
 }
 function makeLootBoxMesh(){
   var g = new THREE.Group();
@@ -17191,6 +17344,7 @@ function botLootItems(bot){
   if (Math.random() < 0.8) add({ type:"kit" });
   if (Math.random() < 0.45) add({ type:"grenade" });
   if (Math.random() < 0.6) add({ type:"ice" });
+  if (Math.random() < 0.5) add({ type:"mushroom" });
   if (bot.vest > 0) add({ type:"vest", level:bot.vest, dur:Math.ceil(bot.vestDur || 0) });
   if (bot.helm > 0) add({ type:"helm", level:bot.helm, dur:Math.ceil(bot.helmDur || 0) });
   if (Math.random() < 0.3) add({ type:"backpack", level:1 + ((Math.random()*3)|0) });
@@ -18602,6 +18756,24 @@ function updateZoneMsg(){
     el.style.display = "block";
   } else el.style.display = "none";
 }
+/* EP -> HP devagar (solo: jogador + bots; online o servidor faz e
+   manda hp/ep no snapshot). Nao cura no aviao/queda nem caido/morto. */
+function epHealStep(holder, dt){
+  if (!holder || holder.hp <= 0 || holder.hp >= MAX_HP || !(holder.ep > 0))
+    return false;
+  var amt = Math.min(EP_HEAL_PER_SEC * dt, holder.ep, MAX_HP - holder.hp);
+  if (amt <= 0) return false;
+  holder.ep -= amt; holder.hp += amt;
+  return true;
+}
+function updateEpRegen(dt){
+  if (!state || state.over) return;
+  if (!online.active && !isDropping() && epHealStep(state, dt)) updateHUD();
+  if (!online.active) bots.forEach(function(b){
+    if (b.alive && (!b.dropPhase || b.dropPhase === "landed") &&
+        epHealStep(b, dt)) updateBotBar(b);
+  });
+}
 function updateZone(dt){
   if (!zone) return;
   if (online.active){
@@ -18701,14 +18873,31 @@ function houseOfPos(x, z){
   }
   return null;
 }
+function houseLocalXY(h, x, z){
+  var dx = x-h.x, dz = z-h.z;
+  var c = Math.cos(h.rot), sn = Math.sin(h.rot);
+  return [dx*c - dz*sn, dx*sn + dz*c];
+}
 function botPathTo(bot, tx, tz){
   var pos = bot.parts.group.position;
   var fromH = houseOfPos(pos.x, pos.z), toH = houseOfPos(tx, tz);
   bot.path = [];
-  if (fromH && fromH !== toH)
+  /* comodo interno: cruzar a divisoria so pelo vao (roomDoor) */
+  function roomCross(h, ax, az, bx, bz){
+    if (!h || h.roomDoorX == null) return;
+    var la = houseLocalXY(h, ax, az), lb = houseLocalXY(h, bx, bz);
+    if ((la[0] - 1.7) * (lb[0] - 1.7) < 0)
+      bot.path.push(new THREE.Vector3(h.roomDoorX, 0, h.roomDoorZ));
+  }
+  if (fromH && fromH !== toH){
+    roomCross(fromH, pos.x, pos.z, fromH.doorX, fromH.doorZ);
     bot.path.push(new THREE.Vector3(fromH.doorX, 0, fromH.doorZ));
-  if (toH && toH !== fromH)
+  }
+  if (toH && toH !== fromH){
     bot.path.push(new THREE.Vector3(toH.doorX, 0, toH.doorZ));
+    roomCross(toH, toH.doorX, toH.doorZ, tx, tz);
+  }
+  if (fromH && fromH === toH) roomCross(fromH, pos.x, pos.z, tx, tz);
   bot.path.push(new THREE.Vector3(tx, 0, tz));
   bot.target.copy(bot.path[0]);
 }
@@ -18736,6 +18925,9 @@ function botCollectPickup(bot, pk){
     if (pk.level <= bot.helm) return false;
     bot.helm = pk.level; bot.helmDur = armorMaxDur("helm", pk.level);
     if (bot.parts.setArmor) bot.parts.setArmor(bot.vest, bot.helm);
+  } else if (pk.type === "mushroom"){
+    if ((bot.ep || 0) >= MAX_EP) return false;
+    bot.ep = Math.min(MAX_EP, (bot.ep || 0) + EP_PER_MUSHROOM);
   } else if (pk.type === "grenade"){ if (br.grenades >= 3) return false; br.grenades++; }
   else if (pk.type === "ice"){ if (br.ice >= 3) return false; br.ice++; }
   else if (pk.type === "scope"){
@@ -18759,6 +18951,8 @@ function botLootScore(bot, pk){
   if (pk.type === "vest") return pk.level >= bot.vest ? 75 : -1;
   if (pk.type === "helm") return pk.level > bot.helm ? 70 : -1;
   if (pk.type === "scope") return (bot.scope || 0) < pk.level ? 55 : -1;
+  if (pk.type === "mushroom")
+    return (bot.ep || 0) >= MAX_EP ? -1 : bot.hp < 150 ? 72 : 38;
   if (pk.type === "grenade") return br.grenades < 2 ? 45 : 10;
   if (pk.type === "ice") return br.ice < 2 ? 40 : 10;
   if (pk.type === "ammo") return 25;
@@ -19082,7 +19276,13 @@ function updateBot(bot, dt){
             bot.path = [];
             if (!houseOfPos(pos.x, pos.z))
               bot.path.push(new THREE.Vector3(h.doorX, 0, h.doorZ));
+            if (h.roomDoorX != null &&
+                (houseLocalXY(h, inside[0], inside[1])[0] - 1.7) > 0)
+              bot.path.push(new THREE.Vector3(h.roomDoorX, 0, h.roomDoorZ));
             bot.path.push(new THREE.Vector3(inside[0], 0, inside[1]));
+            if (h.roomDoorX != null &&
+                (houseLocalXY(h, inside[0], inside[1])[0] - 1.7) > 0)
+              bot.path.push(new THREE.Vector3(h.roomDoorX, 0, h.roomDoorZ));
             bot.path.push(new THREE.Vector3(h.doorX, 0, h.doorZ));
             bot.target.copy(bot.path[0]);
           }
@@ -19401,6 +19601,7 @@ function updatePlayer(dt){
        (nearest.type === "kit" && state.kits < lootCap()) ||
        (nearest.type === "ice" && state.ice < lootCap()) ||
        (nearest.type === "grenade" && state.grenades < lootCap()) ||
+       (nearest.type === "mushroom" && (state.ep || 0) < MAX_EP) ||
        /* pegar rapido igual FF: equipamento MELHOR equipa ao encostar */
        (nearest.type === "vest" &&
          armorSwapWorth("vest", state.vest, state.vestDur,
@@ -19427,7 +19628,8 @@ function updatePlayer(dt){
                : nearest.type === "helm" ? "helm"
                : nearest.type === "backpack" ? "backpack"
                : nearest.type === "ice" ? "icewall"
-               : nearest.type === "ammo" ? "ammo" : "grenade");
+               : nearest.type === "ammo" ? "ammo"
+               : nearest.type === "mushroom" ? "mushroom" : "grenade");
       if (nearest.type === "bat") iconSvg = weaponIconSvg("bastao");
       btn.innerHTML = iconSvg + "<span>PEGAR " + nearest.label + "</span>";
       btn.style.display = "flex";
@@ -19677,6 +19879,7 @@ if (inGame && !paused && state){
       updateBot(b, b._acc); b._acc = 0;
     } else updateBot(b, dt);
   });
+  updateEpRegen(dt);
   updateZone(dt);
   updateLootBoxes(dt);
   updateAirdrop(dt);
@@ -20468,7 +20671,7 @@ function onSelfRespawn(x, z){
   online.lastHp = MAX_HP;
   $("respawnMsg").style.display = "none";
   if (state && player){
-    state.hp = MAX_HP; state.over = false;
+    state.hp = MAX_HP; state.ep = 0; state.over = false;
     state.vest = 0; state.helm = 0; state.vestDur = 0; state.helmDur = 0;
     state.armorPending = {};
     state.backpack = 0;               /* e a mochila (comeca sem, igual ao pouso) */
@@ -20547,6 +20750,9 @@ function applySnapshot(snap){
           online.lastHp = p.hp;
           var shownHp = p.downed ? Math.max(1, p.bleed || 1) : p.hp;
           if (state.hp !== shownHp){ state.hp = shownHp; updateHUD(); }
+          if (p.ep != null && Math.ceil(state.ep || 0) !== p.ep){
+            state.ep = p.ep; updateHUD();
+          }
           if (p.downed){ state.pose = 2; }
         }
         updateDownedUi();

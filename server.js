@@ -127,6 +127,9 @@ const EMOTE_RATE_MS = 900; // anti-spam: no maximo 1 emote a cada 0,9 s
    colete segura tiro no corpo, capacete segura capa; a parte segurada
    sai da durabilidade e, zerando, o equipamento quebra e some. */
 const MAX_HP = 200;
+/* EP azul estilo FF: cogumelo enche (+60, teto 200); HP faltando =
+   EP consome curando devagar (2 HP/s). Servidor manda hp+ep. */
+const MAX_EP = 200, EP_PER_MUSHROOM = 60, EP_HEAL_PER_SEC = 2;
 const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.45, 0.55];
 const ARMOR_HELM_RED = [0, 0.10, 0.15, 0.20, 0.25];
 const ARMOR_VEST_DUR = [0, 80, 130, 190, 260];
@@ -341,7 +344,7 @@ function newPlayer(room, name, color) {
     token: crypto.randomBytes(12).toString("hex"),
     name: cleanName(name), color: cleanColor(color), slot,
     x: spawn[0], y: 0, z: spawn[1], ry: Math.PI,
-    hp: MAX_HP, alive: true, started: false,
+    hp: MAX_HP, ep: 0, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
     vest: 0, helm: 0, vestDur: 0, helmDur: 0, backpack: 0, armorResetUntil: 0, inv: cleanInv(null),
     cosmetics: { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null },
@@ -353,7 +356,7 @@ function newPlayer(room, name, color) {
     teamId: null, teamPlace: 0, downed: false, bleedHp: 0, downedUntil: 0,
     reviveBy: null, reviveUntil: 0, downedBy: null,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
-    lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0,
+    lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0, lastMushroomAt: 0,
     lastMeleeAt: 0, lastMarkAt: 0,
     hitWindow: [], sse: null
   };
@@ -364,7 +367,8 @@ function publicPlayer(p, now) {
   return {
     id: p.id, name: p.name, color: p.color,
     x: r2(p.x), y: r2(p.y), z: r2(p.z), ry: r2(p.ry),
-    hp: Math.max(0, Math.ceil(p.hp)), alive: p.alive, started: p.started,
+    hp: Math.max(0, Math.ceil(p.hp)), ep: Math.max(0, Math.ceil(p.ep || 0)),
+    alive: p.alive, started: p.started,
     weapon: p.weapon, speed: r2(p.speed), grounded: p.grounded, firing: p.firing,
     pose: p.pose || 0, ds: p.drop || 0, vest: p.vest || 0, helm: p.helm || 0,
     vd: Math.ceil(p.vestDur || 0), hd: Math.ceil(p.helmDur || 0),
@@ -428,6 +432,7 @@ function spawnLootBox(room, victim, now) {
   if (victim.vest > 0) add({ type: "vest", level: victim.vest, dur: Math.ceil(victim.vestDur || 0) });
   if (victim.helm > 0) add({ type: "helm", level: victim.helm, dur: Math.ceil(victim.helmDur || 0) });
   if (victim.backpack > 0) add({ type: "backpack", level: victim.backpack });
+  if ((victim.ep || 0) > 0) add({ type: "mushroom" });
   if (inv.scope) add({ type: "scope", level: inv.scope });
   (inv.scopeBag || []).forEach((lv) => add({ type: "scope", level: lv }));
   if (!items.length) add({ type: "kit" }); // caixa nunca vazia
@@ -465,8 +470,14 @@ function housesFor(def) {
       spots.push([v[0] + ox, v[1] + oz, o[2] + (vi % 2 ? Math.PI : 0)]);
     });
   });
-  return spots.map((h, idx) => ({ idx, x: h[0], z: h[1], rot: h[2],
-    doorX: h[0] + Math.sin(h[2]) * 7.1, doorZ: h[1] + Math.cos(h[2]) * 7.1 }));
+  return spots.map((h, idx) => {
+    const house = { idx, x: h[0], z: h[1], rot: h[2],
+      doorX: h[0] + Math.sin(h[2]) * 7.1, doorZ: h[1] + Math.cos(h[2]) * 7.1 };
+    /* v09:55 comodo interno: vao da divisoria (espelho do cliente) */
+    const rd = houseLocalPoint(house, 1.7, 1.8);
+    house.roomDoorX = rd[0]; house.roomDoorZ = rd[1];
+    return house;
+  });
 }
 function structInfoFor(def) {
   const out = def.structs.map((st) => {
@@ -505,7 +516,12 @@ function mapGeo(mapId) {
     wall(0,-4.3,10,0.4); wall(-4.8,0,0.4,8.2); wall(4.8,0,0.4,8.2);
     wall(-2.975,4.3,4.05,0.4); wall(2.975,4.3,4.05,0.4);
     wall(0,4.3,1.9,0.4,4.2,2.75); /* verga sobre a porta */
-    obs(house.x,house.z,sideways?4.65:5.15,sideways?5.15:4.65,6.7,4.15); /* telhado */
+    /* v09:55 divisoria do comodo (vao z 1.0..2.6) + sofa + prateleira */
+    wall(1.7,-1.65,0.32,5.3); wall(1.7,3.45,0.32,1.7);
+    wall(1.7,1.8,0.32,1.6,4.2,2.6); /* verga do vao interno */
+    wall(-3.1,3.45,2.7,1.15,1.15);
+    wall(4.35,-1.9,0.6,2.6,2.1);
+    obs(house.x,house.z,sideways?4.65:5.15,sideways?5.15:4.65,7.0,4.15); /* telhado */
     if (house.idx % 3 === 2) wall(-3.55,-3.1,1.4,1.4,2.35);
     else wall(0,-3.4,sideways?1.2:2.6,sideways?2.6:1.2,1.05);
   }
@@ -1177,10 +1193,23 @@ function botPathTo(bot, mapId, tx, tz) {
   const path = [];
   const fromHouse = insideHouse(bot.x, bot.z, mapId);
   const toHouse = insideHouse(tx, tz, mapId);
-  if (fromHouse && fromHouse !== toHouse)
+  /* comodo interno: cruzar a divisoria so pelo vao */
+  const roomCross = (h, ax, az, bx, bz) => {
+    if (!h || h.roomDoorX == null) return;
+    const la = houseLocalOf(h, ax, az), lb = houseLocalOf(h, bx, bz);
+    if ((la[0] - 1.7) * (lb[0] - 1.7) < 0)
+      path.push([h.roomDoorX, h.roomDoorZ]);
+  };
+  if (fromHouse && fromHouse !== toHouse) {
+    roomCross(fromHouse, bot.x, bot.z, fromHouse.doorX, fromHouse.doorZ);
     path.push([fromHouse.doorX, fromHouse.doorZ]);
-  if (toHouse && toHouse !== fromHouse)
+  }
+  if (toHouse && toHouse !== fromHouse) {
     path.push([toHouse.doorX, toHouse.doorZ]);
+    roomCross(toHouse, toHouse.doorX, toHouse.doorZ, tx, tz);
+  }
+  if (fromHouse && fromHouse === toHouse)
+    roomCross(fromHouse, bot.x, bot.z, tx, tz);
   path.push([tx, tz]);
   bot.aiPath = path;
   bot.aiTx = tx; bot.aiTz = tz;
@@ -1191,7 +1220,8 @@ function botLootHouse(bot, now) {
     const pool = ["awm","fuzil","scar","mp40","rifle","ump","escopeta","uzi"];
     const w = pool[(Math.random() * pool.length) | 0];
     if (w !== bot.weapon) { bot.aiWeapon2 = bot.weapon; bot.weapon = w; }
-  } else if (roll < 0.5) bot.aiKits = Math.min(3, (bot.aiKits || 0) + 1);
+  } else if (roll < 0.42) bot.aiKits = Math.min(3, (bot.aiKits || 0) + 1);
+  else if (roll < 0.5) bot.ep = Math.min(MAX_EP, (bot.ep || 0) + EP_PER_MUSHROOM);
   else if (roll < 0.65) {
     bot.vest = Math.min(4, (bot.vest || 0) + 1);
     bot.vestDur = armorMaxDur("vest", bot.vest);
@@ -1458,7 +1488,10 @@ function tickRankedBots(room, now) {
             bot.aiPath = [];
             if (!insideHouse(bot.x, bot.z, room.mapId))
               bot.aiPath.push([house.doorX, house.doorZ]);
+            const inRoom = houseLocalOf(house, inside[0], inside[1])[0] > 1.7;
+            if (inRoom) bot.aiPath.push([house.roomDoorX, house.roomDoorZ]);
             bot.aiPath.push(inside);
+            if (inRoom) bot.aiPath.push([house.roomDoorX, house.roomDoorZ]);
             bot.aiPath.push([house.doorX, house.doorZ]);
             bot.aiLootAt = 0;
           } else {
@@ -1770,7 +1803,7 @@ setInterval(() => {
         const roomSpawns = mapDefOf(room.mapId).spawns || SPAWNS;
         const spawn = roomSpawns[(p.slot + p.spawnCount * 3) % roomSpawns.length];
         p.x = spawn[0]; p.y = 0; p.z = spawn[1]; p.ry = Math.PI;
-        p.hp = MAX_HP; p.alive = true; p.respawnAt = 0;
+        p.hp = MAX_HP; p.ep = 0; p.alive = true; p.respawnAt = 0;
         p.downed = false; p.bleedHp = 0; p.reviveBy = null; p.reviveUntil = 0;
         p.vest = 0; p.helm = 0; p.vestDur = 0; p.helmDur = 0; p.pose = 0; p.drop = 0; p.backpack = 0; p.scope = 0; p.emote = null; p.emoteUntil = 0; // respawn no chao, sem aviao/mochila
         p.armorResetUntil = now + 2000; // ignora nivel velho ainda a caminho
@@ -1787,6 +1820,15 @@ setInterval(() => {
         if (!p.alive || !p.started || p.drop || (p.y || 0) > 6) continue;
         if (Math.hypot(p.x - zone.x, p.z - zone.z) > zone.r)
           damage(room, p, dmg, null, "zona", now);
+      }
+    }
+    // EP -> HP devagar (jogador e bot do servidor; caido/aviao nao)
+    for (const p of room.players.values()) {
+      if (!p.alive || !p.started || p.downed || p.drop || (p.y || 0) > 6)
+        continue;
+      if (p.hp > 0 && p.hp < MAX_HP && (p.ep || 0) > 0) {
+        const amt = Math.min(EP_HEAL_PER_SEC * 0.1, p.ep, MAX_HP - p.hp);
+        p.ep -= amt; p.hp += amt;
       }
     }
     tickAirdrop(room, now);
@@ -2606,6 +2648,15 @@ const server = http.createServer((req, res) => {
           }
         }
         return sendJson(res, 200, { ok: true });
+      }
+
+      if (ev.kind === "mushroom") {
+        if (t - (p.lastMushroomAt || 0) < 700)
+          return sendJson(res, 200, { ok: true, throttled: true });
+        p.lastMushroomAt = t;
+        if (p.alive && !p.downed)
+          p.ep = Math.min(MAX_EP, (p.ep || 0) + EP_PER_MUSHROOM);
+        return sendJson(res, 200, { ok: true, ep: Math.ceil(p.ep || 0) });
       }
 
       if (ev.kind === "heal") {
