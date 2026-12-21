@@ -27,6 +27,12 @@ const ITEMS = [
   { id: "skin_caveira_neon", slot: "skin", name: "💀 Caveira Neon", icon: "💀", price: 999, color: 0x14101f, rarity: "epica", desc: "Moletom preto com capuz, máscara de caveira e brilho neon roxo e azul" },
   { id: "skin_samurai_gelo", slot: "skin", name: "❄️ Samurai de Gelo", icon: "❄️", price: 1200, color: 0xd9f2ff, rarity: "lendaria", desc: "Armadura samurai branca e azul gelo cristalina, máscara oni e katana de gelo nas costas" },
   { id: "skin_rei_galaxia", slot: "skin", name: "👑 Rei Galáxia Dourado", icon: "👑", price: 2000, color: 0x1a1030, rarity: "mitica", desc: "Preto e dourado com galáxia roxa brilhante, coroa dourada, óculos roxos e capa longa" },
+  /* 4 skins novas da foto do passe (v00:10): so roupa, sem arma na
+     foto/card (maos vazias, recorte transparente), preco editavel */
+  { id: "skin_pirata_espacial", slot: "skin", name: "🏴‍☠️ Pirata Espacial", icon: "🏴‍☠️", price: 1200, color: 0x123a8a, rarity: "lendaria", desc: "Casaco azul galáxia com estrelas, chapéu de pirata, óculos na testa, gema azul e detalhes dourados" },
+  { id: "skin_ninja_robo", slot: "skin", name: "🥷 Ninja Robô", icon: "🥷", price: 999, color: 0x101410, rarity: "epica", desc: "Armadura robô preta com capuz, máscara de olhos verdes e neon verde brilhante" },
+  { id: "skin_cacadora_deserto", slot: "skin", name: "🏜️ Caçadora do Deserto", icon: "🏜️", price: 999, color: 0xc65a1e, rarity: "epica", desc: "Lenço laranja, óculos de areia, roupa marrom de couro, cinto de bolsas e joelheiras" },
+  { id: "skin_vampiro", slot: "skin", name: "🧛 Vampiro", icon: "🧛", price: 1500, color: 0x1a0a14, rarity: "lendaria", desc: "Casaco preto bordado de rosa, gola alta, capa magenta, colete brocado e gema rosa" },
   /* Skins de arma com desenho + brilho + bala na cor da skin (so visual).
      Quem ja comprou Dourada/Neon mantem: elas tambem ganharam desenho,
      brilho e bala colorida. Preco em diamantes, editavel no painel. */
@@ -41,6 +47,12 @@ const ITEMS = [
   { id: "arma_caveira_neon", slot: "gun", weapon: "rifle", name: "💀 Fuzil Caveira Neon", icon: "💀", price: 1200, color: 0x9b30ff, rarity: "epica", attrs: { velocidade: 2 }, desc: "Preto com caveira e neon roxo · bala roxa neon · ⚡ Velocidade +2" },
   { id: "arma_samurai_gelo", slot: "gun", weapon: "rifle", name: "❄️ Fuzil Samurai de Gelo", icon: "❄️", price: 1300, color: 0x7fdcff, rarity: "lendaria", attrs: { velocidade: 2 }, desc: "Gelo azul cristalino · bala azul gelo · ⚡ Velocidade +2" },
   { id: "arma_rei_galaxia", slot: "gun", weapon: "rifle", name: "👑 Fuzil Rei Galáxia", icon: "👑", price: 2000, color: 0xffc400, rarity: "mitica", attrs: { velocidade: 2 }, desc: "Preto, dourado e galáxia roxa · bala roxa dourada · ⚡ Velocidade +2" },
+  /* 4 skins de UMP da foto (v00:10): SO na UMP, sem atributo
+     (atributo continua so nas 4 do Rifle Rapido), preco editavel */
+  { id: "ump_pirata_espacial", slot: "gun", weapon: "ump", name: "🏴‍☠️ UMP Pirata Espacial", icon: "🏴‍☠️", price: 1200, color: 0x1746b8, rarity: "lendaria", design: "pirataump", glow: 0x35c4ff, bullet: 0x35c4ff, desc: "Azul galáxia com caveira de pirata, âncora e ouro · bala azul espacial" },
+  { id: "ump_ninja_robo", slot: "gun", weapon: "ump", name: "🥷 UMP Ninja Robô", icon: "🥷", price: 999, color: 0x39ff14, rarity: "epica", design: "ninjaump", glow: 0x39ff14, bullet: 0x39ff14, desc: "Preta robô com máscara de olhos verdes, shuriken e neon verde · bala verde neon" },
+  { id: "ump_cacadora_deserto", slot: "gun", weapon: "ump", name: "🏜️ UMP Caçadora do Deserto", icon: "🏜️", price: 999, color: 0xe06a1e, rarity: "epica", design: "desertoump", glow: 0xff8a1e, bullet: 0xff8a1e, desc: "Laranja areia com corda, lobo e bússola do deserto · bala laranja areia" },
+  { id: "ump_vampiro", slot: "gun", weapon: "ump", name: "🧛 UMP Vampiro", icon: "🧛", price: 1500, color: 0xff2e88, rarity: "lendaria", design: "vampiroump", glow: 0xff2e88, bullet: 0xff2e88, desc: "Preta com morcego rosa, espinhos e gema rosa brilhante · bala rosa vampiro" },
   { id: "titulo_fogo", slot: "title", name: "Título EM CHAMAS", icon: "🔥", price: 500, color: 0xff6b1e, title: "🔥 EM CHAMAS", desc: "Título + anel de fogo no pé" },
   { id: "titulo_lenda", slot: "title", name: "Título LENDA", icon: "👑", price: 1000, color: 0xffd23e, title: "👑 LENDA", desc: "Título + anel dourado no pé" },
   /* Animacoes (emotes) do boneco: compra 1x, fica na conta pra sempre,
