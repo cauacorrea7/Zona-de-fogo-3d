@@ -59,50 +59,53 @@
   #hud *{pointer-events:none !important;}
   #hud button, #hud #joyBase, #hud #weaponBar{pointer-events:auto !important;}
   #topLeft{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;}
-  /* VIDA estilo FF (v09:55): embaixo no centro, igual FF — EP azul
-     fino em cima, HP segmentado embaixo. No deitado fica logo ACIMA
-     dos slots de arma (bottom 64 > armas bottom 10 + 48 de altura),
-     sem tampar arma/botao e sem pegar toque. */
+  /* v10:10: sem placa da sala atras do minimapa (pedido do Vice) —
+     so o minimapa limpo no canto. */
+  #roomChip{display:none !important;}
+  /* VIDA estilo FF (v10:10): bem embaixo e MENOR/compacta (pedido do
+     Vice no print da v09:55). No deitado encosta logo ACIMA dos slots
+     de arma (bottom 60 > armas bottom 10 + 48 de altura), sem tampar
+     arma/botao e sem pegar toque. */
   #hpWrap{position:absolute;left:50%;transform:translateX(-50%);
     top:auto;
-    bottom:calc(150px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    width:min(330px,62vw);z-index:12;pointer-events:none;
+    bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:min(252px,54vw);z-index:12;pointer-events:none;
     background:rgba(6,12,20,.55);border:1.5px solid rgba(255,255,255,.35);
-    border-radius:12px;padding:5px 10px 7px;box-shadow:0 6px 18px rgba(0,0,0,.45);}
+    border-radius:9px;padding:3px 7px 4px;box-shadow:0 4px 12px rgba(0,0,0,.45);}
   #hpWrap.hurt{border-color:#ff4757;box-shadow:0 0 0 2px rgba(255,71,87,.75),0 6px 18px rgba(0,0,0,.45);}
-  #armorBars{display:flex;gap:10px;margin-bottom:4px;}
-  .armorRow{flex:1;display:flex;align-items:center;gap:4px;font-size:10px;font-weight:900;
+  #armorBars{display:flex;gap:6px;margin-bottom:2px;}
+  .armorRow{flex:1;display:flex;align-items:center;gap:3px;font-size:8px;font-weight:900;
     color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);min-width:0;}
-  .armorRow .aIco{width:18px;height:15px;display:flex;align-items:center;flex:none;}
-  .armorRow .aIco svg{width:18px;height:15px;}
+  .armorRow .aIco{width:13px;height:11px;display:flex;align-items:center;flex:none;}
+  .armorRow .aIco svg{width:13px;height:11px;}
   .armorRow .aLv{letter-spacing:.03em;white-space:nowrap;}
-  .armorTrack{flex:1;height:6px;background:rgba(0,0,0,.6);
+  .armorTrack{flex:1;height:4px;background:rgba(0,0,0,.6);
     border:1px solid rgba(255,255,255,.45);border-radius:3px;overflow:hidden;min-width:18px;}
   .armorFill{height:100%;width:0%;transition:width .3s ease-out;}
   .armorRow .aDur{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .armorRow.empty{opacity:.38;}
-  #epRow{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
-  #epRow .epNum{font-size:11px;font-weight:900;color:#7fdcff;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.85);min-width:26px;text-align:right;}
-  #epRow .epLbl{font-size:10px;font-weight:900;letter-spacing:.12em;color:#7fdcff;
+  #epRow{display:flex;align-items:center;gap:5px;margin-bottom:2px;}
+  #epRow .epNum{font-size:9px;font-weight:900;color:#7fdcff;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.85);min-width:20px;text-align:right;}
+  #epRow .epLbl{font-size:8px;font-weight:900;letter-spacing:.12em;color:#7fdcff;
     text-shadow:0 1px 3px rgba(0,0,0,.85);}
-  #epBar{position:relative;flex:1;height:7px;background:rgba(0,0,0,.65);
+  #epBar{position:relative;flex:1;height:5px;background:rgba(0,0,0,.65);
     border:1px solid rgba(127,220,255,.75);border-radius:3px;overflow:hidden;}
   #epFill{height:100%;width:0%;background:linear-gradient(90deg,#1b7fd4,#38c8ff);
     transition:width .3s ease-out;}
   #epBar::after{content:"";position:absolute;inset:0;pointer-events:none;
     background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.65) calc(10% - 2px) 10%);}
-  #hpRow{display:flex;align-items:center;gap:7px;}
-  #hpHeart{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  #hpRow{display:flex;align-items:center;gap:5px;}
+  #hpHeart{flex:none;width:16px;height:16px;display:flex;align-items:center;justify-content:center;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));}
-  #hpHeart svg{width:24px;height:24px;}
+  #hpHeart svg{width:16px;height:16px;}
   #hpWrap.low #hpHeart{animation:hpPulse .8s ease-in-out infinite;}
-  #hpLabel{flex:none;font-size:11px;font-weight:900;letter-spacing:.1em;color:#fff;
+  #hpLabel{flex:none;font-size:8px;font-weight:900;letter-spacing:.1em;color:#fff;
     text-shadow:0 1px 3px rgba(0,0,0,.85);line-height:1;}
-  #hpNum{display:block;font-size:19px;font-weight:900;font-style:italic;letter-spacing:0;
+  #hpNum{display:block;font-size:14px;font-weight:900;font-style:italic;letter-spacing:0;
     font-variant-numeric:tabular-nums;line-height:1.05;}
-  #hpNum small{font-size:11px;color:#cfe3f5;font-style:normal;}
-  #hpBar{position:relative;flex:1;height:17px;background:rgba(0,0,0,.65);
-    border:2px solid rgba(255,255,255,.8);border-radius:5px;overflow:hidden;
+  #hpNum small{font-size:9px;color:#cfe3f5;font-style:normal;}
+  #hpBar{position:relative;flex:1;height:11px;background:rgba(0,0,0,.65);
+    border:1.5px solid rgba(255,255,255,.8);border-radius:4px;overflow:hidden;
     box-shadow:inset 0 2px 5px rgba(0,0,0,.6);}
   #hpGhost{position:absolute;left:0;top:0;height:100%;width:100%;
     background:rgba(255,240,240,.92);}
@@ -407,11 +410,11 @@
     #btnHolster{right:186px;bottom:calc(166px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     #ammo{right:20px;bottom:auto;top:calc(134px + env(safe-area-inset-top,0px));}
     #lookHint{display:none !important;}
-    #hpWrap{width:min(360px,40vw);left:calc(50% - 16px);
+    #hpWrap{width:min(258px,34vw);left:calc(50% - 16px);
       transform:translateX(-50%);top:auto;
-      bottom:calc(64px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-      padding:4px 9px 6px;}
-    #hpBar{height:15px;} #hpNum{font-size:17px;}
+      bottom:calc(60px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      padding:3px 7px 4px;}
+    #hpBar{height:11px;} #hpNum{font-size:14px;}
     #stats{font-size:12.5px;gap:6px;} #stats .chip{padding:4px 8px;}
   }
 
@@ -691,6 +694,31 @@
   @keyframes vcFogo{from{transform:rotate(-6deg) translate(-7px,0)}to{transform:rotate(6deg) translate(7px,-11px)}}
   .vaultCharWrap svg,.vaultCharWrap img.skinPhotoBig{height:min(34vh,300px);width:auto;max-width:72vw;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));}
   .vaultSide{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  /* PERSONAGENS (v10:20): botao bem visivel no lobby + tela de trocar */
+  #btnCharacter{background:linear-gradient(180deg,#37d67a,#128a4c);color:#fff;
+    border:2px solid #a8ffc9;box-shadow:0 5px 0 #0b5c33,0 12px 24px rgba(0,0,0,.42);}
+  #btnCharacter .charBtnIco{font-size:26px;line-height:1;display:block;}
+  #btnCharacter .charBtnName{display:block;font-size:11px;font-weight:900;
+    color:#eafff2;letter-spacing:.04em;}
+  #characterOverlay{z-index:70;}
+  .charGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+  .charCard{border:3px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 8px;
+    background:rgba(10,18,30,.72);color:#fff;cursor:pointer;text-align:center;
+    font-family:inherit;}
+  .charCard .charIco{font-size:44px;line-height:1.1;display:block;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));}
+  .charCard .charName{font-size:18px;font-weight:900;display:block;margin-top:2px;}
+  .charCard .charDesc{font-size:12.5px;color:rgba(255,255,255,.85);display:block;
+    margin-top:3px;line-height:1.35;min-height:34px;}
+  .charCard .charState{display:block;margin-top:7px;font-weight:900;font-size:14px;
+    border-radius:999px;padding:5px 8px;background:rgba(255,255,255,.14);}
+  .charCard.on{border-color:#ffd23e;background:rgba(70,52,4,.78);
+    box-shadow:0 0 0 2px #ffd23e,0 10px 24px rgba(0,0,0,.45);}
+  .charCard.on .charState{background:linear-gradient(180deg,#ffd23e,#ff8a1e);color:#241300;}
+  .charCard.locked .charIco{filter:grayscale(.55) drop-shadow(0 4px 8px rgba(0,0,0,.6));}
+  .charCard .charState.gold{color:#ffd23e;}
+  .charCard.armBuy{border-color:#ff8a1e;}
+  .charCard.armBuy .charState{background:#ff8a1e;color:#241300;}
   .vaultTabs{display:flex;gap:8px;}
   .vaultTabs button{flex:1;min-height:54px;padding:4px 1px;border:2px solid rgba(255,255,255,.25);border-radius:12px;cursor:pointer;
     background:rgba(255,255,255,.07);color:var(--dim);font:inherit;font-weight:900;font-size:16px;font-style:italic;
@@ -2726,6 +2754,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div class="lobbySide" id="lobbySideL">
     <button class="bigbtn" id="btnShop"><span class="dotNew" id="dotShop"></span><span class="menuIco" data-menu-icon="shop"></span><span class="lab">LOJA</span></button>
     <button class="bigbtn" id="btnVault"><span class="dotNew" id="dotVault"></span><span class="menuIco" data-menu-icon="vault"></span><span class="lab">COFRE</span></button>
+    <button class="bigbtn" id="btnCharacter" aria-label="Trocar de personagem"><span class="charBtnIco" id="charBtnIco">🏃</span><span class="lab">PERSONAGEM</span><span class="charBtnName" id="charBtnName">Corredor</span></button>
     <button class="bigbtn" id="btnFriends"><span class="frBadgeCnt" id="friendsBadge"></span><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="17" r="7"/><path d="M4 41c1.5-8 6.5-12 13-12s11.5 4 13 12"/><circle cx="34" cy="19" r="5.5"/><path d="M33 30c6 .5 10 4 11 11"/></svg><span class="lab">AMIGOS</span></button>
     <button class="bigbtn" id="btnEmoteLobby"><span class="menuIco" data-menu-icon="dance"></span><span class="lab">EMOTE</span></button>
   </div>
@@ -2747,7 +2776,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v09:55</div>
+  <div id="buildTag">v10:20</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -2809,12 +2838,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v09:55.", false);
+      "Confere se no canto do lobby aparece v10:20.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v09:55.", true);
+      "e confere se no canto do lobby aparece v10:20.", true);
   }
 }, 7000);
 </script>
@@ -2987,6 +3016,7 @@ setTimeout(function(){
         <button type="button" data-slot="gun">🔫 Armas</button>
         <button type="button" data-slot="title">🏷️ Títulos</button>
         <button type="button" data-slot="emote">💃 Animações</button>
+        <button type="button" data-slot="character">👤 Personagens 🪙</button>
       </div>
       <div class="ffMain" id="ffMain">
         <div class="gunPick" id="shopGunPick"></div>
@@ -3285,6 +3315,7 @@ setTimeout(function(){
           <button type="button" data-slot="gun">🔫 Armas</button>
           <button type="button" data-slot="title">🏷️ Títulos</button>
           <button type="button" data-slot="emote">💃 Animações</button>
+          <button type="button" data-slot="character">👤 Personagens</button>
         </div>
         <div class="gunPick" id="vaultGunPick"></div>
         <div class="vaultGridWrap"><div class="vaultGrid" id="vaultGrid"></div></div>
@@ -3299,6 +3330,20 @@ setTimeout(function(){
         <div id="vaultMsg"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="characterOverlay" style="display:none">
+  <div class="panel shopPanel">
+    <h2>👤 Personagens</h2>
+    <p class="note">Cada personagem tem <b>1 habilidade</b>. O 🏃 Corredor é <b>grátis</b>;
+    os outros tu compra com <b>🪙 ouro</b> (ganho jogando, não é diamante).
+    Toca num personagem pra usar ele.</p>
+    <div class="shopBal"><span>🪙 Meu ouro: <span id="charGold">0</span></span>
+    <span>Usando: <span id="charUsing">🏃 Corredor</span></span></div>
+    <div class="charGrid" id="charGrid"></div>
+    <div class="shopMsg" id="charMsg"></div>
+    <button class="bigbtn" id="btnCharClose">VOLTAR</button>
   </div>
 </div>
 
@@ -3667,7 +3712,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v09:55.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v10:20.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -9242,7 +9287,7 @@ var HUD_ITEMS = [
   { id:"btnFullscreen", label:"Tela cheia", icon:"fullscreen", w:48,  h:48 },
   { id:"btnPause", label:"Pausa",       icon:"gear", w:48,  h:48 },
   { id:"ffCounter",label:"Vivos/Kills", icon:"person", w:150, h:42 },
-  { id:"hpWrap",   label:"Vida (HP)",   icon:"kit", w:330, h:76 }
+  { id:"hpWrap",   label:"Vida (HP)",   icon:"kit", w:258, h:52 }
 ];
 /* Layout salvo POR ORIENTACAO: posicao editada em retrato nao joga botao
    pra cima de outro (ou pra fora) em paisagem, e vice-versa. */
@@ -9261,11 +9306,11 @@ try{
   }
 }catch(e){ hudLayouts = { portrait:{}, landscape:{} }; }
 try{
-  if (!localStorage.getItem("zf3d-hud-v0955")){
+  if (!localStorage.getItem("zf3d-hud-v1010")){
     ["portrait","landscape"].forEach(function(o){
       if (hudLayouts[o]){ delete hudLayouts[o].hpWrap; }
     });
-    localStorage.setItem("zf3d-hud-v0955", "1");
+    localStorage.setItem("zf3d-hud-v1010", "1");
   }
 }catch(e){}
 var hudLayout = hudLayouts[hudOrientation()];
@@ -12143,7 +12188,7 @@ function buildWorld(mapId){
     var info = { x:hx, z:hz, rot:rot, idx:idx,
       doorX: hx + Math.sin(rot) * (d/2 + 2.6),
       doorZ: hz + Math.cos(rot) * (d/2 + 2.6) };
-    /* v09:55 casas estilo FF: comodo interno (parede divisoria em
+    /* v10:10 casas estilo FF: comodo interno (parede divisoria em
        x=1.7) com vao de passagem em z=1.8 — bot usa esse ponto */
     var rd = houseLocal(info, 1.7, 1.8);
     info.roomDoorX = rd[0]; info.roomDoorZ = rd[1];
@@ -12244,7 +12289,7 @@ function buildWorld(mapId){
         0, 2.95, d/2 + 0.8, g);
       porch.rotation.x = 0.22; houseCull.details.push(porch);
     }
-    /* ===== v09:55 fachada + interior estilo FF (detalhe LOD: some
+    /* ===== v10:10 fachada + interior estilo FF (detalhe LOD: some
        de longe, nao pesa no FPS; colisao vale sempre) ===== */
     var trimMat = mat(theme.houseStyle === "cidade" ? 0xe8ecf2 : 0xf7f2e2, 0.8);
     var accentMat = mat(roofColors[idx % roofColors.length], 0.75);
@@ -13084,7 +13129,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v09:55";
+var BUILD_TAG = "v10:20";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -13904,7 +13949,7 @@ function startMatch(){
   $("btnPickup").style.display = "none";
 
   state = {
-    hp:MAX_HP, ep:0, weapon:"pistola", mag:WEAPONS.pistola.mag, kits:1, grenades:0, ice:2, vest:0, helm:0, vestDur:0, helmDur:0, pose:0,
+    hp:MAX_HP, ep:0, character:myCharacter(), weapon:"pistola", mag:WEAPONS.pistola.mag, kits:1, grenades:0, ice:2, vest:0, helm:0, vestDur:0, helmDur:0, pose:0,
     reloading:0, fireCd:0, grenadeCd:0, iceCd:0, shake:0, kills:0, dmgDealt:0,
     vy:0, grounded:true, walkPhase:0, moving:false, speed:0,
     vel:new THREE.Vector3(), recoil:0, squash:0, landDip:0,
@@ -14002,8 +14047,11 @@ function startMatch(){
     barFg.position.set(0,0,0.01); barFg.renderOrder = 21;
     barBg.add(barFg); parts.group.add(barBg);
 
+    var botChar = CHARACTER_DEFS[(Math.random() * CHARACTER_DEFS.length) | 0];
+    var botRing = makeRing(botChar.color); parts.group.add(botRing);
     var bot = {
       parts:parts, name:BOT_NAMES[i%BOT_NAMES.length], hitbox:hitbox,
+      character:botChar.id,
       dropPhase:"landed", dropVy:0, dropTarget:null, jumpT:1,
       hp:d.botHp, maxHp:d.botHp, alive:true,
       target:new THREE.Vector3(), retarget:0, shootCd:1+Math.random()*1.5,
@@ -15470,7 +15518,8 @@ function currentSpread(){
   if (!state.grounded) mul *= 1.9;                    /* pulando espalha muito */
   mul *= 1 - 0.72 * (state.aim || 0);                /* mirando fecha a mira */
   return (w.spread * mul + (state.bloom || 0) * (1 - 0.6 * (state.aim || 0))) *
-         scopeSpreadMul() * (typeof gunPrecisionMult === "function" ? gunPrecisionMult() : 1);
+         scopeSpreadMul() * (typeof gunPrecisionMult === "function" ? gunPrecisionMult() : 1) *
+         (myCharacter() === "atirador" ? 0.7 : 1); /* Atirador: mira firme */
 }
 var bulletGeo = null, casingGeo = null;
 var _shotTargets = null;
@@ -15863,7 +15912,8 @@ function playerShoot(){
   /* recuo previsivel por arma: sobe sempre igual e volta suave;
      o desvio lateral segue um padrao fixo (sem sorteio escondido) */
   state.shotCount = (state.shotCount || 0) + 1;
-  state.recoilVel = Math.min(11, (state.recoilVel || 0) + w.recoil * 9);
+  state.recoilVel = Math.min(11, (state.recoilVel || 0) +
+    w.recoil * 9 * (myCharacter() === "atirador" ? 0.75 : 1));
   state.kickVel = Math.min(1.6, (state.kickVel || 0) +
     w.kick * 22 * (1 - 0.35 * (state.aim || 0)));
   state.kickYawVel = Math.max(-0.5, Math.min(0.5, (state.kickYawVel || 0) +
@@ -17234,8 +17284,9 @@ function pickupItem(p){
     SFX.pickup();
   } else if (p.type === "mushroom"){
     if ((state.ep || 0) >= MAX_EP){ feed("🍄 EP cheio! Guarda o cogumelo pra depois"); return; }
-    state.ep = Math.min(MAX_EP, (state.ep || 0) + EP_PER_MUSHROOM);
-    feed("🍄 Cogumelo! EP +" + EP_PER_MUSHROOM + " (EP " + Math.ceil(state.ep) +
+    var epGainMine = myCharacter() === "cogumelo" ? 90 : EP_PER_MUSHROOM;
+    state.ep = Math.min(MAX_EP, (state.ep || 0) + epGainMine);
+    feed("🍄 Cogumelo! EP +" + epGainMine + " (EP " + Math.ceil(state.ep) +
          ") — cura o HP devagar 💙");
     if (online.active) sendOnlineEvent({ kind:"mushroom" });
     SFX.pickup();
@@ -17885,7 +17936,7 @@ function useKit(){
   if (state.kits <= 0){ feed("💊 Sem kit! Pegue um dentro de uma casa 🏠"); return; }
   if (state.hp >= MAX_HP){ feed("❤ Vida cheia! Guarde o kit."); return; }
   /* comeca NA HORA: barrinha + animacao; kit so gasta no fim */
-  state.healing = { t:0, dur:HEAL_TIME };
+  state.healing = { t:0, dur:(myCharacter() === "medico" ? 2.2 : HEAL_TIME) };
   state.reloading = 0;
   showHealBar(0);
   SFX.heal();
@@ -17913,7 +17964,7 @@ function finishHeal(){
   if (healKitMesh) healKitMesh.visible = false;
   if (state.kits <= 0 || state.hp >= MAX_HP) return;
   state.kits = Math.max(0, state.kits - 1);   /* consome exatamente 1 kit */
-  var healed = Math.min(100, MAX_HP - state.hp);
+  var healed = Math.min(myCharacter() === "medico" ? 130 : 100, MAX_HP - state.hp);
   state.hp += healed;
   if (online.active){ online.lastHp = state.hp; sendOnlineEvent({ kind:"heal" }); }
   updateHUD();
@@ -18025,7 +18076,8 @@ function spawnIceWall(data){
     hd: Math.abs(Math.sin(ry)) * 1.22 + Math.abs(Math.cos(ry)) * 0.3 };
   obstacles.push(obstacle);
   var wall = { id:data.id, group:group, mesh:mesh, mat:mat, obstacle:obstacle,
-    hp:data.hp == null ? ICE_HP : data.hp, maxHp:ICE_HP,
+    hp:data.hp == null ? ICE_HP : data.hp,
+    maxHp:data.hp == null ? ICE_HP : Math.max(ICE_HP, data.hp),
     born:performance.now(), ttl:data.ttl == null ? ICE_TTL : data.ttl,
     cracks1:cracks1, cracks2:cracks2, online:!!data.online };
   obstacle.iceWall = wall;
@@ -18098,8 +18150,11 @@ function placeIce(){
   if (online.active){
     /* gelo NA HORA na tela; servidor confirma atras (sem esperar rede) */
     state.ice--; updateHUD(); SFX.ice();
+    var geladorTmp = myCharacter() === "gelador";
     var tmpWall = spawnIceWall({ id:"tmp" + (++iceWallSeq), x:px, z:pz, ry:ry,
-                                 online:true });
+                                 online:true,
+                                 hp:geladorTmp ? 450 : undefined,
+                                 ttl:geladorTmp ? 40 : undefined });
     apiPost("/api/event", { code:online.code, id:online.id, token:online.token,
       ev:{ kind:"iceplace", x:Math.round(px*100)/100, z:Math.round(pz*100)/100,
            ry:Math.round(ry*100)/100 } }).then(function(j){
@@ -18119,7 +18174,10 @@ function placeIce(){
     return;
   }
   state.ice--; updateHUD(); SFX.ice();
-  spawnIceWall({ id:"local" + (++iceWallSeq), x:px, z:pz, ry:ry });
+  var geladorLocal = myCharacter() === "gelador";
+  spawnIceWall({ id:"local" + (++iceWallSeq), x:px, z:pz, ry:ry,
+                 hp:geladorLocal ? 450 : undefined,
+                 ttl:geladorLocal ? 40 : undefined });
 }
 function throwGrenade(){
   if (!state || state.over || paused || isDropping()) return;
@@ -18499,8 +18557,10 @@ function drawWorldMap(c, S, big, view){
     if (!b.alive) return;
     if (b.dropPhase === "plane" || b.drop === 1) return;
     var falling = (b.dropPhase && b.dropPhase !== "landed") || b.drop === 2 || b.drop === 3;
-    if (!b.remote && !falling &&
-        b.parts.group.position.distanceTo(player.position) > 55) return;
+    var mateFar = b.remote && typeof isTeammate === "function" && isTeammate(b);
+    var mapRange = myCharacter() === "cacador" ? 110 : 55; /* Cacador ve longe */
+    if (!falling && !mateFar &&
+        b.parts.group.position.distanceTo(player.position) > mapRange) return;
     c.beginPath();
     c.arc(px(b.parts.group.position.x), pz(b.parts.group.position.z),
           big ? 8 : 5, 0, Math.PI*2);
@@ -18761,7 +18821,8 @@ function updateZoneMsg(){
 function epHealStep(holder, dt){
   if (!holder || holder.hp <= 0 || holder.hp >= MAX_HP || !(holder.ep > 0))
     return false;
-  var amt = Math.min(EP_HEAL_PER_SEC * dt, holder.ep, MAX_HP - holder.hp);
+  var rate = holder.character === "cogumelo" ? 3.5 : EP_HEAL_PER_SEC;
+  var amt = Math.min(rate * dt, holder.ep, MAX_HP - holder.hp);
   if (amt <= 0) return false;
   holder.ep -= amt; holder.hp += amt;
   return true;
@@ -18927,7 +18988,8 @@ function botCollectPickup(bot, pk){
     if (bot.parts.setArmor) bot.parts.setArmor(bot.vest, bot.helm);
   } else if (pk.type === "mushroom"){
     if ((bot.ep || 0) >= MAX_EP) return false;
-    bot.ep = Math.min(MAX_EP, (bot.ep || 0) + EP_PER_MUSHROOM);
+    bot.ep = Math.min(MAX_EP, (bot.ep || 0) +
+      (bot.character === "cogumelo" ? 90 : EP_PER_MUSHROOM));
   } else if (pk.type === "grenade"){ if (br.grenades >= 3) return false; br.grenades++; }
   else if (pk.type === "ice"){ if (br.ice >= 3) return false; br.ice++; }
   else if (pk.type === "scope"){
@@ -19076,7 +19138,7 @@ function updateBot(bot, dt){
     combat = { bot:null, pos:player.position, eye:eyePlayer, dist:distP, isPlayer:true };
 
   var move = new THREE.Vector3();
-  var speed = 4.6;
+  var speed = 4.6 * (bot.character === "corredor" ? 1.12 : 1);
   var br = botBrain(bot);
   br.boomCd -= dt; br.iceCd -= dt; br.coverT -= dt; br.crouchT -= dt;
   if (br.healT > 0){
@@ -19085,7 +19147,7 @@ function updateBot(bot, dt){
       spawnParticles(pos.clone().setY(pos.y + 1.2),
         new THREE.Vector3(0,1,0), 0x37d67a, 2, 1.1, 0.6, 1);
     if (br.healT <= 0 && br.kits >= 0){
-      bot.hp = Math.min(bot.maxHp, bot.hp + 85);
+      bot.hp = Math.min(bot.maxHp, bot.hp + (bot.character === "medico" ? 115 : 85));
       updateBotBar(bot);
     }
   }
@@ -19115,7 +19177,7 @@ function updateBot(bot, dt){
   var retreatHeal = combat && bot.hp < 72 && br.kits > 0 && !healing &&
                     (bot.hp < 46 || combat.dist > 22);
   if (retreatHeal){
-    br.kits--; br.healT = 2.6; healing = true;
+    br.kits--; br.healT = bot.character === "medico" ? 1.9 : 2.6; healing = true;
     br.coverT = 2.8;
   }
   if (combat){
@@ -19146,7 +19208,8 @@ function updateBot(bot, dt){
       var iceA = Math.atan2(toTargetC.x, toTargetC.z);
       spawnIceWall({ id:"botice" + (++iceWallSeq),
         x:pos.x + Math.sin(iceA) * 1.9, z:pos.z + Math.cos(iceA) * 1.9,
-        ry:iceA });
+        ry:iceA, hp:bot.character === "gelador" ? 450 : undefined,
+        ttl:bot.character === "gelador" ? 40 : undefined });
       br.coverT = Math.max(br.coverT, 1.6);
     }
     bot.shootCd -= dt;
@@ -19162,7 +19225,8 @@ function updateBot(bot, dt){
         spawnParticles(iceBlock.point, new THREE.Vector3(0,1,0), 0x9fe4ff, 7, 3.2, 0.45, 1);
         damageIceWall(iceBlock.wall, botShotDamage(bot.weapon, combat.dist, d.botDmg) * 2.2);
       } else {
-        var hitChance = (br.crouchT > 0 ? 1.18 : 1) * (combat.isPlayer
+        var hitChance = (bot.character === "atirador" ? 1.3 : 1) *
+          (br.crouchT > 0 ? 1.18 : 1) * (combat.isPlayer
           ? d.botAim * (distP < 14 ? 1.15 : distP > 30 ? 0.55 : 0.85)
             * (state.moving ? 0.72 : 1) * (state.grounded ? 1 : 0.7)
             * POSE_HIT[state.pose || 0]   /* agachado/deitado = alvo menor */
@@ -19344,11 +19408,12 @@ function joyShape(len){
    Botao CORRER/Shift: teto de corrida proporcional ao empurrao.
    Velocidade maxima igual a de antes: servidor nao muda. */
 function moveTargetSpeed(shaped, sprint, toggle){
-  if (!sprint) return 6.3 * shaped;
-  if (toggle) return 9.14 * shaped;
+  var mul = myCharacter() === "corredor" ? 1.12 : 1; /* Corredor +12% */
+  if (!sprint) return 6.3 * shaped * mul;
+  if (toggle) return 9.14 * shaped * mul;
   var base = shaped <= 0.82 ? 6.3
     : 6.3 + (9.14 - 6.3) * Math.min(1, (shaped - 0.82) / 0.18);
-  return base * shaped;
+  return base * shaped * mul;
 }
 function updatePlayer(dt){
   if (state && !state.vel) state.vel = new THREE.Vector3();
@@ -20436,7 +20501,9 @@ function remoteLabelText(p){
     Math.floor(Number(p.level != null ? p.level : cos.level) || 1)));
   var rk = cos.ranked && cos.ranked.label ? cos.ranked.label + " " : "";
   var mate = (typeof isTeammate === "function" && isTeammate(p)) ? "👥 " : "";
-  return mate + "Lv." + lv + " " + rk + (title ? title.title + " " : "") + p.name;
+  var chId = p.character || (cos && cos.character);
+  var chIco = (typeof charDef === "function" && chId) ? charDef(chId).icon + " " : "";
+  return mate + chIco + "Lv." + lv + " " + rk + (title ? title.title + " " : "") + p.name;
 }
 function ensureRemote(p){
   if (!p || p.id == null || !isFinite(p.x) || !isFinite(p.z)) return null;
@@ -20478,8 +20545,11 @@ function ensureRemote(p){
     vel:new THREE.Vector3(), speed:0,
     walkPhase:Math.random()*6, barBg:barBg, barFg:barFg, deadT:0,
     label:label, labelBaseW:(title0 ? 1.9 : 1.6),
-    cosKey:JSON.stringify(cos0), cosmetics:cos0, ring:null
+    cosKey:JSON.stringify(cos0), cosmetics:cos0, ring:null,
+    character:p.character || cos0.character || "corredor"
   };
+  var charRing = makeRing(charDef(remote.character).color);
+  parts.group.add(charRing); remote.charRing = charRing;
   if (title0){ remote.ring = makeRing(title0.color); parts.group.add(remote.ring); }
   hitbox.userData.bot = remote;
   bots.push(remote);
@@ -21339,7 +21409,7 @@ $("btnOnlineBack").addEventListener("click", function(){
 $("btnCreateRoom").addEventListener("click", function(){
   var name = onlineName();
   onlineMsg("Criando a sala…");
-  apiPost("/api/create", { name:name, color:settings.color, sessionToken:account.token })
+  apiPost("/api/create", { name:name, color:settings.color, sessionToken:account.token, character:myCharacter() })
     .then(function(j){
       if (!j.ok){ onlineMsg(roomError(j)); return; }
       enterRoom(j, name);
@@ -21352,7 +21422,7 @@ $("btnJoinRoom").addEventListener("click", function(){
   $("roomCodeInput").value = code;
   if (code.length !== 4){ onlineMsg("✏️ Digita o código de 4 letras/números da sala."); return; }
   onlineMsg("Entrando na sala " + code + "…");
-  apiPost("/api/join", { code:code, name:name, color:settings.color, sessionToken:account.token })
+  apiPost("/api/join", { code:code, name:name, color:settings.color, sessionToken:account.token, character:myCharacter() })
     .then(function(j){
       if (!j.ok){ onlineMsg(roomError(j)); return; }
       enterRoom(j, name);
@@ -22766,7 +22836,7 @@ function queueRanked(friendCode){
   var name = account.profile ? account.profile.name : onlineName();
   rkMsg("Entrando na fila…");
   apiPost("/api/ranked/queue", { name:name, color:settings.color,
-      sessionToken:account.token, code:friendCode || null })
+      sessionToken:account.token, character:myCharacter(), code:friendCode || null })
     .then(function(j){
       if (!j.ok){
         rkMsg(j.error === "partida_comecou"
@@ -22929,7 +22999,7 @@ function createTeam(){
   rkMsg("Criando tua equipe…");
   var name = account.profile ? account.profile.name : onlineName();
   apiPost("/api/team/create", { name:name, color:settings.color,
-      sessionToken:account.token }).then(function(j){
+      sessionToken:account.token, character:myCharacter() }).then(function(j){
     if (!j.ok){ rkMsg("❌ Não consegui criar a equipe. Tenta de novo."); return; }
     teamParty = { code:j.party.code, memberKey:j.memberKey,
                   memberToken:j.memberToken, party:j.party };
@@ -22941,7 +23011,7 @@ function joinTeamByCode(code){
   var name = account.profile ? account.profile.name : onlineName();
   rkMsg("Entrando na equipe " + code + "…");
   return apiPost("/api/team/join", { code:code, name:name,
-      color:settings.color, sessionToken:account.token }).then(function(j){
+      color:settings.color, sessionToken:account.token, character:myCharacter() }).then(function(j){
     if (!j.ok){
       rkMsg(j.error === "equipe_cheia" ? "❌ Essa equipe já está cheia (4)."
         : j.error === "equipe_na_fila" ? "❌ Essa equipe já entrou na fila."
@@ -23175,6 +23245,133 @@ function applyCosmetics(){
   updateCoinHud();
   if (typeof applyLobbyCosmetics === "function") applyLobbyCosmetics();
 }
+/* ===== PERSONAGENS COM HABILIDADE (v10:20) =====
+   6 personagens, 1 habilidade cada. Corredor gratis inicial; os outros
+   por OURO (preco editavel no painel do dono), nunca diamante. Escolha
+   salva na conta; visitante fica no Corredor ate entrar na conta. */
+var CHARACTER_DEFS = [
+  { id:"corredor", name:"Corredor", icon:"🏃", color:0x37d67a, css:"#37d67a",
+    desc:"Corre 12% mais rápido que os outros." },
+  { id:"medico", name:"Médico", icon:"❤️", color:0xff4757, css:"#ff4757",
+    desc:"Kit cura +130 (em vez de +100) e bem mais rápido." },
+  { id:"gelador", name:"Gelador", icon:"🧱", color:0x35c4ff, css:"#35c4ff",
+    desc:"Parede de gelo mais forte (450 de vida), dura 40s e pode ter 8." },
+  { id:"atirador", name:"Atirador", icon:"🎯", color:0xffb02e, css:"#ffb02e",
+    desc:"Mira mais firme: menos dispersão e menos recuo." },
+  { id:"cogumelo", name:"Cogumelo", icon:"🍄", color:0xb45cff, css:"#b45cff",
+    desc:"Cogumelo enche EP +90 e o EP cura a vida mais rápido." },
+  { id:"cacador", name:"Caçador", icon:"👂", color:0xff8a1e, css:"#ff8a1e",
+    desc:"Vê inimigo no minimapa de bem mais longe (110m)." }
+];
+var CHARACTER_GOLD_DEFAULT = { corredor:0, medico:1500, gelador:1500,
+  atirador:2000, cogumelo:1200, cacador:2000 };
+function charDef(id){
+  for (var i=0;i<CHARACTER_DEFS.length;i++)
+    if (CHARACTER_DEFS[i].id === id) return CHARACTER_DEFS[i];
+  return CHARACTER_DEFS[0];
+}
+function myCharacter(){
+  var id = account.profile && account.profile.character;
+  if (!id){ try { id = localStorage.getItem("zf3d-character"); } catch(e){} }
+  return charDef(id).id;
+}
+function myOwnedCharacters(){
+  var owned = account.profile && account.profile.characters;
+  if (!Array.isArray(owned) || !owned.length) owned = ["corredor"];
+  if (owned.indexOf("corredor") < 0) owned = ["corredor"].concat(owned);
+  return owned;
+}
+function charPriceGold(id){
+  var list = account.catalog && account.catalog.characters;
+  if (Array.isArray(list))
+    for (var i=0;i<list.length;i++)
+      if (list[i].id === id && isFinite(list[i].priceGold))
+        return Math.max(0, Math.round(list[i].priceGold));
+  return CHARACTER_GOLD_DEFAULT[id] || 0;
+}
+function charMsg(t){ var el = $("charMsg"); if (el) el.textContent = t || ""; }
+var charBuyArm = null;
+function updateCharacterButton(){
+  var d = charDef(myCharacter());
+  var ico = $("charBtnIco"), nm = $("charBtnName");
+  if (ico) ico.textContent = d.icon;
+  if (nm) nm.textContent = d.name;
+  var using = $("charUsing");
+  if (using) using.textContent = d.icon + " " + d.name;
+}
+function renderCharacterGrid(){
+  var grid = $("charGrid"); if (!grid) return;
+  var mine = myCharacter(), owned = myOwnedCharacters();
+  var goldEl = $("charGold");
+  if (goldEl) goldEl.textContent = myGold().toLocaleString("pt-BR");
+  updateCharacterButton();
+  grid.innerHTML = "";
+  CHARACTER_DEFS.forEach(function(d){
+    var has = owned.indexOf(d.id) >= 0;
+    var price = charPriceGold(d.id);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "charCard" + (d.id === mine ? " on" : "") +
+      (has ? "" : " locked") + (charBuyArm === d.id ? " armBuy" : "");
+    b.style.borderTopColor = d.css;
+    var state = d.id === mine ? "✅ USANDO"
+      : has ? "USAR ESSE"
+      : charBuyArm === d.id ? "CONFIRMAR? 🪙 " + price.toLocaleString("pt-BR")
+      : price > 0 ? "🔒 🪙 " + price.toLocaleString("pt-BR") : "GRÁTIS";
+    b.innerHTML = '<span class="charIco">' + d.icon + '</span>' +
+      '<span class="charName" style="color:' + d.css + '">' + d.name + '</span>' +
+      '<span class="charDesc">' + escHtml(d.desc) + '</span>' +
+      '<span class="charState' + (!has && price > 0 && charBuyArm !== d.id ? " gold" : "") +
+      '">' + state + '</span>';
+    b.addEventListener("click", function(){ pickCharacter(d.id); });
+    grid.appendChild(b);
+  });
+}
+function openCharacter(){
+  charBuyArm = null; charMsg("");
+  $("characterOverlay").style.display = "flex";
+  renderCharacterGrid();
+  if (account.token && typeof refreshAccount === "function")
+    refreshAccount(false).then(renderCharacterGrid).catch(function(){});
+}
+function closeCharacter(){
+  $("characterOverlay").style.display = "none";
+  charBuyArm = null;
+}
+function pickCharacter(id){
+  var d = charDef(id), owned = myOwnedCharacters(), has = owned.indexOf(id) >= 0;
+  if (id === myCharacter()){ charMsg(d.icon + " Tu já tá usando o " + d.name + "."); return; }
+  if (!account.token || !account.profile){
+    charMsg("🔐 Entra na tua conta pra comprar e trocar de personagem (o ouro fica na conta).");
+    return;
+  }
+  if (!has && charBuyArm !== id){
+    charBuyArm = id;
+    charMsg("🪙 " + d.name + " custa " + charPriceGold(id).toLocaleString("pt-BR") +
+      " de ouro. Tu tem " + myGold().toLocaleString("pt-BR") +
+      ". Toca de novo pra confirmar a compra.");
+    renderCharacterGrid();
+    return;
+  }
+  charBuyArm = null;
+  charMsg(has ? "Trocando…" : "Comprando com ouro…");
+  apiPost("/api/loja/personagem", { token:account.token, character:id })
+    .then(function(j){
+      if (!j.ok){ charMsg(shopErr(j)); renderCharacterGrid(); return; }
+      if (j.profile) account.profile = j.profile;
+      try { localStorage.setItem("zf3d-character", id); } catch(e){}
+      if (state) state.character = id;
+      updateCharacterButton(); updateCoinHud(); renderCharacterGrid();
+      charMsg(j.bought
+        ? "🎉 Comprou o " + d.icon + " " + d.name + " por 🪙 " +
+          (j.price || 0).toLocaleString("pt-BR") + "! Já tá usando ele."
+        : "✅ Agora tu é o " + d.icon + " " + d.name + " — " + d.desc);
+      if (online.active)
+        apiPost("/api/room-cosmetics", { code:online.code, id:online.id,
+          token:online.token, sessionToken:account.token, character:id })
+          .catch(function(){});
+    }).catch(function(){ charMsg("❌ Sem conexão. Tenta de novo."); });
+}
 function updateCoinHud(){
   var coins = myDiamonds(), gold = myGold();
   var el = $("coinNum"); if (el) el.textContent = coins.toLocaleString("pt-BR");
@@ -23200,6 +23397,7 @@ function updateCoinHud(){
   var rai = $("rechAccId"); if (rai) rai.textContent = account.profile && account.profile.id ? account.profile.id : "—";
   var rl = $("rechLevel"); if (rl) rl.textContent = myLevelInfo().level;
   if (typeof updateFriendsBadge === "function") updateFriendsBadge();
+  updateCharacterButton();
   var ln = $("lobbyName"), li = $("lobbyId"), lc = $("lobbyCoins"),
       lp = $("lobbyPlateName");
   if (ln) ln.innerHTML = account.profile ? myNameHtml() : "Visitante";
@@ -23896,6 +24094,7 @@ $("ffTabs").addEventListener("click", function(ev){
   var b = ev.target && ev.target.closest ? ev.target.closest("[data-slot]") : null;
   var slot = b && b.getAttribute("data-slot");
   if (!slot) return;
+  if (slot === "character"){ openCharacter(); return; }
   shopTab = slot;
   closeShopDetail();
   $("ffMain").scrollTop = 0;
@@ -24324,7 +24523,7 @@ $("frMain").addEventListener("click", function(e){
     frMsg("Entrando na sala " + inv.code + "…");
     var name = onlineName();
     apiPost("/api/join", { code:inv.code, name:name, color:settings.color,
-                           sessionToken:account.token })
+                           sessionToken:account.token, character:myCharacter() })
     .then(function(j){
       btn.disabled = false;
       if (!j.ok){ frMsg(roomError(j)); loadFriends(); return; }
@@ -24788,11 +24987,15 @@ function openVault(tab){
 }
 function closeVault(){ vaultStopDemo(); $("vaultOverlay").style.display = "none"; }
 $("btnVault").addEventListener("click", function(){ openVault(); });
+$("btnCharacter").addEventListener("click", function(){ openCharacter(); });
+$("btnCharClose").addEventListener("click", closeCharacter);
+updateCharacterButton();
 $("btnVaultBack").addEventListener("click", closeVault);
 $("btnVaultLogin").addEventListener("click", function(){ closeVault(); openProfile(); });
 $("vaultTabs").addEventListener("click", function(ev){
   var slot = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-slot");
   if (!slot) return;
+  if (slot === "character"){ openCharacter(); return; }
   vaultTab = slot;
   vaultMsg("");
   if (slot !== "emote") vaultStopDemo();
@@ -25177,6 +25380,19 @@ function renderCfgItemPrices(){
         ? ' <small style="color:#ffd23e">(' + escHtml(WEAPONS[cfgGunWeapon].name) + ')</small>' : '') + '</div>' +
       '<input class="cfgInput cfgItemPrice" data-id="' + key + '" type="number" min="0" value="' + val +
       '" aria-label="Preço em diamantes de ' + escHtml(it.name) + '">';
+    ci.appendChild(row);
+  });
+  /* preco em OURO dos personagens (Corredor sempre gratis) */
+  var charPrices = (j.config && j.config.characterGoldPrices) || {};
+  CHARACTER_DEFS.forEach(function(d){
+    if (d.id === "corredor") return;
+    var row = document.createElement("div"); row.className = "cfgGrid";
+    row.innerHTML = '<div style="align-self:center;font-weight:800">' + d.icon +
+      ' Personagem ' + d.name + ' <small style="color:#ffd23e">(🪙 ouro)</small></div>' +
+      '<input class="cfgInput cfgCharPrice" data-id="' + d.id +
+      '" type="number" min="0" value="' +
+      (charPrices[d.id] != null ? charPrices[d.id] : CHARACTER_GOLD_DEFAULT[d.id]) +
+      '" aria-label="Preço em ouro do personagem ' + d.name + '">';
     ci.appendChild(row);
   });
 }
@@ -25783,6 +25999,10 @@ $("btnOwnerSaveCfg").addEventListener("click", function(){
   document.querySelectorAll(".cfgItemPrice").forEach(function(el){
     itemPrices[el.getAttribute("data-id")] = parseInt(el.value, 10);
   });
+  var characterGoldPrices = {};
+  document.querySelectorAll(".cfgCharPrice").forEach(function(el){
+    characterGoldPrices[el.getAttribute("data-id")] = parseInt(el.value, 10);
+  });
   ownerMsg("Salvando…");
   apiPost("/api/dono/config", {
     ownerToken:ownerToken,
@@ -25790,6 +26010,7 @@ $("btnOwnerSaveCfg").addEventListener("click", function(){
     pixName:$("cfgPixName").value.trim(),
     city:$("cfgCity").value.trim(),
       packages:packages, itemPrices:itemPrices,
+      characterGoldPrices:characterGoldPrices,
       goldRewards:{
         kill:parseInt($("cfgGoldKill").value, 10),
         capa:parseInt($("cfgGoldCapa").value, 10),

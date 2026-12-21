@@ -130,6 +130,25 @@ const MAX_HP = 200;
 /* EP azul estilo FF: cogumelo enche (+60, teto 200); HP faltando =
    EP consome curando devagar (2 HP/s). Servidor manda hp+ep. */
 const MAX_EP = 200, EP_PER_MUSHROOM = 60, EP_HEAL_PER_SEC = 2;
+/* 6 personagens, 1 habilidade cada (v10:20). Servidor valida os efeitos
+   que ele controla: velocidade, kit, gelo, EP. Atirador/Cacador sao
+   mira/minimapa (cliente); bot atirador acerta mais aqui. */
+const CHARACTERS = ["corredor", "medico", "gelador", "atirador", "cogumelo", "cacador"];
+function cleanCharacter(v) {
+  return CHARACTERS.includes(String(v || "")) ? String(v) : "corredor";
+}
+function charOf(p) {
+  return cleanCharacter(p && (p.character ||
+    (p.cosmetics && p.cosmetics.character)));
+}
+function applyCharacter(p, cos, bodyChar) {
+  p.character = cleanCharacter(cos && cos.character ? cos.character : bodyChar);
+  if (!p.cosmetics) p.cosmetics = {};
+  p.cosmetics.character = p.character;
+  return p.character;
+}
+function epGain(p) { return charOf(p) === "cogumelo" ? 90 : EP_PER_MUSHROOM; }
+function epHealRate(p) { return charOf(p) === "cogumelo" ? 3.5 : EP_HEAL_PER_SEC; }
 const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.45, 0.55];
 const ARMOR_HELM_RED = [0, 0.10, 0.15, 0.20, 0.25];
 const ARMOR_VEST_DUR = [0, 80, 130, 190, 260];
@@ -347,7 +366,8 @@ function newPlayer(room, name, color) {
     hp: MAX_HP, ep: 0, alive: true, started: false,
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
     vest: 0, helm: 0, vestDur: 0, helmDur: 0, backpack: 0, armorResetUntil: 0, inv: cleanInv(null),
-    cosmetics: { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null },
+    character: "corredor",
+    cosmetics: { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null, character: "corredor" },
     scope: 0,
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     bot: false, sessionToken: null, capas: 0, place: 0, rankedAwarded: false,
@@ -375,7 +395,7 @@ function publicPlayer(p, now) {
     bp: p.backpack || 0,
     em: emoteLeft > 0 ? { id: p.emote, left: emoteLeft } : null,
     kills: p.kills, deaths: p.deaths, bot: !!p.bot, place: p.place || 0,
-    team: p.teamId || null, downed: !!p.downed,
+    team: p.teamId || null, downed: !!p.downed, character: charOf(p),
     bleed: p.downed ? Math.max(0, Math.ceil(p.bleedHp || 0)) : 0,
     downLeft: p.downed ? Math.max(0, (p.downedUntil || 0) - (now || Date.now())) : 0,
     reviving: !!(p.reviveBy && p.reviveUntil > (now || Date.now())),
@@ -1003,7 +1023,9 @@ function startRanked(room, now) {
     bot.helmDur = armorMaxDur("helm", bot.helm);
     bot.inv = cleanInv({ kits: bot.aiKits, grenades: bot.aiGrenades, ice: bot.aiIce,
                          ammo: 90, ammoType: "ar" });
+    bot.character = CHARACTERS[(Math.random() * CHARACTERS.length) | 0];
     bot.cosmetics = { skin:null, gun:null, guns:{}, title:null,
+      character: bot.character,
       level:20 + ((Math.random() * 60) | 0), influencer:false,
       nameColor:null, ranked:rankFromPoints(1000 + ((Math.random() * 1600) | 0)) };
     room.players.set(bot.id, bot);
@@ -1221,7 +1243,7 @@ function botLootHouse(bot, now) {
     const w = pool[(Math.random() * pool.length) | 0];
     if (w !== bot.weapon) { bot.aiWeapon2 = bot.weapon; bot.weapon = w; }
   } else if (roll < 0.42) bot.aiKits = Math.min(3, (bot.aiKits || 0) + 1);
-  else if (roll < 0.5) bot.ep = Math.min(MAX_EP, (bot.ep || 0) + EP_PER_MUSHROOM);
+  else if (roll < 0.5) bot.ep = Math.min(MAX_EP, (bot.ep || 0) + epGain(bot));
   else if (roll < 0.65) {
     bot.vest = Math.min(4, (bot.vest || 0) + 1);
     bot.vestDur = armorMaxDur("vest", bot.vest);
@@ -1423,7 +1445,7 @@ function tickRankedBots(room, now) {
         /* recua pra cobertura e usa kit */
         bot.aiGoal = "heal";
         if (!bot.aiHealUntil || now > bot.aiHealUntil + 4000) {
-          bot.aiHealUntil = now + 2600;
+          bot.aiHealUntil = now + (charOf(bot) === "medico" ? 1900 : 2600);
           bot.aiKits--; bot.aiHealDone = false;
           const away = target
             ? Math.atan2(bot.x - target.x, bot.z - target.z)
@@ -1529,9 +1551,11 @@ function tickRankedBots(room, now) {
           now >= (bot.aiIceAt || 0) && bot.aiTargetD < 34 && room.walls) {
         bot.aiIce--; bot.aiIceAt = now + 9000;
         const a = Math.atan2(target.x - bot.x, target.z - bot.z);
+        const gel = charOf(bot) === "gelador";
         const wall = { id:crypto.randomBytes(6).toString("hex"), ownerId:bot.id,
           x:bot.x + Math.sin(a) * 1.9, z:bot.z + Math.cos(a) * 1.9,
-          ry:a, hp:ICE_HP, expiresAt:now + ICE_TTL_MS };
+          ry:a, hp:gel ? 450 : ICE_HP,
+          expiresAt:now + (gel ? 40000 : ICE_TTL_MS) };
         room.walls.set(wall.id, wall);
       }
     }
@@ -1539,7 +1563,7 @@ function tickRankedBots(room, now) {
     /* cura terminou */
     if (bot.aiHealUntil && now >= bot.aiHealUntil && !bot.aiHealDone) {
       bot.aiHealDone = true;
-      bot.hp = Math.min(MAX_HP, bot.hp + 85);
+      bot.hp = Math.min(MAX_HP, bot.hp + (charOf(bot) === "medico" ? 115 : 85));
       broadcastEvent(room, { kind:"heal", id:bot.id });
       broadcastEvent(room, { kind:"hp", id:bot.id, hp:Math.ceil(bot.hp),
                              alive:true, downed:false });
@@ -1603,6 +1627,7 @@ function tickRankedBots(room, now) {
         bot.ry = Math.atan2(mx, mz);
       }
     }
+    if (charOf(bot) === "corredor") speed *= 1.12;
     if (healingNow) speed = Math.min(speed, 2.2);
     const mLen = Math.hypot(mx, mz);
     if (mLen > 0.01 && speed > 0) {
@@ -1637,6 +1662,7 @@ function tickRankedBots(room, now) {
       (target.pose === 2 ? 0.55 : target.pose === 1 ? 0.78 : 1) *
       (bot.pose === 1 ? 1.18 : 1);
     if (target.downed) hitChance *= 1.3;
+    if (charOf(bot) === "atirador") hitChance *= 1.3;
     if (Math.random() < hitChance) {
       const head = Math.random() < 0.12;
       damage(room, target, wpn.dmg * (r.botDmg || 1) * (0.85 + Math.random() * 0.35),
@@ -1827,7 +1853,7 @@ setInterval(() => {
       if (!p.alive || !p.started || p.downed || p.drop || (p.y || 0) > 6)
         continue;
       if (p.hp > 0 && p.hp < MAX_HP && (p.ep || 0) > 0) {
-        const amt = Math.min(EP_HEAL_PER_SEC * 0.1, p.ep, MAX_HP - p.hp);
+        const amt = Math.min(epHealRate(p) * 0.1, p.ep, MAX_HP - p.hp);
         p.ep -= amt; p.hp += amt;
       }
     }
@@ -1917,7 +1943,8 @@ async function makePartyMember(body) {
     token: crypto.randomBytes(12).toString("hex"),
     accountId, name: cleanName(cos && cos.accountName ? cos.accountName : body.name),
     color: cleanColor(body.color), sessionToken: body.sessionToken || null,
-    cosmetics: cos, lastSeen: Date.now(),
+    cosmetics: cos, character: cleanCharacter(cos && cos.character ? cos.character : body.character),
+    lastSeen: Date.now(),
     roomPlayerId: null, roomPlayerToken: null
   };
 }
@@ -2049,6 +2076,7 @@ const server = http.createServer((req, res) => {
       p.sessionToken = body.sessionToken || null;
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       if (cos) p.cosmetics = cos;
+      applyCharacter(p, cos, body.character);
       room.players.set(p.id, p);
       broadcastEvent(room, { kind:"join", id:p.id, name:p.name,
                              ranked:publicRanked(room, t) }, p.id);
@@ -2079,6 +2107,7 @@ const server = http.createServer((req, res) => {
       p.sessionToken = body.sessionToken || null;
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       if (cos) p.cosmetics = cos;
+      applyCharacter(p, cos, body.character);
       room.players.set(p.id, p);
       return sendJson(res, 200, joinResponse(room, p));
     }
@@ -2095,6 +2124,7 @@ const server = http.createServer((req, res) => {
       p.sessionToken = body.sessionToken || null;
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       if (cos) p.cosmetics = cos;
+      applyCharacter(p, cos, body.character);
       room.players.set(p.id, p);
       broadcastEvent(room, { kind: "join", id: p.id, name: p.name }, p.id);
       return sendJson(res, 200, joinResponse(room, p));
@@ -2122,6 +2152,7 @@ const server = http.createServer((req, res) => {
       p.sessionToken = body.sessionToken || null;
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       if (cos) p.cosmetics = cos;
+      applyCharacter(p, cos, body.character);
       room.players.set(p.id, p);
       broadcastEvent(room, { kind: "join", id: p.id, name: p.name }, p.id);
       return sendJson(res, 200, joinResponse(room, p, { reconnected: true, rejoined: true }));
@@ -2244,6 +2275,7 @@ const server = http.createServer((req, res) => {
           const p = newPlayer(room, m.name, m.color);
           p.sessionToken = m.sessionToken;
           if (m.cosmetics) p.cosmetics = m.cosmetics;
+          applyCharacter(p, m.cosmetics, m.character);
           p.teamId = "party-" + party.code;
           room.players.set(p.id, p);
           m.roomPlayerId = p.id; m.roomPlayerToken = p.token;
@@ -2280,6 +2312,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/api/room-cosmetics") {
       const cos = await shop.cosmeticsForSession(body.sessionToken);
       p.cosmetics = cos || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
+      applyCharacter(p, cos, body.character);
       if (body.sessionToken) p.sessionToken = body.sessionToken;
       // troca de nome no perfil reflete na sala na hora (snapshot leva o nome)
       if (typeof body.name === "string" && body.name.trim())
@@ -2366,7 +2399,8 @@ const server = http.createServer((req, res) => {
         if (p.backpack > 3) p.backpack = 3;
       }
       if (p.alive && s.inv) p.inv = cleanInv(s.inv);
-      p.speed = p.downed ? Math.min(1.6, clamp(s.sp, 0, 40)) : clamp(s.sp, 0, 40);
+      p.speed = p.downed ? Math.min(1.6, clamp(s.sp, 0, 40))
+        : clamp(s.sp, 0, charOf(p) === "corredor" ? 11 : 10); /* teto corredor +12% */
       p.pose = p.downed ? 2 : (p.alive ? cleanPose(s.ps) : 0);
       p.grounded = !!s.g;
       p.firing = !!s.f;
@@ -2594,13 +2628,15 @@ const server = http.createServer((req, res) => {
         if (Math.hypot(wx - p.x, wz - p.z) > 4.5)
           return sendJson(res, 200, { ok: false, error: "gelo_longe" });
         if (!room.walls) room.walls = new Map();
+        const gelador = charOf(p) === "gelador";
         const mine = [...room.walls.values()].filter((w) => w.ownerId === p.id).length;
-        if (mine >= ICE_MAX_PER_PLAYER || room.walls.size >= ICE_MAX_ROOM)
+        if (mine >= (gelador ? 8 : ICE_MAX_PER_PLAYER) || room.walls.size >= ICE_MAX_ROOM)
           return sendJson(res, 200, { ok: false, error: "gelo_limite" });
         p.lastIceAt = t;
         const wall = { id: crypto.randomBytes(6).toString("hex"), ownerId: p.id,
           x: wx, z: wz, ry: clamp(ev.ry, -Math.PI * 2, Math.PI * 2),
-          hp: ICE_HP, expiresAt: t + ICE_TTL_MS };
+          hp: gelador ? 450 : ICE_HP,
+          expiresAt: t + (gelador ? 40000 : ICE_TTL_MS) };
         room.walls.set(wall.id, wall);
         return sendJson(res, 200, { ok: true, wall: publicWall(wall, t) });
       }
@@ -2655,14 +2691,14 @@ const server = http.createServer((req, res) => {
           return sendJson(res, 200, { ok: true, throttled: true });
         p.lastMushroomAt = t;
         if (p.alive && !p.downed)
-          p.ep = Math.min(MAX_EP, (p.ep || 0) + EP_PER_MUSHROOM);
+          p.ep = Math.min(MAX_EP, (p.ep || 0) + epGain(p));
         return sendJson(res, 200, { ok: true, ep: Math.ceil(p.ep || 0) });
       }
 
       if (ev.kind === "heal") {
         if (t - p.lastHealAt < 1000) return sendJson(res, 200, { ok: true, throttled: true });
         p.lastHealAt = t;
-        p.hp = Math.min(MAX_HP, p.hp + 100);
+        p.hp = Math.min(MAX_HP, p.hp + (charOf(p) === "medico" ? 130 : 100));
         broadcastEvent(room, { kind: "heal", id: p.id }, p.id);
         broadcastEvent(room, { kind:"hp", id:p.id, hp:Math.ceil(p.hp),
                                alive:true, downed:false });

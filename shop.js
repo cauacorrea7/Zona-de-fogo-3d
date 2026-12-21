@@ -14,6 +14,35 @@ const RENAME_COST_GOLD = 5000; // trocar de nome custa 5.000 de OURO (ganho joga
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 const OWNER_SESSION_TTL_MS = 12 * 3600 * 1000;
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+/* Personagens com habilidade (v10:20): 1 habilidade por personagem,
+   gratis pra trocar, salvo na conta. Servidor valida o id. */
+const CHARACTERS = ["corredor", "medico", "gelador", "atirador", "cogumelo", "cacador"];
+function cleanCharacter(v) {
+  return CHARACTERS.includes(String(v || "")) ? String(v) : "corredor";
+}
+/* Preco em OURO (ganho jogando, nunca diamante). Corredor = gratis
+   inicial de todo mundo; os outros o dono edita no painel. */
+const CHARACTER_GOLD_PRICES_DEFAULT = { corredor: 0, medico: 1500,
+  gelador: 1500, atirador: 2000, cogumelo: 1200, cacador: 2000 };
+function characterGoldPrices(cfg) {
+  const out = Object.assign({}, CHARACTER_GOLD_PRICES_DEFAULT);
+  const saved = cfg && cfg.characterGoldPrices;
+  if (saved && typeof saved === "object")
+    for (const id of CHARACTERS) {
+      const v = Math.round(Number(saved[id]));
+      if (Number.isFinite(v) && v >= 0 && v <= 1000000) out[id] = v;
+    }
+  out.corredor = 0; // o inicial e sempre gratis
+  return out;
+}
+function ownedCharacters(p) {
+  const owned = Array.isArray(p && p.characters)
+    ? p.characters.filter((id) => CHARACTERS.includes(id)) : [];
+  if (!owned.includes("corredor")) owned.unshift("corredor");
+  const cur = cleanCharacter(p && p.character);
+  if (p && p.character && !owned.includes(cur)) owned.push(cur);
+  return owned;
+}
 
 const ITEMS = [
   { id: "skin_ouro",  slot: "skin",  name: "Personagem Dourado", icon: "👑", price: 300,  color: 0xffc400, desc: "Roupa dourada brilhante" },
@@ -553,6 +582,7 @@ function defaultState() {
         { id: "p3200", coins: 3200, priceCents: 5000 }
       ],
       itemPrices, itemGoldPrices, customGunSkins: [],
+      characterGoldPrices: Object.assign({}, CHARACTER_GOLD_PRICES_DEFAULT),
       goldRewards: Object.assign({}, GOLD_REWARDS_DEFAULT),
       levelRewards: Object.assign({}, LEVEL_REWARDS_DEFAULT),
       ranked: { season:1, endsAt:0, seasonDays:30,
@@ -730,6 +760,10 @@ function createShop(env) {
       }
     }
     if ("goldExchange" in state.config) { delete state.config.goldExchange; changed = true; }
+    const cgp = characterGoldPrices(state.config);
+    if (JSON.stringify(cgp) !== JSON.stringify(state.config.characterGoldPrices || null)) {
+      state.config.characterGoldPrices = cgp; changed = true;
+    }
     const gr = cleanGoldRewards(state.config.goldRewards);
     if (JSON.stringify(gr) !== JSON.stringify(state.config.goldRewards || null)) {
       state.config.goldRewards = gr; changed = true;
@@ -1156,6 +1190,7 @@ function createShop(env) {
       id: p.id || null, name: p.name, nameColor: p.nameColor || null,
       influencer: !!p.influencer, level: levelFromXp(p.xp || 0).level,
       ranked: rankedPublic(p),
+      character: cleanCharacter(p.character),
       skin: (p.equipped && p.equipped.skin) || null,
       gun: (p.equipped && p.equipped.gun) || null,
       title: (p.equipped && p.equipped.title) || null,
@@ -1186,6 +1221,8 @@ function createShop(env) {
       equipped: Object.assign({}, p.equipped, { guns: Object.assign({}, p.equipped.guns) }),
       level: lv.level, xp: lv.xp, xpInto: lv.into, xpNext: lv.next,
       levelMax: LEVEL_MAX, maxed: lv.maxed,
+      character: cleanCharacter(p.character),
+      characters: ownedCharacters(p),
       ranked: rankedPublic(p), likes: likesOf(p),
       matchHistory: matchHistoryPublic(p),
       stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
@@ -1216,13 +1253,15 @@ function createShop(env) {
           currency: pg > 0 && pd <= 0 ? "gold" : "diamonds"
         };
       }),
+      characters: CHARACTERS.map((id) => ({ id,
+        priceGold: characterGoldPrices(state.config)[id] })),
       goldRewards: cleanGoldRewards(state.config.goldRewards),
       ranked: rankedSeasonPublic(state),
       pixReady: !!(state.config.pixKey && state.config.pixName)
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { skin: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
+    if (!p) return { character: "corredor", skin: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
     normalizeEquipped(p);
     const gunDefs = {};
     for (const id of Object.values(p.equipped.guns)) {
@@ -1234,6 +1273,7 @@ function createShop(env) {
     }
     return {
       accountId: p.id || null, accountName: p.name,
+      character: cleanCharacter(p.character),
       skin: p.equipped.skin || null,
       gun: p.equipped.gun || null,
       guns: Object.assign({}, p.equipped.guns),
@@ -1280,7 +1320,7 @@ function createShop(env) {
         if (state.players[key]) fail(409, "Esse nome já tem conta. Toca em ENTRAR.");
         const p = {
           id: state.nextPlayerId++, name, salt, pinHash, coins: 0, gold: 0, items: [],
-          influencer: false, nameColor: null,
+          influencer: false, nameColor: null, character: "corredor", characters: ["corredor"],
           friends: [], friendReqIn: [], friendReqOut: [], friendInvites: [],
           lastSeen: Date.now(),
           equipped: { skin: null, gun: null, guns: {}, title: null, emote: null },
@@ -1487,6 +1527,27 @@ function createShop(env) {
         return { ok: true, currency, price, profile: publicProfile(player) };
       });
     },
+
+    "/api/loja/personagem": async (body) => mutate((state) => {
+      const { player } = authPlayer(state, body.token);
+      if (!CHARACTERS.includes(String(body.character || "")))
+        fail(400, "Personagem inválido.");
+      const want = String(body.character);
+      const owned = ownedCharacters(player);
+      let bought = false, price = 0;
+      if (!owned.includes(want)) {
+        price = characterGoldPrices(state.config)[want] || 0;
+        if ((player.gold || 0) < price)
+          fail(402, "🪙 Ouro insuficiente: você tem " + (player.gold || 0) +
+               " e o personagem custa " + price + " de ouro. Joga pra ganhar ouro!");
+        player.gold = (player.gold || 0) - price;
+        owned.push(want); bought = true;
+      }
+      player.characters = owned;
+      player.character = want;
+      return { ok: true, character: player.character, bought, price,
+               currency: "gold", profile: publicProfile(player) };
+    }),
 
     "/api/loja/equipar": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
@@ -1802,6 +1863,17 @@ function createShop(env) {
               cfg.itemPrices[key] = pw;
             }
           }
+        }
+        if (body.characterGoldPrices && typeof body.characterGoldPrices === "object") {
+          for (const id of CHARACTERS) {
+            if (body.characterGoldPrices[id] == null) continue;
+            const v = Math.round(Number(body.characterGoldPrices[id]));
+            if (!Number.isFinite(v) || v < 0 || v > 1000000)
+              fail(400, "Preço de personagem inválido (0 a 1.000.000 de ouro).");
+          }
+          cfg.characterGoldPrices = characterGoldPrices(
+            { characterGoldPrices: Object.assign({},
+              cfg.characterGoldPrices, body.characterGoldPrices) });
         }
         if (body.ranked && typeof body.ranked === "object") {
           if (!cfg.ranked || typeof cfg.ranked !== "object") cfg.ranked = {};
@@ -2288,4 +2360,4 @@ function createShop(env) {
   };
 }
 
-module.exports = { createShop, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, RANK_START_POINTS, rankFromPoints, rankedDelta, rankedQuitPenalty };
+module.exports = { createShop, CHARACTERS, cleanCharacter, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, RANK_START_POINTS, rankFromPoints, rankedDelta, rankedQuitPenalty };
