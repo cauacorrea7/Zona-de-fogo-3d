@@ -138,6 +138,7 @@ function cleanCharacter(v) {
   return CHARACTERS.includes(String(v || "")) ? String(v) : "corredor";
 }
 const ABILITY_CD = { corredor:30000, medico:30000, gelador:30000, atirador:30000, cogumelo:30000, cacador:30000 };
+const ABILITY_DUR_MS = 15000; // habilidade ATIVA 15s pra todas; recarga 30s
 function charOf(p) {
   return cleanCharacter(p && (p.character ||
     (p.cosmetics && p.cosmetics.character)));
@@ -149,7 +150,11 @@ function applyCharacter(p, cos, bodyChar) {
   return p.character;
 }
 function epGain(p) { return charOf(p) === "cogumelo" ? 90 : EP_PER_MUSHROOM; }
-function epHealRate(p) { return charOf(p) === "cogumelo" ? 3.5 : EP_HEAL_PER_SEC; }
+function epHealRate(p) {
+  const base = charOf(p) === "cogumelo" ? 3.5 : EP_HEAL_PER_SEC;
+  // Cogumelo com habilidade ativa (15s): EP cura o dobro mais rapido
+  return charOf(p) === "cogumelo" && (p.abilityUntil || 0) > Date.now() ? 7 : base;
+}
 const ARMOR_VEST_RED = [0, 0.20, 0.35, 0.45, 0.55];
 const ARMOR_HELM_RED = [0, 0.10, 0.15, 0.20, 0.25];
 const ARMOR_VEST_DUR = [0, 80, 130, 190, 260];
@@ -375,7 +380,7 @@ function newPlayer(room, name, color) {
     likes: 0, likedTargets: {}, lastLikeAt: 0, dmgDealt: 0,
     quit: false, disconnectedAt: 0,
     teamId: null, teamPlace: 0, downed: false, bleedHp: 0, downedUntil: 0,
-    reviveBy: null, reviveUntil: 0, downedBy: null,
+    reviveBy: null, reviveUntil: 0, reviveStartAt: 0, reviveDur: 0, downedBy: null,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0, lastMushroomAt: 0,
     lastMeleeAt: 0, lastMarkAt: 0,
@@ -400,6 +405,9 @@ function publicPlayer(p, now) {
     bleed: p.downed ? Math.max(0, Math.ceil(p.bleedHp || 0)) : 0,
     downLeft: p.downed ? Math.max(0, (p.downedUntil || 0) - (now || Date.now())) : 0,
     reviving: !!(p.reviveBy && p.reviveUntil > (now || Date.now())),
+    reviveById: p.reviveBy || null,
+    reviveLeft: p.reviveBy ? Math.max(0, (p.reviveUntil || 0) - (now || Date.now())) : 0,
+    reviveDur: p.reviveBy ? (p.reviveDur || 4000) : 0,
     level: Math.max(1, Math.min(100, Math.floor(Number(p.cosmetics && p.cosmetics.level) || 1))),
     cosmetics: p.cosmetics || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null },
     sc: p.scope || 0,
@@ -1257,21 +1265,52 @@ function botLootHouse(bot, now) {
     ice:bot.aiIce || 0, ammo:90, ammoType:"ar" });
   bot.aiLootedAt = now;
 }
+/* LEVANTAR COMPANHEIRO estilo FF: barra de carregamento no cliente,
+   servidor valida. Cancela se sair de perto, correr, atirar/usar item,
+   apanhar ou cair (cancelRevivesBy). Completa = levanta com 80 HP. */
+const REVIVE_MS = 4000, REVIVE_BOT_MS = 3500;
+const REVIVE_RANGE = 3.6, REVIVE_KEEP_RANGE = 4.2;
+function startRevive(room, target, reviver, now, dur) {
+  target.reviveBy = reviver.id;
+  target.reviveStartAt = now; target.reviveDur = dur;
+  target.reviveUntil = now + dur;
+  broadcastEvent(room, { kind:"revive_start", id:target.id, name:target.name,
+                         byId:reviver.id, byName:reviver.name,
+                         dur, until:target.reviveUntil, serverNow:now });
+}
+function cancelRevive(room, target, reason) {
+  if (!target.reviveBy) return false;
+  const byId = target.reviveBy;
+  target.reviveBy = null; target.reviveUntil = 0;
+  target.reviveStartAt = 0; target.reviveDur = 0;
+  broadcastEvent(room, { kind:"revive_cancel", id:target.id,
+                         name:target.name, byId, reason:reason || "cancelou" });
+  return true;
+}
+function cancelRevivesBy(room, reviverId, reason) {
+  for (const p of room.players.values())
+    if (p.reviveBy === reviverId) cancelRevive(room, p, reason);
+}
 function tickRevives(room, now) {
   for (const p of room.players.values()) {
     if (!p.alive || !p.downed) continue;
-    if (p.reviveBy && p.reviveUntil && now >= p.reviveUntil) {
+    if (p.reviveBy) {
       const reviver = room.players.get(p.reviveBy);
-      if (reviver && reviver.alive && !reviver.downed &&
-          Math.hypot(reviver.x - p.x, reviver.z - p.z) <= 4.2) {
+      if (!reviver || !reviver.alive || reviver.downed)
+        cancelRevive(room, p, "caiu");
+      else if (Math.hypot(reviver.x - p.x, reviver.z - p.z) > REVIVE_KEEP_RANGE)
+        cancelRevive(room, p, "longe");
+      else if ((reviver.speed || 0) > 2.5)
+        cancelRevive(room, p, "moveu");
+      else if (now >= p.reviveUntil) {
         p.downed = false; p.hp = 80; p.bleedHp = 0; p.downedUntil = 0;
-        p.reviveBy = null; p.reviveUntil = 0; p.pose = 0;
+        p.reviveBy = null; p.reviveUntil = 0;
+        p.reviveStartAt = 0; p.reviveDur = 0; p.pose = 0;
         broadcastEvent(room, { kind:"revived", id:p.id, name:p.name,
                                byId:reviver.id, byName:reviver.name });
         broadcastEvent(room, { kind:"hp", id:p.id, hp:80, alive:true, downed:false });
         continue;
       }
-      p.reviveBy = null; p.reviveUntil = 0;
     }
     const mateStanding = [...room.players.values()].some((q) =>
       q.id !== p.id && q.alive && !q.downed && teamKeyOf(q) === teamKeyOf(p));
@@ -1446,7 +1485,8 @@ function tickRankedBots(room, now) {
         /* recua pra cobertura e usa kit */
         bot.aiGoal = "heal";
         if (!bot.aiHealUntil || now > bot.aiHealUntil + 4000) {
-          bot.aiHealUntil = now + (charOf(bot) === "medico" ? 1900 : 2600);
+          bot.aiHealUntil = now + (charOf(bot) === "medico"
+          ? ((bot.abilityUntil || 0) > now ? 1000 : 1900) : 2600);
           bot.aiKits--; bot.aiHealDone = false;
           const away = target
             ? Math.atan2(bot.x - target.x, bot.z - target.z)
@@ -1579,11 +1619,7 @@ function tickRankedBots(room, now) {
       const d = Math.hypot(mate.x - bot.x, mate.z - bot.z);
       if (d <= 2.8) {
         speed = 0; bot.pose = 1;
-        if (!mate.reviveBy) {
-          mate.reviveBy = bot.id; mate.reviveUntil = now + 3500;
-          broadcastEvent(room, { kind:"revive_start", id:mate.id,
-                                 byId:bot.id, byName:bot.name });
-        }
+        if (!mate.reviveBy) startRevive(room, mate, bot, now, REVIVE_BOT_MS);
       } else { mx = (mate.x - bot.x) / d; mz = (mate.z - bot.z) / d; speed = 6.6; }
     } else if (target && bot.aiGoal === "fight" &&
                !(bot.aiCoverUntil && now < bot.aiCoverUntil &&
@@ -1634,7 +1670,7 @@ function tickRankedBots(room, now) {
       const bch = charOf(bot);
       const want = bch === "medico" ? bot.hp < 130 : bch === "cogumelo" ? (bot.ep || 0) < 80 : true;
       if (want) {
-        bot.abilityReadyAt = now + (ABILITY_CD[bch] || 30000); bot.abilityUntil = now + 4000;
+        bot.abilityReadyAt = now + (ABILITY_CD[bch] || 30000); bot.abilityUntil = now + ABILITY_DUR_MS;
         if (bch === "medico") bot.hp = Math.min(MAX_HP, bot.hp + 60);
         if (bch === "cogumelo") bot.ep = Math.min(MAX_EP, (bot.ep || 0) + 100);
         if (bch === "gelador") {
@@ -1668,6 +1704,8 @@ function tickRankedBots(room, now) {
     /* ---- tiro ---- */
     if (!target || healingNow || now < (bot.aiReactAt || 0) ||
         now < (bot.aiShotAt || 0)) continue;
+    if (bot.aiGoal === "revive" && bot.aiDownMate &&
+        bot.aiDownMate.reviveBy === bot.id) continue; /* levantando nao atira */
     const dNow = Math.hypot(target.x - bot.x, target.z - bot.z);
     if (dNow > wpn.range || target.drop) continue;
     if (!serverLOS(room, bot.x, bot.z, target.x, target.z, poseEyeY(bot), poseTargetY(target))) continue;
@@ -1697,6 +1735,7 @@ function killPlayer(room, victim, killer, cause, now, head) {
   victim.hp = 0;
   victim.downed = false; victim.bleedHp = 0; victim.downedUntil = 0;
   victim.reviveBy = null; victim.reviveUntil = 0;
+  victim.reviveStartAt = 0; victim.reviveDur = 0;
   victim.drop = 0;
   victim.deaths++;
   victim.respawnAt = room.ranked ? 0 : now + 4000; // ranqueada: sem respawn
@@ -1732,9 +1771,8 @@ function damage(room, victim, amount, killer, cause, now, opts) {
   if (amount > 0 && killer && killer.id !== victim.id)
     killer.dmgDealt = (killer.dmgDealt || 0) + amount;
   if (amount > 0) clearEmote(room, victim, true);
-  /* apanhou levantando alguem: o levantamento cancela */
-  if (amount > 0) for (const p of room.players.values())
-    if (p.reviveBy === victim.id) { p.reviveBy = null; p.reviveUntil = 0; }
+  /* apanhou levantando alguem: o levantamento cancela (estilo FF) */
+  if (amount > 0) cancelRevivesBy(room, victim.id, "dano");
   const from = opts && opts.from ? opts.from
     : (killer && cause !== "zona" ? [r2(killer.x), r2(killer.z)] : null);
   const hurtEv = () => sseSend(victim, { type: "event", ev: {
@@ -2534,17 +2572,20 @@ const server = http.createServer((req, res) => {
         const target = room.players.get(String(ev.target || ""));
         if (p.downed || !target || !target.alive || !target.downed ||
             teamKeyOf(target) !== teamKeyOf(p) ||
-            Math.hypot(target.x - p.x, target.z - p.z) > 3.6)
+            Math.hypot(target.x - p.x, target.z - p.z) > REVIVE_RANGE)
           return sendJson(res, 200, { ok: true, ignored: true });
-        if (!target.reviveBy) {
-          target.reviveBy = p.id;
-          target.reviveUntil = t + 4000;
-          broadcastEvent(room, { kind:"revive_start", id:target.id,
-                                 byId:p.id, byName:p.name });
-        }
+        if (!target.reviveBy) startRevive(room, target, p, t, REVIVE_MS);
+        else if (target.reviveBy !== p.id)
+          return sendJson(res, 200, { ok: true, ignored: true, reviving: true });
         return sendJson(res, 200, { ok: true, reviveUntil: target.reviveUntil,
+                                    dur: target.reviveDur || REVIVE_MS,
                                     serverNow: t });
       }
+      /* atirar/bater/granada/kit/gelo/habilidade/cogumelo/loot cancela
+         o levantamento em andamento (estilo FF) */
+      if (["shot","melee","boom","heal","iceplace","icehit","hit",
+           "ability","mushroom","loot_take"].includes(ev.kind))
+        cancelRevivesBy(room, p.id, "acao");
       if (p.downed && ["shot","melee","boom","heal","iceplace","hit","ability"]
           .includes(ev.kind))
         return sendJson(res, 200, { ok: true, ignored: true, downed: true });
@@ -2642,7 +2683,7 @@ const server = http.createServer((req, res) => {
       }
 
       if (ev.kind === "iceplace") {
-        if (t - p.lastIceAt < 25)   /* gelo instantaneo: sem trava de 400ms */ return sendJson(res, 200, { ok: false, error: "gelo_rapido_demais" });
+        // gelo instantaneo: sem trava de tempo, so o teto de paredes
         const wx = clamp(ev.x, -MAP_HALF + 2, MAP_HALF - 2);
         const wz = clamp(ev.z, -MAP_HALF + 2, MAP_HALF - 2);
         if (Math.hypot(wx - p.x, wz - p.z) > 4.5)
@@ -2711,7 +2752,7 @@ const server = http.createServer((req, res) => {
         if (!p.alive || p.downed) return sendJson(res, 200, { ok:false, error:"morto" });
         if (t < (p.abilityReadyAt || 0))
           return sendJson(res, 200, { ok:false, error:"cooldown", readyIn:(p.abilityReadyAt - t) });
-        p.abilityReadyAt = t + cd; p.abilityUntil = t + 4000;
+        p.abilityReadyAt = t + cd; p.abilityUntil = t + ABILITY_DUR_MS;
         let wall = null;
         if (ch === "medico") p.hp = Math.min(MAX_HP, p.hp + 60);
         if (ch === "cogumelo") p.ep = Math.min(MAX_EP, (p.ep || 0) + 100);
@@ -2735,7 +2776,7 @@ const server = http.createServer((req, res) => {
         if (t - (p.lastMushroomAt || 0) < 700)
           return sendJson(res, 200, { ok: true, throttled: true });
         p.lastMushroomAt = t;
-        if (p.alive && !p.downed)
+        if (p.alive && !p.downed && !p.drop)
           p.ep = Math.min(MAX_EP, (p.ep || 0) + epGain(p));
         return sendJson(res, 200, { ok: true, ep: Math.ceil(p.ep || 0) });
       }

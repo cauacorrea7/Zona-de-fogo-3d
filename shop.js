@@ -756,6 +756,15 @@ function createShop(env) {
     adapter = fileAdapter(String(env.LOJA_DB_FILE));
 
   const ownerSessions = new Map(); // token -> exp
+  /* Conta dona (so ela ve o botao do Painel do dono no cliente):
+     ID 100001 por padrao; da pra trocar no Render com OWNER_PLAYER_ID
+     e/ou OWNER_PLAYER_NAME. A senha (OWNER_PASSWORD) continua exigida. */
+  const ownerPlayerId = Number(env.OWNER_PLAYER_ID || 100001);
+  const ownerPlayerName = String(env.OWNER_PLAYER_NAME || "").trim().toLowerCase();
+  function isOwnerProfile(p) {
+    return !!p && ((ownerPlayerId > 0 && Number(p.id) === ownerPlayerId) ||
+      (!!ownerPlayerName && String(p.name || "").toLowerCase() === ownerPlayerName));
+  }
   const ipHits = new Map();        // ip|acao -> [timestamps]
 
   function maintenance() {
@@ -1256,6 +1265,7 @@ function createShop(env) {
     const lv = levelFromXp(p.xp || 0);
     return {
       id: p.id || null, name: p.name, influencer: !!p.influencer,
+      isOwner: isOwnerProfile(p),
       nameColor: p.nameColor || null,
       friendPending: (p.friendReqIn || []).length,
       friendInvites: (p.friendInvites || [])
