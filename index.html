@@ -181,6 +181,14 @@
     justify-content:center;font:900 13px system-ui;color:#eafff2;
     text-shadow:0 1px 3px #000;letter-spacing:.06em;}
   #healBar.hurt{border-color:#ff5a5a;}
+  #mushBar{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);
+    width:min(300px,62vw);height:26px;border-radius:13px;overflow:hidden;display:none;
+    background:rgba(6,18,30,.75);border:2px solid rgba(53,196,255,.9);z-index:30;
+    pointer-events:none;}
+  #mushFill{height:100%;width:0%;background:linear-gradient(90deg,#1b7fd4,#35c4ff);}
+  #mushBar span{position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;font:900 13px system-ui;color:#eaf7ff;
+    text-shadow:0 1px 3px #000;letter-spacing:.06em;}
   #reloadMsg{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:15px;font-weight:800;
     color:var(--accent2);text-shadow:0 2px 5px rgba(0,0,0,.85);display:none;}
   #dmgVin{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;
@@ -2047,6 +2055,12 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none;}
   .pfCharWrap svg,.pfCharWrap img.skinPhotoBig{height:min(38vh,330px);width:auto;max-width:78vw;
     filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));}
+  /* perfil 3D de verdade: canvas do lobby dentro do palco, foto so reserva */
+  .pfCharWrap{position:relative;width:min(78vw,340px);height:min(42vh,360px);}
+  .pfCharWrap canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    display:block;pointer-events:none;}
+  .pfCharWrap.has3d .pfCharInner>svg,.pfCharWrap.has3d .pfCharInner>img{display:none!important;}
+  .pfCharWrap .pfCharBadge{z-index:3;}
   .pfStage .hint{color:var(--dim);font-size:12.5px;font-weight:800;margin-top:2px;}
   #pfEmoteBtn{margin-top:8px;min-height:48px;border:0;border-radius:12px;cursor:pointer;font:inherit;
     font-weight:900;font-style:italic;font-size:15.5px;padding:8px 18px;color:#fff;
@@ -2753,6 +2767,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <div id="dropPin"><div class="pin"><svg class="dropIcon" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20a18 13 0 0 1 36 0l-6-1.6a12 8 0 0 0-24 0z" fill="#d92b3a" stroke="#fff" stroke-width="2"/><path d="M10 20 19 31M38 20 29 31M24 15v16" stroke="#fff" stroke-width="2" fill="none"/><rect x="15" y="31" width="18" height="13" rx="2" fill="#8a2a1e" stroke="#ffb02e" stroke-width="2.4"/><path d="M15 35.5h18M24 31v13" stroke="#ffb02e" stroke-width="2.2"/><path d="M20 40.5l4-3 4 3-4 2.4z" fill="#ffd23e"/></svg></div><span class="dist" id="dropDist">0m</span></div>
   <div id="reloadMsg">RECARREGANDO…</div>
   <div id="healBar"><div id="healFill"></div><span>✚ USANDO KIT…</span></div>
+  <div id="mushBar"><div id="mushFill"></div><span>🍄 COMENDO COGUMELO…</span></div>
   <div id="lootPanel" style="display:none">
     <div class="lootHead"><h3 id="lootTitle">📦 Caixa de loot</h3>
       <button id="btnLootClose" type="button" aria-label="Fechar loot">✕</button></div>
@@ -3116,7 +3131,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v13:35</div>
+  <div id="buildTag">v19:35</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -9059,15 +9074,16 @@ function saveSetting(key, value){
    assistencia e SEM travar/marcar o alvo; sensibilidade livre e mais
    rapida ao atirar/arrastar, quem manda e o dedo. Salvo no celular. */
 var AIM_MODE_NOTES = {
-  padrao: "🧲 Padrão: a mira assiste e segue de leve o alvo ao atirar/mirar, desacelerando sobre ele.",
-  precisa: "🎯 Precisa: sem assistência — o tiro vai onde a mira aponta, com menos dispersão (mais precisa).",
+  padrao: "🧲 Padrão: a mira acompanha automaticamente o alvo ao atirar/mirar, seguindo ele e desacelerando sobre ele.",
+  precisa: "🎯 Precisa: sem assistência — o tiro vai onde a mira aponta, com bem menos dispersão e recuo (maior precisão e controle).",
   controle: "🕹️ Controle Total: sem assistência e sem travar no alvo — tu controla tudo, sensibilidade livre e mais rápida ao atirar/arrastar."
 };
 function aimModeOf(){
   return ["padrao","precisa","controle"].indexOf(settings.aimMode) >= 0
     ? settings.aimMode : "padrao";
 }
-function aimModeSpreadMul(mode){ return mode === "precisa" ? 0.62 : 1; }
+function aimModeSpreadMul(mode){ return mode === "precisa" ? 0.45 : 1; }
+function aimModeRecoilMul(mode){ return mode === "precisa" ? 0.65 : 1; }
 function aimModeSensMul(mode, firingOrAiming){
   return mode === "controle" && firingOrAiming ? 1.35 : 1;
 }
@@ -13631,6 +13647,20 @@ function buildWorld(mapId){
              : L[0] === "bat" ? "bat" : "supply";
     spot(kind, L[2], L[3]);
   });
+  /* cogumelos espalhados pelo mato do mapa (estilo FF): fora das
+     casas e da praca, coletar direto no mapa. Nunca em caixa. */
+  (function(){
+    var seed = 987654321;
+    function rnd(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff; }
+    var placed = 0, guard = 0;
+    while (placed < 56 && guard++ < 600){
+      var mx = (rnd() * 2 - 1) * 238, mz = (rnd() * 2 - 1) * 238;
+      if (Math.hypot(mx, mz) < 18) continue;
+      if (typeof houseOfPos === "function" && houseOfPos(mx, mz)) continue;
+      spot("mushroom", mx, mz); placed++;
+    }
+  })();
   applyLootRoll(20261220);   /* primeiro sorteio (mundo montado) */
 }
 
@@ -13759,7 +13789,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v13:35";
+var BUILD_TAG = "v19:35";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -13902,6 +13932,10 @@ function onResize(){
     camera.aspect = innerWidth/innerHeight;
     camera.updateProjectionMatrix();
   }
+  if (!inGame && typeof pf3dOpen === "function" && pf3dOpen() &&
+      typeof pf3dSync === "function"){ pf3dSync(); return; }
+  if (!inGame && typeof char3dOpen === "function" && char3dOpen() &&
+      typeof char3dSync === "function"){ char3dSync(); return; }
   if (!inGame && typeof lobby !== "undefined" && lobby.ready){
     /* canvas PEQUENO so na area do personagem (nao tela cheia).
        BUG do boneco esticado: setSize(...,false) nao limpa o style
@@ -15925,7 +15959,7 @@ function updateAimAssist(dt){
   }
   var eyeY = player.position.y + POSE_EYE[state.pose || 0];
   var pitch = camPitch + state.recoil * 0.035 + (state.kickPitch || 0);
-  var cone = mode === "padrao" ? 0.085 : 0.07;
+  var cone = mode === "padrao" ? 0.15 : 0.07;   /* Padrao: cone largo, acompanha o alvo */
   var best = null, bestAng = cone, bestYaw = 0, bestPitch = 0, bestDist = 0;
   for (var i=0;i<bots.length;i++){
     var bot = bots[i];
@@ -15969,11 +16003,13 @@ function updateAimAssist(dt){
         bestAng < 0.034 && bestDist < 55;
       if (strength > 0){
         var prox = 1 - bestAng / cone;
-        aimAssistState.slow = 1 - 0.45 * prox;
+        aimAssistState.slow = 1 - 0.6 * prox;
         if (input.aiming || input.firing){
-          var pull = Math.min(1, dt * 5) * (input.firing ? 0.55 : 0.38);
-          var capY = input.firing ? 0.026 : 0.02;
-          var capP = input.firing ? 0.018 : 0.014;
+          /* acompanha o alvo de verdade: puxa forte seguindo o movimento
+             dele (recalcula todo frame), sem passar do alvo */
+          var pull = Math.min(1, dt * 9) * (input.firing ? 0.85 : 0.65);
+          var capY = input.firing ? 0.05 : 0.038;
+          var capP = input.firing ? 0.034 : 0.026;
           var stepYaw = Math.max(-capY, Math.min(capY, bestYaw * pull));
           var stepPitch = Math.max(-capP, Math.min(capP, bestPitch * pull));
           camYaw += stepYaw;
@@ -16625,7 +16661,8 @@ function playerShoot(){
      o desvio lateral segue um padrao fixo (sem sorteio escondido) */
   state.shotCount = (state.shotCount || 0) + 1;
   state.recoilVel = Math.min(11, (state.recoilVel || 0) +
-    w.recoil * 9 * (myCharacter() === "atirador" ? (state.abilityUntil > performance.now() ? 0.25 : 0.75) : 1));
+    w.recoil * 9 * aimModeRecoilMul(aimModeOf()) *
+    (myCharacter() === "atirador" ? (state.abilityUntil > performance.now() ? 0.25 : 0.75) : 1));
   state.kickVel = Math.min(1.6, (state.kickVel || 0) +
     w.kick * 22 * (1 - 0.35 * (state.aim || 0)));
   state.kickYawVel = Math.max(-0.5, Math.min(0.5, (state.kickYawVel || 0) +
@@ -18008,13 +18045,9 @@ function pickupItem(p){
     SFX.pickup();
   } else if (p.type === "mushroom"){
     if (online.active && online.downed) return;  /* caido nao consome */
+    if (state.mushroomUse) return;   /* ja comendo um */
     if ((state.ep || 0) >= MAX_EP){ feed("🍄 EP cheio! Guarda o cogumelo pra depois"); return; }
-    var epGainMine = myCharacter() === "cogumelo" ? 90 : EP_PER_MUSHROOM;
-    state.ep = Math.min(MAX_EP, (state.ep || 0) + epGainMine);
-    feed("🍄 Cogumelo! EP +" + epGainMine + " (EP " + Math.ceil(state.ep) +
-         ") — cura o HP devagar 💙");
-    if (online.active) sendOnlineEvent({ kind:"mushroom" });
-    SFX.pickup();
+    startMushroomUse();
   } else if (p.type === "ice"){
     if (state.ice >= lootCap()){ feed("🎒 Mochila cheia de gelo!"); return; }
     state.ice++;
@@ -18120,7 +18153,6 @@ function botLootItems(bot){
   if (Math.random() < 0.8) add({ type:"kit" });
   if (Math.random() < 0.45) add({ type:"grenade" });
   if (Math.random() < 0.6) add({ type:"ice" });
-  if (Math.random() < 0.5) add({ type:"mushroom" });
   if (bot.vest > 0) add({ type:"vest", level:bot.vest, dur:Math.ceil(bot.vestDur || 0) });
   if (bot.helm > 0) add({ type:"helm", level:bot.helm, dur:Math.ceil(bot.helmDur || 0) });
   if (Math.random() < 0.3) add({ type:"backpack", level:1 + ((Math.random()*3)|0) });
@@ -18734,6 +18766,82 @@ function updateHeal(dt){
       new THREE.Vector3(0,1,0), 0x37d67a, 2, 1.1, 0.6, 1);
   if (state.healing.t >= state.healing.dur) finishHeal();
 }
+/* ===== COGUMELO estilo FF: encostou no mato, come com barra de
+   carregamento + animacao (cogumelo na mao, bracos comendo, anda
+   devagar). EP entra no fim e cura o HP devagar consumindo EP.
+   Atirar/pular/granada/gelo cancela sem EP. ===== */
+var MUSH_TIME = 2.2;
+var mushMesh = null;
+function showMushBar(frac){
+  var bar = $("mushBar"); if (!bar) return;
+  bar.style.display = "block";
+  $("mushFill").style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+}
+function hideMushBar(){ var bar = $("mushBar"); if (bar) bar.style.display = "none"; }
+function startMushroomUse(){
+  if (!state || state.over || state.mushroomUse) return;
+  state.mushroomUse = { t:0, dur:MUSH_TIME,
+    gain: myCharacter() === "cogumelo" ? 90 : EP_PER_MUSHROOM };
+  showMushBar(0);
+  feed("🍄 Comendo cogumelo… anda devagar, atirar/pular cancela");
+  SFX.pickup();
+}
+function cancelMushroom(motivo){
+  if (!state || !state.mushroomUse) return;
+  state.mushroomUse = null;
+  hideMushBar();
+  if (mushMesh) mushMesh.visible = false;
+  if (motivo) feed("🍄 Cogumelo cancelado (" + motivo + ") — sem EP");
+}
+function finishMushroom(){
+  var gain = state.mushroomUse ? state.mushroomUse.gain : EP_PER_MUSHROOM;
+  state.mushroomUse = null;
+  hideMushBar();
+  if (mushMesh) mushMesh.visible = false;
+  state.ep = Math.min(MAX_EP, (state.ep || 0) + gain);
+  feed("🍄 Cogumelo! EP +" + gain + " (EP " + Math.ceil(state.ep) +
+       ") — cura o HP devagar 💙");
+  if (online.active) sendOnlineEvent({ kind:"mushroom" });
+  updateHUD();
+  SFX.heal();
+  if (player) spawnParticles(player.position.clone().setY(player.position.y + 1.2),
+    new THREE.Vector3(0,1,0), 0x35c4ff, 14, 2.0, 0.7, 1.1);
+}
+function updateMushroom(dt){
+  if (!state || !state.mushroomUse) return;
+  if (state.over || (online.active && online.downed)){ cancelMushroom(null); return; }
+  state.mushroomUse.t += dt;
+  showMushBar(state.mushroomUse.t / state.mushroomUse.dur);
+  if (playerParts && playerParts.armL){
+    if (!mushMesh){
+      mushMesh = new THREE.Group();
+      var cap = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8),
+        iMat(0xe03131, 0.5));
+      cap.scale.y = 0.62; cap.position.y = 0.1;
+      var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.18, 10),
+        iMat(0xf3e6cf, 0.7));
+      stem.position.y = -0.04;
+      mushMesh.add(cap); mushMesh.add(stem);
+      [[0.08,0.19,0.08],[-0.09,0.17,0.05],[0,0.21,-0.09]].forEach(function(pt){
+        var dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6),
+          iMat(0xffffff, 0.6));
+        dot.position.set(pt[0], pt[1], pt[2]); mushMesh.add(dot);
+      });
+      mushMesh.position.set(0, -0.62, 0.2);
+      playerParts.armL.add(mushMesh);
+    }
+    mushMesh.visible = true;
+    var bite = Math.sin(state.mushroomUse.t * 6.5) * 0.12;
+    playerParts.armL.rotation.x = -1.85 + bite;   /* leva a boca */
+    playerParts.armR.rotation.x = -0.55 - bite * 0.5;
+    if (playerParts.foreL) playerParts.foreL.rotation.x = -0.9 + bite;
+    if (playerParts.head) playerParts.head.rotation.x += 0.12 + bite * 0.4;
+  }
+  if (Math.random() < dt * 5 && player)
+    spawnParticles(player.position.clone().setY(player.position.y + 1.25),
+      new THREE.Vector3(0,1,0), 0x35c4ff, 2, 1.0, 0.6, 1);
+  if (state.mushroomUse.t >= state.mushroomUse.dur) finishMushroom();
+}
 /* ----- parede de gelo segmentada/curva (cobertura estilo gloo wall,
    visual proprio): 5 paineis em arco abraçando quem colocou, base larga,
    topo chanfrado com neve, bordas brilhando e rachaduras ao apanhar ----- */
@@ -18922,7 +19030,7 @@ function useAbility(){
 setInterval(updateAbilityHud, 200);
 function placeIce(){
   if (!state || state.over || paused || isDropping()) return;
-  cancelHeal("gelo");
+  cancelHeal("gelo"); cancelMushroom("gelo");
   if (online.active && online.downed) return;
   /* Gelador com habilidade ativa (15s): gelo sem gastar o estoque */
   var iceFree = myCharacter() === "gelador" &&
@@ -18981,7 +19089,7 @@ function placeIce(){
 }
 function throwGrenade(){
   if (!state || state.over || paused || isDropping()) return;
-  cancelHeal("granada");
+  cancelHeal("granada"); cancelMushroom("granada");
   if (online.active && online.downed) return;
   if (state.grenades <= 0){ feed("💣 Sem granada! Pegue uma dentro de uma casa 🏠"); return; }
   if (state.grenadeCd > 0) return;
@@ -19209,7 +19317,7 @@ function doJump(){
   if (state.dropPhase === "plane"){ jumpFromPlane(false); return; }
   if (isDropping()) return;
   if (state.grounded || state.coyote > 0){
-    cancelHeal("pulou");                     /* pular cancela a cura, sem gastar kit */
+    cancelHeal("pulou"); cancelMushroom("pulou");                     /* pular cancela a cura, sem gastar kit */
     cancelMyEmote();                         /* pular cancela */
     if (state.pose) setPose(0);              /* pular levanta */
     state.vy = 8.8; state.grounded = false; state.coyote = 0; state.jumpBuffer = 0;
@@ -20292,6 +20400,7 @@ function updatePlayer(dt){
     cancelMyEmote();   /* andar/atirar/agachar/pular cancela na hora */
   if (input.firing && input.runToggle) setRunToggle(false); /* atirar cancela */
   if (input.firing && state.healing) cancelHeal("atirou");
+    if (input.firing && state.mushroomUse) cancelMushroom("atirou");
   var sprintToggle = !!(input.runToggle || input.keys["ShiftLeft"]);
   var sprint = (sprintToggle || shaped > 0.82) &&
                !input.firing && !state.pose && !input.aiming;
@@ -20302,7 +20411,7 @@ function updatePlayer(dt){
   if (hasInput){
     var maxSpeed = moveTargetSpeed(shaped, sprint, sprintToggle) *
                    (input.firing ? 0.62 : 1) *
-                   (state.healing ? 0.42 : 1) * (input.aiming ? 0.48 : 1) * POSE_SPEED[state.pose || 0]; /* curando: anda devagar igual FF */
+                   ((state.healing || state.mushroomUse) ? 0.42 : 1) * (input.aiming ? 0.48 : 1) * POSE_SPEED[state.pose || 0]; /* curando: anda devagar igual FF */
     targetVel.copy(fwd).multiplyScalar(mz).addScaledVector(right, mx)
       .normalize().multiplyScalar(maxSpeed);
   }
@@ -20450,6 +20559,7 @@ function updatePlayer(dt){
   }
   state.fireCd -= dt;
   updateHeal(dt);
+  updateMushroom(dt);
   updateBullets(dt);
   updateCasings(dt);
   state.grenadeCd = Math.max(0, state.grenadeCd - dt);
@@ -20965,11 +21075,13 @@ function loop(){
     if (!inGame && typeof lobby !== "undefined" && lobby.ready && !lobby.killed &&
         !document.hidden && _menuEl && _menuEl.style.display !== "none" &&
         (!_overlayOpen ||
-         (typeof char3dOpen === "function" && char3dOpen()))){
+         (typeof char3dOpen === "function" && char3dOpen()) ||
+         (typeof pf3dOpen === "function" && pf3dOpen()))){
       /* lobby a ~30fps: metade do trabalho, botao sempre responde */
       lobby.frameSkip = !lobby.frameSkip;
       if (lobby.frameSkip || lobby.dragId !== null){
         if (typeof char3dSync === "function") char3dSync();
+        if (typeof pf3dSync === "function") pf3dSync();
         updateLobby(dt * 2);
         var tRender = performance.now();
         renderer.render(lobby.scene, lobby.cam);
@@ -24419,12 +24531,9 @@ function renderCharacterGrid(){
       charPreview = c.id;
       var buyCur = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-buy");
       if (buyCur){ pickCharacter(c.id, buyCur); return; }
-      /* TROCAR estilo FF: primeiro toque no card ja equipa (so comprados
-         aparecem aqui). Na loja o toque continua pre-visualizando. */
-      if (charMode === "trocar" && own && c.id !== mine){
-        charBuyArm = null; charMsg(""); renderCharacterGrid();
-        pickCharacter(c.id); return;
-      }
+      /* Toque no card SO seleciona/pre-visualiza: a tela NAO fecha
+         sozinha. Equipar e so no botao amarelo EQUIPAR (ai sim fecha
+         e volta pro lobby); sair sem trocar e so no X. */
       if (!charBuyArm || charBuyArm.indexOf(c.id + ":") !== 0) charBuyArm = null;
       charMsg(""); renderCharacterGrid();
     });
@@ -24571,6 +24680,69 @@ function char3dDetach(){
   }
   applyLobbyCosmetics();   /* lobby volta com a skin equipada */
 }
+/* ===== PERFIL 3D DE VERDADE (v19:35) =====
+   Mesmo boneco do lobby (roupa/skin, arma, masculino/feminino e
+   acessorio do personagem equipado) dentro do palco do perfil,
+   girando sozinho e no arrastar. Foto/desenho so de reserva se o
+   3D nao abrir. Reaproveita o renderer: nenhum 3D novo montado. */
+function pf3dOpen(){
+  var ov = $("profileOverlay");
+  return !!(ov && ov.style.display === "flex");
+}
+function pf3dSync(){
+  if (!pf3dOpen()) return;
+  var wrap = $("pfCharWrap"); if (!wrap) return;
+  if (!lobby.ready || !renderer){
+    if (typeof initLobby === "function" && !inGame) initLobby(true);
+    return;   /* reserva ate o 3D montar */
+  }
+  if (typeof char3dOpen === "function" && char3dOpen()) return;
+  var eqSig = JSON.stringify(equippedCosmetics()) + "|" + myCharacter();
+  if (pf3dSync._sig !== eqSig){ pf3dSync._sig = eqSig; applyLobbyCosmetics(); }
+  char3dBuildProps();
+  if (char3d.props){
+    var cid = myCharacter();
+    Object.keys(char3d.props).forEach(function(k){
+      char3d.props[k].visible = k.indexOf(cid) === 0;
+    });
+  }
+  var cv = renderer.domElement;
+  if (cv.parentNode !== wrap) wrap.appendChild(cv);
+  wrap.classList.add("has3d");
+  var w = Math.max(200, wrap.clientWidth || 300);
+  var h = Math.max(220, wrap.clientHeight || 330);
+  if (Math.abs((parseFloat(cv.style.width) || 0) - w) > 2 ||
+      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2){
+    renderer.setPixelRatio(1);
+    renderer.setSize(Math.round(w), Math.round(h), false);
+    cv.style.width = Math.round(w) + "px";
+    cv.style.height = Math.round(h) + "px";
+    if (lobby.cam){
+      lobby.cam.aspect = w / h;
+      lobby.cam.position.set(0, 1.66, 4.55);
+      lobby.cam.lookAt(0, 1.02, 0);
+      lobby.cam.updateProjectionMatrix();
+    }
+  }
+}
+function pf3dDetach(){
+  var wrap = $("pfCharWrap");
+  if (wrap) wrap.classList.remove("has3d");
+  if (char3d.props)
+    Object.keys(char3d.props).forEach(function(k){
+      char3d.props[k].visible = false;
+    });
+  if (renderer && renderer.domElement && $("lobbyStage") &&
+      !(typeof char3dOpen === "function" && char3dOpen())){
+    $("lobbyStage").appendChild(renderer.domElement);
+    if (lobby.cam){
+      lobby.cam.position.set(0, 1.7, 4.95);
+      lobby.cam.lookAt(0, 1.04, 0);
+    }
+    onResize();
+  }
+  applyLobbyCosmetics();
+}
 /* arrastar no meio gira o personagem 3D na mao */
 (function(){
   var art = char3dArt(); if (!art) return;
@@ -24596,7 +24768,8 @@ document.addEventListener("click", function(ev){
   if (t.id === "btnCharGold"){ closeCharacter(); openRecharge(); }
   var act = t.getAttribute && t.getAttribute("data-charact");
   if (!act) return;
-  if (act === "inicio" || act === "personagem") closeCharacter();
+  if (act === "inicio") closeCharacter();
+  else if (act === "personagem"){ /* ja esta aqui: nao fecha */ }
   else if (act === "loja" || act === "personagens") openCharacter("loja");
   else if (act === "armas"){ closeCharacter(); openShop("gun"); }
   else if (act === "destaques"){ closeCharacter(); openShop("skin"); }
@@ -25593,7 +25766,11 @@ function profileCharHtml(eq, characterId){
 function syncProfileCharacter(){
   var wrap = $("pfCharWrap"); if (!wrap) return;
   var eq = equippedCosmetics();
+  var cv = renderer && renderer.domElement;
+  var hadCv = cv && cv.parentNode === wrap;
   wrap.innerHTML = profileCharHtml(eq, myCharacter());
+  if (hadCv) wrap.appendChild(cv);
+  if (typeof pf3dSync === "function") pf3dSync();
   var av = $("pfAvatar");
   if (av) av.innerHTML = SKIN_PHOTOS[eq.skin] ? skinPhotoHtml(eq.skin)
                                               : pfAvatarSvg(eq.skin, myCharacter());
@@ -25994,6 +26171,7 @@ function openProfile(){
   closeShop();
   $("rechargeOverlay").style.display = "none";
   $("profileOverlay").style.display = "flex";
+  if (typeof initLobby === "function" && !inGame) initLobby(true);
   $("pfScroll").scrollTop = 0;
   pfMsg("");
   renderProfile();
@@ -26006,6 +26184,7 @@ function openProfile(){
 }
 function closeProfile(){
   $("profileOverlay").style.display = "none";
+  if (typeof pf3dDetach === "function") pf3dDetach();
   var wrap = $("pfCharWrap");
   wrap.className = "pfCharWrap";
   wrap.style.transform = "";
@@ -26161,7 +26340,11 @@ $("pfEmoteBtn").addEventListener("click", function(){
   var wrap = $("pfCharWrap");
   wrap.className = "pfCharWrap emo-keep";
   void wrap.offsetWidth;
-  wrap.className = "pfCharWrap emo-keep emo-" + e.id;
+  wrap.className = "pfCharWrap emo-keep emo-" + e.id +
+    (wrap.querySelector("canvas") ? " has3d" : "");
+  if (typeof lobby !== "undefined" && lobby.parts &&
+      typeof startEmoteOn === "function")
+    startEmoteOn(lobby.parts, e.id, performance.now());
   pfMsg(e.icon + " " + e.name + (owned.length > 1 ? " — toca de novo pra próxima!" : ""));
   SFX.emote(e.id);
 });
@@ -26172,10 +26355,16 @@ $("pfEmoteBtn").addEventListener("click", function(){
   });
   wrap.addEventListener("pointermove", function(e){
     if (e.pointerId !== pfDragId) return;
-    pfYaw += (e.clientX - pfDragX) * 0.012;
+    var dx = e.clientX - pfDragX;
     pfDragX = e.clientX;
-    wrap.style.transform = "perspective(600px) rotateY(" +
-      Math.round(Math.sin(pfYaw) * 38) + "deg)";
+    if (wrap.classList.contains("has3d") && typeof lobby !== "undefined"){
+      lobby.yaw += dx * 0.014; lobby.yawVel = 0; lobby.idleT = 0;
+      wrap.style.transform = "";
+    } else {
+      pfYaw += dx * 0.012;
+      wrap.style.transform = "perspective(600px) rotateY(" +
+        Math.round(Math.sin(pfYaw) * 38) + "deg)";
+    }
   });
   function end(e){ if (e.pointerId === pfDragId) pfDragId = null; }
   wrap.addEventListener("pointerup", end);
@@ -26438,9 +26627,7 @@ function closeVault(){ vaultStopDemo(); $("vaultOverlay").style.display = "none"
 $("btnVault").addEventListener("click", function(){ openVault(); });
 $("btnCharacter").addEventListener("click", function(){ openCharacter(); });
 $("btnCharClose").addEventListener("click", closeCharacter);
-$("characterOverlay").addEventListener("click", function(ev){
-  if (ev.target === this) closeCharacter();
-});
+/* fundo NAO fecha: tela de personagem so fecha no X ou equipando */
 document.addEventListener("keydown", function(ev){
   if (ev.key === "Escape" && $("characterOverlay").style.display === "flex")
     closeCharacter();
@@ -27656,8 +27843,9 @@ function updateLobby(dt){
      parado ha um tempo, gira devagar sozinho (como antes) */
   if (lobby.dragId === null){
     lobby.idleT += dt;
-    if (typeof char3dOpen === "function" && char3dOpen())
-      lobby.yaw += dt * 0.9;   /* escolher personagem: gira sozinho */
+    if ((typeof char3dOpen === "function" && char3dOpen()) ||
+        (typeof pf3dOpen === "function" && pf3dOpen()))
+      lobby.yaw += dt * 0.9;   /* escolher/perfil: gira sozinho */
     if (lobby.yawVel !== 0){
       lobby.yaw += lobby.yawVel * dt;
       lobby.yawVel = inertiaStep(lobby.yawVel, dt);
@@ -27759,7 +27947,8 @@ function updateLobby(dt){
   }
   if (lobby.ringGlow)
     lobby.ringGlow.material.color.setHSL(0.09, 1, 0.55 + Math.sin(t * 2.4) * 0.1);
-  if (lobby.cam){
+  if (lobby.cam && !(typeof pf3dOpen === "function" && pf3dOpen()) &&
+      !(typeof char3dOpen === "function" && char3dOpen())){
     var ls2 = lobbyCanvasSize(), asp = ls2.w/ls2.h;
     var cv = renderer && renderer.domElement;
     var shownW = cv ? parseFloat(cv.style.width) || 0 : 0;

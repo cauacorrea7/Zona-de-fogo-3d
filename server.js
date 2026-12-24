@@ -461,7 +461,7 @@ function spawnLootBox(room, victim, now) {
   if (victim.vest > 0) add({ type: "vest", level: victim.vest, dur: Math.ceil(victim.vestDur || 0) });
   if (victim.helm > 0) add({ type: "helm", level: victim.helm, dur: Math.ceil(victim.helmDur || 0) });
   if (victim.backpack > 0) add({ type: "backpack", level: victim.backpack });
-  if ((victim.ep || 0) > 0) add({ type: "mushroom" });
+  // cogumelo nunca vai pra caixa: so no mato do mapa (estilo FF)
   if (inv.scope) add({ type: "scope", level: inv.scope });
   (inv.scopeBag || []).forEach((lv) => add({ type: "scope", level: lv }));
   if (!items.length) add({ type: "kit" }); // caixa nunca vazia
