@@ -387,6 +387,32 @@ function newPlayer(room, name, color) {
     hitWindow: [], sse: null
   };
 }
+/* RANQUEADA OTIMIZADA: snapshot 10x/s nao manda o cosmetics inteiro
+   (historico de patente, conta etc.) de cada jogador — so o que a
+   tela usa pra desenhar o boneco/placa. Cache por jogador: so
+   remonta quando o objeto troca ou likes/personagem mudam. */
+function publicCosmetics(p) {
+  const cos = p.cosmetics || {};
+  if (p._cosPub && p._cosSrc === cos &&
+      p._cosLikes === (cos.likes || 0) &&
+      p._cosChar === (cos.character || "")) return p._cosPub;
+  const rk = cos.ranked;
+  const pub = {
+    skin: cos.skin || null, gun: cos.gun || null,
+    guns: cos.guns || {}, title: cos.title || null,
+    level: cos.level || 1, influencer: !!cos.influencer,
+    nameColor: cos.nameColor || null,
+    character: cos.character || "corredor",
+    likes: cos.likes || 0,
+    ranked: rk ? { label: rk.label, key: rk.key, div: rk.div,
+                   points: rk.points } : null
+  };
+  if (cos.gunDefs && Object.keys(cos.gunDefs).length)
+    pub.gunDefs = cos.gunDefs;
+  p._cosSrc = cos; p._cosLikes = cos.likes || 0;
+  p._cosChar = cos.character || ""; p._cosPub = pub;
+  return pub;
+}
 function publicPlayer(p, now) {
   const emoteLeft = p.emote && p.emoteUntil > (now || Date.now())
     ? p.emoteUntil - (now || Date.now()) : 0;
@@ -409,7 +435,7 @@ function publicPlayer(p, now) {
     reviveLeft: p.reviveBy ? Math.max(0, (p.reviveUntil || 0) - (now || Date.now())) : 0,
     reviveDur: p.reviveBy ? (p.reviveDur || 4000) : 0,
     level: Math.max(1, Math.min(100, Math.floor(Number(p.cosmetics && p.cosmetics.level) || 1))),
-    cosmetics: p.cosmetics || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null },
+    cosmetics: publicCosmetics(p),
     sc: p.scope || 0,
     accountId: p.cosmetics && p.cosmetics.accountId ? p.cosmetics.accountId : null,
     likes: Math.max(0, Math.floor(Number(
@@ -480,13 +506,15 @@ function spawnLootBox(room, victim, now) {
   return box;
 }
 /* ===== DROP DE AVIAO (airdrop) decidido no servidor =====
-   Um por vez: primeiro ~60s de partida, depois a cada ~90s (max 5).
+   ONDA DE 3 DROPS ESPALHADOS pelo mapa (pedido do Vice): primeiro
+   ~45s de partida, depois a cada ~75s (max 6 ondas).
    Aviao cruza o mapa, solta a caixa no meio da rota, ela desce de
    paraquedas e vira caixa de loot forte (mesmo sistema da caixa do
    morto: quem pegar primeiro leva, some pra todos). */
-const AIR_FIRST_MS = Number(process.env.AIR_FIRST_MS) || 60000;
-const AIR_EVERY_MS = Number(process.env.AIR_EVERY_MS) || 90000;
-const AIR_MAX = 5;
+const AIR_FIRST_MS = Number(process.env.AIR_FIRST_MS) || 45000;
+const AIR_EVERY_MS = Number(process.env.AIR_EVERY_MS) || 75000;
+const AIR_MAX = 6; /* ondas */
+const AIR_PER_WAVE = 3; /* drops por onda, espalhados */
 const AIR_Y = 78;
 const AIR_SPEED = Number(process.env.AIR_SPEED) || 58;
 const AIR_FALL_MS = Number(process.env.AIR_FALL_MS) || 10400;
@@ -857,24 +885,29 @@ function dropLootItems(rnd) {
   if (rnd() < 0.5) add({ type: "backpack", level: 3 });
   return items;
 }
-function publicAir(room, now) {
-  const a = room.air && room.air.active;
-  if (!a) return null;
+function publicAirOne(a) {
   return { id: a.id, x1: r2(a.x1), z1: r2(a.z1), x2: r2(a.x2), z2: r2(a.z2),
     y: AIR_Y, startAt: a.startAt, durMs: a.durMs, releaseAt: a.releaseAt,
     tx: r2(a.tx), tz: r2(a.tz), landAt: a.landAt, landed: !!a.landed,
     boxId: a.boxId || null };
 }
+function publicAir(room, now) {
+  const list = (room.air && room.air.actives) || [];
+  if (!list.length) return null;
+  /* drops[] = todos; campos soltos = primeiro (compatibilidade) */
+  return Object.assign(publicAirOne(list[0]),
+    { drops: list.map(publicAirOne) });
+}
 function tickAirdrop(room, now) {
-  if (!room.air) room.air = { count: 0, nextAt: room.createdAt + AIR_FIRST_MS, active: null };
+  if (!room.air) room.air = { count: 0, nextAt: room.createdAt + AIR_FIRST_MS, actives: [] };
   const air = room.air;
+  if (!air.actives) air.actives = air.active ? [air.active] : [];
   const someonePlaying = [...room.players.values()].some((p) => p.started);
-  if (air.active) {
-    const a = air.active;
+  for (const a of [...air.actives]) {
     if (!a.landed && now >= a.landAt) {
       a.landed = true;
       if (!room.lootBoxes) room.lootBoxes = new Map();
-      const rnd = seededRand(room.seed + air.count * 104729 + 17);
+      const rnd = seededRand(room.seed + a.seq * 104729 + 17);
       const box = { id: "drop" + a.id, x: a.tx, z: a.tz, from: "✈️ DROP",
         items: dropLootItems(rnd), expiresAt: now + 180000, drop: true };
       room.lootBoxes.set(box.id, box);
@@ -884,37 +917,47 @@ function tickAirdrop(room, now) {
     }
     if (a.landed) {
       const box = a.boxId && room.lootBoxes && room.lootBoxes.get(a.boxId);
-      if (!box || now > a.landAt + 180000) {
-        air.active = null;
-        air.nextAt = now + (AIR_EVERY_MS - 30000);
-      }
+      if (!box || now > a.landAt + 180000)
+        air.actives = air.actives.filter((x) => x !== a);
     }
-    return;
   }
+  air.active = air.actives[0] || null;
+  if (air.actives.length) return;
   if (!someonePlaying || air.count >= AIR_MAX || now < air.nextAt) return;
   const zone = zoneAt(room, now);
   if (zone.r < 30) return;               // zona fechou demais: sem drop
   const rnd = seededRand(room.seed + air.count * 31337 + 5);
-  let tx = zone.x, tz = zone.z;
-  for (let tries = 0; tries < 24; tries++) {
-    const ang = rnd() * Math.PI * 2;
-    const rr = rnd() * Math.min(zone.r, 190) * 0.55;
-    tx = clamp(zone.x + Math.sin(ang) * rr, -MAP_HALF + 18, MAP_HALF - 18);
-    tz = clamp(zone.z + Math.cos(ang) * rr, -MAP_HALF + 18, MAP_HALF - 18);
-    if (mapGeo(room.mapId).houses.every((h) => Math.hypot(h.x - tx, h.z - tz) > 13)) break;
-  }
-  const ang = rnd() * Math.PI * 2;
-  const dx = Math.sin(ang), dz = Math.cos(ang), half = 340;
-  const durMs = Math.round((half * 2) / AIR_SPEED * 1000);
   air.count++;
-  air.active = {
-    id: air.count + "-" + (room.seed % 100000),
-    x1: tx - dx * half, z1: tz - dz * half,
-    x2: tx + dx * half, z2: tz + dz * half,
-    startAt: now, durMs, releaseAt: now + durMs / 2,
-    tx, tz, landAt: now + durMs / 2 + AIR_FALL_MS,
-    landed: false, boxId: null
-  };
+  air.nextAt = now + AIR_EVERY_MS;
+  const targets = [];
+  for (let n = 0; n < AIR_PER_WAVE; n++) {
+    let tx = zone.x, tz = zone.z;
+    for (let tries = 0; tries < 40; tries++) {
+      const ang = rnd() * Math.PI * 2;
+      const rr = (0.25 + rnd() * 0.65) * Math.min(zone.r, 210);
+      tx = clamp(zone.x + Math.sin(ang) * rr, -MAP_HALF + 18, MAP_HALF - 18);
+      tz = clamp(zone.z + Math.cos(ang) * rr, -MAP_HALF + 18, MAP_HALF - 18);
+      const clearHouse = mapGeo(room.mapId).houses
+        .every((h) => Math.hypot(h.x - tx, h.z - tz) > 13);
+      const spread = targets.every((t) => Math.hypot(t[0] - tx, t[1] - tz) > 75);
+      if (clearHouse && spread) break;
+    }
+    targets.push([tx, tz]);
+    const ang = rnd() * Math.PI * 2;
+    const dx = Math.sin(ang), dz = Math.cos(ang), half = 340;
+    const durMs = Math.round((half * 2) / AIR_SPEED * 1000);
+    const seq = air.count * 10 + n;
+    air.actives.push({
+      id: seq + "-" + (room.seed % 100000), seq,
+      x1: tx - dx * half, z1: tz - dz * half,
+      x2: tx + dx * half, z2: tz + dz * half,
+      startAt: now + n * 3500, durMs,
+      releaseAt: now + n * 3500 + durMs / 2,
+      tx, tz, landAt: now + n * 3500 + durMs / 2 + AIR_FALL_MS,
+      landed: false, boxId: null
+    });
+  }
+  air.active = air.actives[0] || null;
   broadcastEvent(room, { kind: "airdrop", air: publicAir(room, now) });
 }
 
@@ -1001,9 +1044,10 @@ function startRanked(room, now) {
       [0x2e9bff,0x37d67a,0xff4757,0xb45cff,0x17c3c3,0xffd23e][bi % 6]);
     bot.bot = true;
     bot.started = true;
-    bot.weapon = weapons[bi % weapons.length];
-    bot.aiWeapon2 = closeW.includes(bot.weapon)
-      ? longW[bi % longW.length] : closeW[bi % closeW.length];
+    /* BOT CAI SO DE PISTOLA (pedido do Vice): arma forte so pegando
+       loot nas casas/drop, igual jogador */
+    bot.weapon = "pistola";
+    bot.aiWeapon2 = null;
     bot.teamId = botTeams[bi] || ("solo-" + bot.id);
     const isMate = humanTeams.includes(bot.teamId);
     let anchor = teamAnchor[bot.teamId];
@@ -1031,13 +1075,12 @@ function startRanked(room, now) {
     bot.aiTx = bot.x; bot.aiTz = bot.z; bot.aiPath = [];
     bot.aiThinkAt = now + Math.random() * 700;
     bot.aiShotAt = now + 2500 + Math.random() * 3000;
-    bot.aiKits = 1; bot.aiGrenades = Math.random() < 0.6 ? 1 : 0;
-    bot.aiIce = 1; bot.aiFlank = Math.random() < 0.5 ? -1 : 1;
-    bot.vest = (Math.random() * 3) | 0; bot.helm = (Math.random() * 3) | 0;
-    bot.vestDur = armorMaxDur("vest", bot.vest);
-    bot.helmDur = armorMaxDur("helm", bot.helm);
-    bot.inv = cleanInv({ kits: bot.aiKits, grenades: bot.aiGrenades, ice: bot.aiIce,
-                         ammo: 90, ammoType: "ar" });
+    bot.aiKits = 0; bot.aiGrenades = 0;
+    bot.aiIce = 0; bot.aiFlank = Math.random() < 0.5 ? -1 : 1;
+    bot.vest = 0; bot.helm = 0; /* sem colete/capacete ao cair */
+    bot.vestDur = 0; bot.helmDur = 0;
+    bot.inv = cleanInv({ kits: 0, grenades: 0, ice: 0,
+                         ammo: 36, ammoType: "hg" });
     bot.character = CHARACTERS[(Math.random() * CHARACTERS.length) | 0];
     bot.cosmetics = { skin:null, gun:null, guns:{}, title:null,
       character: bot.character,
@@ -1252,8 +1295,8 @@ function botPathTo(bot, mapId, tx, tz) {
   bot.aiTx = tx; bot.aiTz = tz;
 }
 function botLootHouse(bot, now) {
-  const roll = Math.random();
-  if (roll < 0.3) { /* arma melhor / segunda arma */
+  const roll = bot.weapon === "pistola" ? 0 : Math.random();
+  if (roll < 0.3) { /* arma melhor / segunda arma (pistola: garante) */
     const pool = ["awm","fuzil","scar","mp40","rifle","ump","escopeta","uzi"];
     const w = pool[(Math.random() * pool.length) | 0];
     if (w !== bot.weapon) { bot.aiWeapon2 = bot.weapon; bot.weapon = w; }
@@ -1415,8 +1458,8 @@ function tickRankedBots(room, now) {
     bot.lastSeen = now;
     if (bot.drop) { tickBotDrop(room, bot, now); continue; }
     botIdx++;
-    /* bot longe de todo humano dorme: atualiza 1 a cada 3 ticks
-       (passo maior compensa, velocidade igual) */
+    /* bot longe de todo humano dorme: atualiza 1 a cada 4 ticks
+       (passo maior compensa, velocidade igual) — ranqueada leve */
     if (!bot.downed) {
       let nearHuman = false;
       for (const q of room.players.values()) {
@@ -1424,8 +1467,8 @@ function tickRankedBots(room, now) {
         const dx = q.x - bot.x, dz = q.z - bot.z;
         if (dx * dx + dz * dz < 100 * 100) { nearHuman = true; break; }
       }
-      bot._stepMult = nearHuman ? 1 : 3;
-      if (!nearHuman && ((room._botTick + botIdx) % 3) !== 0) continue;
+      bot._stepMult = nearHuman ? 1 : 4;
+      if (!nearHuman && ((room._botTick + botIdx) % 4) !== 0) continue;
     } else bot._stepMult = 1;
     if (bot.downed) { bot.speed = 0; bot.pose = 2; continue; }
     const wpn = BOT_WPN[bot.weapon] || BOT_WPN.rifle;
@@ -1528,7 +1571,8 @@ function tickRankedBots(room, now) {
         /* sem inimigo: drop perto > casa com loot > seguir equipe > zona */
         let dropBox = null;
         if (room.lootBoxes) for (const b of room.lootBoxes.values())
-          if (b.drop && Math.hypot(b.x - bot.x, b.z - bot.z) < 78) dropBox = b;
+          if (b.drop && Math.hypot(b.x - bot.x, b.z - bot.z) <
+              (bot.weapon === "pistola" ? 120 : 78)) dropBox = b;
         const mate = [...room.players.values()].find((p) =>
           !p.bot && p.alive && teamKeyOf(p) === teamKeyOf(bot));
         const mateD = mate ? Math.hypot(mate.x - bot.x, mate.z - bot.z) : 0;
@@ -1549,7 +1593,7 @@ function tickRankedBots(room, now) {
             const d = Math.hypot(h.x - bot.x, h.z - bot.z);
             if (d < houseD) { houseD = d; house = h; }
           }
-          if (house && Math.random() < 0.82) {
+          if (house && (bot.weapon === "pistola" || Math.random() < 0.82)) {
             bot.aiGoal = "loot";
             bot.aiLastHouse = house.idx;
             const inside = houseLocalPoint(house,
