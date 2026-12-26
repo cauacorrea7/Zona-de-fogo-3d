@@ -1816,8 +1816,14 @@ function createShop(env) {
             .sort((a, b) => (a.id || 0) - (b.id || 0))
             .map((p) => { normalizeEquipped(p); return { id: p.id || null, name: p.name, influencer: !!p.influencer,
                             equippedGuns: Object.assign({}, p.equipped.guns),
+                            equipped: { skin: p.equipped.skin || null, gun: p.equipped.gun || null,
+                                        title: p.equipped.title || null, emote: p.equipped.emote || null },
                             nameColor: p.nameColor || null, coins: p.coins,
                             diamonds: p.coins, gold: p.gold || 0, items: p.items.length,
+                            itemsList: (p.items || []).slice(),
+                            character: cleanCharacter(p.character),
+                            characters: ownedCharacters(p),
+                            likes: likesOf(p),
                             level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0), ranked: rankedPublic(p),
                             createdAt: p.createdAt }; }),
           levelChanges: (state.levelChanges || []).slice(-30).reverse()

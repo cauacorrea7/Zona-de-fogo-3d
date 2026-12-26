@@ -269,6 +269,18 @@ function loadIndex() {
 }
 loadIndex();
 
+/* ---------- painel do dono FORA do jogo (/painel) ----------
+   Pagina separada servida pelo mesmo servidor: login com a mesma
+   senha do dono e tudo cai no mesmo banco que o jogo le. Se o
+   arquivo nao subir junto, o jogo continua abrindo normal. */
+const painelPath = path.join(__dirname, "painel.html");
+let painelHtml = null, painelGz = null, painelEtag = "";
+try {
+  painelHtml = fs.readFileSync(painelPath);
+  painelGz = zlib.gzipSync(painelHtml, { level: 9 });
+  painelEtag = '"' + crypto.createHash("sha1").update(painelHtml).digest("hex").slice(0, 16) + '"';
+} catch (e) { painelHtml = null; }
+
 /* ---------- salas ---------- */
 const rooms = new Map(); // code -> room
 
@@ -2105,6 +2117,26 @@ const server = http.createServer((req, res) => {
       "ETag": indexEtag
     });
     return res.end(gz ? indexGz : indexHtml);
+  }
+  if (req.method === "GET" &&
+      (url.pathname === "/painel" || url.pathname === "/painel.html")) {
+    if (!painelHtml) {
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+      return res.end("<meta charset=utf-8><p style='font-family:sans-serif'>" +
+        "Painel ainda não subiu: falta o arquivo <b>painel.html</b> no GitHub. " +
+        "O jogo continua normal em <a href='/'>/</a>.</p>");
+    }
+    if (req.headers["if-none-match"] === painelEtag) { res.writeHead(304); return res.end(); }
+    const gz = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+    res.writeHead(200, {
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Encoding": gz ? "gzip" : "identity",
+      "Content-Length": gz ? painelGz.length : painelHtml.length,
+      "Cache-Control": "no-cache",
+      "ETag": painelEtag,
+      "X-Robots-Tag": "noindex"
+    });
+    return res.end(gz ? painelGz : painelHtml);
   }
   if (req.method === "GET" && url.pathname === "/health") {
     return sendJson(res, 200, { ok: true, rooms: rooms.size,

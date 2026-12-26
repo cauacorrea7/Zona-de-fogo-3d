@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>👑 Painel do Dono — Zona de Fogo 3D</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,#0b1020 0%,#131a33 55%,#1a1030 100%);
+    color:#f2f5ff;min-height:100dvh;font-size:16px}
+  header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background:rgba(10,14,30,.92);backdrop-filter:blur(8px);
+    border-bottom:2px solid #ff8a1e}
+  header .logo{font-size:26px}
+  header h1{font-size:19px;margin:0;line-height:1.1;font-style:italic;letter-spacing:.3px}
+  header .ver{font-size:12px;color:#ffd23e;font-weight:800}
+  header .sp{flex:1}
+  .hbtn{background:#232c52;color:#fff;border:1px solid #3a4678;border-radius:12px;
+    padding:10px 12px;font-size:15px;font-weight:800;min-height:44px;cursor:pointer}
+  .hbtn:active{transform:scale(.96)}
+  main{max-width:760px;margin:0 auto;padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+  .card{background:rgba(24,31,61,.92);border:1px solid #33407a;border-radius:16px;
+    padding:14px;margin:0 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .card h2{margin:0 0 10px;font-size:18px}
+  .card h3{margin:16px 0 8px;font-size:16px;color:#ffd23e}
+  .muted{color:#aab6e8;font-size:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:380px){.grid2{grid-template-columns:1fr 1fr}}
+  .stat{background:#101736;border:1px solid #2c3870;border-radius:14px;padding:12px;text-align:center}
+  .stat .n{font-size:24px;font-weight:900}
+  .stat .l{font-size:13px;color:#aab6e8;font-weight:700}
+  label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px;color:#dbe4ff}
+  input,select,textarea{width:100%;padding:13px 12px;font-size:17px;border-radius:12px;
+    border:2px solid #3a4678;background:#0d1330;color:#fff;min-height:50px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#ff8a1e}
+  input[type=color]{padding:4px;height:50px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 14px;margin:12px 0 0;
+    font-size:17px;font-weight:900;cursor:pointer;min-height:54px;color:#1a1200;
+    background:linear-gradient(180deg,#ffb02e,#ff8a1e);box-shadow:0 4px 0 #b35c00}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b35c00}
+  .btn.green{background:linear-gradient(180deg,#4be38a,#1fbf63);box-shadow:0 4px 0 #128a44;color:#06240f}
+  .btn.red{background:linear-gradient(180deg,#ff7a6b,#f0442e);box-shadow:0 4px 0 #a52414;color:#fff}
+  .btn.blue{background:linear-gradient(180deg,#57c8ff,#1e8fff);box-shadow:0 4px 0 #0f5fb8;color:#04263f}
+  .btn.ghost{background:#232c52;color:#fff;box-shadow:0 4px 0 #141b3d;border:1px solid #3a4678}
+  .btn.small{width:auto;display:inline-block;padding:10px 16px;min-height:46px;font-size:15px;margin:6px 6px 0 0}
+  .btn:disabled{opacity:.55}
+  .row{display:flex;gap:10px;align-items:center}
+  .row>*{flex:1;min-width:0}
+  .row .fix{flex:0 0 auto}
+  .row .btn{width:auto}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+    background:rgba(10,14,30,.96);border-top:2px solid #33407a;
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabs button{flex:1;background:none;border:0;color:#aab6e8;font-size:12px;font-weight:800;
+    padding:8px 2px 10px;min-height:60px;cursor:pointer;position:relative}
+  nav.tabs button .ic{display:block;font-size:22px;line-height:1.15}
+  nav.tabs button.on{color:#ffd23e}
+  nav.tabs button.on::before{content:"";position:absolute;top:0;left:18%;right:18%;height:3px;
+    background:#ff8a1e;border-radius:0 0 4px 4px}
+  .badge{position:absolute;top:4px;right:calc(50% - 24px);background:#f0442e;color:#fff;
+    font-size:11px;font-weight:900;border-radius:999px;padding:1px 7px}
+  .item{border:1px solid #2c3870;background:#101736;border-radius:14px;padding:12px;margin:0 0 10px}
+  .item .t{font-weight:900;font-size:16px}
+  .pill{display:inline-block;background:#232c52;border:1px solid #3a4678;border-radius:999px;
+    padding:2px 10px;font-size:13px;font-weight:800;margin:2px 4px 2px 0}
+  .pill.gold{color:#ffd23e}.pill.dia{color:#7fe3ff}.pill.ok{color:#4be38a}.pill.bad{color:#ff8a7a}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;background:#232c52;color:#dbe4ff;border:1px solid #3a4678;border-radius:999px;
+    padding:10px 16px;font-weight:900;font-size:15px;min-height:44px;cursor:pointer}
+  .chip.on{background:#ff8a1e;color:#1a1200;border-color:#ffb02e}
+  .priceRow{display:grid;grid-template-columns:1fr 118px;gap:10px;align-items:center;
+    padding:8px 0;border-bottom:1px solid #232c52}
+  .priceRow .nm{font-weight:800}
+  .priceRow input{text-align:right}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+  .sw{width:46px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.35);cursor:pointer}
+  .sw.on{border-color:#fff;box-shadow:0 0 0 3px #ff8a1e}
+  #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(84px + env(safe-area-inset-bottom));
+    z-index:60;background:#101736;border:2px solid #37d67a;color:#fff;font-weight:900;
+    padding:13px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;
+    max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{border-color:#f0442e}
+  .veil{position:fixed;inset:0;z-index:50;background:rgba(4,6,16,.78);display:none;
+    align-items:flex-end;justify-content:center}
+  .veil.open{display:flex}
+  .sheet{background:#161e42;border:2px solid #33407a;border-bottom:0;border-radius:20px 20px 0 0;
+    width:100%;max-width:640px;max-height:88dvh;overflow-y:auto;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet h2{margin:0 0 8px;font-size:20px}
+  .loading{text-align:center;padding:34px 10px;color:#aab6e8;font-weight:800}
+  .spin{font-size:34px;display:inline-block;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .hist{font-size:14px;color:#c9d4ff;padding:7px 0;border-bottom:1px solid #232c52}
+  .hist:last-child{border-bottom:0}
+  details summary{font-weight:900;cursor:pointer;padding:8px 0;font-size:16px}
+  .loginWrap{max-width:440px;margin:8dvh auto 0;padding:0 12px}
+  .loginWrap .card{text-align:center}
+  .loginWrap .big{font-size:56px}
+  .skinPrev{height:74px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:40px;border:1px solid #33407a;margin:8px 0}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">👑</div>
+  <div>
+    <h1>PAINEL DO DONO</h1>
+    <div class="ver">Zona de Fogo 3D · Painel v13:40</div>
+  </div>
+  <div class="sp"></div>
+  <button class="hbtn hidden" id="btnRefresh" title="Atualizar">🔄</button>
+  <button class="hbtn hidden" id="btnLogout">Sair</button>
+</header>
+
+<div id="loginView" class="loginWrap">
+  <div class="card">
+    <div class="big">🔒</div>
+    <h2>Só o dono entra aqui</h2>
+    <p class="muted">Digita a mesma senha do dono que tu usa no painel dentro do jogo. Mudou aqui, vale no jogo na hora — é o mesmo servidor e o mesmo banco.</p>
+    <label for="pw" style="text-align:left">Senha do dono</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn" id="btnLogin">ENTRAR NO PAINEL</button>
+    <p class="muted" id="loginMsg"></p>
+  </div>
+</div>
+
+<main id="appView" class="hidden">
+  <div id="loading" class="loading"><span class="spin">⏳</span><div id="loadMsg">Carregando painel…</div></div>
+  <div id="loadErr" class="card hidden" style="text-align:center">
+    <h2>😕 Não consegui carregar</h2>
+    <p class="muted" id="loadErrMsg"></p>
+    <button class="btn" id="btnRetry">TENTAR DE NOVO</button>
+  </div>
+  <section id="tab-resumo" class="tab hidden"></section>
+  <section id="tab-pedidos" class="tab hidden"></section>
+  <section id="tab-jogadores" class="tab hidden"></section>
+  <section id="tab-precos" class="tab hidden"></section>
+  <section id="tab-skins" class="tab hidden"></section>
+  <section id="tab-config" class="tab hidden"></section>
+</main>
+
+<nav class="tabs hidden" id="tabBar">
+  <button data-tab="resumo"><span class="ic">📊</span>Resumo</button>
+  <button data-tab="pedidos"><span class="ic">🧾</span>Pedidos<span class="badge hidden" id="badgePedidos"></span></button>
+  <button data-tab="jogadores"><span class="ic">👥</span>Jogadores</button>
+  <button data-tab="precos"><span class="ic">💎</span>Preços</button>
+  <button data-tab="skins"><span class="ic">🎨</span>Skins</button>
+  <button data-tab="config"><span class="ic">⚙️</span>Config</button>
+</nav>
+
+<div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var TOKEN_KEY = "zf3d-owner-token";
+var token = "";
+try { token = sessionStorage.getItem(TOKEN_KEY) || ""; } catch(e) {}
+var DATA = null;          // resposta de /api/dono/painel
+var curTab = "resumo";
+var selPlayerId = null;   // jogador aberto no detalhe
+var priceWeapon = "";     // "" = todas/geral
+var skinEditId = null;    // skin em edição (null = criando)
+
+var WEAPONS = { pistola:"Pistola", rifle:"Rifle Rápido", escopeta:"Escopeta",
+  fuzil:"Fuzil Pesado", mp40:"MP40", ump:"UMP", awm:"AWM", scar:"SCAR", uzi:"Mini Uzi" };
+var CHARS = { corredor:["🏃","Corredor"], medico:["❤️","Médico"], gelador:["🧱","Gelador"],
+  atirador:["🎯","Atirador"], cogumelo:["🍄","Cogumelo"], cacador:["👂","Caçador"] };
+var DESIGNS = { chamas:["🔥","Chamas"], gelo:["❄️","Gelo Cristal"], raio:["⚡","Raio Neon"],
+  caveira:["💀","Caveira"], galaxia:["🌌","Galáxia"], dragao:["🐉","Dragão"],
+  ouro:["🔫","Dourada"], neon:["✨","Neon"], lava:["🌋","Lava Viva"],
+  neoncaveira:["💀","Caveira Neon"], cristal:["❄️","Cristal de Gelo"], reigalaxia:["👑","Rei Galáxia"] };
+var RARITIES = [["comum","COMUM"],["rara","💙 RARO"],["epica","💜 ÉPICO"],
+  ["lendaria","⭐ LENDÁRIO"],["mitica","🔮 MÍTICO"]];
+var NAME_COLORS = [["#ffd23e","DOURADO"],["#ff6b1e","FOGO"],["#b45cff","ROXO"],
+  ["#35c4ff","GELO"],["#37d67a","NEON"],["#ff4d8d","ROSA"],["#ff8a1e","LARANJA"],
+  ["#ffffff","BRANCO"]];
+var SLOT_LABEL = { skin:"👕 Roupas", gun:"🔫 Skins de arma", title:"🏷️ Títulos", emote:"💃 Animações" };
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmt(n){ return Math.round(Number(n) || 0).toLocaleString("pt-BR"); }
+function brl(cents){ return "R$ " + (Number(cents || 0) / 100).toFixed(2).replace(".", ","); }
+function when(ts){
+  if (!ts) return "";
+  var d = new Date(ts), p = function(x){ return (x < 10 ? "0" : "") + x; };
+  return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function hexOf(n){
+  var v = (Number(n) || 0) & 0xffffff;
+  return "#" + ("000000" + v.toString(16)).slice(-6);
+}
+var toastTimer = null;
+function toast(msg, isErr){
+  var t = $("toast");
+  t.textContent = msg;
+  t.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = ""; }, 3400);
+}
+
+/* ---------- rede ---------- */
+function api(path, body){
+  body = body || {};
+  if (token && path !== "/api/dono/login") body.ownerToken = token;
+  var waking = setTimeout(function(){
+    var lm = $("loadMsg");
+    if (lm && !$("loading").classList.contains("hidden"))
+      lm.textContent = "⏳ Acordando o servidor… (plano grátis demora até 1 min)";
+    toast("⏳ Acordando o servidor… espera um pouquinho");
+  }, 4000);
+  return fetch(path, { method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(body) })
+    .then(function(r){
+      clearTimeout(waking);
+      return r.json().catch(function(){ return { ok:false, message:"Resposta estranha do servidor." }; })
+        .then(function(j){ j._status = r.status; return j; });
+    })
+    .catch(function(e){
+      clearTimeout(waking);
+      return { ok:false, _status:0, message:"Sem conexão com o servidor. Confere a internet e tenta de novo." };
+    });
+}
+function checkAuth(j){
+  if (j && j._status === 401 && token){
+    logout("🔒 Sessão vencida. Entra de novo com a senha do dono.");
+    return false;
+  }
+  return true;
+}
+function failMsg(j){ return "❌ " + ((j && j.message) || "Deu erro. Tenta de novo."); }
+
+function login(){
+  var pw = $("pw").value;
+  if (!pw){ $("loginMsg").textContent = "Digita a senha do dono."; return; }
+  $("btnLogin").disabled = true;
+  $("loginMsg").textContent = "⏳ Entrando… (se o servidor tiver dormindo, demora até 1 min)";
+  api("/api/dono/login", { password: pw }).then(function(j){
+    $("btnLogin").disabled = false;
+    if (!j.ok){ $("loginMsg").textContent = failMsg(j); return; }
+    token = j.ownerToken;
+    try { sessionStorage.setItem(TOKEN_KEY, token); } catch(e) {}
+    $("pw").value = "";
+    $("loginMsg").textContent = "";
+    enterApp();
+  });
+}
+function logout(msg){
+  token = "";
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch(e) {}
+  DATA = null; selPlayerId = null;
+  $("appView").classList.add("hidden");
+  $("tabBar").classList.add("hidden");
+  $("btnRefresh").classList.add("hidden");
+  $("btnLogout").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  if (msg) $("loginMsg").textContent = msg;
+}
+function enterApp(){
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("tabBar").classList.remove("hidden");
+  $("btnRefresh").classList.remove("hidden");
+  $("btnLogout").classList.remove("hidden");
+  loadData();
+}
+function loadData(keepTab){
+  $("loading").classList.remove("hidden");
+  $("loadErr").classList.add("hidden");
+  document.querySelectorAll(".tab").forEach(function(s){ s.classList.add("hidden"); });
+  return api("/api/dono/painel", {}).then(function(j){
+    $("loading").classList.add("hidden");
+    if (!checkAuth(j)) return;
+    if (!j.ok){
+      $("loadErr").classList.remove("hidden");
+      $("loadErrMsg").textContent = failMsg(j);
+      return;
+    }
+    DATA = j;
+    renderAll();
+    showTab(keepTab ? curTab : curTab);
+  });
+}
+function refresh(){ return loadData(true); }
+
+function showTab(name){
+  curTab = name;
+  document.querySelectorAll("#tabBar button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.tab === name);
+  });
+  document.querySelectorAll(".tab").forEach(function(s){
+    s.classList.toggle("hidden", s.id !== "tab-" + name);
+  });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#tabBar button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var name = b.dataset.tab;
+    if (name !== curTab && DATA) refresh().then(function(){ showTab(name); });
+    else showTab(name);
+  });
+});
+$("btnLogin").addEventListener("click", login);
+$("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") login(); });
+$("btnLogout").addEventListener("click", function(){ logout(""); });
+$("btnRefresh").addEventListener("click", function(){ refresh().then(function(){ toast("🔄 Atualizado!"); }); });
+$("btnRetry").addEventListener("click", function(){ loadData(true); });
+
+/* ---------- confirmação (folha de baixo) ---------- */
+var confirmCb = null;
+function askConfirm(title, text, btnLabel, danger, cb){
+  confirmCb = cb;
+  $("sheet").innerHTML =
+    "<h2>" + esc(title) + "</h2><p class='muted'>" + esc(text) + "</p>" +
+    "<button class='btn " + (danger ? "red" : "green") + "' id='cfYes'>" + esc(btnLabel) + "</button>" +
+    "<button class='btn ghost' id='cfNo'>Cancelar</button>";
+  $("veil").classList.add("open");
+  $("cfNo").addEventListener("click", closeSheet);
+  $("cfYes").addEventListener("click", function(){
+    var f = confirmCb; closeSheet(); if (f) f();
+  });
+}
+function closeSheet(){ $("veil").classList.remove("open"); confirmCb = null; }
+$("veil").addEventListener("click", function(e){ if (e.target === $("veil")) closeSheet(); });
+
+function renderAll(){
+  var pend = (DATA.pending || []).length;
+  var badge = $("badgePedidos");
+  badge.textContent = pend;
+  badge.classList.toggle("hidden", !pend);
+  renderResumo(); renderPedidos(); renderJogadores();
+  renderPrecos(); renderSkins(); renderConfig();
+}
+
+/* ---------- RESUMO ---------- */
+function histRows(list, fn){
+  if (!list || !list.length) return "<p class='muted'>Nada por aqui ainda.</p>";
+  return list.map(function(x){ return "<div class='hist'>" + fn(x) + "</div>"; }).join("");
+}
+function renderResumo(){
+  var t = DATA.totals || {}, cfg = DATA.config || {}, rk = cfg.ranked || {};
+  var pend = (DATA.pending || []).length;
+  var ends = rk.endsAt ? " · termina " + when(rk.endsAt) : "";
+  $("tab-resumo").innerHTML =
+    "<div class='grid2'>" +
+      "<div class='stat'><div class='n'>" + fmt(t.players) + "</div><div class='l'>👥 Jogadores</div></div>" +
+      "<div class='stat'><div class='n'>" + fmt(pend) + "</div><div class='l'>🧾 Pedidos esperando</div></div>" +
+      "<div class='stat'><div class='n'>" + fmt(t.sales) + "</div><div class='l'>💰 Vendas pagas</div></div>" +
+      "<div class='stat'><div class='n'>" + brl(t.revenueCents) + "</div><div class='l'>💵 Recebido no Pix</div></div>" +
+      "<div class='stat'><div class='n'>💎 " + fmt(t.diamondsSold) + "</div><div class='l'>Diamantes vendidos</div></div>" +
+      "<div class='stat'><div class='n'>🏆 " + fmt(rk.season || 1) + "</div><div class='l'>Temporada ranqueada" + esc(ends) + "</div></div>" +
+    "</div>" +
+    (pend ? "<button class='btn' onclick=\"showTab('pedidos')\">🧾 VER " + pend +
+      " PEDIDO" + (pend > 1 ? "S" : "") + " ESPERANDO</button>" : "") +
+    "<div class='card' style='margin-top:14px'><h2>🕘 Histórico do painel</h2>" +
+      "<details open><summary>🎁 Doações feitas</summary>" +
+        histRows(DATA.donations, function(d){
+          return esc(when(d.createdAt)) + " · <b>" + esc(d.playerName) + "</b> (ID " +
+            esc(d.playerId) + ") ganhou " + (d.currency === "gold" ? "🪙 " : "💎 ") + fmt(d.amount);
+        }) + "</details>" +
+      "<details><summary>💎🪙 Ajustes de saldo</summary>" +
+        histRows(DATA.balanceChanges, function(d){
+          return esc(when(d.createdAt)) + " · <b>" + esc(d.playerName) + "</b> " +
+            (d.currency === "gold" ? "🪙" : "💎") + " " + fmt(d.from) + " → " + fmt(d.to);
+        }) + "</details>" +
+      "<details><summary>⭐ Ajustes de level</summary>" +
+        histRows(DATA.levelChanges, function(d){
+          return esc(when(d.createdAt)) + " · <b>" + esc(d.playerName) + "</b> Lv." +
+            fmt(d.from) + " → Lv." + fmt(d.to);
+        }) + "</details>" +
+      "<details><summary>⭐ Símbolo de influenciador</summary>" +
+        histRows(DATA.badgeChanges, function(d){
+          return esc(when(d.createdAt)) + " · <b>" + esc(d.playerName) + "</b> " +
+            (d.on ? "ganhou o símbolo ⭐" : "perdeu o símbolo");
+        }) + "</details>" +
+      "<details><summary>🎨 Cor do nome</summary>" +
+        histRows(DATA.nameColorChanges, function(d){
+          return esc(when(d.createdAt)) + " · <b>" + esc(d.playerName) + "</b> cor " +
+            (d.color ? "<span style='color:" + esc(d.color) + "'>■</span> " + esc(d.color) : "normal");
+        }) + "</details>" +
+    "</div>" +
+    "<p class='muted' style='text-align:center'>O painel dentro do jogo continua existindo igual. " +
+    "Este aqui é o mesmo controle, fora do jogo.</p>";
+}
+
+/* ---------- PEDIDOS ---------- */
+function orderCard(o, actions){
+  var st = { aguardando:"⏳ Aguardando", pago:"✅ Pago", recusado:"❌ Recusado",
+             expirado:"⌛ Expirado" }[o.status] || o.status;
+  var h = "<div class='item'><div class='t'>" + esc(o.playerName) +
+    " <span class='muted'>ID " + esc(o.playerId || "—") + "</span></div>" +
+    "<div style='margin:6px 0'><span class='pill dia'>💎 " + fmt(o.diamonds) + " diamantes</span>" +
+    "<span class='pill gold'>" + brl(o.priceCents) + "</span>" +
+    "<span class='pill'>" + esc(st) + "</span></div>" +
+    "<div class='muted'>Pedido " + esc(o.code) + " · " + esc(when(o.createdAt)) + "</div>";
+  if (actions)
+    h += "<div class='row'><button class='btn green' onclick=\"decideOrder('" + esc(o.code) +
+      "',true)\">✅ CONFIRMAR PAGAMENTO</button>" +
+      "<button class='btn red fix' style='flex:0 0 34%' onclick=\"decideOrder('" + esc(o.code) +
+      "',false)\">❌ Recusar</button></div>";
+  return h + "</div>";
+}
+function renderPedidos(){
+  var pend = DATA.pending || [], hist = DATA.history || [];
+  $("tab-pedidos").innerHTML =
+    "<div class='card'><h2>⏳ Pedidos aguardando pagamento (" + pend.length + ")</h2>" +
+    "<p class='muted'>Confere se o Pix caiu na tua conta e toca em CONFIRMAR: os diamantes entram na conta do jogador na hora. Recusar não entrega nada.</p>" +
+    (pend.length ? pend.map(function(o){ return orderCard(o, true); }).join("")
+                 : "<p class='muted'>Nenhum pedido esperando. 🎉</p>") +
+    "</div>" +
+    "<div class='card'><h2>🧾 Histórico de pedidos</h2>" +
+    (hist.length ? hist.map(function(o){ return orderCard(o, false); }).join("")
+                 : "<p class='muted'>Nenhum pedido ainda.</p>") +
+    "</div>";
+}
+function decideOrder(code, confirm){
+  var o = (DATA.pending || []).filter(function(x){ return x.code === code; })[0];
+  if (!o) return;
+  var run = function(){
+    api(confirm ? "/api/dono/confirmar" : "/api/dono/recusar", { code: code })
+      .then(function(j){
+        if (!checkAuth(j)) return;
+        if (!j.ok){ toast(failMsg(j), true); return; }
+        toast(confirm ? "✅ Diamantes entregues pra " + o.playerName + "!"
+                      : "Pedido de " + o.playerName + " recusado.");
+        refresh();
+      });
+  };
+  if (confirm)
+    askConfirm("Confirmar pagamento?",
+      o.playerName + " (ID " + (o.playerId || "—") + ") vai receber 💎 " +
+      fmt(o.diamonds) + " diamantes. O Pix de " + brl(o.priceCents) + " já caiu na tua conta?",
+      "✅ SIM, ENTREGAR", false, run);
+  else
+    askConfirm("Recusar pedido?",
+      o.playerName + " não vai receber os 💎 " + fmt(o.diamonds) +
+      " diamantes. Usa isso quando o Pix NÃO caiu.",
+      "❌ RECUSAR MESMO", true, run);
+}
+
+/* ---------- JOGADORES ---------- */
+function playerById(id){
+  return (DATA.players || []).filter(function(p){ return p.id === id; })[0] || null;
+}
+function nameHtml(p){
+  var c = p.nameColor ? " style='color:" + esc(p.nameColor) + "'" : "";
+  return "<span" + c + ">" + esc(p.name) + "</span>" + (p.influencer ? " ⭐" : "");
+}
+function renderJogadores(){
+  var q = ($("playerSearch") ? $("playerSearch").value : "").trim().toLowerCase();
+  var list = (DATA.players || []).filter(function(p){
+    return !q || p.name.toLowerCase().indexOf(q) >= 0 || String(p.id).indexOf(q) >= 0;
+  });
+  var h = "<div class='card'><h2>👥 Jogadores (" + (DATA.players || []).length + ")</h2>" +
+    "<input id='playerSearch' type='search' placeholder='🔍 Buscar por nome ou ID…' value='" +
+    esc(q) + "' oninput='renderJogadores()'>" +
+    "<p class='muted'>Toca num jogador pra doar/tirar saldo, mudar level, símbolo, cor do nome e pontos da ranqueada.</p>";
+  if (!list.length) h += "<p class='muted'>Nenhum jogador achado.</p>";
+  list.forEach(function(p){
+    var rk = p.ranked || {};
+    h += "<div class='item' onclick='openPlayer(" + p.id + ")' style='cursor:pointer'>" +
+      "<div class='t'>" + nameHtml(p) + " <span class='muted'>ID " + p.id + "</span></div>" +
+      "<div style='margin-top:6px'><span class='pill dia'>💎 " + fmt(p.diamonds) + "</span>" +
+      "<span class='pill gold'>🪙 " + fmt(p.gold) + "</span>" +
+      "<span class='pill'>⭐ Lv." + fmt(p.level) + "</span>" +
+      "<span class='pill'>🏆 " + esc(rk.label || "Bronze 1") + " · " + fmt(rk.points) + " pts</span>" +
+      "<span class='pill'>❤️ " + fmt(p.likes) + "</span></div></div>";
+  });
+  h += "</div><div id='playerDetail'></div>";
+  $("tab-jogadores").innerHTML = h;
+  var inp = $("playerSearch");
+  if (inp && q){ inp.focus(); inp.setSelectionRange(q.length, q.length); }
+  if (selPlayerId && playerById(selPlayerId)) renderPlayerDetail();
+}
+function openPlayer(id){
+  selPlayerId = id;
+  renderPlayerDetail();
+  var d = $("playerDetail");
+  if (d) d.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+function itemName(id){
+  var base = String(id).split("@")[0];
+  var it = (DATA.items || []).filter(function(x){ return x.id === base; })[0];
+  var w = String(id).split("@")[1];
+  return (it ? (it.icon + " " + it.name) : id) + (w && WEAPONS[w] ? " (" + WEAPONS[w] + ")" : "");
+}
+function renderPlayerDetail(){
+  var p = playerById(selPlayerId);
+  var box = $("playerDetail");
+  if (!p || !box){ if (box) box.innerHTML = ""; return; }
+  var rk = p.ranked || {};
+  var chars = (p.characters || ["corredor"]).map(function(id){
+    var c = CHARS[id] || ["👤", id];
+    return "<span class='pill" + (p.character === id ? " ok" : "") + "'>" + c[0] + " " +
+      esc(c[1]) + (p.character === id ? " (usando)" : "") + "</span>";
+  }).join("");
+  var items = (p.itemsList || []).length
+    ? p.itemsList.map(function(id){ return "<span class='pill'>" + esc(itemName(id)) + "</span>"; }).join("")
+    : "<span class='muted'>Nenhum item comprado ainda.</span>";
+  box.innerHTML =
+  "<div class='card'><h2>" + nameHtml(p) + " <span class='muted'>ID " + p.id + "</span></h2>" +
+    "<div><span class='pill dia'>💎 " + fmt(p.diamonds) + " diamantes</span>" +
+    "<span class='pill gold'>🪙 " + fmt(p.gold) + " ouro</span>" +
+    "<span class='pill'>⭐ Lv." + fmt(p.level) + " · " + fmt(p.xp) + " XP</span>" +
+    "<span class='pill'>❤️ " + fmt(p.likes) + " likes</span></div>" +
+    "<div style='margin-top:6px'><span class='pill'>🏆 " + esc(rk.label || "") + " · " +
+      fmt(rk.points) + " pts · " + fmt(rk.matches) + " partidas · " + fmt(rk.booyahs) +
+      " BOOYAHs</span>" +
+    "<span class='pill'>👑 Mestre x" + fmt(rk.masterSeasons) + "</span>" +
+    "<span class='pill'>🔥 Heroico x" + fmt(rk.heroSeasons) + "</span></div>" +
+    "<h3>👤 Personagens dele</h3><div>" + chars + "</div>" +
+    "<h3>🎒 Itens dele (" + (p.itemsList || []).length + ")</h3><div>" + items + "</div>" +
+
+    "<h3>💎🪙 Saldo — doar / retirar / definir</h3>" +
+    "<div class='row'><select id='pdCurrency'>" +
+      "<option value='diamonds'>💎 Diamantes</option><option value='gold'>🪙 Ouro</option></select>" +
+    "<select id='pdMode'><option value='doar'>🎁 Doar (somar)</option>" +
+      "<option value='retirar'>➖ Retirar</option><option value='set'>✏️ Definir saldo</option></select></div>" +
+    "<label>Quantidade (ou novo saldo, se Definir)</label>" +
+    "<input id='pdAmount' type='number' inputmode='numeric' min='0' placeholder='Ex.: 500'>" +
+    "<div class='row'>" +
+      "<button class='btn small ghost' onclick='pdQuick(100)'>+100</button>" +
+      "<button class='btn small ghost' onclick='pdQuick(500)'>+500</button>" +
+      "<button class='btn small ghost' onclick='pdQuick(1000)'>+1.000</button></div>" +
+    "<button class='btn green' onclick='pdSaldo()'>APLICAR NO SALDO</button>" +
+
+    "<h3>⭐ Level</h3>" +
+    "<div class='row'><input id='pdLevel' type='number' inputmode='numeric' min='1' max='100' value='" +
+      fmt(p.level) + "'>" +
+    "<button class='btn blue fix' style='margin:0' onclick='pdLevel()'>MODIFICAR</button></div>" +
+    "<p class='muted'>Ajuste pelo painel não paga recompensa de level up.</p>" +
+
+    "<h3>⭐ Símbolo de influenciador</h3>" +
+    "<button class='btn " + (p.influencer ? "red" : "green") + "' onclick='pdInfluencer()'>" +
+      (p.influencer ? "⭐ TIRAR O SÍMBOLO" : "⭐ COLOCAR O SÍMBOLO") + "</button>" +
+    "<p class='muted'>Só tu, pelo painel, coloca e tira — não vende na loja.</p>" +
+
+    "<h3>🎨 Cor do nome</h3><div class='swatches'>" +
+      NAME_COLORS.map(function(c){
+        return "<button class='sw" + (p.nameColor === c[0] ? " on" : "") + "' title='" + c[1] +
+          "' style='background:" + c[0] + "' onclick=\"pdColor('" + c[0] + "')\"></button>";
+      }).join("") +
+      "<button class='chip' onclick=\"pdColor(null)\">COR NORMAL</button></div>" +
+    "<div class='row'><input id='pdColorCustom' type='color' value='" +
+      esc(p.nameColor || "#ffd23e") + "'>" +
+    "<button class='btn blue fix' style='margin:0' onclick='pdColorCustom()'>OUTRA COR</button></div>" +
+
+    "<h3>🏆 Ranqueada</h3>" +
+    "<label>Pontos (1000 = Bronze 1 · 3600 = Mestre)</label>" +
+    "<input id='pdPoints' type='number' inputmode='numeric' min='1000' max='99999' value='" +
+      fmt(rk.points) + "'>" +
+    "<div class='row'><div><label>👑 Temporadas de Mestre</label>" +
+      "<input id='pdMaster' type='number' inputmode='numeric' min='0' max='999' value='" +
+      fmt(rk.masterSeasons) + "'></div>" +
+    "<div><label>🔥 Temporadas de Heroico</label>" +
+      "<input id='pdHero' type='number' inputmode='numeric' min='0' max='999' value='" +
+      fmt(rk.heroSeasons) + "'></div></div>" +
+    "<button class='btn blue' onclick='pdRanked()'>🏆 DEFINIR PONTOS</button>" +
+  "</div>";
+}
+function pdQuick(n){
+  var mode = $("pdMode"); if (mode) mode.value = "doar";
+  var a = $("pdAmount"); if (a) a.value = n;
+}
+function pdDone(msg){ toast(msg); refresh(); }
+function pdSaldo(){
+  var p = playerById(selPlayerId); if (!p) return;
+  var currency = $("pdCurrency").value, mode = $("pdMode").value;
+  var amount = Math.round(Number($("pdAmount").value));
+  var curLabel = currency === "gold" ? "🪙 ouro" : "💎 diamantes";
+  var cur = currency === "gold" ? p.gold : p.diamonds;
+  if (!isFinite(amount) || amount < 0 || (mode !== "set" && amount === 0)){
+    toast("❌ Coloca uma quantidade válida.", true); return;
+  }
+  var run = function(){
+    var path, body;
+    if (mode === "doar"){ path = "/api/dono/doar";
+      body = { query: String(p.id), amount: amount, currency: currency }; }
+    else if (mode === "retirar"){ path = "/api/dono/saldo";
+      body = { query: String(p.id), currency: currency, mode: "delta", delta: -amount }; }
+    else { path = "/api/dono/saldo";
+      body = { query: String(p.id), currency: currency, mode: "set", value: amount }; }
+    api(path, body).then(function(j){
+      if (!checkAuth(j)) return;
+      if (!j.ok){ toast(failMsg(j), true); return; }
+      pdDone("✅ Saldo de " + p.name + ": " + curLabel + " agora é " +
+        fmt(currency === "gold" ? j.gold : j.diamonds) + ".");
+    });
+  };
+  if (mode === "doar")
+    askConfirm("Doar pra " + p.name + "?",
+      "Ele vai ganhar " + fmt(amount) + " " + curLabel + " (de " + fmt(cur) +
+      " pra " + fmt(cur + amount) + ").", "🎁 DOAR", false, run);
+  else if (mode === "retirar")
+    askConfirm("Retirar de " + p.name + "?",
+      "Vão sair " + fmt(amount) + " " + curLabel + " da conta dele (de " + fmt(cur) +
+      " pra " + fmt(cur - amount) + ").", "➖ RETIRAR MESMO", amount >= 1000, run);
+  else
+    askConfirm("Definir saldo de " + p.name + "?",
+      "O saldo de " + curLabel + " dele vai de " + fmt(cur) + " pra " + fmt(amount) + ".",
+      "✏️ DEFINIR", Math.abs(amount - cur) >= 1000, run);
+}
+function pdLevel(){
+  var p = playerById(selPlayerId); if (!p) return;
+  var level = Math.floor(Number($("pdLevel").value));
+  if (!isFinite(level) || level < 1 || level > 100){
+    toast("❌ Level precisa ser de 1 a 100.", true); return;
+  }
+  askConfirm("Mudar level de " + p.name + "?",
+    "Ele vai de Lv." + p.level + " pra Lv." + level + ". Não paga recompensa de level up.",
+    "⭐ MODIFICAR", false, function(){
+      api("/api/dono/level", { query: String(p.id), level: level }).then(function(j){
+        if (!checkAuth(j)) return;
+        if (!j.ok){ toast(failMsg(j), true); return; }
+        pdDone("⭐ " + p.name + " agora é Lv." + j.level + ".");
+      });
+    });
+}
+function pdInfluencer(){
+  var p = playerById(selPlayerId); if (!p) return;
+  api("/api/dono/influenciador", { query: String(p.id), on: !p.influencer }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    pdDone(j.influencer ? "⭐ Símbolo colocado em " + p.name + "!"
+                        : "Símbolo tirado de " + p.name + ".");
+  });
+}
+function pdColor(color){
+  var p = playerById(selPlayerId); if (!p) return;
+  api("/api/dono/cor-nome", { query: String(p.id), color: color }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    pdDone("🎨 Cor do nome de " + p.name + " salva!");
+  });
+}
+function pdColorCustom(){ pdColor($("pdColorCustom").value); }
+function pdRanked(){
+  var p = playerById(selPlayerId); if (!p) return;
+  var points = Math.floor(Number($("pdPoints").value));
+  if (!isFinite(points) || points < 1000 || points > 99999){
+    toast("❌ Pontos precisam ser de 1000 a 99999.", true); return;
+  }
+  api("/api/dono/ranked-pontos", { query: String(p.id), points: points,
+    masterSeasons: $("pdMaster").value, heroSeasons: $("pdHero").value }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    pdDone("🏆 " + p.name + ": " + j.ranked.label + " · " + fmt(j.points) + " pts.");
+  });
+}
+
+/* ---------- PREÇOS ---------- */
+function numInput(id, val, label){
+  return "<div class='priceRow'><div class='nm'>" + label + "</div>" +
+    "<input id='" + id + "' type='number' inputmode='numeric' min='0' value='" +
+    Math.round(Number(val) || 0) + "'></div>";
+}
+function renderPrecos(){
+  var cfg = DATA.config || {};
+  var prices = cfg.itemPrices || {};
+  var chips = "<div class='chips'><button class='chip" + (!priceWeapon ? " on" : "") +
+    "' onclick=\"setPriceWeapon('')\">Todas</button>" +
+    Object.keys(WEAPONS).map(function(w){
+      return "<button class='chip" + (priceWeapon === w ? " on" : "") +
+        "' onclick=\"setPriceWeapon('" + w + "')\">" + esc(WEAPONS[w]) + "</button>";
+    }).join("") + "</div>";
+  var h = "<div class='card'><h2>💎 Preço dos itens (diamantes)</h2>" +
+    "<p class='muted'>Cada arma tem suas skins: escolhe a arma pra ver/mudar o preço das skins dela. " +
+    "“Todas” mostra as skins antigas (legado) pelo preço geral. Preço 0 = grátis.</p>" + chips;
+  ["skin","gun","title","emote"].forEach(function(slot){
+    var items = (DATA.items || []).filter(function(it){
+      if (it.slot !== slot || it.deleted) return false;
+      if (slot === "gun" && it.weapon && priceWeapon && it.weapon !== priceWeapon) return false;
+      if (slot === "gun" && it.weapon && !priceWeapon) return true;
+      return true;
+    });
+    if (!items.length) return;
+    h += "<h3>" + SLOT_LABEL[slot] + "</h3>";
+    items.forEach(function(it){
+      var key = it.slot === "gun" && priceWeapon && !it.weapon
+        ? it.id + "@" + priceWeapon : it.id;
+      var val = prices[key] != null ? prices[key]
+        : prices[it.id] != null ? prices[it.id] : 0;
+      var extra = it.slot === "gun"
+        ? " <span class='muted'>(" + esc(it.weapon ? WEAPONS[it.weapon]
+            : priceWeapon ? WEAPONS[priceWeapon] : "todas as armas") + ")</span>" : "";
+      var attr = it.attrs && it.attrs.velocidade
+        ? " <span class='pill ok'>⚡ Velocidade +" + it.attrs.velocidade + "</span>" : "";
+      h += numInput("price_" + key.replace(/[^A-Za-z0-9]/g, "_"), val,
+        esc(it.icon || "") + " " + esc(it.name) + extra + attr)
+        .replace("<input ", "<input data-price-key='" + esc(key) + "' ");
+    });
+  });
+  h += "<h3>👤 Personagens (ouro ou diamante)</h3>";
+  Object.keys(CHARS).forEach(function(id){
+    if (id === "corredor"){
+      h += "<div class='priceRow'><div class='nm'>" + CHARS[id][0] + " " + CHARS[id][1] +
+        "</div><div class='muted' style='text-align:right'>grátis (inicial)</div></div>";
+      return;
+    }
+    h += "<div class='priceRow'><div class='nm'>" + CHARS[id][0] + " " + CHARS[id][1] + "</div>" +
+      "<div class='row'><input id='charGold_" + id + "' type='number' inputmode='numeric' min='0' " +
+      "value='" + Math.round(Number((cfg.characterGoldPrices || {})[id]) || 0) +
+      "' aria-label='Preço em ouro'>" +
+      "<input id='charDia_" + id + "' type='number' inputmode='numeric' min='0' " +
+      "value='" + Math.round(Number((cfg.characterDiamondPrices || {})[id]) || 0) +
+      "' aria-label='Preço em diamantes'></div></div>" +
+      "<div class='muted' style='text-align:right;margin:-4px 0 6px'>🪙 ouro · 💎 diamante</div>";
+  });
+  h += "<button class='btn green' onclick='saveItemPrices()'>💾 SALVAR PREÇOS DOS ITENS</button></div>";
+
+  /* pacotes */
+  h += "<div class='card'><h2>💎 Pacotes de diamantes (Pix)</h2>" +
+    "<p class='muted'>Quantidade de diamantes e preço em R$ de cada pacote da recarga.</p><div id='packRows'>";
+  (cfg.packages || []).forEach(function(p, i){ h += packRow(i, p.coins, (p.priceCents / 100)); });
+  h += "</div><button class='btn ghost small' onclick='addPack()'>➕ Pacote</button>" +
+    "<button class='btn green' onclick='savePackages()'>💾 SALVAR PACOTES</button></div>";
+
+  h += "<div class='card'><h2>🪙 Pacotes de ouro (com diamantes)</h2>" +
+    "<p class='muted'>Ouro que o jogador compra pagando em diamantes. Só diamante → ouro, nunca o contrário.</p><div id='goldPackRows'>";
+  (cfg.goldPackages || []).forEach(function(p, i){ h += goldPackRow(i, p.gold, p.diamonds); });
+  h += "</div><button class='btn ghost small' onclick='addGoldPack()'>➕ Pacote</button>" +
+    "<button class='btn green' onclick='saveGoldPackages()'>💾 SALVAR PACOTES DE OURO</button></div>";
+
+  /* recompensas */
+  var lr = cfg.levelRewards || {}, gr = cfg.goldRewards || {};
+  h += "<div class='card'><h2>⭐ Recompensa ao subir de level (🪙 ouro)</h2>" +
+    "<p class='muted'>Vale pros próximos level ups. 0 desliga. O que já foi pago não muda.</p>" +
+    numInput("lr_base", lr.base, "Base (todo level)") +
+    numInput("lr_perLevel", lr.perLevel, "+ por level") +
+    numInput("lr_m10", lr.m10, "Bônus Lv.10") +
+    numInput("lr_m25", lr.m25, "Bônus Lv.25") +
+    numInput("lr_m50", lr.m50, "Bônus Lv.50") +
+    numInput("lr_m100", lr.m100, "Bônus Lv.100") +
+    "<h3>🪙 Ouro ganho por partida</h3>" +
+    "<p class='muted'>Creditado junto do XP, 1x por partida. 0 desliga.</p>" +
+    numInput("gr_kill", gr.kill, "Por eliminação") +
+    numInput("gr_capa", gr.capa, "Bônus por capa") +
+    numInput("gr_survive", gr.survive, "Sobreviver (máx.)") +
+    numInput("gr_participation", gr.participation, "Participação (45s+)") +
+    numInput("gr_win", gr.win, "BOOYAH") +
+    numInput("gr_top3", gr.top3, "Top 3") +
+    numInput("gr_top5", gr.top5, "Top 5") +
+    numInput("gr_cap", gr.cap, "Teto por partida") +
+    "<button class='btn green' onclick='saveRewards()'>💾 SALVAR RECOMPENSAS</button></div>";
+
+  $("tab-precos").innerHTML = h;
+}
+function setPriceWeapon(w){ priceWeapon = w; renderPrecos(); }
+function saveConfig(body, okMsg){
+  return api("/api/dono/config", body).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast(okMsg || "Salvou ✅ Já tá valendo no jogo.");
+    refresh();
+  });
+}
+function saveItemPrices(){
+  var itemPrices = {};
+  document.querySelectorAll("[data-price-key]").forEach(function(inp){
+    itemPrices[inp.dataset.priceKey] = Math.round(Number(inp.value) || 0);
+  });
+  var gold = {}, dia = {};
+  Object.keys(CHARS).forEach(function(id){
+    if (id === "corredor") return;
+    gold[id] = Math.round(Number($("charGold_" + id).value) || 0);
+    dia[id] = Math.round(Number($("charDia_" + id).value) || 0);
+  });
+  saveConfig({ itemPrices: itemPrices, characterGoldPrices: gold,
+    characterDiamondPrices: dia }, "💾 Preços salvos! Já valendo na loja do jogo.");
+}
+function packRow(i, coins, reais){
+  return "<div class='row packRow' style='margin:0 0 8px'>" +
+    "<input type='number' inputmode='numeric' min='1' class='packCoins' value='" +
+    Math.round(Number(coins) || 0) + "' aria-label='Diamantes'>" +
+    "<input type='number' inputmode='decimal' min='0.01' step='0.01' class='packReais' value='" +
+    Number(reais || 0).toFixed(2) + "' aria-label='Preço em reais'>" +
+    "<button class='btn red small fix' style='margin:0' onclick='this.parentNode.remove()'>🗑️</button></div>";
+}
+function addPack(){
+  var rows = document.querySelectorAll(".packRow");
+  if (rows.length >= 8){ toast("❌ Máximo de 8 pacotes.", true); return; }
+  $("packRows").insertAdjacentHTML("beforeend", packRow(rows.length, 100, 2));
+}
+function savePackages(){
+  var packs = [];
+  document.querySelectorAll(".packRow").forEach(function(r){
+    packs.push({ diamonds: Math.round(Number(r.querySelector(".packCoins").value) || 0),
+      priceCents: Math.round((Number(r.querySelector(".packReais").value) || 0) * 100) });
+  });
+  if (!packs.length){ toast("❌ Deixa pelo menos 1 pacote.", true); return; }
+  saveConfig({ packages: packs }, "💾 Pacotes de diamantes salvos!");
+}
+function goldPackRow(i, gold, diamonds){
+  return "<div class='row goldPackRow' style='margin:0 0 8px'>" +
+    "<input type='number' inputmode='numeric' min='1' class='gpGold' value='" +
+    Math.round(Number(gold) || 0) + "' aria-label='Ouro'>" +
+    "<input type='number' inputmode='numeric' min='1' class='gpDia' value='" +
+    Math.round(Number(diamonds) || 0) + "' aria-label='Preço em diamantes'>" +
+    "<button class='btn red small fix' style='margin:0' onclick='this.parentNode.remove()'>🗑️</button></div>";
+}
+function addGoldPack(){
+  var rows = document.querySelectorAll(".goldPackRow");
+  if (rows.length >= 8){ toast("❌ Máximo de 8 pacotes.", true); return; }
+  $("goldPackRows").insertAdjacentHTML("beforeend", goldPackRow(rows.length, 1000, 99));
+}
+function saveGoldPackages(){
+  var packs = [];
+  document.querySelectorAll(".goldPackRow").forEach(function(r){
+    packs.push({ gold: Math.round(Number(r.querySelector(".gpGold").value) || 0),
+      diamonds: Math.round(Number(r.querySelector(".gpDia").value) || 0) });
+  });
+  if (!packs.length){ toast("❌ Deixa pelo menos 1 pacote.", true); return; }
+  saveConfig({ goldPackages: packs }, "💾 Pacotes de ouro salvos!");
+}
+function saveRewards(){
+  var lr = {}, gr = {};
+  ["base","perLevel","m10","m25","m50","m100"].forEach(function(k){
+    lr[k] = Math.round(Number($("lr_" + k).value) || 0);
+  });
+  ["kill","capa","survive","participation","win","top3","top5","cap"].forEach(function(k){
+    gr[k] = Math.round(Number($("gr_" + k).value) || 0);
+  });
+  saveConfig({ levelRewards: lr, goldRewards: gr }, "💾 Recompensas salvas!");
+}
+
+/* ---------- SKINS DE ARMA CRIADAS ---------- */
+function customSkins(){
+  return ((DATA.config || {}).customGunSkins || []);
+}
+function renderSkins(){
+  var list = customSkins();
+  var editing = skinEditId
+    ? list.filter(function(s){ return s.id === skinEditId; })[0] : null;
+  if (skinEditId && !editing) skinEditId = null;
+  var d = editing || {};
+  var h = "<div class='card'><h2>🎨 " + (editing ? "Editar skin" : "Criar skin de arma") + "</h2>" +
+    "<p class='muted'>A skin nasce só pra arma escolhida: aparece na loja/cofre 🔫 Armas dela " +
+    "pra comprar e equipar, com bala na cor. Sem atributo — só visual " +
+    "(⚡ Velocidade +2 é só das 4 skins do Rifle Rápido).</p>" +
+    "<label>1) Arma da skin</label><select id='skWeapon'>" +
+    Object.keys(WEAPONS).map(function(w){
+      return "<option value='" + w + "'" +
+        ((d.weapon || "rifle") === w ? " selected" : "") + ">" + esc(WEAPONS[w]) + "</option>";
+    }).join("") + "</select>" +
+    "<div class='row'><div style='flex:2'><label>2) Nome da skin</label>" +
+    "<input id='skName' maxlength='40' placeholder='Ex.: Dragão Roxo' value='" +
+    esc(d.name || "") + "'></div>" +
+    "<div><label>Emoji</label><input id='skIcon' maxlength='8' value='" +
+    esc(d.icon || "🔥") + "'></div></div>" +
+    "<label>3) Desenho</label><select id='skDesign'>" +
+    Object.keys(DESIGNS).map(function(k){
+      return "<option value='" + k + "'" +
+        ((d.design || "chamas") === k ? " selected" : "") + ">" +
+        DESIGNS[k][0] + " " + DESIGNS[k][1] + "</option>";
+    }).join("") + "</select>" +
+    "<label>Raridade</label><select id='skRarity'>" +
+    RARITIES.map(function(r){
+      var cur = d.rarity || "comum";
+      return "<option value='" + r[0] + "'" + (cur === r[0] ? " selected" : "") +
+        ">" + r[1] + "</option>";
+    }).join("") + "</select>" +
+    "<div class='row'><div><label>4) Cor principal</label>" +
+    "<input id='skColor' type='color' value='" + hexOf(d.color != null ? d.color : 0xff6b1e) +
+    "' oninput='skinPreview()'></div>" +
+    "<div><label>Cor do brilho e da bala</label>" +
+    "<input id='skGlow' type='color' value='" + hexOf(d.glow != null ? d.glow : 0xff6b1e) +
+    "' oninput='skinPreview()'></div></div>" +
+    "<label>5) Preço (💎 diamantes)</label>" +
+    "<input id='skPrice' type='number' inputmode='numeric' min='0' value='" +
+    Math.round(Number(d.price != null ? d.price : 650)) + "'>" +
+    "<label>Descrição (opcional)</label>" +
+    "<input id='skDesc' maxlength='140' placeholder='Deixa vazio pra usar a do desenho' value='" +
+    esc(d.desc || "") + "'>" +
+    "<div class='skinPrev' id='skPrev'>🔫</div>" +
+    "<button class='btn green' onclick='saveSkin()'>" +
+    (editing ? "💾 SALVAR EDIÇÃO" : "🎨 SALVAR SKIN") + "</button>" +
+    (editing ? "<button class='btn ghost' onclick='cancelSkinEdit()'>Cancelar edição</button>" : "") +
+    "</div>";
+
+  h += "<div class='card'><h2>🎨 Skins que tu criou (" +
+    list.filter(function(s){ return !s.deleted; }).length + " na loja)</h2>";
+  if (!list.length) h += "<p class='muted'>Nenhuma skin criada ainda. Cria a primeira aí em cima!</p>";
+  list.forEach(function(s){
+    h += "<div class='item'><div class='row'><div class='fix' style='font-size:34px'>" +
+      esc(s.icon || "🔫") + "</div><div><div class='t'>" + esc(s.name) +
+      (s.deleted ? " <span class='pill bad'>fora da loja</span>" : "") + "</div>" +
+      "<div class='muted'>" + esc(WEAPONS[s.weapon] || s.weapon) + " · " +
+      esc((DESIGNS[s.design] || ["", s.design])[1]) + " · 💎 " + fmt(s.price) + "</div>" +
+      "<div class='muted'>" + esc(s.desc || "") + "</div></div></div>" +
+      "<button class='btn blue small' onclick=\"editSkin('" + esc(s.id) + "')\">✏️ Editar</button>" +
+      (s.deleted
+        ? "<button class='btn green small' onclick=\"restoreSkin('" + esc(s.id) +
+          "')\">♻️ Voltar pra loja</button>"
+        : "<button class='btn red small' onclick=\"deleteSkin('" + esc(s.id) +
+          "')\">🗑️ Apagar</button>") +
+      "</div>";
+  });
+  h += "</div>";
+  $("tab-skins").innerHTML = h;
+  skinPreview();
+}
+function skinPreview(){
+  var prev = $("skPrev"); if (!prev) return;
+  var c = $("skColor").value, g = $("skGlow").value;
+  prev.style.background = "linear-gradient(135deg," + c + "," + g + ")";
+  prev.textContent = ($("skIcon").value || "🔫");
+}
+function editSkin(id){
+  skinEditId = id; renderSkins(); window.scrollTo(0, 0);
+}
+function cancelSkinEdit(){ skinEditId = null; renderSkins(); }
+function saveSkin(){
+  var name = $("skName").value.trim();
+  if (name.length < 2){ toast("❌ Dá um nome pra skin primeiro.", true); return; }
+  var body = { action: skinEditId ? "edit" : "create", id: skinEditId || undefined,
+    weapon: $("skWeapon").value, name: name, icon: $("skIcon").value.trim(),
+    design: $("skDesign").value, rarity: $("skRarity").value,
+    color: $("skColor").value, glow: $("skGlow").value, bullet: $("skGlow").value,
+    price: Math.round(Number($("skPrice").value) || 0),
+    desc: $("skDesc").value.trim() };
+  api("/api/dono/skin-arma", body).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast(skinEditId ? "💾 Skin editada!" :
+      "🎨 Skin criada pra " + WEAPONS[body.weapon] + "! Já tá na loja/cofre dela.");
+    skinEditId = null;
+    refresh();
+  });
+}
+function deleteSkin(id){
+  var s = customSkins().filter(function(x){ return x.id === id; })[0];
+  if (!s) return;
+  askConfirm("Apagar a skin " + s.name + "?",
+    "Ela sai da loja. Quem já comprou continua com ela no cofre.",
+    "🗑️ APAGAR MESMO", true, function(){
+      api("/api/dono/skin-arma", { action: "delete", id: id }).then(function(j){
+        if (!checkAuth(j)) return;
+        if (!j.ok){ toast(failMsg(j), true); return; }
+        if (skinEditId === id) skinEditId = null;
+        toast("🗑️ Skin saiu da loja.");
+        refresh();
+      });
+    });
+}
+function restoreSkin(id){
+  api("/api/dono/skin-arma", { action: "edit", id: id, deleted: false }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast("♻️ Skin voltou pra loja!");
+    refresh();
+  });
+}
+
+/* ---------- CONFIG (Pix + ranqueada) ---------- */
+function renderConfig(){
+  var cfg = DATA.config || {}, rk = cfg.ranked || {}, rw = rk.rewards || {};
+  var ends = rk.endsAt ? when(rk.endsAt) : "—";
+  $("tab-config").innerHTML =
+    "<div class='card'><h2>⚙️ Meu Pix</h2>" +
+    "<p class='muted'>É pra essa chave que os jogadores pagam os diamantes. " +
+    "O dinheiro cai direto na tua conta — não passa pelo jogo.</p>" +
+    "<label>Chave Pix</label><input id='cfgPixKey' value='" + esc(cfg.pixKey || "") +
+    "' placeholder='CPF, e-mail, telefone ou chave aleatória' autocomplete='off'>" +
+    "<label>Nome do recebedor</label><input id='cfgPixName' maxlength='60' value='" +
+    esc(cfg.pixName || "") + "'>" +
+    "<label>Cidade</label><input id='cfgCity' maxlength='30' value='" +
+    esc(cfg.city || "SAO PAULO") + "'>" +
+    "<button class='btn green' onclick='savePix()'>💾 SALVAR PIX</button></div>" +
+
+    "<div class='card'><h2>🏆 Ranqueada — temporada e recompensas</h2>" +
+    "<p class='muted'>Temporada atual: <b>" + fmt(rk.season || 1) + "</b> · termina em " +
+    esc(ends) + ". Recompensa é o ouro que o jogador ganha no fim da temporada pela patente.</p>" +
+    numInput("rk_seasonDays", rk.seasonDays || 30, "Dias da temporada") +
+    numInput("rk_bronze", rw.bronze, "Recompensa Bronze (🪙)") +
+    numInput("rk_prata", rw.prata, "Prata (🪙)") +
+    numInput("rk_ouro", rw.ouro, "Ouro (🪙)") +
+    numInput("rk_platina", rw.platina, "Platina (🪙)") +
+    numInput("rk_diamante", rw.diamante, "Diamante (🪙)") +
+    numInput("rk_heroico", rw.heroico, "Heroico (🪙)") +
+    numInput("rk_mestre", rw.mestre, "Mestre (🪙)") +
+    "<button class='btn green' onclick='saveRankedCfg()'>💾 SALVAR RANQUEADA</button>" +
+    "<h3>🔄 Virar a temporada agora</h3>" +
+    "<p class='muted'>Paga a recompensa da patente pra todo mundo, volta os pontos pra 1000 " +
+    "e começa a próxima temporada.</p>" +
+    "<button class='btn red' onclick='resetSeason()'>🔄 REINICIAR TEMPORADA</button></div>" +
+
+    "<div class='card'><h2>🎮 Jogo</h2>" +
+    "<p class='muted'>Tudo que tu muda aqui cai no mesmo banco que o jogo lê — " +
+    "mudou no painel, vale no jogo. O painel dentro do jogo continua igual.</p>" +
+    "<a class='btn blue' style='text-align:center;text-decoration:none' href='/'>🎮 ABRIR O JOGO</a>" +
+    "<button class='btn ghost' onclick='logout(\"\")'>Sair do painel</button></div>";
+}
+function savePix(){
+  saveConfig({ pixKey: $("cfgPixKey").value.trim(),
+    pixName: $("cfgPixName").value.trim(), city: $("cfgCity").value.trim() },
+    "💾 Pix salvo! Já valendo nas recargas.");
+}
+function saveRankedCfg(){
+  var rewards = {};
+  ["bronze","prata","ouro","platina","diamante","heroico","mestre"].forEach(function(k){
+    rewards[k] = Math.round(Number($("rk_" + k).value) || 0);
+  });
+  saveConfig({ ranked: { seasonDays: Math.round(Number($("rk_seasonDays").value) || 30),
+    rewards: rewards } }, "💾 Ranqueada salva!");
+}
+function resetSeason(){
+  askConfirm("Reiniciar a temporada?",
+    "Todo mundo recebe a recompensa da patente em ouro, os pontos voltam pra 1000 " +
+    "e começa a próxima temporada. Não dá pra desfazer.",
+    "🔄 REINICIAR MESMO", true, function(){
+      api("/api/dono/ranked-temporada", {}).then(function(j){
+        if (!checkAuth(j)) return;
+        if (!j.ok){ toast(failMsg(j), true); return; }
+        toast("🔄 Temporada nova começou!");
+        refresh();
+      });
+    });
+}
+
+/* ---------- início ---------- */
+if (token) enterApp();
+</script>
+</body>
+</html>
