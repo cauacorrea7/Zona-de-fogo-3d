@@ -2765,6 +2765,9 @@ const server = http.createServer((req, res) => {
           hp: gelador ? 450 : ICE_HP,
           expiresAt: t + (gelador ? 40000 : ICE_TTL_MS) };
         room.walls.set(wall.id, wall);
+        // gelo instantaneo na ranqueada: avisa todo mundo NA HORA,
+        // sem esperar o proximo snapshot
+        broadcastEvent(room, { kind: "icewall", wall: publicWall(wall, t) }, p.id);
         return sendJson(res, 200, { ok: true, wall: publicWall(wall, t) });
       }
 

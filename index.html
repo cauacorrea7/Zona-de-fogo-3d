@@ -178,7 +178,7 @@
   #hitmark i{position:absolute;background:#ffd23e;}
   #hitmark i:nth-child(1){left:9px;top:0;width:2px;height:20px;}
   #hitmark i:nth-child(2){left:0;top:9px;width:20px;height:2px;}
-  #ammo{position:absolute;right:16px;bottom:calc(222px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));text-align:right;
+  #ammo{display:none !important; /* contagem de bala do canto tirada (Vice); municao fica nos slots */ position:absolute;right:16px;bottom:calc(222px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));text-align:right;
     font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 2px 5px rgba(0,0,0,.8);}
   #ammo .mag{font-size:34px;line-height:1;}
   #ammo .mag.empty{color:var(--bad);}
@@ -3142,7 +3142,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v12:16</div>
+  <div id="buildTag">v12:56</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -9297,10 +9297,16 @@ function scopeAdsLevel(){
       (state.aim || 0) <= 0.45) return 0;
   return currentScope() || (state.weapon === "awm" ? 4 : 0);
 }
+/* Zoom igual FF (base FOV 62): normal = zoom leve da arma (46-54),
+   2x = FOV 31 (~2x de verdade), 4x = FOV 16 (~4x), luneta da AWM
+   tambem 4x de verdade (antes FOV 34 com reticulo 4x nao batia).
+   Sem borda preta; seguir boneco so na Padrao e AWM sem puxar
+   continuam nas regras da assistencia. */
 function scopeZoomFov(wk){
   var sc = scopeOf(wk);
   if (sc === 4) return 16;
   if (sc === 2) return 31;
+  if (wk === "awm") return 16;
   return WEAPONS[wk].zoom;
 }
 function scopeSensMul(){
@@ -13814,7 +13820,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v12:16";
+var BUILD_TAG = "v12:56";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -16577,8 +16583,7 @@ function bulletImpact(b, point, object, faceNormal){
       bot.predDmg = (bot.predDmg || 0) + pred;
       bot.hp = Math.max(0, (bot.serverHp != null ? bot.serverHp : bot.hp) - bot.predDmg);
       updateBotBar(bot);
-      showDamageNumber(hitPoint, pred, headshot);
-      if (headshot && bot.hp > 0) showCapaFx(false);
+      showDamageNumber(hitPoint, pred, headshot, false); /* emoji do capa SO ao matar (evento death) */
       var predKill = bot.hp <= 0 && bot.alive;
       if (predKill){
         bot.alive = false; bot.deadT = 0; bot.predDead = true;
@@ -16619,14 +16624,12 @@ function bulletImpact(b, point, object, faceNormal){
       }
       stopEmoteOn(bot.parts);
       bot.hp -= applied;
-      showDamageNumber(point, applied, headshot);
+      var capaKill = bot.hp <= 0 && headshot;
+      showDamageNumber(point, applied, headshot, capaKill);
       if (bot.hp <= 0){
-        if (headshot) showCapaFx(true);
+        if (capaKill) showCapaFx(true); /* emoji do capa SO quando mata na cabeca */
         killBot(bot, null, headshot);
-      } else {
-        if (headshot) showCapaFx(false);
-        updateBotBar(bot);
-      }
+      } else updateBotBar(bot);
     }
     return;
   }
@@ -19903,7 +19906,7 @@ function showDamageFrom(fromX, fromZ, amount, cause){
     el.style.transition = "opacity .45s"; el.style.opacity = 0;
   }, 620);
 }
-function showDamageNumber(point, amount, capa){
+function showDamageNumber(point, amount, capa, killed){
   if (!point || !camera || !(amount > 0)) return;
   var box = $("dmgNums");
   while (box.children.length >= 16) box.removeChild(box.firstChild);
@@ -19912,7 +19915,7 @@ function showDamageNumber(point, amount, capa){
   if (v.z > 1) return;
   var el = document.createElement("div");
   el.className = "dmgNum" + (capa ? " capa" : "");
-  el.textContent = (capa ? "💀 " : "") + Math.round(amount);
+  el.textContent = (capa && killed ? "💀 " : "") + Math.round(amount); /* 💀 so no capa que mata */
   el.style.left = ((v.x*0.5 + 0.5) * (innerWidth || 390) +
                    (capa ? (Math.random()*16 - 8) : (Math.random()*36 - 18))) + "px";
   el.style.top = ((-v.y*0.5 + 0.5) * (innerHeight || 760)) + "px";
@@ -19920,11 +19923,12 @@ function showDamageNumber(point, amount, capa){
   setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
 }
 function showCapaFx(killed){
+  if (!killed) return; /* pedido do Vice: emoji do capa SO ao matar com tiro na cabeca */
   var el = $("capaFx");
   el.className = killed ? "big" : "";
   void el.offsetWidth;              /* reinicia a animacao */
   el.classList.add("show");
-  el.querySelector(".txt").textContent = killed ? "💀 CAPA!" : "CAPA!";
+  el.querySelector(".txt").textContent = "💀 CAPA!";
   SFX.capa();
   clearTimeout(showCapaFx._t);
   showCapaFx._t = setTimeout(function(){ el.classList.remove("show"); }, 1300);
@@ -20982,7 +20986,7 @@ function updateCamera(dt){
     var fpZoom = scopeZoomFov(state.weapon);
     var wantFpFov = 62 + (fpZoom - 62) * aimK;
     if (Math.abs(camera.fov - wantFpFov) > 0.05){
-      camera.fov += (wantFpFov - camera.fov) * dampK(10, Math.min(dt, 0.05));
+      camera.fov += (wantFpFov - camera.fov) * dampK(18, Math.min(dt, 0.05)); /* zoom FF: entra rapido */
       camera.updateProjectionMatrix();
     }
     if (sunLight){
@@ -21044,7 +21048,7 @@ function updateCamera(dt){
               : aimK > 0.02 ? 62 + (zoomFov - 62) * aimK
               : (state && state._fovRun) ? 67 : 62;
     if (Math.abs(camera.fov - wantFov) > 0.05){
-    camera.fov += (wantFov - camera.fov) * dampK(12, Math.min(dt, 0.05));
+    camera.fov += (wantFov - camera.fov) * dampK(18, Math.min(dt, 0.05)); /* zoom FF: entra rapido */
     camera.updateProjectionMatrix();
   }
   if (sunLight){
@@ -22193,6 +22197,10 @@ function applySnapshot(snap){
       }
     });
     iceWalls.slice().forEach(function(wall){
+      /* parede prevista (tmp) ainda esperando confirmacao: NAO apagar
+         no snapshot, senao o gelo instantaneo pisca/some na ranqueada */
+      if (String(wall.id).indexOf("tmp") === 0 &&
+          performance.now() - wall.born < 4000) return;
       if (wall.online && !wallSeen[wall.id])
         removeIceWall(wall, wall.hp < wall.maxHp * 0.5);
     });
@@ -22328,6 +22336,12 @@ function applyOnlineEvent(ev){
     if (myTeamId() && ev.team === myTeamId())
       feed("💀 Tua equipe caiu em #" + ev.teamPlace + "…");
     else feed("👥 Uma equipe foi eliminada! Restam " + ev.teamsAlive + " equipes");
+    return;
+  }
+  if (ev.kind === "icewall" && ev.wall){
+    /* gelo dos outros NA HORA (ranqueada): sem esperar o snapshot */
+    if (scene) spawnIceWall({ id:ev.wall.id, x:ev.wall.x, z:ev.wall.z,
+      ry:ev.wall.ry, hp:ev.wall.hp, ttl:ev.wall.ttl, online:true });
     return;
   }
   if (ev.kind === "bot_loot") return;
