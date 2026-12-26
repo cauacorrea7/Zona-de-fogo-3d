@@ -2061,6 +2061,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     display:block;pointer-events:none;}
   .pfCharWrap.has3d .pfCharInner>svg,.pfCharWrap.has3d .pfCharInner>img{display:none!important;}
   .pfCharWrap .pfCharBadge{z-index:3;}
+  .pfCharWrap.has3d .pfCharInner{position:static;}
   .pfStage .hint{color:var(--dim);font-size:12.5px;font-weight:800;margin-top:2px;}
   #pfEmoteBtn{margin-top:8px;min-height:48px;border:0;border-radius:12px;cursor:pointer;font:inherit;
     font-weight:900;font-style:italic;font-size:15.5px;padding:8px 18px;color:#fff;
@@ -3131,7 +3132,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v19:35</div>
+  <div id="buildTag">v01:20</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -4095,7 +4096,7 @@ setTimeout(function(){
         <button data-v="on">Ligado</button>
         <button data-v="off">Desligado</button>
       </div>
-      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v13:35.</p>
+      <p class="note">Automático tenta o boneco 3D leve em todo aparelho (se travar, desliga sozinho). Desligado = boneco desenhado. Versão v01:20.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mostrar FPS no canto</span></div>
@@ -9074,7 +9075,7 @@ function saveSetting(key, value){
    assistencia e SEM travar/marcar o alvo; sensibilidade livre e mais
    rapida ao atirar/arrastar, quem manda e o dedo. Salvo no celular. */
 var AIM_MODE_NOTES = {
-  padrao: "🧲 Padrão: a mira acompanha automaticamente o alvo ao atirar/mirar, seguindo ele e desacelerando sobre ele.",
+  padrao: "🧲 Padrão: a mira acompanha o alvo ao atirar/mirar e desacelera sobre ele, sem puxar pra baixo pro chão.",
   precisa: "🎯 Precisa: sem assistência — o tiro vai onde a mira aponta, com bem menos dispersão e recuo (maior precisão e controle).",
   controle: "🕹️ Controle Total: sem assistência e sem travar no alvo — tu controla tudo, sensibilidade livre e mais rápida ao atirar/arrastar."
 };
@@ -13661,6 +13662,11 @@ function buildWorld(mapId){
       spot("mushroom", mx, mz); placed++;
     }
   })();
+  /* mundo parado (casas/estruturas/arvores) nao recalcula matriz todo
+     frame: congela a matriz local de tudo que e estatico */
+  cullables.forEach(function(c){
+    c.obj.traverse(function(o){ o.matrixAutoUpdate = false; o.updateMatrix(); });
+  });
   applyLootRoll(20261220);   /* primeiro sorteio (mundo montado) */
 }
 
@@ -13789,7 +13795,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v19:35";
+var BUILD_TAG = "v01:20";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -15726,30 +15732,39 @@ function moveActor(pos, dx, dz, radius){
 }
 /* Quanto da linha cabeca->camera esta livre (pra camera nao entrar na parede) */
 function cameraFreeT(from, to){
-  var dir = to.clone().sub(from), best = 1;
+  /* mesmo teste de antes, sem alocar array por obstaculo (era o maior
+     gerador de lixo por frame) e com rejeicao rapida pela caixa do
+     segmento: obstaculo longe da linha nem entra no teste */
+  var dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+  var segMinX = Math.min(from.x, to.x), segMaxX = Math.max(from.x, to.x);
+  var segMinZ = Math.min(from.z, to.z), segMaxZ = Math.max(from.z, to.z);
+  var best = 1;
+  function slab(f, d, mn, mx, t){
+    if (Math.abs(d) < 1e-6) return (f < mn || f > mx) ? null : t;
+    var t1 = (mn - f) / d, t2 = (mx - f) / d;
+    if (t1 > t2){ var tmp = t1; t1 = t2; t2 = tmp; }
+    t[0] = Math.max(t[0], t1); t[1] = Math.min(t[1], t2);
+    return t[0] > t[1] ? null : t;
+  }
+  var t = [0, 1];
   function check(o){
     var pad = 0.38;
-    var mins = [o.x-o.hw-pad, 0, o.z-o.hd-pad];
-    var maxs = [o.x+o.hw+pad, o.h+0.25, o.z+o.hd+pad];
-    var f = [from.x,from.y,from.z], d = [dir.x,dir.y,dir.z];
-    var fromInside = f[0]>mins[0] && f[0]<maxs[0] && f[1]>mins[1] && f[1]<maxs[1] &&
-                     f[2]>mins[2] && f[2]<maxs[2];
-    var tmin = 0, tmax = 1, ok = true;
-    for (var a=0;a<3;a++){
-      if (Math.abs(d[a]) < 1e-6){
-        if (f[a] < mins[a] || f[a] > maxs[a]){ ok = false; break; }
-      } else {
-        var t1 = (mins[a]-f[a])/d[a], t2 = (maxs[a]-f[a])/d[a];
-        if (t1 > t2){ var tmp=t1; t1=t2; t2=tmp; }
-        tmin = Math.max(tmin,t1); tmax = Math.min(tmax,t2);
-        if (tmin > tmax){ ok = false; break; }
-      }
-    }
-    if (!ok) return;
+    var minX = o.x - o.hw - pad, maxX = o.x + o.hw + pad;
+    var minZ = o.z - o.hd - pad, maxZ = o.z + o.hd + pad;
+    if (maxX < segMinX || minX > segMaxX ||
+        maxZ < segMinZ || minZ > segMaxZ) return;
+    var maxY = o.h + 0.25;
+    var fromInside = from.x > minX && from.x < maxX &&
+                     from.y > 0 && from.y < maxY &&
+                     from.z > minZ && from.z < maxZ;
+    t[0] = 0; t[1] = 1;
+    if (!slab(from.x, dx, minX, maxX, t)) return;
+    if (!slab(from.y, dy, 0, maxY, t)) return;
+    if (!slab(from.z, dz, minZ, maxZ, t)) return;
     if (o.house && fromInside){
       /* cabeca dentro da casa: camera fica dentro tambem (nao fura o teto/parede) */
-      if (tmax > 0.001 && tmax < best) best = tmax;
-    } else if (tmin > 0.001 && tmin < best) best = tmin;
+      if (t[1] > 0.001 && t[1] < best) best = t[1];
+    } else if (t[0] > 0.001 && t[0] < best) best = t[0];
   }
   for (var i=0;i<obstacles.length;i++) check(obstacles[i]);
   for (var j=0;j<houseVolumes.length;j++) check(houseVolumes[j]);
@@ -15959,7 +15974,7 @@ function updateAimAssist(dt){
   }
   var eyeY = player.position.y + POSE_EYE[state.pose || 0];
   var pitch = camPitch + state.recoil * 0.035 + (state.kickPitch || 0);
-  var cone = mode === "padrao" ? 0.15 : 0.07;   /* Padrao: cone largo, acompanha o alvo */
+  var cone = mode === "padrao" ? 0.13 : 0.07;   /* Padrao: cone largo, acompanha o alvo */
   var best = null, bestAng = cone, bestYaw = 0, bestPitch = 0, bestDist = 0;
   for (var i=0;i<bots.length;i++){
     var bot = bots[i];
@@ -15969,7 +15984,7 @@ function updateAimAssist(dt){
     var dx = bp.x - player.position.x, dz = bp.z - player.position.z;
     var dist = Math.hypot(dx, dz);
     if (dist < 2.5 || dist > 78) continue;
-    var chestY = bp.y + POSE_TARGET_Y[bot.pose || 0];
+    var chestY = bp.y + [1.44, 1.04, 0.52][bot.pose || 0]; /* peito alto/pescoco: assistencia nao mira no chao */
     var dYaw = wrapAngle(Math.atan2(dx, -dz) - camYaw - (state.kickYaw || 0));
     var dPitch = Math.atan2(chestY - eyeY, dist) - pitch;
     var ang = Math.hypot(dYaw * Math.cos(pitch), dPitch);
@@ -15992,7 +16007,7 @@ function updateAimAssist(dt){
       if (_assistFrom){
         _assistFrom.set(player.position.x, eyeY, player.position.z);
         var bp2 = best.parts.group.position;
-        _assistTo.set(bp2.x, bp2.y + POSE_TARGET_Y[best.pose || 0], bp2.z);
+        _assistTo.set(bp2.x, bp2.y + [1.44, 1.04, 0.52][best.pose || 0], bp2.z);
         aimAssistState.losOk = hasLOS(_assistFrom, _assistTo);
       } else aimAssistState.losOk = true;
     }
@@ -16003,15 +16018,20 @@ function updateAimAssist(dt){
         bestAng < 0.034 && bestDist < 55;
       if (strength > 0){
         var prox = 1 - bestAng / cone;
-        aimAssistState.slow = 1 - 0.6 * prox;
+        aimAssistState.slow = 1 - 0.45 * prox;
         if (input.aiming || input.firing){
-          /* acompanha o alvo de verdade: puxa forte seguindo o movimento
-             dele (recalcula todo frame), sem passar do alvo */
-          var pull = Math.min(1, dt * 9) * (input.firing ? 0.85 : 0.65);
-          var capY = input.firing ? 0.05 : 0.038;
-          var capP = input.firing ? 0.034 : 0.026;
-          var stepYaw = Math.max(-capY, Math.min(capY, bestYaw * pull));
-          var stepPitch = Math.max(-capP, Math.min(capP, bestPitch * pull));
+          /* Acompanhamento estilo FF: horizontal firme seguindo o alvo;
+             vertical bem mais leve e assimetrica — pra cima ajuda a subir
+             pra capa, pra baixo quase nao puxa, entao a mira NAO desce
+             sozinha pro chao. Tetos por segundo (dt): mesmo comportamento
+             em 30, 60 ou 120 FPS, sem passar do alvo. */
+          var pullY = 1 - Math.exp(-dt * (input.firing ? 7.5 : 5.5));
+          var pullP = 1 - Math.exp(-dt * (bestPitch > 0 ? 4.2 : 1.4));
+          var capY = (input.firing ? 1.7 : 1.25) * dt;
+          var capP = (bestPitch > 0 ? 0.85 : 0.3) * dt;
+          var stepYaw = Math.max(-capY, Math.min(capY, bestYaw * pullY));
+          var stepPitch = Math.abs(bestPitch) < 0.012 ? 0
+            : Math.max(-capP, Math.min(capP, bestPitch * pullP));
           camYaw += stepYaw;
           camPitch = Math.max(-0.5, Math.min(0.65, camPitch + stepPitch));
         }
@@ -16076,7 +16096,7 @@ function updateAimPhysics(dt){
   state.recoil = Math.max(0, Math.min(1.15, _springOut[0]));
   state.recoilVel = _springOut[1];
   aimSpringStep(state.kickPitch, state.kickVel, 0, 95, 15, dt, _springOut);
-  state.kickPitch = Math.max(-0.02, Math.min(0.13, _springOut[0]));
+  state.kickPitch = Math.max(0, Math.min(0.13, _springOut[0]));
   state.kickVel = _springOut[1];
   aimSpringStep(state.kickYaw || 0, state.kickYawVel || 0, 0, 95, 15, dt, _springOut);
   state.kickYaw = Math.max(-0.03, Math.min(0.03, _springOut[0]));
@@ -16183,7 +16203,7 @@ function updateCrosshair(){
    gira rapido. Pura e testavel em simulacao. */
 function lookCurve(deltaPx){
   var a = Math.abs(deltaPx);
-  return deltaPx * (0.52 + 0.48 * Math.min(1, a / 26));
+  return deltaPx * (0.62 + 0.38 * Math.min(1, a / 30));
 }
 /* Arrastar no botao de atirar (FF): mesmo giro do arrasto de camera.
    dx>0 gira pra direita, dy<0 (arrastar pra cima) sobe a mira pra capa,
@@ -16191,7 +16211,7 @@ function lookCurve(deltaPx){
    [deltaYaw, deltaPitch] reusando o array do chamador. */
 function fireDragLook(dx, dy, sensMul, out){
   out[0] = lookCurve(dx) * 0.0052 * sensMul;
-  out[1] = -lookCurve(dy) * 0.0042 * sensMul;
+  out[1] = -lookCurve(dy) * 0.0046 * sensMul;
   return out;
 }
 /* o botao acompanha o dedo so um pouquinho (elastico, teto 26px):
@@ -21178,7 +21198,7 @@ window.addEventListener("pointermove", function(e){
   var pitchMin = isDropping() ? -1.15 : -0.5;
   var pitchMax = isDropping() ? 0.85 : 0.65;
   camPitch = Math.max(pitchMin, Math.min(pitchMax,
-    camPitch - lookCurve(dy) * 0.0042 * sensMul));
+    camPitch - lookCurve(dy) * 0.0046 * sensMul));
 }, { passive:true });
 function lookEnd(e){ if (e.pointerId === lookId) lookId = null; }
 window.addEventListener("pointerup", lookEnd);
@@ -21659,11 +21679,17 @@ function updateRemote(bot, dt){
   bot.parts.group.rotation.z = 0;
   bot.barBg.visible = true;
   bot.parts.group.rotation.x = Math.min(0.1, bot.speed * 0.014);
-  /* interpolacao suave entre os pacotes do servidor (10x/segundo) */
+  /* interpolacao suave entre os pacotes do servidor (10x/segundo) com
+     extrapolacao curta (max 120ms na direcao que ele vinha): inimigo
+     menos atrasado na tela, sem passar do ponto quando ele para */
   var k = dampK(10.5, dt);
-  var dx = bot.tx - pos.x, dz = bot.tz - pos.z;
-  if (Math.hypot(dx, dz) > 14){ pos.set(bot.tx, bot.ty, bot.tz); }  /* respawn/teleporte */
-  else {
+  var age = bot._snapAt ? Math.min(0.12, (Date.now() - bot._snapAt) / 1000) : 0;
+  var aimX = bot.tx + (bot.vx || 0) * age;
+  var aimZ = bot.tz + (bot.vz || 0) * age;
+  var dx = aimX - pos.x, dz = aimZ - pos.z;
+  if (Math.hypot(bot.tx - pos.x, bot.tz - pos.z) > 14){
+    pos.set(bot.tx, bot.ty, bot.tz);  /* respawn/teleporte */
+  } else {
     pos.x += dx * k;
     pos.z += dz * k;
     pos.y += (bot.ty - pos.y) * dampK(16, dt);
@@ -21866,6 +21892,16 @@ function applySnapshot(snap){
     if (p.likes != null) remote.likes = p.likes;
     remote.downed = !!p.downed;
     updateRemoteCosmetics(remote, p);
+    if (isFinite(p.x) && isFinite(p.z) && remote._snapAt){
+      var sdt2 = (Date.now() - remote._snapAt) / 1000;
+      if (sdt2 > 0.03 && sdt2 < 0.6){
+        var vx2 = (p.x - remote.tx) / sdt2, vz2 = (p.z - remote.tz) / sdt2;
+        var vl2 = Math.hypot(vx2, vz2);
+        if (vl2 > 11){ vx2 *= 11 / vl2; vz2 *= 11 / vl2; }
+        remote.vx = vx2; remote.vz = vz2;
+      }
+    }
+    remote._snapAt = Date.now();
     remote.tx = isFinite(p.x) ? p.x : remote.tx;
     remote.ty = isFinite(p.y) ? p.y : 0;
     remote.tz = isFinite(p.z) ? p.z : remote.tz;
@@ -22365,6 +22401,7 @@ function connectOnline(){
   online.es = es;
   es.onmessage = function(msg){
     online.errCount = 0;
+    online.lastSnapAt = Date.now();
     var data;
     try{ data = JSON.parse(msg.data); }catch(e){ return; }
     if (data.type === "snap") applySnapshot(data);
@@ -22380,7 +22417,7 @@ function connectOnline(){
     if (!online.active || !online.started || !player || !state) return;
     apiPost("/api/state", {
       code:online.code, id:online.id, token:online.token,
-      s:{
+      s:{ q:(online.stateSeq = (online.stateSeq || 0) + 1),
         x:Math.round(player.position.x*100)/100,
         y:Math.round(player.position.y*100)/100,
         z:Math.round(player.position.z*100)/100,
@@ -22401,6 +22438,22 @@ function connectOnline(){
       }
     }).catch(function(){});
   }, 60);   /* posicao mais fresca = tiro conta sem delay percebido */
+  /* vigia da partida: se o snapshot parar de chegar (SSE morreu de vez),
+     reconecta sozinho na mesma sala — sem ficar congelado pros outros
+     nem virar quit na ranqueada */
+  if (online.watchTimer) clearInterval(online.watchTimer);
+  online.lastSnapAt = Date.now();
+  online.watchTimer = setInterval(function(){
+    if (!online.active || !online.started || online.reconnecting) return;
+    var silent = Date.now() - (online.lastSnapAt || 0);
+    var dead = online.es && online.es.readyState === 2;
+    if ((silent > 4000 || dead) &&
+        Date.now() - (online.lastReconnectAt || 0) > 5000){
+      online.lastReconnectAt = Date.now();
+      feed("📶 Conexão caiu… reconectando");
+      reconnectRoom();
+    }
+  }, 2000);
   /* no lobby/espera nao vai estado: ping a cada 15 s pro servidor saber
      que o jogador continua na sala (sem isso ele caia por timeout) */
   if (online.pingTimer) clearInterval(online.pingTimer);
@@ -24577,12 +24630,8 @@ function char3dBuildProps(){
   props.corredor = g;
   g = G(body); cBox(g, 0.1, 0.34, 0.04, cMat(0xffd23e, 0.4, 0.3), 0, 1.24, 0.21, 0, 0, 0.35);
   props.corredorBody = g;
-  /* Medico: cruz branca/vermelha no peito + touca */
-  g = G(body);
-  cBox(g, 0.3, 0.3, 0.04, cMat(0xf4f7fa, 0.6), 0, 1.26, 0.21);
-  cBox(g, 0.09, 0.24, 0.05, cMat(0xe03131, 0.6), 0, 1.26, 0.21);
-  cBox(g, 0.24, 0.09, 0.05, cMat(0xe03131, 0.6), 0, 1.26, 0.21);
-  props.medico = g;
+  /* Medico: so a touca — a cruz no meio do peito saiu (pedido do Vice
+     na foto do perfil: boneco limpo, sem objeto no meio) */
   g = G(head); cSph(g, 0.27, cMat(0xf4f7fa, 0.7), 0, 0.13, -0.01, 1, 0.62, 1.02);
   props.medicoHead = g;
   /* Gelador: cristal de gelo nas costas */
@@ -24719,8 +24768,8 @@ function pf3dSync(){
     cv.style.height = Math.round(h) + "px";
     if (lobby.cam){
       lobby.cam.aspect = w / h;
-      lobby.cam.position.set(0, 1.66, 4.55);
-      lobby.cam.lookAt(0, 1.02, 0);
+      lobby.cam.position.set(0, 1.62, 4.15);
+      lobby.cam.lookAt(0, 1.0, 0);
       lobby.cam.updateProjectionMatrix();
     }
   }
@@ -27823,11 +27872,9 @@ function applyLobbyCosmetics(){
     lobby.parts.setGunSkin(eq.gun, 0x2a2e35);
   if (lobby.parts.ring) lobby.parts.group.remove(lobby.parts.ring);
   lobby.parts.ring = null;
+  /* sem anel em cima do podio/banco (pedido do Vice na foto do perfil);
+     o titulo continua escrito na placa */
   var title = eq.title && COSMETICS[eq.title];
-  if (title){
-    lobby.parts.ring = makeRing(title.color);
-    lobby.parts.group.add(lobby.parts.ring);
-  }
   var pt = $("lobbyPlateTitle");
   if (pt) pt.textContent = title ? title.title : "";
   /* mochila da ultima partida (se pegou uma) aparece nas costas */

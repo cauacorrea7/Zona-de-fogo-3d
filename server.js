@@ -434,7 +434,13 @@ function sseSend(p, obj) {
   try { p.sse.write("data: " + JSON.stringify(obj) + "\n\n"); } catch (e) { /* conexao caiu */ }
 }
 function broadcast(room, obj, exceptId) {
-  for (const p of room.players.values()) if (p.id !== exceptId) sseSend(p, obj);
+  /* serializa 1 vez e manda a mesma linha pra todo mundo (sala cheia
+     era 14 JSON.stringify do mesmo snapshot a cada tick) */
+  const line = "data: " + JSON.stringify(obj) + "\n\n";
+  for (const p of room.players.values()) {
+    if (p.id === exceptId || !p.sse) continue;
+    try { p.sse.write(line); } catch (e) { /* conexao caiu */ }
+  }
 }
 function broadcastEvent(room, ev, exceptId) {
   broadcast(room, { type: "event", ev }, exceptId);
@@ -1491,7 +1497,7 @@ function tickRankedBots(room, now) {
           const away = target
             ? Math.atan2(bot.x - target.x, bot.z - target.z)
             : Math.random() * Math.PI * 2;
-          botPathTo(bot,
+          botPathTo(bot, room.mapId,
             clamp(bot.x + Math.sin(away) * 13, -MAP_HALF + 10, MAP_HALF - 10),
             clamp(bot.z + Math.cos(away) * 13, -MAP_HALF + 10, MAP_HALF - 10));
         }
@@ -1916,7 +1922,17 @@ setInterval(() => {
       }
     }
     tickAirdrop(room, now);
-    broadcast(room, snapshot(room, now));
+    /* lobby/fila ninguem se move: snapshot 2x/s basta (join/leave e
+       comeco da partida vao na hora); em partida continua 10x/s */
+    room._snapTick = (room._snapTick || 0) + 1;
+    const rankedState = room.ranked ? room.ranked.state : "";
+    const someonePlaying = rankedState === "playing" ||
+      [...room.players.values()].some((pl) => pl.started);
+    if (someonePlaying || room._snapTick % 5 === 0 ||
+        rankedState !== room._lastRankedState) {
+      room._lastRankedState = rankedState;
+      broadcast(room, snapshot(room, now));
+    }
   }
 }, 100);
 
@@ -2408,8 +2424,14 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/state") {
       if (t - p.lastStateAt < 45) return sendJson(res, 200, { ok: true, throttled: true });
-      p.lastStateAt = t;
       const s = body.s || {};
+      /* rede fraca: POST velho chegando depois do novo e ignorado
+         (sem isso o jogador "voltava pra tras" pros outros) */
+      const seq = Number(s.q) || 0;
+      if (seq && seq <= (p.lastSeq || 0))
+        return sendJson(res, 200, { ok: true, stale: true });
+      if (seq) p.lastSeq = seq;
+      p.lastStateAt = t;
       p.drop = p.alive ? cleanDrop(s.ds) : 0;
       if (p.drop === 1) {
         const rt = room.plane;
