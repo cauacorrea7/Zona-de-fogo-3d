@@ -3142,7 +3142,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v12:56</div>
+  <div id="buildTag">v13:44</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -4098,6 +4098,16 @@ setTimeout(function(){
         <button data-v="auto" class="on">🤖<br>Automático</button>
       </div>
       <p class="note">🟢 Suave = mais FPS (resolução menor, sem sombra). 🟡 Médio = equilibrado. 🔴 Ultra = gráfico bonito (resolução alta, sombra e detalhe longe). Automático ajusta sozinho conforme o celular. Aplica na hora e fica salvo.</p>
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>⚡ FPS máximo</span></div>
+      <div class="seg" id="fpsCapSeg">
+        <button data-v="30">30<br><small>economiza</small></button>
+        <button data-v="60" class="on">60<br><small>estável</small></button>
+        <button data-v="90">90</button>
+        <button data-v="120">120<br><small>tela rápida</small></button>
+      </div>
+      <p class="note">Limite de quadros por segundo, salvo no celular. 30 esquenta e gasta menos bateria; 60 é o estável; 90/120 só aparecem de verdade se a tela do aparelho for 90/120Hz (tela de 60Hz não passa de 60). O jogo ajusta a resolução sozinho mirando o FPS escolhido, pra não cair no tiroteio.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Lobby 3D</span></div>
@@ -9041,7 +9051,7 @@ window.addEventListener("error", function(e){
 /* ================= AJUSTES ================= */
 var settings = { sens:1.0, aimSens:0.6, fireSens:0.8, aimAssist:1, aimMode:"padrao", vibrate:true,
                  camMode:"tpp", quality:"auto", diff:"normal", players:14,
-                 color:0xff8a1e, sound:true, showFps:true, dynAim:true, fireDrag:true, minimap:true };
+                 color:0xff8a1e, sound:true, showFps:true, fpsCap:60, dynAim:true, fireDrag:true, minimap:true };
 try{
   var savedCam = localStorage.getItem("zf3d-cam");
   if (savedCam === "fpp" || savedCam === "tpp") settings.camMode = savedCam;
@@ -9067,6 +9077,8 @@ try{
   if (["auto","suave","medio","ultra"].indexOf(savedQ) >= 0)
     settings.quality = savedQ;
   if (localStorage.getItem("zf3d-fps") === "off") settings.showFps = false;
+  var savedFpsCap = parseInt(localStorage.getItem("zf3d-fpscap"), 10);
+  if ([30,60,90,120].indexOf(savedFpsCap) >= 0) settings.fpsCap = savedFpsCap;
   if (localStorage.getItem("zf3d-dynaim") === "off") settings.dynAim = false;
   if (localStorage.getItem("zf3d-firedrag") === "off") settings.fireDrag = false;
   if (localStorage.getItem("zf3d-minimap") === "off") settings.minimap = false;
@@ -9117,25 +9129,46 @@ function syncAimModeSeg(){
    Antes ela so subia com frame <11ms (>90 FPS): em celular 60Hz nunca
    subia de nivel. Agora sobe com frame estavel de 60 FPS. */
 var perf = { tier:1, ema:16, since:0, lastChange:0, fpsN:0, fpsT:0, fps:0,
-             warned:false, dyn:1, dynIdx:0, dynT:0, dynCool:0, upStreak:0 };
-var DYN_STEPS = [1, 0.85, 0.72, 0.6, 0.5];
+             warned:false, dyn:1, dynIdx:0, dynT:0, dynCool:0, upStreak:0,
+             refreshHz:60, minDt:99 };
+var DYN_STEPS = [1, 0.82, 0.66, 0.52, 0.42];
+/* FPS alvo = o escolhido nos Ajustes, sem passar da tela do aparelho
+   (tela 60Hz nao entrega 90/120 de verdade; mirar nela so derrubaria
+   a resolucao a toa). refreshHz e medido pelo menor intervalo real
+   entre quadros que o navegador entrega. */
+function fpsTarget(){
+  var cap = [30,60,90,120].indexOf(settings.fpsCap) >= 0 ? settings.fpsCap : 60;
+  return Math.min(cap, perf.refreshHz || 60);
+}
+function fpsBudgetMs(){ return 1000 / fpsTarget(); }
+/* portao do limite de FPS: segura o quadro ate dar o intervalo do
+   limite (30 = menos calor/bateria, quadro estavel). Tolerancia de
+   2ms pra nao cair pra metade do FPS por jitter da tela. */
+function fpsCapGate(nowMs, lastMs, cap){
+  if ([30,60,90,120].indexOf(cap) < 0) cap = 60;
+  var interval = 1000 / cap, elapsed = nowMs - lastMs;
+  if (elapsed < interval - 2) return { render:false, last:lastMs };
+  var steps = Math.max(1, Math.round(elapsed / interval));
+  var last = elapsed < interval * 2 ? lastMs + steps * interval : nowMs;
+  return { render:true, last:last };
+}
 function perfAdapt(dt){
   perf.dynT += dt;
   if (perf.dynCool > 0) perf.dynCool -= dt;
   if (perf.dynT < 0.35) return null;     /* avalia a cada 0,35s: reage rapido */
   perf.dynT = 0;
-  var ema = perf.ema, act = null;
-  if (ema > 20 && perf.dynCool <= 0){    /* abaixo de ~50 FPS: alivia */
+  var ema = perf.ema, act = null, budget = fpsBudgetMs();
+  if (ema > budget * 1.2 && perf.dynCool <= 0){  /* abaixo do alvo: alivia */
     perf.upStreak = 0;
-    var jump = ema > 34 ? 2 : 1;         /* despencou (pouso): alivia 2 degraus */
+    var jump = ema > budget * 2 ? 2 : 1; /* despencou (pouso): alivia 2 degraus */
     if (perf.dynIdx < DYN_STEPS.length - 1){
       perf.dynIdx = Math.min(DYN_STEPS.length - 1, perf.dynIdx + jump);
       act = "dynDown";
     } else if (settings.quality === "auto" && perf.tier > 0){
       perf.tier--; act = "tierDown";     /* mantem resolucao baixa, sem oscilar */
     }
-    if (act){ perf.dynCool = ema > 34 ? 0.4 : 1.0; perf.ema = Math.min(ema, 19); }
-  } else if (ema < 17.4){                /* 60 FPS estavel: pode subir */
+    if (act){ perf.dynCool = ema > budget * 2 ? 0.4 : 1.0; perf.ema = Math.min(ema, budget * 1.14); }
+  } else if (ema < budget * 1.045){      /* alvo estavel: pode subir */
     perf.upStreak++;
     if (perf.dynIdx > 0 && perf.upStreak >= 4 && perf.dynCool <= 0){
       perf.dynIdx--; act = "dynUp"; perf.upStreak = 0;
@@ -9171,17 +9204,17 @@ function qualityKnobs(){
      nevoa fechando em fogFar (some no fundo, sem pop seco). De perto
      o visual e o mesmo; o que some e o que estava longe/atras. */
   var k = q === "ultra"
-    ? { pr:Math.min(dpr, 1.6), shadow:1536, cull:0.96, particles:64,
+    ? { pr:Math.min(dpr, 1.35), shadow:1024, cull:0.96, particles:48,
         bots:88, detail:64, lod:40, pickup:44,
-        viewBig:108, viewSmall:80, shadowDist:58, fogFar:178 }
+        viewBig:100, viewSmall:74, shadowDist:48, fogFar:168 }
     : q === "medio"
-    ? { pr:Math.min(dpr, 1.05), shadow:768, cull:0.77, particles:36,
+    ? { pr:Math.min(dpr, 1.0), shadow:512, cull:0.77, particles:24,
         bots:68, detail:42, lod:27, pickup:34,
-        viewBig:86, viewSmall:62, shadowDist:42, fogFar:148 }
-    : { pr:0.75, shadow:0, cull:0.61, particles:18,
+        viewBig:80, viewSmall:56, shadowDist:36, fogFar:140 }
+    : { pr:0.7, shadow:0, cull:0.61, particles:12,
         bots:54, detail:30, lod:20, pickup:26,
-        viewBig:68, viewSmall:48, shadowDist:0, fogFar:118 };
-  k.pr = Math.max(0.5, k.pr * perf.dyn);   /* resolucao dinamica */
+        viewBig:62, viewSmall:44, shadowDist:0, fogFar:112 };
+  k.pr = Math.max(0.42, k.pr * perf.dyn);  /* resolucao dinamica */
   _knobsCache = k;
   return k;
 }
@@ -9451,6 +9484,11 @@ segWire("qualitySeg", function(v){
   perf.dynIdx = 0; perf.dyn = 1; perf.upStreak = 0; perf.dynCool = 0;
   saveSetting("zf3d-quality", v); applyQuality();
 });
+segWire("fpsCapSeg", function(v){
+  settings.fpsCap = [30,60,90,120].indexOf(parseInt(v,10)) >= 0 ? parseInt(v,10) : 60;
+  saveSetting("zf3d-fpscap", settings.fpsCap);
+  perf.dynCool = 0; perf.upStreak = 0;   /* readapta mirando o novo FPS */
+});
 segWire("fpsSeg", function(v){
   settings.showFps = (v === "on");
   saveSetting("zf3d-fps", v);
@@ -9463,6 +9501,7 @@ function syncSeg(id, val){
 }
 syncSeg("qualitySeg", settings.quality);
 syncSeg("fpsSeg", settings.showFps ? "on" : "off");
+syncSeg("fpsCapSeg", String(settings.fpsCap));
 $("fpsChip").style.display = settings.showFps ? "block" : "none";
 segWire("diffSeg", function(v){ settings.diff = v; });
 segWire("playersSeg", function(v){
@@ -13739,7 +13778,7 @@ function applyQuality(){
 }
 
 /* ===== Particulas de impacto / poeira (pool leve, reaproveita tudo) ===== */
-var particles = [], flashMesh = null, flashLight = null, flashT = 0;
+var particles = [], particleCursor = 0, flashMesh = null, flashLight = null, flashT = 0;
 var particleGeo = null;
 function spawnParticles(pos, normal, color, count, speed, life, size){
   if (!pos || !normal || !isFinite(pos.x) || !isFinite(pos.z)) return;
@@ -13749,12 +13788,16 @@ function spawnParticles(pos, normal, color, count, speed, life, size){
   var cap = knobsP.particles;
   /* efeito conforme a qualidade: Suave solta ~45%, Medio ~70%, Ultra tudo;
      longe da camera solta metade (impacto continua visivel, sem travar) */
-  var qMul = cap >= 64 ? 1 : cap >= 36 ? 0.7 : 0.45;
+  var qMul = cap >= 48 ? 1 : cap >= 24 ? 0.7 : 0.45;
   if (player && pos.distanceToSquared(player.position) > 30 * 30) qMul *= 0.55;
   count = Math.max(1, Math.round(count * qMul));
   for (var i=0;i<count;i++){
     var pt = null;
-    for (var j=0;j<particles.length;j++) if (!particles[j].alive){ pt = particles[j]; break; }
+    /* cursor circular: nao varre o pool do zero a cada tiroteio */
+    for (var j=0;j<particles.length;j++){
+      var cand = particles[(particleCursor + j) % particles.length];
+      if (!cand.alive){ pt = cand; particleCursor = (particleCursor + j + 1) % particles.length; break; }
+    }
     if (!pt){
       if (particles.length >= cap) return;
       if (!particleGeo) particleGeo = new THREE.TetrahedronGeometry(0.09);
@@ -13820,7 +13863,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v12:56";
+var BUILD_TAG = "v13:44";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -21058,7 +21101,7 @@ function updateCamera(dt){
 }
 
 var loopTimers = { mark:0, cull:0, cross:0 };
-var _shadowFlip = false;
+var _shadowFlip = 0;
 var _camTmp = null, _camTmp2 = null;
 var _camAnchor = null, _camLookSm = null, _camLookInit = false;
 var _planeAnchor = null, _camTsm = null;
@@ -21077,15 +21120,18 @@ if (inGame && !paused && state){
   var frameMs = Math.min(_realFrameDt * 1000, 100);
   if (!_perfCounted){            /* mede 1x por frame real, nao por passo */
     _perfCounted = true;
-    perf.ema += (frameMs - perf.ema) * 0.05;
+    perf.ema += (frameMs - perf.ema) * (frameMs > 34 ? 0.18 : 0.05);
     perf.fpsN++; perf.fpsT += _realFrameDt;
   }
   perf.since += dt;
   if (perf.fpsT >= 1){
     perf.fps = Math.round(perf.fpsN / perf.fpsT);
     perf.fpsN = 0; perf.fpsT = 0;
-    if (settings.showFps)   /* cor fixa: nada piscando no aviao */
-      $("fpsChip").textContent = perf.fps + " FPS";
+    if (settings.showFps){  /* 1x/s: texto + cor pelo FPS real */
+      var chip = $("fpsChip");
+      chip.textContent = perf.fps + " FPS";
+      chip.style.color = fpsColor(perf.fps);
+    }
   }
   if (perf.since > 0.8){   /* adapta tambem no voo, em silencio (sem aviso) */
     var adaptAct = perfAdapt(dt);
@@ -21241,7 +21287,7 @@ if (inGame && !paused && state){
     loopTimers.mark = 0.1; updateMarkPin(); updateReviveBtn(); updateTeamArrows();
     if (mapOpen){ drawBigMap(); updateMapHint(); }
     loopTimers.mini = (loopTimers.mini || 0) + 1;
-    if (loopTimers.mini % 2 === 0) drawMiniMap();   /* ~5x/s, leve e sem atraso */
+    if (loopTimers.mini % (perf.ema > 25 ? 4 : 2) === 0) drawMiniMap(); /* ~5x/s, FPS baixo ~2,5x/s */
   }
   updateAimAssist(dt);
   if (typeof updateReviveBar === "function") updateReviveBar();
@@ -21261,11 +21307,26 @@ if (inGame && !paused && state){
 }
 }
 var _menuEl = null, _overlayCheckAt = 0, _overlayOpen = false;
+var _lastRafMs = 0, _lastFrameAtMs = 0;
 function loop(){
   requestAnimationFrame(loop);
   if (!rendererReady) return;
   try{
     _frameNowMs = performance.now();
+    /* mede a tela pelo menor intervalo real entre quadros */
+    if (_lastRafMs){
+      var rafDt = _frameNowMs - _lastRafMs;
+      if (rafDt > 4 && rafDt < 40){
+        perf.minDt = Math.min(perf.minDt + 0.002, rafDt);
+        perf.refreshHz = perf.minDt < 9.5 ? 120 : perf.minDt < 12.5 ? 90 : 60;
+      }
+    }
+    _lastRafMs = _frameNowMs;
+    /* limite de FPS dos Ajustes: segura o quadro (menos calor, quadro
+       estavel); o tempo segurado entra no proximo dt, sem perder jogo */
+    var gate = fpsCapGate(_frameNowMs, _lastFrameAtMs, settings.fpsCap);
+    if (!gate.render) return;
+    _lastFrameAtMs = gate.last;
     if (typeof pulseGunGlow === "function" && !document.hidden)
       pulseGunGlow(_frameNowMs / 1000);
     var rawDt = clock.getDelta();
@@ -21300,7 +21361,7 @@ function loop(){
          (typeof char3dOpen === "function" && char3dOpen()) ||
          (typeof pf3dOpen === "function" && pf3dOpen()))){
       /* lobby a ~30fps: metade do trabalho, botao sempre responde */
-      lobby.frameSkip = !lobby.frameSkip;
+      lobby.frameSkip = settings.fpsCap >= 60 ? !lobby.frameSkip : true; /* cap 30 ja segura */
       if (lobby.frameSkip || lobby.dragId !== null){
         if (typeof char3dSync === "function") char3dSync();
         if (typeof pf3dSync === "function") pf3dSync();
@@ -21315,8 +21376,9 @@ function loop(){
       }
     } else if (inGame && scene && camera) {
       if (renderer.shadowMap.enabled){
-        _shadowFlip = !_shadowFlip;
-        renderer.shadowMap.needsUpdate = _shadowFlip;
+        /* sombra 1 frame sim 1 nao; FPS baixo: 1 a cada 3 */
+        _shadowFlip = (_shadowFlip + 1) % (perf.ema > 25 ? 3 : 2);
+        renderer.shadowMap.needsUpdate = _shadowFlip === 0;
       }
       renderer.render(scene, camera);
     }
