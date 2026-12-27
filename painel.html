@@ -112,7 +112,7 @@
   <div class="logo">👑</div>
   <div>
     <h1>PAINEL DO DONO</h1>
-    <div class="ver">Zona de Fogo 3D · Painel v13:40</div>
+    <div class="ver">Zona de Fogo 3D · Painel v00:14</div>
   </div>
   <div class="sp"></div>
   <button class="hbtn hidden" id="btnRefresh" title="Atualizar">🔄</button>
@@ -183,7 +183,7 @@ var RARITIES = [["comum","COMUM"],["rara","💙 RARO"],["epica","💜 ÉPICO"],
 var NAME_COLORS = [["#ffd23e","DOURADO"],["#ff6b1e","FOGO"],["#b45cff","ROXO"],
   ["#35c4ff","GELO"],["#37d67a","NEON"],["#ff4d8d","ROSA"],["#ff8a1e","LARANJA"],
   ["#ffffff","BRANCO"]];
-var SLOT_LABEL = { skin:"👕 Roupas", gun:"🔫 Skins de arma", title:"🏷️ Títulos", emote:"💃 Animações" };
+var SLOT_LABEL = { skin:"👕 Roupas", pants:"👖 Calças", gun:"🔫 Skins de arma", title:"🏷️ Títulos", emote:"💃 Animações" };
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -675,7 +675,7 @@ function renderPrecos(){
   var h = "<div class='card'><h2>💎 Preço dos itens (diamantes)</h2>" +
     "<p class='muted'>Cada arma tem suas skins: escolhe a arma pra ver/mudar o preço das skins dela. " +
     "“Todas” mostra as skins antigas (legado) pelo preço geral. Preço 0 = grátis.</p>" + chips;
-  ["skin","gun","title","emote"].forEach(function(slot){
+  ["skin","pants","gun","title","emote"].forEach(function(slot){
     var items = (DATA.items || []).filter(function(it){
       if (it.slot !== slot || it.deleted) return false;
       if (slot === "gun" && it.weapon && priceWeapon && it.weapon !== priceWeapon) return false;
@@ -694,6 +694,12 @@ function renderPrecos(){
             : priceWeapon ? WEAPONS[priceWeapon] : "todas as armas") + ")</span>" : "";
       var attr = it.attrs && it.attrs.velocidade
         ? " <span class='pill ok'>⚡ Velocidade +" + it.attrs.velocidade + "</span>" : "";
+      if (it.masterOnly){
+        h += "<div class='priceRow'><div class='nm'>" + esc(it.icon || "") +
+          " " + esc(it.name) + "</div>" +
+          "<div class='muted' style='text-align:right'>🔒 Só pegando Mestre (sem preço)</div></div>";
+        return;
+      }
       h += numInput("price_" + key.replace(/[^A-Za-z0-9]/g, "_"), val,
         esc(it.icon || "") + " " + esc(it.name) + extra + attr)
         .replace("<input ", "<input data-price-key='" + esc(key) + "' ");
