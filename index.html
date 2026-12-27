@@ -3166,7 +3166,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v00:14</div>
+  <div id="buildTag">v00:27</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -9229,14 +9229,14 @@ function qualityKnobs(){
      o visual e o mesmo; o que some e o que estava longe/atras. */
   var k = q === "ultra"
     ? { pr:Math.min(dpr, 1.35), shadow:1024, cull:0.96, particles:48,
-        bots:88, detail:64, lod:40, pickup:44,
+        bots:88, detail:64, lod:40, charDetail:30, pickup:44,
         viewBig:100, viewSmall:74, shadowDist:48, fogFar:168 }
     : q === "medio"
     ? { pr:Math.min(dpr, 1.0), shadow:512, cull:0.77, particles:24,
-        bots:68, detail:42, lod:27, pickup:34,
+        bots:68, detail:42, lod:27, charDetail:19, pickup:34,
         viewBig:80, viewSmall:56, shadowDist:36, fogFar:140 }
     : { pr:0.7, shadow:0, cull:0.61, particles:12,
-        bots:54, detail:30, lod:20, pickup:26,
+        bots:54, detail:30, lod:20, charDetail:11, pickup:26,
         viewBig:62, viewSmall:44, shadowDist:0, fogFar:112 };
   k.pr = Math.max(0.42, k.pr * perf.dyn);  /* resolucao dinamica */
   _knobsCache = k;
@@ -11200,13 +11200,13 @@ function makeCharacter(shirt, pants, skin){
   var g = new THREE.Group();
   g.rotation.order = "YXZ";
   var body = new THREE.Group(); g.add(body);
-  var shirtMat = texMat("fabric", shirt, 0.75, 1, 1, true);
+  var shirtMat = texMat("fabric", shirt, 0.68, 1, 1, true);
   /* materiais derivados da cor da roupa (sincronizados no animateWalk) */
   var capMat = mat(0x2c3e57, 0.8), pantsMat = mat(pants || 0x333a44, 0.88);
   var packMat = mat(0x3a4a3a, 0.9), padMat = mat(0x2c3e57, 0.85);
   var tintMats = [ { m:capMat, f:0.82 }, { m:pantsMat, f:0.42 },
                    { m:packMat, f:0.55 }, { m:padMat, f:0.7 } ];
-  var skinMat = mat(skin || 0xe8b48a, 0.6);
+  var skinMat = mat(skin || 0xe8b48a, 0.52);
   var darkMat = cMat(0x22262c, 0.85), darkerMat = cMat(0x14181f, 0.8);
   var hairMat = cMat(0x2a2019, 0.9), gloveMat = cMat(0x2e333b, 0.85);
   var bootMat = mat(0x1d2126, 0.75), soleMat = mat(0x0f1216, 0.95);
@@ -11237,6 +11237,31 @@ function makeCharacter(shirt, pants, skin){
     cBox(body, 0.5, 0.3, 0.32, shirtMat, 0, 0.95, 0)
   ];
   torsoMeshes.forEach(function(m){ m.userData.baseW = m.scale.x; });
+  /* ===== PERSONAGEM REALISTA (v00:27, aprovado pelo Vice) =====
+     Silhueta humana arredondada por cima das caixas: peitoral,
+     abdomen afunilando, trapezio, quadril e laterais. E o MESMO
+     boneco articulado de sempre (fisica/animacao/colisao iguais,
+     nada de foto parada); a foto aprovada e so a referencia do
+     visual. Pecas finas marcadas fine4d somem longe/no Suave. */
+  var realisticBody = new THREE.Group(); body.add(realisticBody);
+  cSph(realisticBody, 0.29, shirtMat, 0, 1.34, 0.015, 1.02, 0.72, 0.62); /* peitoral */
+  cSph(realisticBody, 0.24, shirtMat, -0.14, 1.36, 0.09, 0.72, 0.62, 0.55);
+  cSph(realisticBody, 0.24, shirtMat, 0.14, 1.36, 0.09, 0.72, 0.62, 0.55);
+  cCyl(realisticBody, 0.235, 0.2, 0.42, shirtMat, 0, 1.02, 0.01, 0, 0, 0, 14); /* abdomen */
+  realisticBody.children[realisticBody.children.length-1].scale.z = 0.72;
+  cSph(realisticBody, 0.27, pantsMat, 0, 0.8, 0, 1.02, 0.58, 0.68);      /* quadril */
+  cSph(realisticBody, 0.2, shirtMat, 0, 1.5, -0.03, 1.35, 0.45, 0.72);   /* trapezio */
+  [-1,1].forEach(function(sd){
+    cSph(realisticBody, 0.16, shirtMat, 0.27*sd, 1.42, 0, 0.72, 0.9, 0.85); /* deltoide/ombro */
+    D(cSph(realisticBody, 0.13, shirtMat, 0.24*sd, 1.08, 0.04, 0.55, 1.25, 0.8)); /* obliquo */
+    /* dobras/costuras do tecido (fine: so de perto) */
+    D(cBox(bodyDetail, 0.018, 0.34, 0.014, darkMat, 0.19*sd, 1.12, 0.195, 0, 0, 0.16*sd));
+    D(cBox(bodyDetail, 0.018, 0.26, 0.014, darkMat, 0.1*sd, 1.02, 0.19, 0, 0, -0.22*sd));
+    D(cBox(bodyDetail, 0.16, 0.016, 0.014, darkMat, 0.15*sd, 0.94, 0.185, 0, 0, 0.1*sd));
+    D(cBox(bodyDetail, 0.2, 0.018, 0.02, padMat, 0.16*sd, 1.45, 0.16, 0, 0.25*sd, -0.3*sd)); /* clavicula/costura */
+  });
+  D(cBox(bodyDetail, 0.3, 0.016, 0.014, darkMat, 0, 1.18, 0.2));   /* dobra da barriga */
+  D(cBox(bodyDetail, 0.26, 0.014, 0.014, darkMat, 0, 1.08, 0.195));
   cCyl(body, 0.17, 0.2, 0.12, padMat, 0, 1.52, 0);                    /* gola */
   cBox(body, 0.09, 0.52, 0.03, darkMat, -0.16, 1.24, 0.19);           /* alcas do arnes */
   cBox(body, 0.09, 0.52, 0.03, darkMat, 0.16, 1.24, 0.19);
@@ -11295,7 +11320,11 @@ function makeCharacter(shirt, pants, skin){
 
   /* ----- cabeca: rosto, oculos, headset, cabelo, bone / capacete ----- */
   var head = new THREE.Group(); head.position.y = 1.78; body.add(head);
-  cCyl(body, 0.09, 0.1, 0.16, skinMat, 0, 1.58, 0);                   /* pescoco */
+  cCyl(body, 0.082, 0.105, 0.19, skinMat, 0, 1.58, 0.01, 0, 0, 0, 12); /* pescoco afunilado */
+  D(cSph(bodyDetail, 0.07, skinMat, 0, 1.55, 0.075, 0.75, 0.9, 0.6));  /* frente do pescoco */
+  [-1,1].forEach(function(sd){
+    D(cCyl(bodyDetail, 0.028, 0.04, 0.17, skinShadowMat, 0.075*sd, 1.56, 0.045, 0.15, 0, 0.28*sd, 8));
+  });
   cSph(head, 0.245, skinMat, 0, 0, 0, 0.92, 1.05, 0.98);              /* cranio/rosto */
   /* pecas do rosto normal: somem quando a mascara de caveira entra,
      senao nariz/oculos/headset vazam por cima da mascara (bug) */
@@ -11336,6 +11365,13 @@ function makeCharacter(shirt, pants, skin){
   D(cBox(faceDetail, 0.072, 0.019, 0.026, lipMat, 0, -0.168, 0.198));              /* labio de baixo */
   D(cBox(faceDetail, 0.082, 0.006, 0.012, pupilMat, 0, -0.157, 0.21));             /* linha da boca */
   D(cSph(faceDetail, 0.052, skinMat, 0, -0.208, 0.135, 1, 0.72, 0.72));            /* queixo */
+  [-1,1].forEach(function(sd){
+    D(cBox(faceDetail, 0.07, 0.012, 0.018, skinShadowMat, 0.088*sd, 0.058, 0.23, 0, 0, -0.08*sd)); /* palpebra */
+    D(cSph(faceDetail, 0.026, skinShadowMat, 0.222*sd, -0.015, 0.018, 0.32, 0.72, 0.5)); /* dentro da orelha */
+    D(cSph(faceDetail, 0.075, skinMat, 0.13*sd, -0.14, 0.085, 0.72, 1.05, 0.78)); /* mandibula */
+    D(cBox(faceDetail, 0.014, 0.07, 0.014, skinShadowMat, 0.052*sd, -0.105, 0.215, 0, 0, 0.28*sd)); /* sulco do sorriso */
+  });
+  D(cSph(faceDetail, 0.045, skinMat, 0, -0.225, 0.1, 1.05, 0.62, 0.8)); /* queixo arredondado */
   /* masculino: barba curta + bigode + costeleta */
   var maleFace = new THREE.Group(); faceDetail.add(maleFace);
   D(cSph(maleFace, 0.19, hairMat, 0, -0.188, 0.015, 0.95, 0.55, 0.78));
@@ -11360,6 +11396,10 @@ function makeCharacter(shirt, pants, skin){
   D(cBox(hairDetail, 0.055, 0.21, 0.17, hairMat, -0.212, 0.01, -0.02));
   D(cBox(hairDetail, 0.055, 0.21, 0.17, hairMat, 0.212, 0.01, -0.02));
   D(cSph(hairDetail, 0.24, hairMat, 0, -0.02, -0.1, 0.94, 1, 0.72));
+  [-0.16,-0.08,0,0.08,0.16].forEach(function(hx,hi){
+    D(cCyl(hairDetail, 0.026, 0.012, 0.2, hairMat, hx, 0.17, 0.13-Math.abs(hx)*0.25,
+           0.55, 0, (hi-2)*0.12, 7)); /* mechas da franja */
+  });
   /* feminino: mechas da frente + rabo segmentado atras */
   var femaleHairDetail = new THREE.Group(); femaleHairDetail.visible = false;
   head.add(femaleHairDetail);
@@ -11419,10 +11459,17 @@ function makeCharacter(shirt, pants, skin){
     cCyl(shoulder, 0.1, 0.088, 0.34, shirtMat, 0, -0.17, 0);          /* braco */
     D(cSph(shoulder, 0.104, shirtMat, 0, -0.15, 0, 1, 1.3, 1));       /* musculo da manga */
     D(cCyl(shoulder, 0.106, 0.1, 0.055, padMat, 0, -0.09, 0, 0, 0, 0, 12)); /* faixa da manga */
+    cSph(shoulder, 0.115, shirtMat, 0.015*side, -0.03, 0, 0.95, 1.05, 0.95); /* deltoide */
+    D(cSph(shoulder, 0.085, shirtMat, 0, -0.24, 0.035, 0.9, 1.25, 0.9));     /* biceps */
     var elbow = new THREE.Group(); elbow.position.y = -0.34; shoulder.add(elbow);
     cSph(elbow, 0.085, darkMat, 0, 0, -0.03);                         /* cotoveleira */
     cCyl(elbow, 0.082, 0.072, 0.3, shirtMat, 0, -0.15, 0);            /* antebraco */
     D(cCyl(elbow, 0.09, 0.082, 0.17, darkMat, 0, -0.16, 0, 0, 0, 0, 12)); /* protecao do antebraco */
+    D(cSph(elbow, 0.078, shirtMat, 0, -0.1, 0.025, 0.92, 1.3, 0.92));        /* musculo antebraco */
+    D(cCyl(elbow, 0.062, 0.058, 0.055, gloveMat, 0, -0.285, 0.01, 0, 0, 0, 10)); /* punho */
+    [-0.045,0,0.045].forEach(function(kx){
+      D(cSph(elbow, 0.021, gloveMat, kx, -0.395, 0.075));                    /* nos dos dedos */
+    });
     cBox(elbow, 0.13, 0.15, 0.15, gloveMat, 0, -0.34, 0.01);          /* luva */
     D(cBox(elbow, 0.14, 0.055, 0.16, darkMat, 0, -0.315, 0.02));      /* dorso da luva */
     [-0.045, 0, 0.045].forEach(function(fx){                           /* dedos da luva */
@@ -11438,6 +11485,8 @@ function makeCharacter(shirt, pants, skin){
   function makeLeg(side){
     var hip = new THREE.Group(); hip.position.set(0.17 * side, 0.84, 0); body.add(hip);
     cCyl(hip, 0.14, 0.115, 0.42, pantsMat, 0, -0.21, 0);              /* coxa */
+    cSph(hip, 0.145, pantsMat, 0, -0.17, 0.025, 0.92, 1.35, 0.95);    /* musculo da coxa */
+    D(cBox(hip, 0.016, 0.3, 0.014, darkMat, 0.1*side, -0.22, 0.115, 0, 0, 0.1*side)); /* costura/dobra */
     var knee = new THREE.Group(); knee.position.y = -0.42; hip.add(knee);
     cBox(knee, 0.19, 0.2, 0.07, darkMat, 0, -0.02, 0.12);             /* joelheira */
     var legDesign = new THREE.Group(); legDesign.visible = false; hip.add(legDesign);
@@ -11447,12 +11496,16 @@ function makeCharacter(shirt, pants, skin){
     D(cBox(hip, 0.17, 0.19, 0.055, padMat, 0.02 * side, -0.23, 0.125)); /* bolso cargo */
     D(cBox(hip, 0.18, 0.05, 0.06, darkMat, 0.02 * side, -0.145, 0.125)); /* tampa do cargo */
     cCyl(knee, 0.105, 0.088, 0.38, pantsMat, 0, -0.19, 0);            /* canela */
+    cSph(knee, 0.105, pantsMat, 0, -0.13, -0.035, 0.9, 1.3, 0.95);    /* panturrilha */
+    D(cBox(knee, 0.014, 0.24, 0.014, darkMat, 0.075*side, -0.2, 0.085, 0, 0, -0.08*side));
     D(cBox(knee, 0.155, 0.27, 0.045, darkMat, 0, -0.2, 0.095));       /* caneleira */
     D(cCyl(knee, 0.112, 0.112, 0.045, darkMat, 0, -0.085, 0, 0, 0, 0, 12)); /* tira do joelho */
     cBox(knee, 0.2, 0.14, 0.37, bootMat, 0, -0.34, 0.06);              /* bota */
     D(cCyl(knee, 0.108, 0.1, 0.1, bootMat, 0, -0.29, 0, 0, 0, 0, 12)); /* cano da bota */
     cBox(knee, 0.22, 0.05, 0.4, soleMat, 0, -0.4, 0.06);            /* sola */
     cBox(knee, 0.2, 0.1, 0.08, darkerMat, 0, -0.36, 0.23);            /* biqueira */
+    cSph(knee, 0.1, bootMat, 0, -0.37, 0.22, 0.95, 0.62, 1.05);       /* bico arredondado da bota */
+    D(cBox(knee, 0.18, 0.018, 0.3, soleMat, 0, -0.428, 0.07));        /* friso da sola */
     D(cBox(knee, 0.11, 0.016, 0.02, metalMat, 0, -0.315, 0.155, 0.5, 0, 0)); /* cadarcos */
     D(cBox(knee, 0.11, 0.016, 0.02, metalMat, 0, -0.35, 0.185, 0.5, 0, 0));
     D(cBox(knee, 0.19, 0.09, 0.09, soleMat, 0, -0.385, -0.11));       /* salto */
@@ -12220,6 +12273,7 @@ function makeCharacter(shirt, pants, skin){
     /* proporcao 4D: cabeca um pouco menor (mais realista), rosto por genero */
     head.scale.set(f ? 0.9 : 0.96, f ? 0.94 : 0.99, f ? 0.9 : 0.96);
     bodyDetail.scale.x = f ? 0.88 : 1;
+    realisticBody.scale.x = f ? 0.88 : 1;
     maleFace.visible = !f;
     femaleFaceDetail.visible = f;
     parts._lodDirty = true;
@@ -12258,7 +12312,8 @@ function applyBotLod(parts, far, dist){
   if (wasDirty) collectLod(parts);
   /* detalhe 4D (rosto/jaqueta/dedos/cadarco) so de perto: longe o
      boneco volta ao modelo simples e nao custa draw call a toa */
-  var fineOn = dist == null ? !far : dist < 19;
+  var fineDist = (typeof qualityKnobs === "function") ? (qualityKnobs().charDetail || 19) : 19;
+  var fineOn = dist == null ? !far : dist < fineDist;
   if (parts._lodFineOn !== fineOn){
     parts._lodFineOn = fineOn;
     for (var f=0;f<parts._lodFine.length;f++)
@@ -14013,7 +14068,7 @@ function applyQuality(){
   renderer.setPixelRatio(flightLight.on ? Math.min(k.pr, 1) : k.pr);
   var shadowOn = k.shadow > 0 && !flightLight.on && !flightLight.shadowPending;
   renderer.shadowMap.enabled = k.shadow > 0;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMappingExposure = 1.12;
   if (sunLight) sunLight.intensity = 1.65;
   if (hemiLight) hemiLight.intensity = 1.0;
@@ -14135,7 +14190,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v00:14";
+var BUILD_TAG = "v00:27";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -14218,7 +14273,7 @@ function initRenderer(){
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; /* loop pede needsUpdate 1 frame sim, 1 nao */
   clock = new THREE.Clock();
   rendererReady = true;
@@ -28510,6 +28565,8 @@ function buildLobby(){
   sc.add(key);
   var rim = new THREE.DirectionalLight(0x6fb2ff, 0.8);
   rim.position.set(4, 3, -5); sc.add(rim);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.38); /* rosto/roupa sem sombra dura */
+  fill.position.set(0.5, 2.2, 6); sc.add(fill);
   var podium = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.28, 0.3, 24),
     mat(0x2c3542, 0.6));
   podium.position.y = 0.15; sc.add(podium);
