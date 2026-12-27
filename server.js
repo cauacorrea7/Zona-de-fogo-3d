@@ -95,11 +95,21 @@ function publicLootBox(b, now) {
   return { id: b.id, x: r2(b.x), z: r2(b.z), from: b.from, drop: !!b.drop,
     left: Math.max(0, b.expiresAt - (now || Date.now())), items: b.items };
 }
+const LONG_WEAPONS = ["rifle", "escopeta", "fuzil", "mp40", "ump",
+  "awm", "scar", "uzi"];
 function cleanInv(inv) {
   const n = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
   inv = inv && typeof inv === "object" ? inv : {};
+  /* 3 armas igual FF: ate 2 longas (sem repetir) + pistola sempre */
+  const weapons = [];
+  for (const w of (Array.isArray(inv.weapons) ? inv.weapons : [])) {
+    if (LONG_WEAPONS.includes(w) && !weapons.includes(w) && weapons.length < 2)
+      weapons.push(w);
+  }
+  while (weapons.length < 2) weapons.push(null);
   return { kits: n(inv.kits, 9), grenades: n(inv.grenades, 9),
     ice: n(inv.ice, 9), ammo: n(inv.ammo, 400),
+    weapons, hasBat: !!inv.hasBat,
     scope: [2, 4].includes(Number(inv.scope)) ? Number(inv.scope) : 0,
     scopeBag: (Array.isArray(inv.scopeBag) ? inv.scopeBag : [])
       .map(Number).filter((v) => v === 2 || v === 4).slice(0, 3),
@@ -495,9 +505,12 @@ function spawnLootBox(room, victim, now) {
   const items = [];
   let seq = 0;
   const add = (it) => items.push(Object.assign({ iid: "i" + (++seq) }, it));
-  if (WEAPONS.includes(victim.weapon) && victim.weapon !== "bastao" && victim.weapon !== "maos")
-    add({ type: "weapon", weapon: victim.weapon });
   const inv = victim.inv || cleanInv(null);
+  /* caixa do morto leva as 3 armas: 2 longas + pistola (+ bastao) */
+  for (const w of (inv.weapons || []))
+    if (w) add({ type: "weapon", weapon: w });
+  add({ type: "weapon", weapon: "pistola" });
+  if (inv.hasBat) add({ type: "bat" });
   if (inv.ammo > 0) add({ type: "ammo", weapon: inv.ammoType, amount: Math.min(inv.ammo, 120) });
   for (let i = 0; i < inv.kits; i++) add({ type: "kit" });
   for (let i = 0; i < inv.grenades; i++) add({ type: "grenade" });
@@ -1059,6 +1072,7 @@ function startRanked(room, now) {
     /* BOT CAI SO DE PISTOLA (pedido do Vice): arma forte so pegando
        loot nas casas/drop, igual jogador */
     bot.weapon = "pistola";
+    bot.aiBar = [null, null]; /* 2 longas + pistola, igual jogador */
     bot.aiWeapon2 = null;
     bot.teamId = botTeams[bi] || ("solo-" + bot.id);
     const isMate = humanTeams.includes(bot.teamId);
@@ -1306,12 +1320,40 @@ function botPathTo(bot, mapId, tx, tz) {
   bot.aiPath = path;
   bot.aiTx = tx; bot.aiTz = tz;
 }
+const BOT_WPN_TIER = { pistola:1, uzi:2, mp40:3, ump:3, escopeta:3,
+                       rifle:4, scar:5, fuzil:5, awm:6 };
+function botSyncWeapon2(bot) {
+  const longs = (bot.aiBar || []).filter(Boolean);
+  bot.aiWeapon2 = bot.weapon === "pistola" ? (longs[0] || null)
+    : (longs.find((w) => w !== bot.weapon) || "pistola");
+  bot.inv = cleanInv(Object.assign({}, bot.inv,
+    { weapons: bot.aiBar || [null, null] }));
+}
+function botCarryWeapon(bot, wk) {
+  if (!wk || wk === "pistola" || !LONG_WEAPONS.includes(wk)) return true;
+  if (!bot.aiBar) bot.aiBar = [null, null];
+  if (!bot.aiBar.includes(wk)) {
+    const empty = bot.aiBar.indexOf(null);
+    if (empty >= 0) bot.aiBar[empty] = wk;
+    else {
+      const worst = (BOT_WPN_TIER[bot.aiBar[0]] || 0) <=
+                    (BOT_WPN_TIER[bot.aiBar[1]] || 0) ? 0 : 1;
+      if ((BOT_WPN_TIER[wk] || 0) < (BOT_WPN_TIER[bot.aiBar[worst]] || 0))
+        return false;
+      bot.aiBar[worst] = wk;
+    }
+  }
+  if ((BOT_WPN_TIER[wk] || 0) >= (BOT_WPN_TIER[bot.weapon] || 0))
+    bot.weapon = wk;
+  botSyncWeapon2(bot);
+  return true;
+}
 function botLootHouse(bot, now) {
   const roll = bot.weapon === "pistola" ? 0 : Math.random();
   if (roll < 0.3) { /* arma melhor / segunda arma (pistola: garante) */
     const pool = ["awm","fuzil","scar","mp40","rifle","ump","escopeta","uzi"];
     const w = pool[(Math.random() * pool.length) | 0];
-    if (w !== bot.weapon) { bot.aiWeapon2 = bot.weapon; bot.weapon = w; }
+    botCarryWeapon(bot, w);
   } else if (roll < 0.42) bot.aiKits = Math.min(3, (bot.aiKits || 0) + 1);
   else if (roll < 0.5) bot.ep = Math.min(MAX_EP, (bot.ep || 0) + epGain(bot));
   else if (roll < 0.65) {
@@ -1323,7 +1365,8 @@ function botLootHouse(bot, now) {
   } else if (roll < 0.9) bot.aiGrenades = Math.min(3, (bot.aiGrenades || 0) + 1);
   else bot.aiIce = Math.min(3, (bot.aiIce || 0) + 1);
   bot.inv = cleanInv({ kits:bot.aiKits || 0, grenades:bot.aiGrenades || 0,
-    ice:bot.aiIce || 0, ammo:90, ammoType:"ar" });
+    ice:bot.aiIce || 0, ammo:90, ammoType:"ar",
+    weapons:bot.aiBar || [null, null] });
   bot.aiLootedAt = now;
 }
 /* LEVANTAR COMPANHEIRO estilo FF: barra de carregamento no cliente,
@@ -1532,7 +1575,7 @@ function tickRankedBots(room, now) {
         const scoreW = (w) => d < w.ideal[0] ? w.ideal[0] - d
           : d > w.ideal[1] ? (d - w.ideal[1]) * 0.7 : 0;
         if (alt && scoreW(alt) + 3 < scoreW(cur)) {
-          const tmp = bot.weapon; bot.weapon = bot.aiWeapon2; bot.aiWeapon2 = tmp;
+          bot.weapon = bot.aiWeapon2; botSyncWeapon2(bot);
         }
       }
 
@@ -1952,6 +1995,8 @@ setInterval(() => {
         p.hp = MAX_HP; p.ep = 0; p.alive = true; p.respawnAt = 0;
         p.downed = false; p.bleedHp = 0; p.reviveBy = null; p.reviveUntil = 0;
         p.vest = 0; p.helm = 0; p.vestDur = 0; p.helmDur = 0; p.pose = 0; p.drop = 0; p.backpack = 0; p.scope = 0; p.emote = null; p.emoteUntil = 0; // respawn no chao, sem aviao/mochila
+        p.weapon = "pistola"; p.inv = cleanInv(null); /* respawn so de pistola */
+        if (p.bot) { p.aiBar = [null, null]; p.aiWeapon2 = null; }
         p.armorResetUntil = now + 2000; // ignora nivel velho ainda a caminho
         broadcastEvent(room, { kind: "respawn", id: p.id, name: p.name, x: p.x, z: p.z });
       }
@@ -2525,7 +2570,15 @@ const server = http.createServer((req, res) => {
         p.z = clamp(s.z, -lim, lim);
         p.ry = clamp(s.ry, -Math.PI * 2, Math.PI * 2);
       }
-      if (WEAPONS.includes(s.w)) p.weapon = s.w;
+      if (p.alive && s.inv) p.inv = cleanInv(s.inv);
+      /* servidor valida slot: so arma que ele carrega (2 longas +
+         pistola + bastao/punho); arma inventada nao entra */
+      if (WEAPONS.includes(s.w)) {
+        const carried = [...((p.inv && p.inv.weapons) || []),
+                         "pistola", "maos",
+                         ...(p.inv && p.inv.hasBat ? ["bastao"] : [])];
+        if (carried.includes(s.w)) p.weapon = s.w;
+      }
       p.scope = [2, 4].includes(Number(s.sc)) &&
         ["rifle", "fuzil", "mp40", "ump", "scar", "uzi"].includes(p.weapon)
         ? Number(s.sc) : 0;
@@ -2554,7 +2607,6 @@ const server = http.createServer((req, res) => {
         p.backpack = cleanArmorLevel(s.bp);
         if (p.backpack > 3) p.backpack = 3;
       }
-      if (p.alive && s.inv) p.inv = cleanInv(s.inv);
       p.speed = p.downed ? Math.min(1.6, clamp(s.sp, 0, 40))
         : clamp(s.sp, 0, charOf(p) === "corredor" ? ((p.abilityUntil || 0) > Date.now() ? 17.5 : 12.2) : 11); /* v13:21 sprint 10,4; corredor +12%; habilidade x1,45 */
       p.pose = p.downed ? 2 : (p.alive ? cleanPose(s.ps) : 0);
@@ -2700,7 +2752,9 @@ const server = http.createServer((req, res) => {
         const target = room.players.get(String(ev.target || ""));
         if (!target || target.id === p.id || !target.alive || !target.started || target.drop)
           return sendJson(res, 200, { ok: true, ignored: true });
-        const punch = !!ev.punch || p.weapon === "maos";
+        /* bastao so com bastao equipado/carregado; resto e soco */
+        const punch = p.weapon !== "bastao" ||
+                      !(p.inv && p.inv.hasBat);
         const dist = Math.hypot(target.x - p.x, target.z - p.z);
         if (dist > (punch ? PUNCH_RANGE : MELEE_RANGE))
           return sendJson(res, 200, { ok: true, ignored: true });
@@ -2735,16 +2789,22 @@ const server = http.createServer((req, res) => {
       if (ev.kind === "shot") {
         if (p.weapon === "bastao" || p.weapon === "maos")
           return sendJson(res, 200, { ok: true, ignored: true });
-        const shotWeapon = WEAPONS.includes(ev.weapon) ? ev.weapon : p.weapon;
+        /* troca recem-feita pode chegar antes do estado: aceita so
+           arma que esta nos slots (2 longas + pistola) */
+        if (WEAPONS.includes(ev.weapon) && ev.weapon !== "bastao" &&
+            ev.weapon !== "maos" &&
+            [...((p.inv && p.inv.weapons) || []), "pistola"].includes(ev.weapon))
+          p.weapon = ev.weapon;
+        const shotWeapon = p.weapon;
         if (t - p.lastShotAt < shotMinIntervalMs(p, shotWeapon))
           return sendJson(res, 200, { ok: true, throttled: true });
         p.lastShotAt = t;
         const pts = Array.isArray(ev.to) ? ev.to.slice(0, 6) : [];
         broadcastEvent(room, {
-          kind: "shot", id: p.id, weapon: WEAPONS.includes(ev.weapon) ? ev.weapon : p.weapon,
+          kind: "shot", id: p.id, weapon: p.weapon,
           // skin da arma vem da conta (cosmetics do servidor), nunca do
           // cliente: os outros veem o rastro da bala na cor da skin
-          gun: gunSkinFor(p, WEAPONS.includes(ev.weapon) ? ev.weapon : p.weapon),
+          gun: gunSkinFor(p, p.weapon),
           from: [clamp(ev.from && ev.from[0], -MAP_HALF, MAP_HALF), clamp(ev.from && ev.from[1], 0, 30), clamp(ev.from && ev.from[2], -MAP_HALF, MAP_HALF)],
           to: pts.map((q) => [clamp(q && q[0], -MAP_HALF - 60, MAP_HALF + 60), clamp(q && q[1], 0, 40), clamp(q && q[2], -MAP_HALF - 60, MAP_HALF + 60)])
         }, p.id);
@@ -2752,13 +2812,17 @@ const server = http.createServer((req, res) => {
       }
 
       if (ev.kind === "hit") {
-        if (p.weapon === "maos") // maos vazias nao acertam tiro
+        if (WEAPONS.includes(ev.weapon) && ev.weapon !== "bastao" &&
+            ev.weapon !== "maos" &&
+            [...((p.inv && p.inv.weapons) || []), "pistola"].includes(ev.weapon))
+          p.weapon = ev.weapon;
+        if (p.weapon === "maos" || p.weapon === "bastao")
           return sendJson(res, 200, { ok: true, ignored: true });
         const target = room.players.get(String(ev.target || ""));
         if (!target || target.id === p.id || !target.alive || !target.started || target.drop)
           return sendJson(res, 200, { ok: true, ignored: true });
         const dist = Math.hypot(target.x - p.x, target.z - p.z);
-        if (dist > (WEAPON_MAX_RANGE[ev.weapon] || 245))
+        if (dist > (WEAPON_MAX_RANGE[p.weapon] || 245))
           return sendJson(res, 200, { ok: true, ignored: true });
         /* parede/telhado/muro/caixa/gelo bloqueiam: sem LOS, sem dano */
         if (!serverLOS(room, p.x, p.z, target.x, target.z, poseEyeY(p),
@@ -2769,8 +2833,8 @@ const server = http.createServer((req, res) => {
         if (p.hitWindow.length >= 30) // Uzi/MP40 rajada + bagos da escopeta
           return sendJson(res, 200, { ok: true, throttled: true });
         p.hitWindow.push(t);
-        const maxDmg = (WEAPON_MAX_DMG[ev.weapon] || 88) *
-          (1 + 0.05 * (gunAttrsFor(p, ev.weapon).dano || 0));
+        const maxDmg = (WEAPON_MAX_DMG[p.weapon] || 88) *
+          (1 + 0.05 * (gunAttrsFor(p, p.weapon).dano || 0));
         const dmg = clamp(ev.dmg, 1, maxDmg);
         const applied = damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t,
                                { head: !!ev.head });

@@ -440,7 +440,7 @@
   .wbFill{height:100%;width:100%;background:#fff;transition:width .12s linear;}
   .wbFill.low{background:#ff4757;}
   .wbFill.reloading{background:#ffd23e;}
-  .wbSlots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
+  .wbSlots{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;}
   .wslot{position:relative;height:62px;min-height:62px;border-radius:0;
     border:1px solid rgba(255,255,255,.4);box-sizing:border-box;
     background:rgba(12,17,22,.62);
@@ -455,12 +455,12 @@
   .wslot .wic{line-height:1;display:flex;align-items:center;justify-content:center;width:100%;}
   .wslot .wic svg{width:100%;height:42px;fill:#fff;stroke:none;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));}
-  .wslot.fist .wic svg{width:52px;height:46px;}
-  .wslot.pistol .wic svg{width:74px;height:44px;transform:rotate(-24deg);}
+  .wslot.fist .wic svg{width:42px;height:42px;}
+  .wslot.pistol .wic svg{width:58px;height:40px;transform:rotate(-24deg);}
   .wslot.primary .wic{justify-content:flex-end;transform:translateY(-7px);}
-  .wslot.primary .wic svg{width:82%;}
+  .wslot.primary .wic svg{width:96%;}
   .wslot.pistol .wic{justify-content:flex-end;transform:translate(-4px,-6px);}
-  .wslot .wam{position:absolute;left:7px;bottom:9px;font-size:22px;font-weight:700;
+  .wslot .wam{position:absolute;left:5px;bottom:9px;font-size:18px;font-weight:700;
     color:#fff;font-variant-numeric:tabular-nums;line-height:1;
     text-shadow:0 1px 3px rgba(0,0,0,.9);}
   .wslot .wdots{position:absolute;right:6px;top:5px;display:flex;gap:3px;}
@@ -483,9 +483,9 @@
     .wbIcon svg{width:132px;height:36px;} .wbIcon.fist svg{width:40px;height:34px;}
     .wbTrack{height:4px;margin-top:4px;}
     .wslot{height:46px;min-height:46px;padding:0 2px 11px;}
-    .wslot .wic svg{height:32px;} .wslot.fist .wic svg{width:40px;height:34px;}
-    .wslot.pistol .wic svg{width:56px;height:34px;}
-    .wslot .wam{font-size:18px;bottom:7px;left:6px;}
+    .wslot .wic svg{height:32px;} .wslot.fist .wic svg{width:34px;height:32px;}
+    .wslot.pistol .wic svg{width:46px;height:32px;}
+    .wslot .wam{font-size:15px;bottom:7px;left:4px;}
     .wslot.primary::before,.wslot.pistol::before{left:6px;right:12px;bottom:3px;height:3px;}
     #joyBase{left:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:118px;height:118px;}
     #joyKnob{width:52px;height:52px;}
@@ -1860,8 +1860,8 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   .wbMag{font-size:39px;} .wbRes{font-size:20px;} .wbSub{font-size:15px;}
   .wbIcon svg{width:128px;height:38px;} .wbIcon.fist svg{width:44px;height:38px;}
   .wslot{height:56px;min-height:56px;}
-  .wslot .wic svg{height:38px;} .wslot.fist .wic svg{width:46px;height:40px;}
-  .wslot.pistol .wic svg{width:64px;height:40px;}
+  .wslot .wic svg{height:38px;} .wslot.fist .wic svg{width:38px;height:36px;}
+  .wslot.pistol .wic svg{width:50px;height:36px;}
 }
   .pfSlot .ic img.skinPhoto{height:54px;width:auto;max-width:100%;}
   .cfgItemIco img.skinPhoto{display:inline-block;height:36px;width:24px;border-radius:5px;vertical-align:-10px;}
@@ -3293,7 +3293,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v19:36</div>
+  <div id="buildTag">v19:43</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -11644,30 +11644,22 @@ function makeCharacter(shirt, pants, skin){
   D(cBox(bodyDetail, 0.52, 0.07, 0.36, darkMat, 0, 0.9, 0));          /* barra da jaqueta */
 
   /* ----- mochila simples nas costas (some quando pega a de loot) ----- */
-  var defaultPack = new THREE.Group(); body.add(defaultPack);
-  cBox(defaultPack, 0.46, 0.58, 0.24, packMat, 0, 1.16, -0.31);
-  cBox(defaultPack, 0.4, 0.2, 0.27, padMat, 0, 1.42, -0.31);          /* tampa */
-  cBox(defaultPack, 0.3, 0.26, 0.06, padMat, 0, 1.08, -0.45);         /* bolso de tras */
-  cCyl(defaultPack, 0.09, 0.09, 0.42, darkMat, 0, 1.56, -0.31, 0, 0, Math.PI/2); /* saco de dormir */
-  cCyl(defaultPack, 0.055, 0.055, 0.24, cMat(0x2e9bff, 0.5), 0.29, 1.05, -0.31); /* garrafa */
+  /* v19:43 (Vice): sem negocio verde nas costas — mochila e so
+     HUD/loot/capacidade, sem modelo nas costas (jogador/bots/online/
+     lobby usam este mesmo boneco); roupa/skin aparece por baixo */
+  var defaultPack = new THREE.Group(); defaultPack.visible = false; body.add(defaultPack);
   /* mochila pegavel (Nv.1/2/3): modelo detalhado proprio por nivel,
      bolso virado pra tras (rotation.y = PI) */
-  var backpackMesh = new THREE.Group(); backpackMesh.visible = false; body.add(backpackMesh);
+  var backpackMesh = new THREE.Group(); backpackMesh.visible = false; body.add(backpackMesh); /* nunca aparece nas costas */
   var backpackMat = mat(0x5a7d3c, 0.8), backpackTrim = mat(0x24301e, 0.85),
       backpackAccent = mat(0xd8b84a, 0.5);
-  var backpackTiers = [null];
-  for (var bpLv = 1; bpLv <= 3; bpLv++){
-    var tier = buildBackpack(backpackMesh, bpLv, backpackMat, backpackTrim, backpackAccent);
-    tier.position.set(0, 1.13, -0.4);
-    tier.rotation.y = Math.PI;
-    tier.visible = false;
-    backpackTiers.push(tier);
-  }
+  var backpackTiers = [null, null, null, null];
 
   /* ----- colete pegavel (aparece quando equipa; cor = nivel) ----- */
   var armorVest = new THREE.Group(); armorVest.visible = false; body.add(armorVest);
   cBox(armorVest, 0.54, 0.56, 0.13, armorMat, 0, 1.16, 0.2);          /* placa da frente */
-  cBox(armorVest, 0.54, 0.56, 0.1, armorMat, 0, 1.16, -0.2);          /* placa de tras */
+  /* sem placa retangular nas costas (Vice v19:43): colete continua
+     na frente/laterais e a protecao vale igual */
   cBox(armorVest, 0.1, 0.44, 0.34, armorMat, -0.3, 1.14, 0);          /* laterais */
   cBox(armorVest, 0.1, 0.44, 0.34, armorMat, 0.3, 1.14, 0);
   cBox(armorVest, 0.4, 0.12, 0.05, armorTrimMat, 0, 1.38, 0.27);       /* faixa do peito */
@@ -12613,9 +12605,8 @@ function makeCharacter(shirt, pants, skin){
   parts.setBackpack = function(level){
     level = armorLevel(level);
     parts.backpackLevel = level;
-    backpackMesh.visible = level > 0;
-    defaultPack.visible = level === 0;
-    for (var lv = 1; lv <= 3; lv++) backpackTiers[lv].visible = lv === level;
+    backpackMesh.visible = false;   /* nivel vale no HUD/loot, sem modelo nas costas */
+    defaultPack.visible = false;
     if (level > 0){
       backpackMat.color.setHex(BACKPACK_COLORS[level]);
       backpackTrim.color.setHex([0, 0x24301e, 0x16324f, 0x101216][level]);
@@ -14977,7 +14968,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v19:36";
+var BUILD_TAG = "v19:43";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -15821,7 +15812,7 @@ function startMatch(){
     lagX:0, lagY:0, lagVelX:0, lagVelY:0, lastCamYaw:null, lastCamPitch:null,
     backpack:0, hasBat:false, swingT:0, throwT:0, throwKind:"", holstered:false, reserve:startReserve(),
     scopes:{}, scopeBag:[],
-    bar:[null,null,null], currentSlot:3,
+    bar:[null,null], currentSlot:2, /* 2 longas + pistola (slot 2) + punho/bastao (3) */
     boltT:0,
     ammo:{ pistola:WEAPONS.pistola.mag, rifle:WEAPONS.rifle.mag,
            escopeta:WEAPONS.escopeta.mag, fuzil:WEAPONS.fuzil.mag,
@@ -18074,31 +18065,26 @@ function toggleHolster(){
                        : WEAPONS[state.weapon].icon + " " + WEAPONS[state.weapon].name + " na mão!");
 }
 
-/* ===== BARRA DE ARMA igual ao print do Vice (v11:24) =====
-   Caixa escura grande no canto superior direito: municao atual grande
-   / reserva menor, silhueta branca da arma na mao, atributo (so se a
-   skin tiver de verdade) ou nome da arma, barrinha branca embaixo.
-   Embaixo 3 caixas: arma longa · pistola · punho/melee. As 3 armas
-   longas guardadas continuam existindo: a caixa 1 mostra a longa na
-   mao (ou a primeira guardada) e tocar nela de novo alterna pra
-   proxima longa (pontinhos mostram quantas tem). Pistola e punho
-   trocam no 1o toque. Sem arma na mao = punho selecionado. */
+/* ===== BARRA DE ARMA igual ao print do Vice (v19:43: 3 armas) =====
+   Caixa grande + 4 caixas: arma longa 1 · arma longa 2 · pistola ·
+   punho/bastao. Igual FF: comeca so de pistola, pega ate 2 longas.
+   Cada caixa troca no 1o toque; municao de cada arma na sua caixa. */
 function slotWeapon(slot){
   if (!state) return null;
-  if (slot === 3) return "pistola";
-  if (slot === 4) return state.hasBat ? "bastao" : null;
+  if (slot === 2) return "pistola";
+  if (slot === 3) return state.hasBat ? "bastao" : null;
   return state.bar[slot];
 }
 function longWeaponSlots(){
   var out = [];
   if (!state || !state.bar) return out;
-  for (var i=0;i<3;i++) if (state.bar[i]) out.push(i);
+  for (var i=0;i<2;i++) if (state.bar[i]) out.push(i);
   return out;
 }
 function primaryWeaponSlot(){
   var slots = longWeaponSlots();
   if (!slots.length) return -1;
-  if (state.currentSlot >= 0 && state.currentSlot <= 2 &&
+  if (state.currentSlot >= 0 && state.currentSlot <= 1 &&
       state.bar[state.currentSlot]) return state.currentSlot;
   return slots[0];
 }
@@ -18113,29 +18099,22 @@ function weaponBarSubText(wk){
   if (sc) return WEAPONS[wk].name + " · Mira " + sc + "x";
   return WEAPONS[wk].name;
 }
-function tapWeaponBox(kind){
+function tapWeaponBox(kind, slot){
   if (!state || state.over || paused || isDropping()) return;
   if (kind === "primary"){
-    var slots = longWeaponSlots();
-    if (!slots.length){
+    if (!state.bar[slot]){
       feed("▢ Espaço vazio — pega uma arma nas casas 🏠");
       return;
     }
-    var cur = primaryWeaponSlot();
-    if (!state.holstered && state.currentSlot === cur && slots.length > 1){
-      var next = slots[(slots.indexOf(cur) + 1) % slots.length];
-      switchSlot(next);   /* alterna entre as armas longas guardadas */
-      return;
-    }
-    switchSlot(cur);
+    switchSlot(slot);
   } else if (kind === "pistol"){
-    switchSlot(3);
+    switchSlot(2);
   } else {   /* punho / melee */
     if (state.holstered){
       setHolstered(false);
       feed(WEAPONS[state.weapon].icon + " " + WEAPONS[state.weapon].name + " na mão!");
-    } else if (state.hasBat && state.currentSlot !== 4){
-      switchSlot(4);      /* bastao = melee guardado */
+    } else if (state.hasBat && state.currentSlot !== 3){
+      switchSlot(3);      /* bastao = melee guardado */
     } else {
       toggleHolster();    /* punho: maos vazias, tiro vira soco */
     }
@@ -18158,8 +18137,6 @@ function renderWeaponBar(){
   if (bsig === _barSig && bar.children.length) return;
   _barSig = bsig;
   bar.innerHTML = "";
-
-  /* caixa grande: arma na mao (ou punho/bastao) */
   var main = document.createElement("div");
   main.className = "wbMain";
   var magTxt, resTxt, iconKind, subTxt, fillPct, fillCls = "";
@@ -18192,28 +18169,26 @@ function renderWeaponBar(){
     "<div class='wbTrack'><div class='wbFill" + fillCls +
       "' style='width:" + fillPct + "%'></div></div>";
   bar.appendChild(main);
-
-  /* 3 caixas: arma longa · pistola · punho/melee */
+  /* 4 caixas: longa 1 · longa 2 · pistola · punho/melee */
   var slotsWrap = document.createElement("div");
   slotsWrap.className = "wbSlots";
-  var pSlot = primaryWeaponSlot();
-  var pWk = pSlot >= 0 ? state.bar[pSlot] : null;
-  var longSlots = longWeaponSlots();
-  var boxes = [
-    { kind:"primary", wk:pWk, icon:pWk || "vazio",
-      ammo:pWk ? reserveOf(pWk) : "",   /* reserva, igual ao print (77) */
-      on:!state.holstered && state.currentSlot >= 0 && state.currentSlot <= 2,
-      label:pWk ? WEAPONS[pWk].name : "Espaço vazio — sem arma longa" },
-    { kind:"pistol", wk:"pistola", icon:"pistola",
+  var boxes = [0, 1].map(function(slot){
+    var wk = state.bar[slot];
+    return { kind:"primary", slot:slot, wk:wk, icon:wk || "vazio",
+      ammo:wk ? reserveOf(wk) : "",
+      on:!state.holstered && state.currentSlot === slot,
+      label:wk ? WEAPONS[wk].name : "Espaço vazio — sem arma longa" };
+  }).concat([
+    { kind:"pistol", slot:2, wk:"pistola", icon:"pistola",
       ammo:reserveOf("pistola"),
-      on:!state.holstered && state.currentSlot === 3,
+      on:!state.holstered && state.currentSlot === 2,
       label:"Pistola" },
-    { kind:"melee", wk:state.hasBat ? "bastao" : null,
+    { kind:"melee", slot:3, wk:state.hasBat ? "bastao" : null,
       icon:state.hasBat ? "bastao" : "punho",
       ammo:state.hasBat ? "∞" : "",
-      on:state.holstered || state.currentSlot === 4,
+      on:state.holstered || state.currentSlot === 3,
       label:state.hasBat ? "Bastão" : "Punho" }
-  ];
+  ]);
   boxes.forEach(function(b){
     var btn = document.createElement("button");
     btn.type = "button";
@@ -18222,19 +18197,12 @@ function renderWeaponBar(){
                     (b.on ? " on" : "") +
                     (b.kind === "melee" && !state.hasBat ? " fist" : "");
     btn.setAttribute("aria-label", b.label);
-    var dots = "";
-    if (b.kind === "primary" && longSlots.length > 1){
-      dots = "<span class='wdots'>" + longSlots.map(function(sl){
-        return "<i" + (sl === state.currentSlot && !state.holstered
-                         ? " class='dotOn'" : "") + "></i>";
-      }).join("") + "</span>";
-    }
     btn.innerHTML = "<span class='wic'>" +
       weaponIconSvg(b.icon, b.icon !== "punho" && b.icon !== "pistola" && b.icon !== "uzi") + "</span>" +
-      "<span class='wam'>" + b.ammo + "</span>" + dots;
+      "<span class='wam'>" + b.ammo + "</span>";
     btn.addEventListener("pointerdown", function(e){
       e.preventDefault(); e.stopPropagation();
-      tapWeaponBox(b.kind);
+      tapWeaponBox(b.kind, b.slot);
     });
     slotsWrap.appendChild(btn);
   });
@@ -18260,7 +18228,7 @@ function switchSlot(slot){
   if (slot === state.currentSlot && !state.holstered) return;
   var wk = slotWeapon(slot);
   if (!wk){
-    feed(slot === 4 ? "🏏 Sem bastão! Pega um dentro de uma casa 🏠"
+    feed(slot === 3 ? "🏏 Sem bastão! Pega um dentro de uma casa 🏠"
                     : "▢ Espaço vazio — pega uma arma nas casas 🏠");
     return;
   }
@@ -19077,7 +19045,7 @@ function renderBackpack(){
   /* --- ARMAS --- */
   var wpnWrap = $("bpWeapons");
   wpnWrap.innerHTML = "";
-  for (var slot=0; slot<5; slot++){
+  for (var slot=0; slot<4; slot++){ /* 2 longas + pistola + melee */
     (function(slot){
       var wk = slotWeapon(slot);
       var div = document.createElement("div");
@@ -19085,7 +19053,7 @@ function renderBackpack(){
                       (state.currentSlot === slot && !state.holstered ? " on" : "");
       if (!wk){
         div.innerHTML = '<div class="ammoTxt">— / —</div>' +
-          '<span class="wnm">' + (slot === 4 ? "Melee" : "Espaço vazio") + '</span>' +
+          '<span class="wnm">' + (slot === 3 ? "Melee" : "Espaço vazio") + '</span>' +
           '<svg class="gun" width="110" height="27" viewBox="0 0 220 54"><rect x="30" y="18" width="160" height="16" ' +
           'fill="none" stroke="rgba(255,255,255,.35)" stroke-dasharray="6 5"/></svg>' +
           bpAccessories("rifle").replace(/ full/g, "")
@@ -19121,7 +19089,7 @@ function renderBackpack(){
         SFX.reload(state.weapon); renderBackpack();
       });
       div.addEventListener("click", function(){
-        if (!wk){ $("bpMsg").textContent = slot === 4
+        if (!wk){ $("bpMsg").textContent = slot === 3
           ? "Sem bastão! Pega um dentro de uma casa"
           : "Espaço vazio — pega uma arma nas casas"; return; }
         if (slot === state.currentSlot && !state.holstered){
@@ -19459,9 +19427,18 @@ function pickupItem(p){
       state.ammo[p.weapon] = w.mag;
       if (state.weapon === p.weapon && !state.holstered) state.mag = w.mag;
       state.reloading = 0;
-      if (state.holstered) equipWeapon("pistola", 3);
+      if (state.holstered) equipWeapon("pistola", 2);
       state.reserve.hg += WEAPON_AMMO_BONUS.pistola;
       feed(w.icon + " " + w.name + ": pente cheio + " + WEAPON_AMMO_BONUS.pistola + " de reserva!");
+      renderWeaponBar();
+    } else if (state.bar.indexOf(p.weapon) >= 0){
+      /* ja tem essa longa: so enche pente/reserva, sem duplicar slot */
+      var dupSlot = state.bar.indexOf(p.weapon);
+      state.ammo[p.weapon] = w.mag;
+      if (state.currentSlot === dupSlot && !state.holstered) state.mag = w.mag;
+      state.reloading = 0;
+      state.reserve[ammoTypeOf(p.weapon)] += WEAPON_AMMO_BONUS[p.weapon];
+      feed(w.icon + " " + w.name + ": pente cheio + reserva!");
       renderWeaponBar();
     } else {
       var empty = state.bar.indexOf(null);
@@ -19472,8 +19449,9 @@ function pickupItem(p){
         equipWeapon(p.weapon, empty);
         feed(w.icon + " Pegou " + w.name + "!");
       } else {
-        /* barra cheia: troca pela arma atual (ou pela 1a) e a antiga cai no chao */
-        var slot = state.currentSlot >= 0 && state.currentSlot <= 2
+        /* 2 longas cheias: terceira troca pela longa na mao
+           (pistola/punho na mao = troca pela longa 1); antiga cai */
+        var slot = state.currentSlot >= 0 && state.currentSlot <= 1
           ? state.currentSlot : 0;
         var old = state.bar[slot];
         if (scopeOf(old)){   /* mira da arma que caiu vai pra mochila */
@@ -19509,7 +19487,7 @@ function pickupItem(p){
   } else if (p.type === "bat"){
     if (state.hasBat){ feed("🏏 Tu já tem um bastão!"); return; }
     state.hasBat = true;
-    equipWeapon("bastao", 4);
+    equipWeapon("bastao", 3);
     feed("🏏 Pegou o Bastão! Toca em atirar de perto pra bater");
     SFX.pickup();
   } else if (p.type === "backpack"){
@@ -19655,8 +19633,12 @@ function clearLootBoxes(){
 function botLootItems(bot){
   var items = [], seq = 0;
   function add(it){ it.iid = "i" + (++seq); items.push(it); }
-  var w = bot.weapon || "rifle";
-  add({ type:"weapon", weapon:w });
+  var w = bot.weapon || "pistola";
+  var brL = botBrain(bot);
+  (brL.bar || []).forEach(function(bw){
+    if (bw) add({ type:"weapon", weapon:bw });
+  });
+  add({ type:"weapon", weapon:"pistola" });
   var at = ammoTypeOf(w) || "ar";
   add({ type:"ammo", weapon:at, amount:AMMO_TYPES[at].pack * (1 + ((Math.random()*2)|0)) });
   if (Math.random() < 0.8) add({ type:"kit" });
@@ -21385,7 +21367,8 @@ function botBrain(bot){
   if (bot.brain) return bot.brain;
   var close = ["mp40","escopeta","uzi","ump"], long = ["fuzil","scar","awm","rifle"];
   bot.brain = {
-    weapon2: null, /* caiu so de pistola: segunda arma so no loot */
+    bar:[null,null], /* 2 longas + pistola sempre (igual jogador) */
+    weapon2: null, /* alternativa pra troca por distancia */
     kits:0, grenades:0, ice:0,
     healT:0, coverT:0, crouchT:0, reactT:0, lastCombatKey:null,
     flank:Math.random() < 0.5 ? -1 : 1, loot:null, lastHouse:-1,
@@ -21440,13 +21423,36 @@ function botSetWeapon(bot, wk){
     bot.parts.setGunSkin(bot.gunSkin, WEAPONS[wk].gunColor);
   if (bot.parts.setScope) bot.parts.setScope(bot.scope || 0);
 }
+function botSyncWeapon2(bot){
+  var br = botBrain(bot);
+  var longs = (br.bar || []).filter(function(w){ return !!w; });
+  br.weapon2 = bot.weapon === "pistola" ? (longs[0] || null)
+    : (longs.filter(function(w){ return w !== bot.weapon; })[0] || "pistola");
+}
+/* bot guarda no maximo 2 longas + pistola; terceira troca pela pior */
+function botCarryWeapon(bot, wk){
+  var br = botBrain(bot);
+  if (!wk || wk === "pistola") return true;
+  if (!br.bar) br.bar = [null,null];
+  if (br.bar.indexOf(wk) >= 0){ botSetWeapon(bot, wk); botSyncWeapon2(bot); return true; }
+  var empty = br.bar.indexOf(null);
+  if (empty >= 0) br.bar[empty] = wk;
+  else {
+    var worst = (BOT_WPN_TIER[br.bar[0]] || 0) <= (BOT_WPN_TIER[br.bar[1]] || 0) ? 0 : 1;
+    if ((BOT_WPN_TIER[wk] || 0) < (BOT_WPN_TIER[br.bar[worst]] || 0)) return false;
+    br.bar[worst] = wk;
+  }
+  if ((BOT_WPN_TIER[wk] || 0) >= (BOT_WPN_TIER[bot.weapon] || 0))
+    botSetWeapon(bot, wk);
+  botSyncWeapon2(bot);
+  return true;
+}
 function botCollectPickup(bot, pk){
   var br = botBrain(bot);
   if (pk.type === "weapon"){
-    if (pk.weapon === bot.weapon) return false;
-    if ((BOT_WPN_TIER[pk.weapon] || 0) >= (BOT_WPN_TIER[bot.weapon] || 0)){
-      br.weapon2 = bot.weapon; botSetWeapon(bot, pk.weapon);
-    } else br.weapon2 = pk.weapon;
+    if (pk.weapon === "pistola" || (br.bar || []).indexOf(pk.weapon) >= 0)
+      return false;
+    if (!botCarryWeapon(bot, pk.weapon)) return false;
   } else if (pk.type === "kit"){ if (br.kits >= 3) return false; br.kits++; }
   else if (pk.type === "vest"){
     if (pk.level < bot.vest) return false; /* igual: renova a durabilidade */
@@ -21477,8 +21483,9 @@ function botLootScore(bot, pk){
   var br = botBrain(bot);
   if (pk.taken) return -1;
   if (pk.type === "weapon")
-    return (BOT_WPN_TIER[pk.weapon] || 0) > (BOT_WPN_TIER[bot.weapon] || 0) ? 90
-      : pk.weapon !== bot.weapon && pk.weapon !== br.weapon2 ? 35 : -1;
+    if (pk.weapon === "pistola" || (br.bar || []).indexOf(pk.weapon) >= 0)
+      return -1;
+    return (BOT_WPN_TIER[pk.weapon] || 0) > (BOT_WPN_TIER[bot.weapon] || 0) ? 90 : 35;
   if (pk.type === "kit") return bot.hp < 130 || br.kits < 2 ? 80 : 20;
   if (pk.type === "vest") return pk.level >= bot.vest ? 75 : -1;
   if (pk.type === "helm") return pk.level > bot.helm ? 70 : -1;
@@ -21809,10 +21816,8 @@ function updateBot(bot, dt){
               if (bot.parts.setScope) bot.parts.setScope(it.level);
             } else if (it.type === "kit"){
               bot.hp = Math.min(bot.maxHp, bot.hp + 60);
-            } else if (it.type === "weapon" && bot.parts.setWeapon){
-              bot.weapon = it.weapon;
-              bot.parts.setWeapon(it.weapon);
-              if (bot.parts.setScope) bot.parts.setScope(bot.scope || 0);
+            } else if (it.type === "weapon"){
+              botCarryWeapon(bot, it.weapon);
             }
           }
           if (openLootBoxId === dbox.id) renderLootPanel();
@@ -22967,7 +22972,7 @@ addEventListener("keydown", function(e){
   if (e.code === "KeyQ" && !e.repeat) toggleAim();
   if (e.code === "KeyV" && !e.repeat) toggleCamMode();
   if (e.code === "KeyB" && !e.repeat) toggleBackpack();
-  if (!e.repeat && ["Digit1","Digit2","Digit3","Digit4","Digit5"].indexOf(e.code) >= 0)
+  if (!e.repeat && ["Digit1","Digit2","Digit3","Digit4"].indexOf(e.code) >= 0)
     switchSlot(Number(e.code.slice(-1)) - 1);
   if (e.code === "KeyZ" && !e.repeat) toggleProne();
   if (e.code === "KeyT" && !e.repeat && inGame) toggleEmoteWheel("game");
@@ -23413,10 +23418,14 @@ function onSelfRespawn(x, z){
     state.ice = 2;   /* respawn volta com 2 gelos */
     state.scopes = {}; state.scopeBag = [];   /* mira caiu na caixa do morto */
     if (playerParts.setArmor) playerParts.setArmor(0, 0);
-    state.holstered = false;   /* respawn volta com a arma na mao */
-    state.mag = WEAPONS[state.weapon].mag; state.reloading = 0;
+    state.holstered = false;
+    /* respawn igual comeco: so pistola, sem longas/bastao (foram pra caixa) */
+    state.bar = [null, null]; state.hasBat = false;
+    state.weapon = "pistola"; state.currentSlot = 2;
+    state.mag = WEAPONS.pistola.mag; state.reloading = 0;
     state.reserve = startReserve(); state.kits = Math.max(state.kits, 1);
-    state.ammo[state.weapon] = state.mag; renderWeaponBar();
+    state.ammo.pistola = state.mag;
+    updateGunVisual(); renderWeaponBar();
     state.dropPhase = "landed"; state.dropVy = 0;   /* respawn e no chao, sem aviao */
     setFlightLight(false);
     resetDropPose(playerParts);
@@ -24074,7 +24083,9 @@ function connectOnline(){
               ice:state.ice || 0, scope:currentScope(),
               scopeBag:(state.scopeBag || []).slice(0, 3),
               ammo:reserveOf(state.weapon),
-              ammoType:ammoTypeOf(state.weapon) || "ar" }
+              ammoType:ammoTypeOf(state.weapon) || "ar",
+              weapons:(state.bar || []).slice(0, 2),
+              hasBat:state.hasBat ? 1 : 0 }
       }
     }).catch(function(){});
   }, 60);   /* posicao mais fresca = tiro conta sem delay percebido */
@@ -29979,7 +29990,7 @@ function applyLobbyCosmetics(){
   var title = eq.title && COSMETICS[eq.title];
   var pt = $("lobbyPlateTitle");
   if (pt) pt.textContent = title ? title.title : "";
-  /* mochila da ultima partida (se pegou uma) aparece nas costas */
+  /* mochila nao aparece nas costas no lobby (Vice v19:43) */
   if (lobby.parts.setBackpack)
     lobby.parts.setBackpack(state ? state.backpack || 0 : 0);
 }
