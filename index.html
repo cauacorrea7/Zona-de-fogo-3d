@@ -3286,7 +3286,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v16:18</div>
+  <div id="buildTag">v18:27</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -9455,19 +9455,19 @@ function qualityKnobs(){
      90/120 o teto de resolucao ja nasce menor (quadro curto nao
      paga pixel a toa); o degrade corta o resto se precisar. */
   var k = q === "ultra"
-    ? { pr:Math.min(dpr, hiFps ? 1.0 : 1.35), shadow:1024, cull:0.96, particles:40,
-        bots:76, detail:46, lod:30, charDetail:20, pickup:36,
-        viewBig:88, viewSmall:62, shadowDist:40, fogFar:150,
-        grass4d:700, pebble4d:120, bush4d:70, cloud4d:12 }
+    ? { pr:Math.min(dpr, hiFps ? 1.0 : 1.35), shadow:1536, cull:0.96, particles:48,
+        bots:82, detail:52, lod:34, charDetail:24, pickup:40,
+        viewBig:96, viewSmall:68, shadowDist:46, fogFar:165,
+        grass4d:0, pebble4d:120, bush4d:70, cloud4d:12 }
     : q === "medio"
     ? { pr:Math.min(dpr, hiFps ? 0.92 : 1.0), shadow:512, cull:0.77, particles:24,
         bots:64, detail:36, lod:24, charDetail:16, pickup:30,
         viewBig:74, viewSmall:52, shadowDist:32, fogFar:130,
-        grass4d:400, pebble4d:80, bush4d:44, cloud4d:10 }
+        grass4d:0, pebble4d:80, bush4d:44, cloud4d:10 }
     : { pr:0.68, shadow:0, cull:0.61, particles:12,
         bots:56, detail:26, lod:20, charDetail:11, pickup:26,
         viewBig:60, viewSmall:44, shadowDist:0, fogFar:110,
-        grass4d:160, pebble4d:32, bush4d:18, cloud4d:7 };
+        grass4d:0, pebble4d:32, bush4d:18, cloud4d:7 };
   /* niveis de alivio: resolucao + sombra + vista + detalhe +
      particula + cenario + boneco, tudo junto conforme a pressao */
   var DEG = [
@@ -9479,7 +9479,7 @@ function qualityKnobs(){
     { pr:0.8,  view:0.7,  detail:0.42, part:0.32, scen:0.22, char:0.32, fog:0.82 }
   ][deg];
   k.degrade = deg;
-  k.shadow = Math.min(k.shadow, deg >= 2 ? 512 : 1024); /* sombra fica, so encolhe */
+  k.shadow = Math.min(k.shadow, deg >= 2 ? 512 : deg === 1 ? 1024 : 1536); /* sombra fica, so encolhe */
   k.shadowDist = k.shadow ? Math.round(k.shadowDist * DEG.view) : 0;
   k.viewBig = Math.round(k.viewBig * DEG.view);
   k.viewSmall = Math.round(k.viewSmall * DEG.view);
@@ -9494,8 +9494,8 @@ function qualityKnobs(){
   k.bush4d = Math.round(k.bush4d * DEG.scen);
   k.cloud4d = Math.max(2, Math.round(k.cloud4d * (0.35 + 0.65 * DEG.scen)));
   k.fogFar = Math.round(k.fogFar * DEG.fog);
-  k.aniso = deg >= 3 ? 2 : q === "ultra" ? 4 : q === "medio" ? 2 : 1;
-  k.bump = 1; /* relevo da textura fica sempre */
+  k.aniso = deg >= 3 ? 2 : q === "ultra" ? (deg === 2 ? 4 : 8) : q === "medio" ? 2 : 1;
+  k.bump = q === "ultra" && deg < 2 ? 1.3 : 1; /* relevo fica sempre; Ultra mais forte */
   k.pr = Math.max(q === "suave" ? 0.55 : 0.62, k.pr * DEG.pr * perf.dyn);
   _knobsCache = k;
   return k;
@@ -10590,7 +10590,7 @@ function boxM(w,h,d,material,x,y,z,parent){
 var texMats = [], lastTexSize = 0;
 function texSize(){ var q = effectiveQuality();
   if (q !== "ultra") return 128;
-  return settings.fpsCap >= 90 ? 256 : 384; }
+  return settings.fpsCap >= 90 ? 384 : 512; }
 function seeded(seed){ var a = seed >>> 0; return function(){
   a |= 0; a = a + 0x6D2B79F5 | 0;
   var t = Math.imul(a ^ a >>> 15, 1 | a);
@@ -10785,6 +10785,10 @@ function paintTexture(kind, cx, S){
     rect(88,26,80,64,"#2c343f"); rect(88,26,80,16,"#48535f");
     rect(0,238,256,18,"#222a33");
   }
+  /* Ultra (textura grande): grao fino extra pra nao ficar borrado
+     de perto; so pinta 1x, nao custa FPS na partida */
+  if (S >= 384) speckle((S - 256) * 3,
+    ["rgba(255,255,255,.10)","rgba(0,0,0,.12)","rgba(255,255,255,.06)"], 1.6);
 }
 function makeTexture(kind, rx, ry){
   var S = texSize();
@@ -10796,6 +10800,10 @@ function makeTexture(kind, rx, ry){
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = (typeof qualityKnobs === "function")
     ? qualityKnobs().aniso : 1;
+  if (typeof renderer !== "undefined" && renderer &&
+      renderer.capabilities && renderer.capabilities.getMaxAnisotropy)
+    t.anisotropy = Math.min(t.anisotropy,
+      renderer.capabilities.getMaxAnisotropy());
   return t;
 }
 var texMatCache = {};
@@ -13638,15 +13646,16 @@ function buildWorld(mapId){
   sunLight.shadow.camera.top = 55; sunLight.shadow.camera.bottom = -55;
   sunLight.shadow.camera.far = 190;
   sunLight.shadow.bias = -0.0006;
+  sunLight.shadow.normalBias = 0.025;
   worldGroup.add(sunLight); worldGroup.add(sunLight.target);
 
   var ground = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF*2+90, MAP_HALF*2+90),
-    texMat(theme.groundTex || "grass", theme.ground, 1, 92, 92));
+    texMat(theme.groundTex || "grass", theme.ground, 1, 128, 128));
   ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
   worldGroup.add(ground);
 
-  var roadMatV = texMat("asphalt", theme.road, 0.97, 1, 84);
-  var roadMatH = texMat("asphaltH", theme.road, 0.97, 84, 1);
+  var roadMatV = texMat("asphalt", theme.road, 0.97, 1, 110);
+  var roadMatH = texMat("asphaltH", theme.road, 0.97, 110, 1);
   [[10,MAP_HALF*2,roadMatV,0,0,0.02],[MAP_HALF*2,10,roadMatH,0,0,0.02],
    [8,MAP_HALF*2,roadMatV,-72,0,0.015],[8,MAP_HALF*2,roadMatV,72,0,0.015],
    [MAP_HALF*2,8,roadMatH,0,-72,0.015],[MAP_HALF*2,8,roadMatH,0,72,0.015],
@@ -14680,14 +14689,13 @@ function spawnWorldDetail4D(def){
                            max:items.length, total:placed });
     });
   }
-  var grassCol = def.id === "cidade" ? 0x5d8a4a : def.id === "porto" ? 0x7a9a4e : 0x4e9a44;
-  scatter(900, new THREE.ConeGeometry(0.34, 0.85, 5),
-    new THREE.MeshStandardMaterial({ color:grassCol, roughness:1 }),
-    "grass4d", 0.7, 1.7, 0.4, 1);
+  /* v18:27 (Vice): sem os triangulos/cones verdes pequenos no chao
+     (eram os tufos de mato em cone). Arvore e arbusto maior ficam. */
   scatter(160, new THREE.DodecahedronGeometry(0.42, 0),
     texMat("rock", 0xa8a29a, 1, 1, 1), "pebble4d", 0.5, 1.6, 0.18, 0.62);
-  scatter(90, new THREE.SphereGeometry(0.85, 8, 6),
-    new THREE.MeshStandardMaterial({ color:0x2f6e35, roughness:1 }),
+  scatter(90, new THREE.SphereGeometry(0.85, 12, 9),
+    new THREE.MeshStandardMaterial({ color:0x2f6e35, roughness:1,
+      flatShading:true }),
     "bush4d", 0.8, 1.9, 0.5, 0.72);
 }
 
@@ -14700,9 +14708,11 @@ function applyQuality(){
   renderer.shadowMap.enabled = k.shadow > 0;
   renderer.shadowMap.type = k.degrade >= 1 ? THREE.PCFShadowMap
                                             : THREE.PCFSoftShadowMap;
-  renderer.toneMappingExposure = 1.12;
-  if (sunLight) sunLight.intensity = 1.65;
-  if (hemiLight) hemiLight.intensity = 1.0;
+  var qNow = effectiveQuality();
+  renderer.toneMappingExposure = qNow === "ultra" ? 1.17 : 1.12;
+  if (sunLight) sunLight.intensity = qNow === "ultra" ? 1.78 : 1.65;
+  if (hemiLight) hemiLight.intensity = qNow === "ultra" ? 1.06 : 1.0;
+  if (fillLight) fillLight.intensity = qNow === "ultra" ? 0.38 : 0.32;
   renderer.shadowMap.needsUpdate = true;
   if (sunLight){
     sunLight.castShadow = shadowOn;
@@ -14730,11 +14740,16 @@ function applyQuality(){
   if (fillLight) fillLight.visible = k.degrade < 3;
   if (flashLight) flashLight.visible = k.degrade < 4;
   /* anisotropia/relevo acompanham o alivio sem repintar textura */
-  if (typeof texMats !== "undefined" && applyQuality._deg !== k.degrade){
-    applyQuality._deg = k.degrade;
+  var texKey = k.degrade + "|" + k.aniso + "|" + k.bump;
+  if (typeof texMats !== "undefined" && applyQuality._deg !== texKey){
+    applyQuality._deg = texKey;
     texMats.forEach(function(e){
-      if (e.m.map && e.m.map.anisotropy !== k.aniso){
-        e.m.map.anisotropy = k.aniso; e.m.map.needsUpdate = true;
+      var anisoCap = (renderer.capabilities &&
+        renderer.capabilities.getMaxAnisotropy)
+        ? Math.min(k.aniso, renderer.capabilities.getMaxAnisotropy())
+        : k.aniso;
+      if (e.m.map && e.m.map.anisotropy !== anisoCap){
+        e.m.map.anisotropy = anisoCap; e.m.map.needsUpdate = true;
       }
       if (e.m.bumpMap) e.m.bumpScale = k.bump ? (e.bump || 0) : 0;
     });
@@ -14890,7 +14905,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v16:18";
+var BUILD_TAG = "v18:27";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -14972,7 +14987,8 @@ function initRenderer(){
      desligado (resolucao dinamica segura o FPS); Ultra/Medio a
      60 mantem. stencil desligado: jogo nao usa. */
   renderer = new THREE.WebGLRenderer({
-    antialias: !(settings.quality === "suave" || settings.fpsCap >= 90),
+    antialias: settings.quality === "ultra" ||
+      !(settings.quality === "suave" || settings.fpsCap >= 90),
     alpha:true, stencil:false, powerPreference:"high-performance" });
   renderer.setClearColor(0x000000, 0); /* transparente: cenario CSS aparece atras do boneco */
   renderer.outputColorSpace = THREE.SRGBColorSpace;
