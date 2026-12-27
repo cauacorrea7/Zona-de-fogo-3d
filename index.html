@@ -3286,7 +3286,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v18:35</div>
+  <div id="buildTag">v19:05</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -11816,18 +11816,22 @@ function makeCharacter(shirt, pants, skin){
     D(cCyl(shoulder, 0.104, 0.098, 0.055, padMat, 0, -0.1, 0, 0, 0, 0, 12)); /* faixa da manga */
     D(cSph(shoulder, 0.082, shirtMat, 0, -0.29, 0.035, 0.9, 1.35, 0.9));    /* biceps */
     var elbow = new THREE.Group(); elbow.position.y = -0.4; shoulder.add(elbow);
-    cSph(elbow, 0.078, darkMat, 0, 0, -0.03, 1, 0.9, 1);              /* cotoveleira */
+    var elbowPad = cSph(elbow, 0.078, darkMat, 0, 0, -0.03, 1, 0.9, 1); /* cotoveleira */
+    elbowPad.userData.core = true;   /* junta nunca some no LOD */
     cCyl(elbow, 0.08, 0.068, 0.35, shirtMat, 0, -0.175, 0);           /* antebraco */
     D(cCyl(elbow, 0.088, 0.078, 0.2, darkMat, 0, -0.185, 0, 0, 0, 0, 12)); /* protecao do antebraco */
     D(cSph(elbow, 0.075, shirtMat, 0, -0.12, 0.025, 0.92, 1.45, 0.92));    /* musculo antebraco */
-    D(cCyl(elbow, 0.06, 0.056, 0.06, gloveMat, 0, -0.335, 0.01, 0, 0, 0, 10)); /* punho */
-    /* mao/luva alongada (nada de bolinha): palma + dedos + polegar */
-    cBox(elbow, 0.115, 0.12, 0.135, gloveMat, 0, -0.41, 0.015);       /* palma */
-    D(cBox(elbow, 0.12, 0.05, 0.145, darkMat, 0, -0.375, 0.02));      /* dorso da luva */
+    /* v19:05 revisao: mao e CORE — punho/palma/dedos/polegar nunca
+       somem no LOD (antes palma/dedos eram "detalhe pequeno" e o
+       boneco ficava SEM MAO longe/no resgate de FPS) */
+    function core(m){ m.userData.core = true; return m; }
+    core(cCyl(elbow, 0.06, 0.056, 0.06, gloveMat, 0, -0.335, 0.01, 0, 0, 0, 10)); /* punho */
+    core(cBox(elbow, 0.115, 0.12, 0.135, gloveMat, 0, -0.41, 0.015));  /* palma */
+    core(cBox(elbow, 0.12, 0.05, 0.145, darkMat, 0, -0.375, 0.02));    /* dorso da luva */
     [-0.042, -0.014, 0.014, 0.042].forEach(function(fx){               /* 4 dedos */
-      D(cBox(elbow, 0.026, 0.1, 0.04, gloveMat, fx, -0.505, 0.04, 0.38, 0, 0));
+      core(cBox(elbow, 0.026, 0.1, 0.04, gloveMat, fx, -0.505, 0.04, 0.38, 0, 0));
     });
-    D(cBox(elbow, 0.034, 0.09, 0.04, gloveMat, -0.072 * side, -0.44, 0.055, 0.35, 0, 0.4 * side)); /* polegar */
+    core(cBox(elbow, 0.034, 0.09, 0.04, gloveMat, -0.072 * side, -0.44, 0.055, 0.35, 0, 0.4 * side)); /* polegar */
     return { shoulder:shoulder, elbow:elbow };
   }
   var armLParts = makeArm(-1), armRParts = makeArm(1);
@@ -12314,8 +12318,11 @@ function makeCharacter(shirt, pants, skin){
      tipo, so monta o que usa), skin da loja pinta as pecas principais */
   var gun = new THREE.Group();
   var gunMat = new THREE.MeshStandardMaterial({ color:0x2a2e35, roughness:0.42, metalness:0.55 });
-  gun.position.set(0, -0.42, 0.04);
-  gun.rotation.x = 1.35;
+  /* v19:05: arma encaixada na mao (cabo na palma direita, mao
+     esquerda alcanca o guarda-mao na pose de mira nova) */
+  gun.position.set(0, -0.38, 0.13);
+  gun.rotation.x = 1.5;
+  gun.scale.set(0.82, 0.82, 0.82);
   armRParts.elbow.add(gun);
   var bat = buildBatModel();
   bat.position.set(0, -0.42, 0.04);
@@ -12643,6 +12650,7 @@ function collectLod(parts){
   parts.group.traverse(function(o){
     if (!o.isMesh) return;
     if (o.castShadow) parts._lodShadow.push(o);
+    if (o.userData && o.userData.core) return;  /* mao/junta: nunca some */
     if (o.userData && o.userData.fine4d){ parts._lodFine.push(o); return; }
     var geo = o.geometry;
     if (!geo) return;
@@ -12656,6 +12664,12 @@ function collectLod(parts){
        compridos (dims[0] grande) mesmo sendo finos — esconder eles
        deixava o boneco sem pernas flutuando na partida (v13:15) */
     if (dims[0] >= 0.32) return;
+    /* cabo/carregador/coronha da arma e corpo do bastao ficam de
+       longe (so detalhe fino some, via setGunDetail) */
+    var anc = o.parent, inWeapon = false;
+    while (anc){ if (anc === parts.gun || anc === parts.bat){ inWeapon = true; break; }
+                 anc = anc.parent; }
+    if (inWeapon && dims[0] >= 0.15) return;
     if (dims[1] < 0.17) parts._lodDetails.push(o);
     else if (dims[1] < 0.3) parts._lodMid.push(o);
   });
@@ -12719,12 +12733,12 @@ function applyDeathPose(parts, deadT){
   if (!parts || !parts.group) return 0;
   var k = deathFallK(deadT);
   parts.group.rotation.x = -Math.PI / 2 * k;
-  if (parts.armL){ parts.armL.rotation.x = -0.4 - 1.5 * k; parts.armL.rotation.z = 0.12 + 0.85 * k; }
-  if (parts.armR){ parts.armR.rotation.x = 0.3 - 1.9 * k; parts.armR.rotation.z = -0.12 - 0.7 * k; }
+  if (parts.armL){ parts.armL.rotation.x = -0.4 - 1.5 * k; parts.armL.rotation.z = -0.07 - 0.8 * k; }
+  if (parts.armR){ parts.armR.rotation.x = 0.3 - 1.9 * k; parts.armR.rotation.z = 0.07 + 0.7 * k; }
   if (parts.foreL) parts.foreL.rotation.x = -0.4 - 0.5 * k;
   if (parts.foreR) parts.foreR.rotation.x = -0.3 - 0.8 * k;
-  if (parts.legL){ parts.legL.rotation.x = 0.25 * k; parts.legL.rotation.z = 0.03 + 0.22 * k; }
-  if (parts.legR){ parts.legR.rotation.x = -0.18 * k; parts.legR.rotation.z = -0.03 - 0.3 * k; }
+  if (parts.legL){ parts.legL.rotation.x = 0.25 * k; parts.legL.rotation.z = -0.03 - 0.22 * k; }
+  if (parts.legR){ parts.legR.rotation.x = -0.18 * k; parts.legR.rotation.z = 0.03 + 0.3 * k; }
   if (parts.body) parts.body.rotation.y = 0.28 * k;
   if (parts.head) parts.head.rotation.z = 0.35 * k;
   return k;
@@ -12770,15 +12784,20 @@ function animateWalk(parts, phase, amount, aiming, pose){
     parts.shinR.rotation.x = Math.max(0, Math.cos(phase)) * amount * 1.15 + 0.04;
   }
   if (aiming){
-    parts.armL.rotation.x = -1.04 + c * 0.06 + idle * 0.015;
-    parts.armR.rotation.x = -1.4 + c * 0.05 + idle * 0.012;
-    parts.armL.rotation.z = 0.55; parts.armR.rotation.z = -0.08;
-    if (parts.foreL) parts.foreL.rotation.x = -0.9 + c * 0.05;
-    if (parts.foreR) parts.foreR.rotation.x = -0.16;
+    /* v19:05 pose de mira conferida por geometria: cabo na palma
+       direita, mao esquerda no guarda-mao, arma nivelada (antes a
+       mao esquerda ficava ~0,68m longe da arma e o cano apontava
+       pra cima) */
+    parts.armL.rotation.x = -1.4 + c * 0.05 + idle * 0.015;
+    parts.armR.rotation.x = -0.8 + c * 0.04 + idle * 0.012;
+    parts.armL.rotation.z = 0.5; parts.armR.rotation.z = -0.4;
+    if (parts.foreL) parts.foreL.rotation.x = -0.05 + c * 0.04;
+    if (parts.foreR) parts.foreR.rotation.x = -0.7;
   } else {
     parts.armL.rotation.x = -s * 0.78 + idle * 0.03;
     parts.armR.rotation.x = s * 0.78 - idle * 0.03;
-    parts.armL.rotation.z = 0.12; parts.armR.rotation.z = -0.12;
+    /* bracos levemente pra fora: nao atravessam o tronco/coxa */
+    parts.armL.rotation.z = -0.07; parts.armR.rotation.z = 0.07;
     if (parts.foreL) parts.foreL.rotation.x = -0.3 - s * 0.28;
     if (parts.foreR) parts.foreR.rotation.x = -0.3 + s * 0.28;
   }
@@ -12887,19 +12906,19 @@ function updateEmotePose(parts, nowMs){
   var k = edge * edge * (3 - 2 * edge);
   var id = parts.emoteId;
   /* alvo da pose: comeca da pose neutra em pe */
-  var P = { aLx:0.05, aLz:0.14, fLx:-0.25, fLz:0, aRx:0.05, aRz:-0.14, fRx:-0.25, fRz:0,
+  var P = { aLx:0.05, aLz:-0.1, fLx:-0.25, fLz:0, aRx:0.05, aRz:0.1, fRx:-0.25, fRz:0,
             lLx:0, lLz:0.04, sLx:0.05, lRx:0, lRz:-0.04, sRx:0.05,
             by:0, bx:0, bz:0, byaw:0, hx:0, hz:0 };
   var sn = Math.sin, ab = Math.abs;
   if (id === "acenar"){
-    P.aRx = -2.75; P.aRz = 0.45; P.fRx = -0.25; P.fRz = sn(t * 11) * 0.6;
+    P.aRx = -2.75; P.aRz = -0.35; P.fRx = -0.25; P.fRz = sn(t * 11) * 0.6;
     P.aLx = 0.1; P.bz = sn(t * 5.5) * 0.05; P.hz = 0.14; P.by = ab(sn(t * 5.5)) * 0.03;
   } else if (id === "passinho"){
     var st = sn(t * 7.2);
     P.lLx = st * 0.6; P.lRx = -st * 0.6;
     P.sLx = Math.max(0, -st) * 0.9 + 0.1; P.sRx = Math.max(0, st) * 0.9 + 0.1;
     P.aLx = -st * 0.9 - 0.2; P.aRx = st * 0.9 - 0.2;
-    P.aLz = 0.35; P.aRz = -0.35; P.fLx = -0.7; P.fRx = -0.7;
+    P.aLz = -0.3; P.aRz = 0.3; P.fLx = -0.7; P.fRx = -0.7;
     P.by = ab(sn(t * 7.2)) * 0.09; P.byaw = st * 0.22; P.bz = st * 0.08;
   } else if (id === "comemorar"){
     var pu = ab(sn(t * 6.4));
@@ -14933,7 +14952,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v18:35";
+var BUILD_TAG = "v19:05";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -15775,7 +15794,7 @@ function startMatch(){
     aimSpread:0.01, aimSpreadVel:0, breathT:0, swayX:0, swayY:0,
     recoilVel:0, kickVel:0, kickYaw:0, kickYawVel:0,
     lagX:0, lagY:0, lagVelX:0, lagVelY:0, lastCamYaw:null, lastCamPitch:null,
-    backpack:0, hasBat:false, swingT:0, holstered:false, reserve:startReserve(),
+    backpack:0, hasBat:false, swingT:0, throwT:0, throwKind:"", holstered:false, reserve:startReserve(),
     scopes:{}, scopeBag:[],
     bar:[null,null,null], currentSlot:3,
     boltT:0,
@@ -19273,9 +19292,12 @@ var FP_SCALE = { pistola:0.92, rifle:0.88, escopeta:0.88, fuzil:0.88,
 function buildFpHand(side){
   var h = new THREE.Group();
   var glove = cMat(0x2e333b, 0.85), skin = cMat(0xe8b48a, 0.6);
-  cSph(h, 0.052, glove, 0, 0, 0, 1, 0.85, 1.25);                 /* mao/luva */
-  for (var i = 0; i < 3; i++)
-    cBox(h, 0.028, 0.028, 0.075, glove, -0.03 + i * 0.03, -0.035, 0.035, 0.7, 0, 0);
+  /* v19:05: palma alongada + 4 dedos + polegar (era bolinha) */
+  cBox(h, 0.095, 0.075, 0.12, glove, 0, 0, 0.01);                 /* palma */
+  cBox(h, 0.1, 0.035, 0.125, glove, 0, 0.045, 0.01);              /* dorso */
+  for (var i = 0; i < 4; i++)
+    cBox(h, 0.024, 0.07, 0.035, glove, -0.036 + i * 0.024, -0.055, 0.045, 0.65, 0, 0);
+  cBox(h, 0.03, 0.075, 0.035, glove, -0.062 * side, -0.02, 0.05, 0.5, 0, 0.45 * side); /* polegar */
   cCyl(h, 0.045, 0.055, 0.34, fpSleeveMat, 0.1 * side, -0.16, 0.14,
        0.9, 0, 0.55 * side, 10);                                  /* antebraco/manga */
   cCyl(h, 0.04, 0.045, 0.12, skin, 0.045 * side, -0.07, 0.06,
@@ -20230,15 +20252,18 @@ function updateHeal(dt){
       var cross2 = new THREE.Mesh(new THREE.BoxGeometry(0.07,0.2,0.02),
         iMat(0xe23b3b, 0.5)); cross2.position.z = 0.08;
       healKitMesh.add(box); healKitMesh.add(cross1); healKitMesh.add(cross2);
-      healKitMesh.position.set(0, -0.72, 0.2);
-      playerParts.armL.add(healKitMesh);
+      healKitMesh.position.set(0, -0.5, 0.12);   /* na palma esquerda */
+      healKitMesh.rotation.x = 0.5;
+      playerParts.foreL.add(healKitMesh);
     }
     healKitMesh.visible = true;
     var bob = Math.sin(state.healing.t * 7) * 0.08;
-    playerParts.armL.rotation.x = -1.15 + bob;
-    playerParts.armR.rotation.x = -0.95 - bob;
-    if (playerParts.foreL) playerParts.foreL.rotation.x = -0.5;
-    if (playerParts.foreR) playerParts.foreR.rotation.x = -0.7 + bob;
+    playerParts.armL.rotation.x = -1.0 + bob;
+    playerParts.armL.rotation.z = 0.3;
+    playerParts.armR.rotation.x = -0.85 - bob;
+    playerParts.armR.rotation.z = -0.3;
+    if (playerParts.foreL) playerParts.foreL.rotation.x = -0.55;
+    if (playerParts.foreR) playerParts.foreR.rotation.x = -0.75 + bob;
   }
   if (Math.random() < dt * 6)
     spawnParticles(player.position.clone().setY(player.position.y + 1.2),
@@ -20306,14 +20331,15 @@ function updateMushroom(dt){
           iMat(0xffffff, 0.6));
         dot.position.set(pt[0], pt[1], pt[2]); mushMesh.add(dot);
       });
-      mushMesh.position.set(0, -0.72, 0.22);
-      playerParts.armL.add(mushMesh);
+      mushMesh.position.set(0, -0.52, 0.1);   /* na palma esquerda */
+      playerParts.foreL.add(mushMesh);
     }
     mushMesh.visible = true;
     var bite = Math.sin(state.mushroomUse.t * 6.5) * 0.12;
-    playerParts.armL.rotation.x = -1.85 + bite;   /* leva a boca */
+    playerParts.armL.rotation.x = -1.55 + bite;   /* leva a boca */
+    playerParts.armL.rotation.z = 0.35;
     playerParts.armR.rotation.x = -0.55 - bite * 0.5;
-    if (playerParts.foreL) playerParts.foreL.rotation.x = -0.9 + bite;
+    if (playerParts.foreL) playerParts.foreL.rotation.x = -0.85 + bite;
     if (playerParts.head) playerParts.head.rotation.x += 0.12 + bite * 0.4;
   }
   if (Math.random() < dt * 5 && player)
@@ -20534,6 +20560,7 @@ function placeIce(){
       feed("❄️ Limite de paredes de gelo!"); return;
     }
   }
+  state.throwT = 0.38; state.throwKind = "gelo";   /* duas maos empurram */
   var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
   var px = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.x + fwd.x * 1.7));
   var pz = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.z + fwd.z * 1.7));
@@ -20581,6 +20608,7 @@ function throwGrenade(){
   if (state.grenades <= 0){ feed("💣 Sem granada! Pegue uma dentro de uma casa 🏠"); return; }
   if (state.grenadeCd > 0) return;
   state.grenades--; state.grenadeCd = 0.7;
+  state.throwT = 0.38; state.throwKind = "granada";   /* braco arremessa */
   var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
   var g = new THREE.Group();
   var body = new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10), iMat(0x3d5a2a,0.55));
@@ -22009,6 +22037,26 @@ function updatePlayerStep(dt){
   if (!state.grounded){
     playerParts.legL.rotation.x = 0.55; playerParts.legR.rotation.x = -0.35;
     if (playerParts.shinL){ playerParts.shinL.rotation.x = 0.95; playerParts.shinR.rotation.x = 0.55; }
+    if (!input.aiming && !input.firing){   /* bracos abertos no pulo */
+      playerParts.armL.rotation.x = -0.55; playerParts.armR.rotation.x = -0.55;
+      playerParts.armL.rotation.z = -0.5; playerParts.armR.rotation.z = 0.5;
+      if (playerParts.foreL) playerParts.foreL.rotation.x = -0.35;
+      if (playerParts.foreR) playerParts.foreR.rotation.x = -0.35;
+    }
+  }
+  state.throwT = Math.max(0, (state.throwT || 0) - dt);
+  if (state.throwT > 0){
+    var throwK = Math.sin((1 - state.throwT / 0.38) * Math.PI);
+    if (state.throwKind === "gelo"){
+      playerParts.armL.rotation.x -= throwK * 0.9;
+      playerParts.armR.rotation.x -= throwK * 0.9;
+      playerParts.armL.rotation.z += throwK * 0.25;
+      playerParts.armR.rotation.z -= throwK * 0.25;
+    } else {
+      playerParts.armR.rotation.x -= throwK * 1.7;   /* arremesso por cima */
+      if (playerParts.foreR) playerParts.foreR.rotation.x -= throwK * 0.5;
+      playerParts.armL.rotation.x += throwK * 0.35;
+    }
   }
 
   /* --- fisica/animacao da arma: recuo, bloom, mira, recarga, troca, bob --- */
@@ -22034,7 +22082,7 @@ function updatePlayerStep(dt){
   state.boltT = Math.max(0, (state.boltT || 0) - dt);
   var boltDip = state.boltT > 0
     ? Math.sin((1 - state.boltT / 0.62) * Math.PI) : 0;   /* ferrolho da AWM */
-  playerParts.gun.rotation.x = 1.35 + state.recoil * 0.22 +
+  playerParts.gun.rotation.x = 1.5 + state.recoil * 0.22 +
     reloadDip * 0.85 + swapDip * 0.7 + bobY * 0.6 + boltDip * 0.3;
   if (playerParts.bat){
     playerParts.bat.rotation.x = 0.5 - swingK * 2.1;
@@ -23240,6 +23288,10 @@ function updateRemote(bot, dt){
   if (!bot.tgrounded){
     bot.parts.legL.rotation.x = 0.55; bot.parts.legR.rotation.x = -0.35;
     if (bot.parts.shinL){ bot.parts.shinL.rotation.x = 0.95; bot.parts.shinR.rotation.x = 0.55; }
+    if (!aiming){
+      bot.parts.armL.rotation.x = -0.55; bot.parts.armR.rotation.x = -0.55;
+      bot.parts.armL.rotation.z = -0.5; bot.parts.armR.rotation.z = 0.5;
+    }
   }
   if (bot.weapon === "bastao" || bot.weapon === "maos"){
     var rSwing = bot.swingUntil && performance.now() < bot.swingUntil
