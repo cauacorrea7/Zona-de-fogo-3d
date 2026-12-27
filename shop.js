@@ -950,6 +950,16 @@ function createShop(env) {
     if (r.place === 1 && !r.quit) player.ranked.booyahs += 1;
     if (!r.quit && (!player.ranked.bestPlace || r.place < player.ranked.bestPlace))
       player.ranked.bestPlace = r.place;
+    /* BOOYAH da ranqueada tambem conta no contador do PERFIL
+       (stats.booyahs, o 🏆 BOOYAHS) — antes so somava no contador
+       da temporada (ranked.booyahs, que zera) e o perfil nao mexia.
+       1x por partida: o dedupe por matchId acima barra repeticao. */
+    if (!player.stats || typeof player.stats !== "object")
+      player.stats = { matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 };
+    if (r.place === 1 && !r.quit)
+      player.stats.booyahs = (player.stats.booyahs || 0) + 1;
+    if (!r.quit && (!player.stats.bestPlace || r.place < player.stats.bestPlace))
+      player.stats.bestPlace = r.place;
     player.ranked.history.push({ matchId:matchId || null, place:r.place,
       kills:r.kills, capas:r.capas, delta:r.delta, quit:!!r.quit,
       rankPts:player.ranked.points,
@@ -1057,6 +1067,16 @@ function createShop(env) {
       if (!Array.isArray(p.friendInvites)) { p.friendInvites = []; changed = true; }
       if (!Number.isFinite(Number(p.lastSeen))) { p.lastSeen = 0; changed = true; }
       if (ensureRankedPlayer(p)) changed = true;
+      /* BOOYAHs de ranqueada feitos ANTES da correcao so estavam no
+         contador da temporada: entram 1 unica vez no perfil. */
+      if (p.rankedBooyahsMigrated == null) {
+        p.rankedBooyahsMigrated = true; changed = true;
+        const rb = Math.max(0, Math.floor(Number(p.ranked.booyahs) || 0));
+        if (rb > 0) p.stats.booyahs += rb;
+        const rbp = Math.max(0, Math.floor(Number(p.ranked.bestPlace) || 0));
+        if (rbp >= 1 && (!p.stats.bestPlace || rbp < p.stats.bestPlace))
+          p.stats.bestPlace = rbp;
+      }
     }
     return changed;
   }

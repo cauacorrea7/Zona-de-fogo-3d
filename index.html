@@ -1445,6 +1445,29 @@
   .rkRow svg{width:32px;height:32px;}
   .rkRow .grow{flex:1;min-width:0;}
   .rkRow .pts{color:#ffd23e;font-weight:900;white-space:nowrap;}
+  /* conquista do Mestre (roupa) dentro da linha do Mestre */
+  .rkRow.rkMasterRow{flex-direction:column;align-items:stretch;gap:8px;
+    outline:2px solid rgba(199,125,255,.65);
+    background:linear-gradient(135deg,rgba(109,40,184,.34),rgba(255,210,62,.10));}
+  .rkMasterTop{display:flex;align-items:center;gap:10px;}
+  .rkMasterReward{display:block;width:100%;text-align:left;cursor:pointer;
+    font:inherit;color:#fff;background:rgba(8,16,28,.55);
+    border:1.5px solid rgba(255,210,62,.55);border-radius:12px;padding:10px;}
+  .rkMasterReward .rkMasterTitle{display:block;font-weight:900;font-size:14px;
+    letter-spacing:.04em;color:#ffd23e;margin-bottom:6px;}
+  .rkMasterPieces{display:flex;align-items:flex-end;gap:8px;}
+  .rkMasterPiece{flex:1;min-width:0;text-align:center;font-size:12.5px;
+    font-weight:900;line-height:1.15;}
+  .rkMasterPiece img{display:block;margin:0 auto 4px;height:86px;max-width:100%;
+    object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55));}
+  .rkMasterPlus{align-self:center;font-size:20px;font-weight:900;color:#ffd23e;}
+  .rkMasterReward.locked .rkMasterPiece img{filter:grayscale(.45) brightness(.72)
+    drop-shadow(0 4px 8px rgba(0,0,0,.55));}
+  .rkMasterState{display:block;margin-top:8px;font-weight:900;font-size:13.5px;}
+  .rkMasterReward.locked .rkMasterState{color:#ffb3b3;}
+  .rkMasterReward.unlocked .rkMasterState{color:#3ddc74;}
+  .rkMasterDetail{display:block;margin-top:6px;font-size:12.5px;font-weight:700;
+    color:var(--dim);line-height:1.35;}
   #rkQueueBox{display:none;text-align:center;background:rgba(8,16,28,.8);
     border:2px solid #ffd23e;border-radius:16px;padding:16px;margin-top:12px;}
   #rkQueueCount{font-size:42px;font-weight:900;line-height:1;}
@@ -1459,7 +1482,7 @@
   .masterChip{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(90deg,#6d28b8,#c77dff);color:#fff;font-weight:900;border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap;}
   .masterChip.hero{background:linear-gradient(90deg,#a81f2d,#ff5a5a);}
   /* faixa do perfil: patente atual (insignia+pontos) | medalha |
-     MEDALHA DO MESTRE + contador, tudo junto, sem duplicar em cima */
+     MEDALHA DO MESTRE em cima do contador xN (Vice), sem duplicar */
   .pfMasterBand{background:linear-gradient(180deg,rgba(24,20,10,.92),rgba(10,12,20,.94));
     border:2px solid rgba(255,210,62,.75);border-radius:14px;padding:10px 12px 8px;
     box-shadow:inset 0 0 24px rgba(255,176,46,.14);}
@@ -1470,6 +1493,7 @@
   .pfSeasonBig b{font-size:27px;letter-spacing:1px;}
   .pfMasterTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;}
   .pfMedalWrap{display:flex;align-items:center;gap:5px;justify-content:center;}
+  .pfMedalCountWrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
   .pfMedalCount{font-size:16px !important;padding:3px 10px !important;}
   .pfBandRank{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;}
   .pfBandRank .ico{flex:0 0 auto;display:flex;}
@@ -1479,8 +1503,8 @@
   .pfBandRank .n{font-size:21px;font-weight:900;white-space:nowrap;}
   .pfBandRank .p{font-size:14px;font-weight:900;color:#fff;white-space:nowrap;}
   .pfBandRank .s{font-size:11px;font-weight:800;color:var(--dim);line-height:1.25;}
-  .pfMasterTitle{text-align:right;line-height:1.15;font-weight:900;letter-spacing:1px;
-    color:#ffe9a8;font-size:15px;}
+  .pfMasterTitle{text-align:center;line-height:1.15;font-weight:900;letter-spacing:1px;
+    color:#ffe9a8;font-size:15px;white-space:nowrap;}
   .pfMasterTitle small{display:block;color:var(--dim);font-size:11px;letter-spacing:.4px;font-weight:800;}
   .pfMasterCounts2{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;margin-top:6px;}
   .pfMasterCounts2 .masterChip.off{opacity:.45;filter:grayscale(.7);}
@@ -3142,7 +3166,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v22:28</div>
+  <div id="buildTag">v00:14</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3323,10 +3347,10 @@ setTimeout(function(){
       Bronze e Prata têm proteção (não perdem morrendo). <b>🚪 Quitou da partida, perdeu ponto</b>:
       sair no meio (botão, fechar o app ou cair e não voltar em 60s) perde a colocação do momento
       <b>mais punição extra</b> (10 a 40 pontos, maior nas patentes altas). Voltar em até 60s não pune.
-      No fim da temporada, recompensa em 🪙 ouro pela patente.</p>
+      No fim da temporada, recompensa em 🪙 ouro pela patente. <b>👑 Pegou Mestre, desbloqueia a conquista da roupa: Camisa do Mestre + Calça do Mestre</b> (fica no Cofre → Roupas).</p>
       <div class="rkSec">🏅 PATENTES E PONTOS</div>
       <table class="rkTable" id="rkTable"></table>
-      <div class="rkSec">🎁 RECOMPENSA DA TEMPORADA (🪙 ouro)</div>
+      <div class="rkSec">🎁 RECOMPENSA DA TEMPORADA (🪙 ouro + 👑 conquista do Mestre)</div>
       <div id="rkRewards"></div>
       <div class="rkSec">🧾 ÚLTIMAS PARTIDAS</div>
       <div id="rkHistory"><p class="note">Nenhuma partida ranqueada ainda.</p></div>
@@ -14111,7 +14135,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v22:28";
+var BUILD_TAG = "v00:14";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -24361,8 +24385,8 @@ function masterMedalSvg(){
     '</svg>';
 }
 /* Faixa do perfil: TEMPORADA N grande em destaque, patente atual,
-   medalha (cinza sem Mestre) com o contador do lado dela e
-   MEDALHA DO MESTRE. Sem Heroico na faixa (Vice). */
+   medalha (cinza sem Mestre) e MEDALHA DO MESTRE em cima do
+   contador xN, centralizado sobre ele (Vice). Sem Heroico. */
 function masterBandHtml(info){
   if (!info) return "";
   var m = Math.max(0, Math.floor(Number(info.masterSeasons) || 0));
@@ -24382,11 +24406,13 @@ function masterBandHtml(info){
         escHtml(info.label || "") + '</span><br>' +
       '<span class="p">' + pts.toLocaleString("pt-BR") + ' pontos</span><br>' +
       '<span class="s">' + sub + '</span></span></div>' +
-    /* contador do Mestre colado do lado da medalha (cinza sem Mestre) */
+    /* nome em cima do contador xN, centralizado sobre ele (Vice);
+       coluna da direita vazia so pra medalha nao sair do lugar */
     '<div class="pfMedalWrap"><div class="pfMasterMedal' + (m > 0 ? "" : " off") + '">' +
       masterMedalSvg() + '</div>' +
-      '<span class="masterChip pfMedalCount' + (m > 0 ? "" : " off") + '">👑 ×' + m + '</span></div>' +
-    '<div class="pfMasterTitle">MEDALHA<br>DO MESTRE</div>' +
+      '<div class="pfMedalCountWrap"><div class="pfMasterTitle">MEDALHA<br>DO MESTRE</div>' +
+      '<span class="masterChip pfMedalCount' + (m > 0 ? "" : " off") + '">👑 ×' + m + '</span></div></div>' +
+    '<div aria-hidden="true"></div>' +
     '</div></div>';
 }
 function myRankedInfo(){
@@ -24442,6 +24468,34 @@ function updateRankedUi(){
   if (band) band.innerHTML = masterBandHtml(info);
 }
 function rkMsg(t){ var el = $("rkMsg"); if (el) el.textContent = t || ""; }
+/* Conquista do Mestre: Camisa + Calca (foto aprovada de cada peca).
+   So mostra o estado; liberar continua sendo so pegando Mestre. */
+function masterRewardHtml(unlocked){
+  function piece(id, name){
+    return '<span class="rkMasterPiece">' + skinPhotoHtml(id, "rkMasterImg") +
+      '<span>' + name + '</span></span>';
+  }
+  return '<button type="button" id="rkMasterReward" aria-expanded="false" ' +
+    'class="rkMasterReward ' + (unlocked ? "unlocked" : "locked") + '">' +
+    '<span class="rkMasterTitle">👑 CONQUISTA DO MESTRE — A ROUPA</span>' +
+    '<span class="rkMasterPieces">' +
+      piece("skin_camisa_mestre", "👑 Camisa do Mestre") +
+      '<span class="rkMasterPlus">+</span>' +
+      piece("calca_mestre", "👑 Calça do Mestre") +
+    '</span>' +
+    '<span class="rkMasterState">' + (unlocked
+      ? "✅ Conquista desbloqueada — tu pegou Mestre!"
+      : "🔒 Ainda não pegou — pegue Mestre pra desbloquear a roupa") +
+    '</span>' +
+    '<span class="rkMasterDetail" id="rkMasterDetail" style="display:none">' +
+      (unlocked
+        ? "O conjunto já é teu pra sempre: equipa no <b>Cofre → Roupas</b> " +
+          "(camisa e calça juntas). Não vende por 💎 nem 🪙."
+        : "Chega a <b>3.600 pontos</b> na ranqueada e o conjunto desbloqueia " +
+          "pra sempre no <b>Cofre → Roupas</b>. Não vende por 💎 nem 🪙 — " +
+          "só pegando Mestre.") +
+    '</span></button>';
+}
 function renderRankedScreen(){
   var info = myRankedInfo();
   $("rkIco").innerHTML = rankIconSvg(info);
@@ -24482,11 +24536,23 @@ function renderRankedScreen(){
   var rewards = (season && season.rewards) ||
     { bronze:200, prata:400, ouro:700, platina:1200, diamante:2000, heroico:3500, mestre:6000 };
   $("rkRewards").innerHTML = RANK_TIERS.map(function(tier){
-    return '<div class="rkRow">' + rankIconSvg(rankFromPointsClient(tier.divs[0])) +
+    var top = rankIconSvg(rankFromPointsClient(tier.divs[0])) +
       '<span class="grow" style="color:' + tier.color + '">' + tier.name +
       '</span><span class="pts">🪙 ' +
-      (rewards[tier.key] || 0).toLocaleString("pt-BR") + '</span></div>';
+      (rewards[tier.key] || 0).toLocaleString("pt-BR") + '</span>';
+    if (tier.key !== "mestre") return '<div class="rkRow">' + top + '</div>';
+    /* CONQUISTA DO MESTRE (Vice): a roupa aparece na linha do Mestre,
+       junto do ouro, com foto das 2 pecas e cadeado/desbloqueada. */
+    return '<div class="rkRow rkMasterRow"><div class="rkMasterTop">' + top +
+      '</div>' + masterRewardHtml(masterUnlocked()) + '</div>';
   }).join("");
+  var mrBtn = $("rkMasterReward");
+  if (mrBtn) mrBtn.addEventListener("click", function(){
+    var det = $("rkMasterDetail");
+    var open = det && det.style.display !== "block";
+    if (det) det.style.display = open ? "block" : "none";
+    mrBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
   updateRankedUi();
 }
 function loadRanking(){
@@ -24613,6 +24679,14 @@ function showRankedResult(ev){
       delta = rankedDeltaClient(infoBefore.points, ev);
       localLevel.rankedPoints = Math.max(1000, infoBefore.points + delta);
       localLevel.rankedReports.push(ev.matchId);
+      /* BOOYAH da ranqueada conta no 🏆 BOOYAHS do perfil tambem
+         sem conta (1x por partida, pelo rankedReports acima) */
+      if (!localLevel.stats) localLevel.stats =
+        { matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 };
+      if (place === 1 && !ev.quit) localLevel.stats.booyahs += 1;
+      if (!ev.quit && (!localLevel.stats.bestPlace ||
+          place < localLevel.stats.bestPlace))
+        localLevel.stats.bestPlace = place;
       if (localLevel.rankedReports.length > 80)
         localLevel.rankedReports = localLevel.rankedReports.slice(-80);
       if (!Array.isArray(localLevel.rankedHistory)) localLevel.rankedHistory = [];
