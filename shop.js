@@ -97,6 +97,13 @@ const ITEMS = [
   { id: "skin_ninja_robo", slot: "skin", name: "🥷 Ninja Robô", icon: "🥷", price: 999, color: 0x101410, rarity: "epica", desc: "Armadura robô preta com capuz, máscara de olhos verdes e neon verde brilhante" },
   { id: "skin_cacadora_deserto", slot: "skin", name: "🏜️ Caçadora do Deserto", icon: "🏜️", price: 999, color: 0xc65a1e, rarity: "epica", desc: "Lenço laranja, óculos de areia, roupa marrom de couro, cinto de bolsas e joelheiras" },
   { id: "skin_vampiro", slot: "skin", name: "🧛 Vampiro", icon: "🧛", price: 1500, color: 0x1a0a14, rarity: "lendaria", desc: "Casaco preto bordado de rosa, gola alta, capa magenta, colete brocado e gema rosa" },
+  /* CONJUNTO DO MESTRE: recompensa da ranqueada, SEM preco e SEM venda
+     (nem diamante, nem ouro, nem pelo painel). Desbloqueia pra sempre
+     ao pegar Mestre (3600+ / contador Mestre xN); quem ja pegou antes
+     tambem desbloqueia. Camisa e calca sao slots separados pra vestir
+     o conjunto junto. */
+  { id: "skin_camisa_mestre", slot: "skin", name: "👑 Camisa do Mestre", icon: "👑", price: 0, color: 0x160a2e, rarity: "mitica", masterOnly: true, desc: "Jaqueta preta, dourada e roxo galáxia, gola alta, zíper dourado, coroa no peito e MESTRE escrito" },
+  { id: "calca_mestre", slot: "pants", name: "👑 Calça do Mestre", icon: "👑", price: 0, color: 0x160a2e, rarity: "mitica", masterOnly: true, desc: "Calça preta, dourada e roxo galáxia, bolso cargo, corrente dourada e chamas douradas na barra" },
   /* Skins de arma com desenho + brilho + bala na cor da skin (so visual).
      Quem ja comprou Dourada/Neon mantem: elas tambem ganharam desenho,
      brilho e bala colorida. Preco em diamantes, editavel no painel. */
@@ -160,6 +167,20 @@ const LEGACY_GUN_IDS = ITEMS.filter((i) => i.slot === "gun" && !i.weapon)
 const ITEM_GOLD_PRICE = {}; /* itens so por diamantes */
 const ITEM_BY_ID = {};
 ITEMS.forEach((i) => { ITEM_BY_ID[i.id] = i; });
+const MASTER_ITEM_IDS = ITEMS.filter((i) => i.masterOnly).map((i) => i.id);
+function hasMaster(p) {
+  const r = (p && p.ranked) || {};
+  return Math.floor(Number(r.masterSeasons) || 0) > 0 ||
+         Math.floor(Number(r.points) || 0) >= 3600;
+}
+function grantMasterItems(p) {
+  if (!p || !hasMaster(p)) return false;
+  if (!Array.isArray(p.items)) p.items = [];
+  let changed = false;
+  for (const id of MASTER_ITEM_IDS)
+    if (!p.items.includes(id)) { p.items.push(id); changed = true; }
+  return changed;
+}
 const GUN_DESIGNS = Object.keys(GUN_THEMES);
 /* Atributo SO nas 4 skins do print E so no Rifle Rapido (pedido do
    Vice): ⚡ Velocidade +2 nelas no rifle; pistola/escopeta/fuzil
@@ -260,7 +281,7 @@ function gunSkinWeaponError(item, weapon) {
 }
 function normalizeEquipped(player) {
   if (!player.equipped || typeof player.equipped !== "object")
-    player.equipped = { skin: null, gun: null, title: null, emote: null };
+    player.equipped = { skin: null, pants: null, gun: null, title: null, emote: null };
   const eq = player.equipped;
   if (!eq.guns || typeof eq.guns !== "object" || Array.isArray(eq.guns)) {
     eq.guns = {};
@@ -275,6 +296,15 @@ function normalizeEquipped(player) {
         (ITEM_BY_ID[id].weapon && ITEM_BY_ID[id].weapon !== w) ||
         !ownsGunSkin(player, id, w))
       delete eq.guns[w];
+  }
+  if (eq.pants === undefined) eq.pants = null;
+  /* conjunto do Mestre equipado so vale com Mestre de verdade */
+  for (const slot of ["skin", "pants"]) {
+    const it = eq[slot] && ITEM_BY_ID[eq[slot]];
+    if (eq[slot] && (!it || it.slot !== slot ||
+        (it.masterOnly && (!hasMaster(player) ||
+          !(player.items || []).includes(eq[slot])))))
+      eq[slot] = null;
   }
   eq.gun = eq.guns.rifle || null;
   if (!eq.gun) for (const w of GUN_WEAPONS) if (eq.guns[w]) { eq.gun = eq.guns[w]; break; }
@@ -528,6 +558,9 @@ function noteRankPeak(p, season) {
   if (p.ranked.points >= 3600 && p.ranked.masterSeason !== s) {
     p.ranked.masterSeason = s; p.ranked.masterSeasons += 1; changed = true;
   }
+  /* pegou Mestre (agora ou em temporada passada): camisa + calca
+     desbloqueiam pra sempre, sem comprar */
+  if (grantMasterItems(p)) changed = true;
   return changed;
 }
 function rankedPublic(p) {
@@ -793,7 +826,12 @@ function createShop(env) {
     syncCustomSkins(state);
     let changed = false;
     for (const item of allItems(state)) {
-      if (state.config.itemPrices[item.id] == null) {
+      if (item.masterOnly) {
+        if (state.config.itemPrices[item.id] !== 0) {
+          state.config.itemPrices[item.id] = 0; /* recompensa: sem preco */
+          changed = true;
+        }
+      } else if (state.config.itemPrices[item.id] == null) {
         state.config.itemPrices[item.id] = item.price;
         changed = true;
       }
@@ -1246,6 +1284,7 @@ function createShop(env) {
       ranked: rankedPublic(p),
       character: cleanCharacter(p.character),
       skin: (p.equipped && p.equipped.skin) || null,
+      pants: (p.equipped && p.equipped.pants) || null,
       gun: (p.equipped && p.equipped.gun) || null,
       title: (p.equipped && p.equipped.title) || null,
       likes: likesOf(p), likedToday: likedToday(me, p.id),
@@ -1261,6 +1300,7 @@ function createShop(env) {
     return false;
   }
   function publicProfile(p) {
+    grantMasterItems(p); /* quem ja pegou Mestre ja ve desbloqueado */
     normalizeEquipped(p);
     const lv = levelFromXp(p.xp || 0);
     return {
@@ -1289,8 +1329,10 @@ function createShop(env) {
       packages: state.config.packages.map((p) => ({ id: p.id, coins: p.coins,
         diamonds: p.coins, priceCents: p.priceCents })),
       items: allItems(state).map((i) => {
-        const pd = state.config.itemPrices[i.id] != null ? state.config.itemPrices[i.id] : i.price;
-        const pg = state.config.itemGoldPrices && state.config.itemGoldPrices[i.id] != null
+        const pd = i.masterOnly ? 0
+          : state.config.itemPrices[i.id] != null ? state.config.itemPrices[i.id] : i.price;
+        const pg = i.masterOnly ? 0
+          : state.config.itemGoldPrices && state.config.itemGoldPrices[i.id] != null
           ? state.config.itemGoldPrices[i.id] : (ITEM_GOLD_PRICE[i.id] || 0);
         return {
           id: i.id, slot: i.slot, name: i.name, icon: i.icon,
@@ -1299,6 +1341,7 @@ function createShop(env) {
           attrs: attrsForItem(i), weapon: i.weapon || null,
           design: i.design || null, legacy: i.slot === "gun" && !i.weapon,
           custom: !!i.custom, deleted: !!i.deleted,
+          masterOnly: !!i.masterOnly,
           glow: i.glow != null ? i.glow : null,
           bullet: i.bullet != null ? i.bullet : null,
           price: pd, priceDiamonds: pd, priceGold: pg,
@@ -1318,7 +1361,8 @@ function createShop(env) {
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { character: "corredor", skin: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
+    if (!p) return { character: "corredor", skin: null, pants: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
+    grantMasterItems(p);
     normalizeEquipped(p);
     const gunDefs = {};
     for (const id of Object.values(p.equipped.guns)) {
@@ -1332,6 +1376,7 @@ function createShop(env) {
       accountId: p.id || null, accountName: p.name,
       character: cleanCharacter(p.character),
       skin: p.equipped.skin || null,
+      pants: p.equipped.pants || null,
       gun: p.equipped.gun || null,
       guns: Object.assign({}, p.equipped.guns),
       gunDefs,
@@ -1380,7 +1425,7 @@ function createShop(env) {
           influencer: false, nameColor: null, character: "corredor", characters: ["corredor"],
           friends: [], friendReqIn: [], friendReqOut: [], friendInvites: [],
           lastSeen: Date.now(),
-          equipped: { skin: null, gun: null, guns: {}, title: null, emote: null },
+          equipped: { skin: null, pants: null, gun: null, guns: {}, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           ranked: { points: RANK_START_POINTS, matches: 0, booyahs: 0, bestPlace: 0, reports: [] }, localRankedImported: false,
           likes: 0, likeDays: {}, likeMatches: {},
@@ -1537,6 +1582,8 @@ function createShop(env) {
         const { player } = authPlayer(state, body.token);
         const item = ITEM_BY_ID[String(body.itemId || "")];
         if (!item) fail(400, "Item não encontrado.");
+        if (item.masterOnly)
+          fail(403, "🔒 " + item.name + " não vende: pegue Mestre na ranqueada pra desbloquear pra sempre.");
         normalizeEquipped(player);
         let weapon = item.slot === "gun" ? cleanGunWeapon(body.weapon) : null;
         if (item.slot === "gun" && body.weapon && !weapon)
@@ -1638,7 +1685,8 @@ function createShop(env) {
     "/api/loja/equipar": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
       const slot = String(body.slot || "");
-      if (!["skin", "gun", "title", "emote"].includes(slot)) fail(400, "Item inválido.");
+      if (!["skin", "pants", "gun", "title", "emote"].includes(slot)) fail(400, "Item inválido.");
+      grantMasterItems(player);
       normalizeEquipped(player);
       const itemId = body.itemId ? String(body.itemId) : null;
       let weapon = slot === "gun" ? cleanGunWeapon(body.weapon) : null;
@@ -1651,6 +1699,8 @@ function createShop(env) {
         if (wErr) fail(400, wErr);
         const owned = slot === "gun" ? ownsGunSkin(player, itemId, weapon)
                                      : player.items.includes(itemId);
+        if (item && item.masterOnly && !hasMaster(player))
+          fail(403, "🔒 Pegue Mestre na ranqueada pra desbloquear " + item.name + ".");
         if (!item || item.slot !== slot || !owned)
           fail(400, "Você não tem esse item.");
       }
@@ -1816,7 +1866,7 @@ function createShop(env) {
             .sort((a, b) => (a.id || 0) - (b.id || 0))
             .map((p) => { normalizeEquipped(p); return { id: p.id || null, name: p.name, influencer: !!p.influencer,
                             equippedGuns: Object.assign({}, p.equipped.guns),
-                            equipped: { skin: p.equipped.skin || null, gun: p.equipped.gun || null,
+                            equipped: { skin: p.equipped.skin || null, pants: p.equipped.pants || null, gun: p.equipped.gun || null,
                                         title: p.equipped.title || null, emote: p.equipped.emote || null },
                             nameColor: p.nameColor || null, coins: p.coins,
                             diamonds: p.coins, gold: p.gold || 0, items: p.items.length,
@@ -1853,14 +1903,15 @@ function createShop(env) {
             rarity: i.rarity || null, attrs: attrsForItem(i),
             weapon: i.weapon || null, design: i.design || null,
             legacy: i.slot === "gun" && !i.weapon,
-            custom: !!i.custom, deleted: !!i.deleted,
+            custom: !!i.custom, deleted: !!i.deleted, masterOnly: !!i.masterOnly,
             color: i.color, glow: i.glow != null ? i.glow : null,
             bullet: i.bullet != null ? i.bullet : null,
-            priceDiamonds: state.config.itemPrices[i.id],
+            priceDiamonds: i.masterOnly ? 0 : state.config.itemPrices[i.id],
             priceByWeapon: i.slot === "gun" ? Object.fromEntries(
               (i.weapon ? [i.weapon] : GUN_WEAPONS)
                 .map((w) => [w, gunPriceFor(state, i, w)])) : null,
-            priceGold: state.config.itemGoldPrices ? state.config.itemGoldPrices[i.id] : 0 }))
+            priceGold: i.masterOnly ? 0
+              : state.config.itemGoldPrices ? state.config.itemGoldPrices[i.id] : 0 }))
         };
         return changed ? out : { __noSave: true, value: out };
       });
@@ -1950,6 +2001,7 @@ function createShop(env) {
         }
         if (body.itemPrices && typeof body.itemPrices === "object") {
           for (const item of allItems(state)) {
+            if (item.masterOnly) { cfg.itemPrices[item.id] = 0; continue; }
             if (body.itemPrices[item.id] != null) {
               const price = Math.round(Number(body.itemPrices[item.id]));
               if (!(price >= 0 && price <= 1000000)) fail(400, "Preço de item inválido.");
@@ -2232,6 +2284,7 @@ function createShop(env) {
           if (k === "heroSeasons" && points >= 3200)
             p.ranked.heroSeason = state.config.ranked.season;
         }
+        grantMasterItems(p);
         const change = { type:"points", playerId:p.id || null,
           playerName:p.name, from, to:points, createdAt:Date.now() };
         state.rankedChanges.push(change);

@@ -385,7 +385,7 @@ function newPlayer(room, name, color) {
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
     vest: 0, helm: 0, vestDur: 0, helmDur: 0, backpack: 0, armorResetUntil: 0, inv: cleanInv(null),
     character: "corredor",
-    cosmetics: { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null, character: "corredor" },
+    cosmetics: { skin: null, pants: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null, character: "corredor" },
     scope: 0,
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     bot: false, sessionToken: null, capas: 0, place: 0, rankedAwarded: false,
@@ -410,7 +410,7 @@ function publicCosmetics(p) {
       p._cosChar === (cos.character || "")) return p._cosPub;
   const rk = cos.ranked;
   const pub = {
-    skin: cos.skin || null, gun: cos.gun || null,
+    skin: cos.skin || null, pants: cos.pants || null, gun: cos.gun || null,
     guns: cos.guns || {}, title: cos.title || null,
     level: cos.level || 1, influencer: !!cos.influencer,
     nameColor: cos.nameColor || null,
@@ -2461,7 +2461,7 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/room-cosmetics") {
       const cos = await shop.cosmeticsForSession(body.sessionToken);
-      p.cosmetics = cos || { skin: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
+      p.cosmetics = cos || { skin: null, pants: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
       applyCharacter(p, cos, body.character);
       if (body.sessionToken) p.sessionToken = body.sessionToken;
       // troca de nome no perfil reflete na sala na hora (snapshot leva o nome)
