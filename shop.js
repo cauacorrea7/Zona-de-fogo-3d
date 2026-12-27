@@ -665,7 +665,9 @@ function defaultState() {
     levelChanges: [], // ajustes de level pelo dono: { playerId, playerName, from, to, createdAt }
     badgeChanges: [], // simbolo de influenciador (so dono): { playerId, playerName, on, createdAt }
     sessions: {},  // sha256(token) -> { player, exp }
-    orders: {}     // codigo -> pedido
+    orders: {},    // codigo -> pedido
+    mailBroadcasts: [], // avisos pra todos (entregues 1x por conta)
+    mailSent: []   // historico do dono: correios enviados
   };
 }
 
@@ -815,6 +817,251 @@ function createShop(env) {
     if (ipHits.size > 5000) ipHits.clear();
   }
 
+  /* ===== CORREIO estilo FF (visual/funcionamento, sem logo FF) =====
+     Mensagem fica na conta (p.mail), recompensa anexada so credita
+     no COLETAR, 1x, validado aqui. Aviso pra todos fica em
+     state.mailBroadcasts e e entregue 1x por conta (dedupe), entao
+     quem criar conta depois tambem recebe. Limite por conta e texto
+     limpo (sem HTML) pra nao virar spam nem quebrar a tela. */
+  const MAIL_MAX = 50;
+  const MAIL_KINDS = ["manutencao","atualizacao","evento","novidade",
+    "ranqueada","compensacao","comunicado","aviso","presente"];
+  const MAIL_CHAR_NAMES = { corredor:"🏃 Corredor", medico:"❤️ Médico",
+    gelador:"🧱 Gelador", atirador:"🎯 Atirador", cogumelo:"🍄 Cogumelo",
+    cacador:"👂 Caçador" };
+  const MAIL_BOXES = { bronze:{ name:"Caixa Bronze", icon:"📦" },
+    prata:{ name:"Caixa Prata", icon:"🎁" },
+    ouro:{ name:"Caixa Ouro", icon:"👑" } };
+  function cleanMailText(v, max) {
+    return String(v == null ? "" : v)
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
+      .replace(/[<>]/g, "").trim().slice(0, max);
+  }
+  function cleanMailReward(state, body) {
+    body = body || {};
+    const gold = Math.max(0, Math.min(1000000,
+      Math.floor(Number(body.gold) || 0)));
+    const diamonds = Math.max(0, Math.min(1000000,
+      Math.floor(Number(body.diamonds) || 0)));
+    let item = null;
+    const itemId = cleanMailText(body.itemId, 80);
+    if (itemId) {
+      item = allItems(state).find((i) => i.id === itemId && !i.deleted) || null;
+      if (!item) fail(400, "Item da recompensa não existe.");
+      if (item.masterOnly)
+        fail(400, "Conjunto do Mestre só pegando Mestre — não vai pelo correio.");
+    }
+    const characterId = CHARACTERS.includes(String(body.characterId || ""))
+      ? String(body.characterId) : null;
+    const boxId = MAIL_BOXES[String(body.boxId || "")] ? String(body.boxId) : null;
+    if (!gold && !diamonds && !item && !characterId && !boxId) return null;
+    return { gold, diamonds,
+             itemId: item ? item.id : null,
+             itemName: item ? item.name : null,
+             itemIcon: item ? (item.icon || "🎁") : null,
+             characterId,
+             characterName: characterId ? MAIL_CHAR_NAMES[characterId] : null,
+             boxId, boxName: boxId ? MAIL_BOXES[boxId].name : null,
+             boxIcon: boxId ? MAIL_BOXES[boxId].icon : null };
+  }
+  function mailExpired(m) {
+    return !!(m && m.expiresAt && Date.now() > m.expiresAt);
+  }
+  function mailPublic(m) {
+    return { id:m.id, kind:m.kind || "aviso", title:m.title, body:m.body,
+             at:m.at, read:!!m.read, claimed:!!m.claimed,
+             expiresAt:m.expiresAt || null, expired:mailExpired(m),
+             claimedReward:m.claimedReward || null,
+             reward:m.reward || null };
+  }
+  /* caixa: recompensa aleatoria definida AQUI (servidor), nunca no
+     cliente; item sorteado nunca e do Mestre; ja tem = vira ouro */
+  function rollMailBox(state, player, boxId) {
+    const rnd = (a, b) => a + crypto.randomInt(b - a + 1);
+    const roll = crypto.randomInt(100);
+    const itemPool = () => allItems(state).filter((i) =>
+      !i.masterOnly && !i.deleted && !(player.items || []).includes(i.id));
+    const giveItem = (fallbackGold) => {
+      const pool = itemPool();
+      if (!pool.length) return { gold:fallbackGold, diamonds:0 };
+      const it = pool[crypto.randomInt(pool.length)];
+      return { gold:0, diamonds:0, itemId:it.id, itemName:it.name,
+               itemIcon:it.icon || "🎁" };
+    };
+    if (boxId === "bronze")
+      return roll < 60 ? { gold:rnd(100, 500), diamonds:0 }
+                       : { gold:0, diamonds:rnd(10, 50) };
+    if (boxId === "prata") {
+      if (roll < 40) return { gold:rnd(500, 1500), diamonds:0 };
+      if (roll < 75) return { gold:0, diamonds:rnd(50, 150) };
+      return giveItem(800);
+    }
+    if (roll < 30) return { gold:rnd(1500, 4000), diamonds:0 };
+    if (roll < 65) return { gold:0, diamonds:rnd(150, 400) };
+    return giveItem(2000);
+  }
+  /* coleta 1 mensagem (1x, mesma gravacao): valida validade e item,
+     credita moeda/item/personagem/caixa. Devolve nota + o que entrou. */
+  function claimMailReward(state, player, m) {
+    if (mailExpired(m)) fail(400, "Essa recompensa expirou. ⏰");
+    const reward = cleanMailReward(state, m.reward);
+    m.claimed = true; m.read = true;
+    const got = { gold:0, diamonds:0 };
+    let note = "";
+    if (reward) {
+      got.gold += reward.gold; got.diamonds += reward.diamonds;
+      if (reward.itemId) {
+        if ((player.items || []).includes(reward.itemId))
+          note = "Tu já tinha esse item, então ele não duplicou.";
+        else { player.items.push(reward.itemId);
+               got.itemId = reward.itemId; got.itemName = reward.itemName;
+               got.itemIcon = reward.itemIcon; }
+      }
+      if (reward.characterId) {
+        const owned = ownedCharacters(player);
+        if (owned.includes(reward.characterId))
+          note = (note ? note + " " : "") +
+            "Tu já tinha esse personagem, então ele não duplicou.";
+        else { player.characters = owned.concat(reward.characterId);
+               got.characterId = reward.characterId;
+               got.characterName = reward.characterName; }
+      }
+      if (reward.boxId) {
+        const box = rollMailBox(state, player, reward.boxId);
+        got.gold += box.gold || 0; got.diamonds += box.diamonds || 0;
+        if (box.itemId) { player.items.push(box.itemId);
+          got.itemId = box.itemId; got.itemName = box.itemName;
+          got.itemIcon = box.itemIcon; }
+        got.boxId = reward.boxId; got.boxName = reward.boxName;
+      }
+    }
+    if (got.gold) player.gold = (player.gold || 0) + got.gold;
+    if (got.diamonds) player.coins += got.diamonds;
+    m.claimedReward = got;
+    return { note, got };
+  }
+  /* historico do dono com quem recebeu/leu/resgatou (contagem+lista) */
+  /* registro permanente de quem recebeu/leu/resgatou: fica no
+     historico do dono mesmo se o jogador apagar a mensagem */
+  function mailTrack(state, player, m, field) {
+    for (const sent of state.mailSent || []) {
+      const match = (sent.broadcastId && m.dedupe === "broadcast:" + sent.broadcastId) ||
+                    (sent.mailId && m.id === sent.mailId);
+      if (!match) continue;
+      if (!Array.isArray(sent.recipients)) sent.recipients = [];
+      let r = sent.recipients.find((x) => x.id === (player.id || null));
+      if (!r) { r = { id:player.id || null, name:player.name,
+                      read:false, claimed:false };
+                sent.recipients.push(r); }
+      if (field === "read") r.read = true;
+      if (field === "claimed") { r.claimed = true; r.read = true; }
+    }
+  }
+  function mailSentPublic(state) {
+    return (state.mailSent || []).slice(-30).reverse().map((m) => {
+      const recipients = Array.isArray(m.recipients) && m.recipients.length
+        ? m.recipients.map((r) => ({ id:r.id, name:r.name,
+                                     read:!!r.read, claimed:!!r.claimed })) : [];
+      if (!recipients.length)
+      for (const p of Object.values(state.players || {}))
+        for (const x of p.mail || [])
+          if ((m.broadcastId && x.dedupe === "broadcast:" + m.broadcastId) ||
+              (m.mailId && x.id === m.mailId))
+            recipients.push({ id:p.id || null, name:p.name,
+                              read:!!x.read, claimed:!!x.claimed });
+      return { title:m.title, body:m.body, kind:m.kind || "aviso",
+               target:m.target, sent:m.sent, reward:m.reward || null,
+               expiresAt:m.expiresAt || null, createdAt:m.createdAt,
+               received:recipients.length,
+               readCount:recipients.filter((r) => r.read).length,
+               claimedCount:recipients.filter((r) => r.claimed).length,
+               recipients:recipients.slice(0, 50) };
+    });
+  }
+  function mailUnread(p) {
+    return (p.mail || []).filter((m) => !m.read).length;
+  }
+  function pruneMail(p) {
+    if (!Array.isArray(p.mail)) { p.mail = []; return; }
+    while (p.mail.length > MAIL_MAX) {
+      let idx = p.mail.findIndex((m) => m.read && (!m.reward || m.claimed));
+      if (idx < 0) idx = p.mail.findIndex((m) => !m.reward || m.claimed);
+      if (idx < 0) idx = 0; // tudo com recompensa pendente: sai o mais velho
+      p.mail.splice(idx, 1);
+    }
+  }
+  function sendMail(p, msg) {
+    if (!p) return false;
+    if (!Array.isArray(p.mail)) p.mail = [];
+    if (msg.dedupe && p.mail.some((m) => m.dedupe === msg.dedupe))
+      return false; // sem spam duplicado
+    p.mail.push({
+      id: "m" + Date.now().toString(36) +
+          crypto.randomBytes(4).toString("hex"),
+      kind: cleanMailText(msg.kind, 24) || "aviso",
+      title: cleanMailText(msg.title, 80) || "📬 Aviso",
+      body: cleanMailText(msg.body, 600),
+      at: msg.at || Date.now(), read: false, claimed: false,
+      expiresAt: msg.expiresAt || null,
+      reward: msg.reward || null, dedupe: msg.dedupe || null
+    });
+    pruneMail(p);
+    return p.mail[p.mail.length - 1].id;
+  }
+  function welcomeMail(p) {
+    return sendMail(p, { kind:"boas-vindas", dedupe:"boas-vindas",
+      title:"🎉 Bem-vindo ao Zona de Fogo 3D!",
+      body:"Boa, " + p.name + "! Aqui no 📬 CORREIO chegam os avisos do jogo: " +
+        "temporada nova, recompensas, manutenção, compra Pix confirmada e " +
+        "presente do dono. Quando tiver recompensa anexada, toca em " +
+        "COLETAR pra pegar. BOOYAH! 🏆" });
+  }
+  /* entrega avisos pra todos ainda nao recebidos + boas-vindas (conta
+     antiga tambem recebe 1x). Devolve true se mexeu. */
+  function deliverMail(state, p) {
+    let changed = welcomeMail(p);
+    for (const b of state.mailBroadcasts || []) {
+      if (b.expiresAt && Date.now() > b.expiresAt) continue; // expirado nao entrega
+      if (sendMail(p, { kind:b.kind, title:b.title, body:b.body, at:b.at,
+                        expiresAt:b.expiresAt || null,
+                        reward:b.reward, dedupe:"broadcast:" + b.id })) {
+        changed = true;
+        mailTrack(state, p, { dedupe:"broadcast:" + b.id }, "received");
+      }
+    }
+    return changed;
+  }
+  function ensureMail(state) {
+    let changed = false;
+    if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
+    if (!Array.isArray(state.mailSent)) { state.mailSent = []; changed = true; }
+    /* aviso de atualizacao/manutencao da v16:15: entra 1x no banco e
+       chega pra todo mundo (e pra conta nova) pelo correio */
+    if (!state.mailBroadcasts.some((b) => b.id === "update-v16-15")) {
+      state.mailBroadcasts.push({ id:"update-v16-15", kind:"atualizacao",
+        title:"📬 Correio chegou! (v16:15)",
+        body:"Atualização no ar: agora tem 📬 CORREIO no lobby, igual ao " +
+          "estilo que tu conhece — bolinha vermelha quando tem aviso novo, " +
+          "recompensa pra coletar e avisos de temporada, manutenção e Pix. " +
+          "Se o jogo travar na manutenção, fecha e abre de novo daqui a pouco.",
+        at:Date.now(), reward:null });
+      changed = true;
+    }
+    if (!state.mailBroadcasts.some((b) => b.id === "update-v16-18")) {
+      state.mailBroadcasts.push({ id:"update-v16-18", kind:"novidade",
+        title:"✨ Correio completo! (v16:18)",
+        body:"Novidade no 📬 CORREIO: tipos de aviso (evento, ranqueada, " +
+          "compensação…), recompensa de personagem e caixa surpresa, " +
+          "botão RECEBER TUDO, apagar lidas e mensagens salvas pra ver " +
+          "offline. Recompensa só coleta online, 1x. BOOYAH! 🏆",
+        at:Date.now(), reward:null });
+      changed = true;
+    }
+    if (state.mailBroadcasts.length > 20)
+      state.mailBroadcasts = state.mailBroadcasts.slice(-20);
+    return changed;
+  }
+
   /* Catalogo salvo no banco pode ser de antes de um item novo existir:
      completa os precos que faltam com o padrao, sem apagar preco/pacote
      que o dono ja editou e sem duplicar a cada reinicio. */
@@ -904,6 +1151,16 @@ function createShop(env) {
       if (gold > 0 && p.ranked.matches > 0) {
         p.gold = (p.gold || 0) + gold; paidPlayers++; paidGold += gold;
       }
+      sendMail(p, { kind:"temporada",
+        dedupe:"temporada-" + (c.season + 1),
+        title:"🏆 Nova temporada ranqueada!",
+        body:(gold > 0 && p.ranked.matches > 0
+          ? "A temporada acabou e tua recompensa de " +
+            gold.toLocaleString("pt-BR") + " 🪙 ouro pela patente " +
+            info.label + " já caiu na tua conta. "
+          : "A temporada acabou. ") +
+          "Começou a Temporada " + (c.season + 1) +
+          ": todo mundo volta pra Bronze 1 e a corrida pelo Mestre 👑 recomeça. BOOYAH!" });
       p.ranked.points = RANK_START_POINTS;
       p.ranked.matches = 0; p.ranked.booyahs = 0; p.ranked.bestPlace = 0;
       p.ranked.quits = 0; p.ranked.history = [];
@@ -1084,7 +1341,8 @@ function createShop(env) {
     const a = ensureCatalogDefaults(state);
     const b = ensurePlayerIds(state);
     const c = ensurePlayerLevels(state);
-    return a || b || c;
+    const d = ensureMail(state);
+    return a || b || c || d;
   }
   /* Estatisticas do perfil: somam junto do report da partida (1x pelo
      matchId, tetos iguais aos do XP). So exibicao, sem vantagem. */
@@ -1339,6 +1597,7 @@ function createShop(env) {
       character: cleanCharacter(p.character),
       characters: ownedCharacters(p),
       ranked: rankedPublic(p), likes: likesOf(p),
+      mailUnread: mailUnread(p),
       matchHistory: matchHistoryPublic(p),
       stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
                            p.stats || {})
@@ -1456,6 +1715,7 @@ function createShop(env) {
           createdAt: Date.now(), failCount: 0, lockUntil: 0
         };
         state.players[key] = p;
+        deliverMail(state, p); // boas-vindas + avisos pra todos
         const token = newSession(state, key);
         return { ok: true, token, profile: publicProfile(p), catalog: catalog(state) };
       });
@@ -1908,6 +2168,7 @@ function createShop(env) {
           nameColorChanges: (state.nameColorChanges || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
                            color: d.color || null, createdAt: d.createdAt })),
+          mailSent: mailSentPublic(state),
           donations: (state.donations || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName, coins: d.coins,
                            amount: d.amount != null ? d.amount : d.coins,
@@ -1951,6 +2212,11 @@ function createShop(env) {
         o.status = "pago";
         o.decidedAt = Date.now();
         p.coins += o.coins; // uma unica vez: status muda na mesma gravacao atomica
+        sendMail(p, { kind:"pix", dedupe:"pix-pago-" + o.code,
+          title:"✅ Compra Pix confirmada!",
+          body:"Teu Pix caiu e " + o.coins.toLocaleString("pt-BR") +
+            " 💎 diamantes já entraram na tua conta (pedido " + o.code +
+            "). Obrigado por apoiar o Zona de Fogo 3D! 🔥" });
         return { ok: true, order: orderPublic(o), playerCoins: p.coins,
                  playerDiamonds: p.coins };
       });
@@ -1962,8 +2228,17 @@ function createShop(env) {
         const o = state.orders[String(body.code || "").toUpperCase()];
         if (!o) fail(404, "Pedido não encontrado.");
         if (o.status === "pago") fail(409, "Pedido já pago, não dá pra recusar.");
+        const wasRefused = o.status === "recusado";
         o.status = "recusado";
         o.decidedAt = Date.now();
+        if (!wasRefused && state.players[o.player])
+          sendMail(state.players[o.player], { kind:"pix",
+            dedupe:"pix-recusado-" + o.code,
+            title:"❌ Compra Pix recusada",
+            body:"Teu pedido " + o.code + " de " +
+              o.coins.toLocaleString("pt-BR") +
+              " 💎 diamantes foi recusado (o Pix não foi confirmado). " +
+              "Se tu pagou de verdade, fala com o dono do jogo." });
         return { ok: true, order: orderPublic(o) };
       });
     },
@@ -2188,6 +2463,11 @@ function createShop(env) {
           ? "gold" : "diamonds";
         if (currency === "gold") p.gold = (p.gold || 0) + amount;
         else p.coins += amount;
+        sendMail(p, { kind:"presente",
+          title:"🎁 Presente do dono!",
+          body:"O dono te mandou " + amount.toLocaleString("pt-BR") +
+            (currency === "gold" ? " 🪙 de ouro" : " 💎 diamantes") +
+            " — já caiu na tua conta. Aproveita! 🔥" });
         const donation = { playerId: p.id || null, playerName: p.name,
                            coins: amount, amount, currency, createdAt: Date.now() };
         state.donations.push(donation);
@@ -2324,6 +2604,135 @@ function createShop(env) {
         const out = rolloverRankedSeason(state, Date.now(), true);
         return Object.assign({ ok:true }, out,
           { ranked:rankedSeasonPublic(state) });
+      });
+    },
+
+    /* ===== CORREIO estilo FF: lista/ler/apagar/coletar ===== */
+    "/api/correio/lista": async (body) => mutate((state) => {
+      const { player } = authPlayer(state, body.token);
+      const changed = deliverMail(state, player);
+      const out = { ok:true,
+        mail:(player.mail || []).slice().sort((a, b) => b.at - a.at)
+          .map(mailPublic),
+        unread:mailUnread(player), profile:publicProfile(player) };
+      return changed ? out : { __noSave:true, value:out };
+    }),
+    "/api/correio/ler": async (body) => mutate((state) => {
+      const { player } = authPlayer(state, body.token);
+      const m = (player.mail || []).find((x) => x.id === String(body.id || ""));
+      if (!m) fail(404, "Mensagem não encontrada.");
+      const changed = !m.read; m.read = true;
+      mailTrack(state, player, m, "read");
+      const out = { ok:true, mail:mailPublic(m),
+                    unread:mailUnread(player), profile:publicProfile(player) };
+      return changed ? out : { __noSave:true, value:out };
+    }),
+    "/api/correio/apagar": async (body) => mutate((state) => {
+      const { player } = authPlayer(state, body.token);
+      const before = (player.mail || []).length;
+      player.mail = (player.mail || [])
+        .filter((x) => x.id !== String(body.id || ""));
+      if (player.mail.length === before) fail(404, "Mensagem não encontrada.");
+      return { ok:true, unread:mailUnread(player),
+               profile:publicProfile(player) };
+    }),
+    "/api/correio/coletar": async (body) => mutate((state) => {
+      const { player } = authPlayer(state, body.token);
+      const m = (player.mail || []).find((x) => x.id === String(body.id || ""));
+      if (!m) fail(404, "Mensagem não encontrada.");
+      if (!m.reward) fail(400, "Essa mensagem não tem recompensa.");
+      if (m.claimed)
+        return { __noSave:true, value:{ ok:true, already:true,
+          mail:mailPublic(m), unread:mailUnread(player),
+          profile:publicProfile(player) } };
+      const { note, got } = claimMailReward(state, player, m);
+      mailTrack(state, player, m, "claimed");
+      return { ok:true, already:false, note, got, mail:mailPublic(m),
+               unread:mailUnread(player), profile:publicProfile(player) };
+    }),
+    /* RECEBER TUDO: coleta todas as recompensas pendentes (sem
+       duplicar; expirada fica de fora) numa gravacao so */
+    "/api/correio/receber-tudo": async (body) => mutate((state) => {
+      const { player } = authPlayer(state, body.token);
+      let count = 0, gold = 0, diamonds = 0; const items = [];
+      for (const m of player.mail || []) {
+        if (!m.reward || m.claimed || mailExpired(m)) continue;
+        const { got } = claimMailReward(state, player, m);
+        mailTrack(state, player, m, "claimed");
+        count++; gold += got.gold || 0; diamonds += got.diamonds || 0;
+        if (got.itemName) items.push(got.itemName);
+        if (got.characterName) items.push(got.characterName);
+      }
+      const out = { ok:true, count, gold, diamonds, items,
+        mail:(player.mail || []).slice().sort((a, b) => b.at - a.at)
+          .map(mailPublic),
+        unread:mailUnread(player), profile:publicProfile(player) };
+      return count ? out : { __noSave:true, value:out };
+    }),
+    /* apagar lidas/antigas: sai lida sem recompensa pendente e
+       expirada; recompensa pendente valida NUNCA apaga aqui */
+    "/api/correio/apagar-lidas": async (body) => mutate((state) => {
+      const { player } = authPlayer(state, body.token);
+      const before = (player.mail || []).length;
+      player.mail = (player.mail || []).filter((m) =>
+        !mailExpired(m) && !(m.read && (!m.reward || m.claimed)));
+      const removed = before - player.mail.length;
+      const out = { ok:true, removed,
+        mail:player.mail.slice().sort((a, b) => b.at - a.at).map(mailPublic),
+        unread:mailUnread(player), profile:publicProfile(player) };
+      return removed ? out : { __noSave:true, value:out };
+    }),
+    /* dono envia correio: todos (broadcast, conta nova tambem recebe)
+       ou um jogador por ID/nome, com recompensa opcional */
+    "/api/dono/correio": async (body) => {
+      authOwner(body.ownerToken);
+      return mutate((state) => {
+        const title = cleanMailText(body.title, 80);
+        const text = cleanMailText(body.body, 600);
+        if (!title) fail(400, "Coloca um título pra mensagem.");
+        if (!text) fail(400, "Coloca o texto da mensagem.");
+        const reward = cleanMailReward(state, body);
+        const kind = MAIL_KINDS.includes(String(body.kind || ""))
+          ? String(body.kind) : "comunicado";
+        const days = Math.max(0, Math.min(365,
+          Math.floor(Number(body.expiresDays) || 0)));
+        let expiresAt = days ? Date.now() + days * 24 * 3600 * 1000 : null;
+        const expRaw = Number(body.expiresAt);
+        if (Number.isFinite(expRaw) && expRaw > 0)
+          expiresAt = Math.min(expRaw, Date.now() + 365 * 24 * 3600 * 1000);
+        let sent = 0, target = "todos", broadcastId = null, mailId = null;
+        if (String(body.target || "todos") === "todos") {
+          const b = { id:"b" + Date.now().toString(36) +
+                        crypto.randomBytes(3).toString("hex"),
+                      kind, title, body:text, at:Date.now(), reward, expiresAt };
+          broadcastId = b.id;
+          state.mailBroadcasts.push(b);
+          if (state.mailBroadcasts.length > 20)
+            state.mailBroadcasts = state.mailBroadcasts.slice(-20);
+          for (const p of Object.values(state.players))
+            if (sendMail(p, { kind, title, body:text, at:b.at, reward,
+                              expiresAt,
+                              dedupe:"broadcast:" + b.id })) sent++;
+        } else {
+          const p = findPlayerByQuery(state, body);
+          if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
+          target = p.name + " (ID " + (p.id || "?") + ")";
+          mailId = sendMail(p, { kind, title, body:text, reward, expiresAt }) || null;
+          if (mailId) sent = 1;
+        }
+        const recipients = [];
+        for (const p of Object.values(state.players))
+          for (const x of p.mail || [])
+            if ((broadcastId && x.dedupe === "broadcast:" + broadcastId) ||
+                (mailId && x.id === mailId))
+              recipients.push({ id:p.id || null, name:p.name,
+                                read:false, claimed:false });
+        state.mailSent.push({ title, body:text, kind, target, sent, reward,
+                              expiresAt, broadcastId, mailId, recipients,
+                              createdAt:Date.now() });
+        if (state.mailSent.length > 100)
+          state.mailSent = state.mailSent.slice(-100);
+        return { ok:true, sent, target, mailSent:mailSentPublic(state) };
       });
     },
 

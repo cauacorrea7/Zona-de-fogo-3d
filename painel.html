@@ -112,7 +112,7 @@
   <div class="logo">👑</div>
   <div>
     <h1>PAINEL DO DONO</h1>
-    <div class="ver">Zona de Fogo 3D · Painel v00:27</div>
+    <div class="ver">Zona de Fogo 3D · Painel v16:18</div>
   </div>
   <div class="sp"></div>
   <button class="hbtn hidden" id="btnRefresh" title="Atualizar">🔄</button>
@@ -143,6 +143,7 @@
   <section id="tab-jogadores" class="tab hidden"></section>
   <section id="tab-precos" class="tab hidden"></section>
   <section id="tab-skins" class="tab hidden"></section>
+  <section id="tab-correio" class="tab hidden"></section>
   <section id="tab-config" class="tab hidden"></section>
 </main>
 
@@ -152,6 +153,7 @@
   <button data-tab="jogadores"><span class="ic">👥</span>Jogadores</button>
   <button data-tab="precos"><span class="ic">💎</span>Preços</button>
   <button data-tab="skins"><span class="ic">🎨</span>Skins</button>
+  <button data-tab="correio"><span class="ic">📬</span>Correio</button>
   <button data-tab="config"><span class="ic">⚙️</span>Config</button>
 </nav>
 
@@ -338,7 +340,7 @@ function renderAll(){
   badge.textContent = pend;
   badge.classList.toggle("hidden", !pend);
   renderResumo(); renderPedidos(); renderJogadores();
-  renderPrecos(); renderSkins(); renderConfig();
+  renderPrecos(); renderSkins(); renderCorreio(); renderConfig();
 }
 
 /* ---------- RESUMO ---------- */
@@ -967,6 +969,101 @@ function restoreSkin(id){
 }
 
 /* ---------- CONFIG (Pix + ranqueada) ---------- */
+
+/* ---------- CORREIO: enviar aviso pra todos ou um jogador ---------- */
+function mailRewardTxt(r){
+  if (!r) return "";
+  var parts = [];
+  if (r.gold) parts.push("🪙 " + fmt(r.gold) + " ouro");
+  if (r.diamonds) parts.push("💎 " + fmt(r.diamonds) + " diamantes");
+  if (r.itemId) parts.push((r.itemIcon || "🎁") + " " + (r.itemName || r.itemId));
+  if (r.characterId) parts.push(r.characterName || r.characterId);
+  if (r.boxId) parts.push((r.boxIcon || "📦") + " " + (r.boxName || "Caixa"));
+  return parts.join(" · ");
+}
+function renderCorreio(){
+  var items = (DATA.items || []).filter(function(it){ return !it.masterOnly && !it.deleted; });
+  var h = "<div class='card'><h2>📬 Enviar correio</h2>" +
+    "<p class='muted'>Chega no 📬 CORREIO do lobby com bolinha vermelha. " +
+    "Recompensa anexada o jogador coleta 1x tocando em COLETAR.</p>" +
+    "<div class='row'><div><label>Pra quem</label>" +
+    "<select id='mailTarget'><option value='todos'>📢 Todos os jogadores</option>" +
+    "<option value='jogador'>👤 Um jogador (ID ou nome)</option></select></div>" +
+    "<div><label>Tipo</label><select id='mailKind'>" +
+    "<option value='comunicado'>📣 Comunicado</option><option value='manutencao'>🛠️ Manutenção</option>" +
+    "<option value='atualizacao'>🔄 Atualização</option><option value='evento'>🎉 Evento</option>" +
+    "<option value='novidade'>✨ Novidade</option><option value='ranqueada'>🏆 Ranqueada</option>" +
+    "<option value='compensacao'>🎁 Compensação</option><option value='presente'>🎁 Presente</option>" +
+    "</select></div></div>" +
+    "<label>ID ou nome (só se for um jogador)</label>" +
+    "<input id='mailQuery' placeholder='Ex.: 100001 ou caua' autocomplete='off'>" +
+    "<label>Título</label><input id='mailTitle' maxlength='80' placeholder='Ex.: 🎁 Presente pra vocês!' autocomplete='off'>" +
+    "<label>Texto</label><textarea id='mailBody' maxlength='600' rows='3' placeholder='Escreve o aviso aqui…'></textarea>" +
+    "<div class='row'><div><label>Recompensa 🪙 ouro (0 = sem)</label>" +
+    "<input id='mailGold' type='number' inputmode='numeric' min='0' value='0'></div>" +
+    "<div><label>Recompensa 💎 diamantes (0 = sem)</label>" +
+    "<input id='mailDiamonds' type='number' inputmode='numeric' min='0' value='0'></div></div>" +
+    "<label>Recompensa item/skin (opcional)</label><select id='mailItem'>" +
+    "<option value=''>Sem item</option>" +
+    items.map(function(it){
+      return "<option value='" + esc(it.id) + "'>" +
+        esc((it.icon || "🎁") + " " + it.name) + "</option>";
+    }).join("") + "</select>" +
+    "<div class='row'><div><label>Recompensa personagem</label><select id='mailCharacter'>" +
+    "<option value=''>Sem personagem</option><option value='medico'>❤️ Médico</option>" +
+    "<option value='gelador'>🧱 Gelador</option><option value='atirador'>🎯 Atirador</option>" +
+    "<option value='cogumelo'>🍄 Cogumelo</option><option value='cacador'>👂 Caçador</option></select></div>" +
+    "<div><label>Caixa surpresa</label><select id='mailBox'>" +
+    "<option value=''>Sem caixa</option><option value='bronze'>📦 Caixa Bronze</option>" +
+    "<option value='prata'>🎁 Caixa Prata</option><option value='ouro'>👑 Caixa Ouro</option></select></div></div>" +
+    "<label>Validade em dias (0 = sem validade)</label>" +
+    "<input id='mailExpiresDays' type='number' inputmode='numeric' min='0' max='365' value='0'>" +
+    "<button class='btn' id='btnSendMail' onclick='sendMail()'>📬 ENVIAR CORREIO</button></div>";
+  h += "<div class='card'><h2>🕘 Correios enviados</h2>" +
+    histRows(DATA.mailSent, function(m){
+      return "📬 <b>" + esc(m.title) + "</b> → " + esc(m.target) +
+        "<br>📥 Receberam: " + fmt(m.received != null ? m.received : m.sent) +
+        " · 👀 Leram: " + fmt(m.readCount || 0) +
+        " · 🎁 Resgataram: " + fmt(m.claimedCount || 0) +
+        ((m.recipients && m.recipients.length)
+          ? "<br><span class='muted'>" + m.recipients.map(function(r){
+              return esc(r.name) + " (ID " + (r.id || "?") + ")" +
+                (r.claimed ? " 🎁" : r.read ? " 👀" : ""); }).join(", ") + "</span>"
+          : "") +
+        (m.reward ? "<br>🎁 " + esc(mailRewardTxt(m.reward)) : "") +
+        (m.expiresAt ? "<br>⏰ Expira " + when(m.expiresAt) : "") +
+        "<br><span class='muted'>" + when(m.createdAt) + "</span>";
+    }) + "</div>";
+  $("tab-correio").innerHTML = h;
+}
+function sendMail(){
+  var target = $("mailTarget").value;
+  var title = $("mailTitle").value.trim(), text = $("mailBody").value.trim();
+  if (!title || !text){ toast("❌ Coloca título e texto do correio.", true); return; }
+  if (target !== "todos" && !$("mailQuery").value.trim()){
+    toast("❌ Coloca o ID ou nome do jogador.", true); return; }
+  askConfirm("📬 Enviar correio?",
+    (target === "todos" ? "Pra TODOS os jogadores" :
+      "Pra " + $("mailQuery").value.trim()) + ": “" + title + "”",
+    "📬 ENVIAR", false, function(){
+      api("/api/dono/correio", { target:target,
+        query:$("mailQuery").value.trim(), kind:$("mailKind").value,
+        title:title, body:text,
+        gold:parseInt($("mailGold").value, 10) || 0,
+        diamonds:parseInt($("mailDiamonds").value, 10) || 0,
+        itemId:$("mailItem").value || "",
+        characterId:$("mailCharacter").value || "",
+        boxId:$("mailBox").value || "",
+        expiresDays:parseInt($("mailExpiresDays").value, 10) || 0 })
+      .then(function(j){
+        if (!j.ok){ toast(failMsg(j), true); return; }
+        toast("📬 Correio enviado pra " + j.target +
+              " (" + j.sent + " entregue(s))!");
+        refresh();
+      });
+    });
+}
+
 function renderConfig(){
   var cfg = DATA.config || {}, rk = cfg.ranked || {}, rw = rk.rewards || {};
   var ends = rk.endsAt ? when(rk.endsAt) : "—";

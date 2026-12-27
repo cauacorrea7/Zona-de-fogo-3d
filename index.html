@@ -2408,6 +2408,55 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     background:#ff2e4d;color:#fff;border:2.5px solid #fff;font-size:12.5px;font-weight:900;
     line-height:19px;text-align:center;display:none;z-index:2;padding:0 4px;}
   .frBadgeCnt.on{display:block;}
+  /* ===== CORREIO estilo FF (visual/funcionamento, sem logo FF) ===== */
+  #btnMail{background:linear-gradient(180deg,#ffb02e,#e06a00);color:#fff;position:relative;}
+  #mailOverlay{padding:0;background:#05090f;z-index:46;}
+  .mailWrap{display:flex;gap:12px;align-items:stretch;min-height:0;flex:1;}
+  .mailList{flex:0 0 42%;max-width:420px;overflow-y:auto;padding-right:2px;}
+  .mailDetail{flex:1;min-width:0;overflow-y:auto;background:rgba(255,255,255,.06);
+    border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:16px;}
+  .mailRow{display:flex;gap:11px;width:100%;text-align:left;cursor:pointer;font:inherit;
+    color:#fff;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);
+    border-radius:14px;padding:11px;margin-bottom:9px;position:relative;}
+  .mailRow.on{border-color:#ffd23e;background:rgba(255,210,62,.14);}
+  .mailRow.read{opacity:.72;}
+  .mailIco{flex:0 0 auto;width:50px;height:50px;border-radius:12px;font-size:27px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#ffb02e,#e06a00);}
+  .mailRow.read .mailIco{background:rgba(255,255,255,.16);}
+  .mailDot{position:absolute;top:8px;right:8px;width:13px;height:13px;border-radius:50%;
+    background:#ff2e4d;border:2.5px solid #fff;}
+  .mailT{font-weight:900;font-size:15.5px;line-height:1.25;}
+  .mailD{color:var(--dim);font-size:12px;font-weight:700;margin-top:3px;}
+  .mailChip{display:inline-block;margin-top:6px;background:rgba(255,210,62,.2);
+    border:1.5px solid #ffd23e;color:#ffe9a8;border-radius:999px;
+    padding:2px 9px;font-size:12px;font-weight:900;}
+  .mailChip.done{background:rgba(55,214,122,.16);border-color:#37d67a;color:#b8ffd2;}
+  .mailBody{white-space:pre-wrap;line-height:1.55;font-size:16px;margin:12px 0;}
+  .mailReward{background:rgba(255,210,62,.12);border:2px dashed #ffd23e;
+    border-radius:14px;padding:13px;text-align:center;font-weight:900;font-size:17px;}
+  .mailKind{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;
+    font-weight:900;background:rgba(46,166,255,.22);border:1.5px solid #2ea6ff;color:#bfe6ff;}
+  .mailTools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .mailTools button{flex:1;min-height:50px;border:0;border-radius:12px;cursor:pointer;
+    font:inherit;font-weight:900;font-size:14.5px;color:#241300;
+    background:linear-gradient(180deg,#ffd23e,#ff8a1e);}
+  .mailTools button.ghost{background:rgba(255,255,255,.14);color:#fff;}
+  .mailTools button:disabled{opacity:.45;}
+  .mailRow{animation:mailIn .28s ease both;}
+  @keyframes mailIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #btnMail.hasMail{animation:mailBounce 1.1s ease-in-out infinite;}
+  @keyframes mailBounce{0%,100%{transform:none}50%{transform:translateY(-4px) scale(1.04)}}
+  #mailToast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%) translateY(-16px);z-index:95;display:none;
+    background:linear-gradient(180deg,#ffb02e,#e06a00);color:#fff;font-weight:900;
+    border:2.5px solid #fff;border-radius:999px;padding:11px 18px;font-size:15px;
+    box-shadow:0 12px 32px rgba(0,0,0,.5);opacity:0;transition:all .3s ease;max-width:94vw;text-align:center;}
+  #mailToast.on{display:block;opacity:1;transform:translateX(-50%);}
+  @media (orientation:portrait){
+    .mailWrap{flex-direction:column;}
+    .mailList{flex:0 0 auto;max-width:none;max-height:42%;}
+  }
   .frRow{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.07);
     border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:9px 11px;margin-bottom:9px;}
   .frAv{flex:0 0 auto;width:52px;height:64px;border-radius:10px;overflow:hidden;position:relative;
@@ -3220,6 +3269,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   </div>
   <div class="lobbySide" id="lobbySideR">
     <button class="bigbtn" id="btnAccount"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg><span class="lab" id="btnAccountLab">ENTRAR / CRIAR</span></button>
+    <button class="bigbtn" id="btnMail"><span class="frBadgeCnt" id="mailBadge"></span><span style="font-size:27px;line-height:1">📬</span><span class="lab">CORREIO</span></button>
     <button class="bigbtn" id="btnSettingsMenu"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="13.5" stroke-width="6"/><path d="M24 3.5v7M24 37.5v7M3.5 24h7M37.5 24h7M9.5 9.5l5 5M33.5 33.5l5 5M38.5 9.5l-5 5M14.5 33.5l-5 5" stroke-width="6.5"/><circle cx="24" cy="24" r="4.6" fill="#fff" stroke="none"/></svg><span class="lab">AJUSTES</span></button>
     <button class="bigbtn" id="btnFullscreenLobby" aria-label="Colocar em tela cheia"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 18V7h11M30 7h11v11M41 30v11H30M18 41H7V30"/></svg><span class="lab">TELA CHEIA</span></button>
   </div>
@@ -3236,7 +3286,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v13:25</div>
+  <div id="buildTag">v16:18</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3456,6 +3506,27 @@ setTimeout(function(){
       </div>
     </div>
     <div class="shopMsg" id="frMsg"></div>
+  </div>
+</div>
+
+<div id="mailToast" role="status"></div>
+<div class="overlay" id="mailOverlay">
+  <div class="ffScreen">
+    <div class="ffTop">
+      <button class="ffBack" id="btnMailBack" aria-label="Voltar">←</button>
+      <div class="ffTitle">📬 CORREIO<small>AVISOS E RECOMPENSAS</small></div>
+    </div>
+    <div class="ffBody">
+      <div class="mailTools">
+        <button type="button" id="btnMailClaimAll">🎁 RECEBER TUDO</button>
+        <button type="button" class="ghost" id="btnMailDeleteRead">🗑️ APAGAR LIDAS</button>
+      </div>
+      <div class="mailWrap">
+        <div class="mailList" id="mailList"></div>
+        <div class="mailDetail" id="mailDetail"></div>
+      </div>
+    </div>
+    <div class="shopMsg" id="mailMsg"></div>
   </div>
 </div>
 
@@ -4063,6 +4134,65 @@ setTimeout(function(){
         <button class="btnMain" id="btnSetRankPoints">🏆 DEFINIR PONTOS</button>
         <button class="btnGhost" id="btnResetSeason">🔄 REINICIAR TEMPORADA</button>
       </div>
+      <div class="shopH">📬 Enviar correio (aviso pros jogadores)</div>
+      <p class="note">Chega no 📬 CORREIO do lobby com bolinha vermelha. Recompensa anexada o jogador coleta 1x tocando em COLETAR.</p>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Pra quem</div>
+        <select class="cfgInput" id="mailTarget">
+          <option value="todos">📢 Todos os jogadores</option>
+          <option value="jogador">👤 Um jogador (ID ou nome)</option>
+        </select></div>
+        <div><div class="cfgLab">Tipo</div>
+        <select class="cfgInput" id="mailKind">
+          <option value="comunicado">📣 Comunicado</option>
+          <option value="manutencao">🛠️ Manutenção</option>
+          <option value="atualizacao">🔄 Atualização</option>
+          <option value="evento">🎉 Evento</option>
+          <option value="novidade">✨ Novidade</option>
+          <option value="ranqueada">🏆 Ranqueada</option>
+          <option value="compensacao">🎁 Compensação</option>
+          <option value="presente">🎁 Presente</option>
+        </select></div>
+      </div>
+      <div class="cfgLab">ID ou nome (só se for um jogador)</div>
+      <input class="cfgInput" id="mailQuery" placeholder="Ex.: 100001 ou caua" autocomplete="off">
+      <div class="cfgLab">Título</div>
+      <input class="cfgInput" id="mailTitle" maxlength="80" placeholder="Ex.: 🎁 Presente pra vocês!" autocomplete="off">
+      <div class="cfgLab">Texto</div>
+      <textarea class="cfgInput" id="mailBody" maxlength="600" rows="3" placeholder="Escreve o aviso aqui…" style="resize:vertical"></textarea>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Recompensa 🪙 ouro (0 = sem)</div>
+        <input class="cfgInput" id="mailGold" type="number" min="0" value="0"></div>
+        <div><div class="cfgLab">Recompensa 💎 diamantes (0 = sem)</div>
+        <input class="cfgInput" id="mailDiamonds" type="number" min="0" value="0"></div>
+      </div>
+      <div class="cfgLab">Recompensa item/skin (opcional)</div>
+      <select class="cfgInput" id="mailItem"><option value="">Sem item</option></select>
+      <div class="cfgGrid">
+        <div><div class="cfgLab">Recompensa personagem</div>
+        <select class="cfgInput" id="mailCharacter">
+          <option value="">Sem personagem</option>
+          <option value="medico">❤️ Médico</option>
+          <option value="gelador">🧱 Gelador</option>
+          <option value="atirador">🎯 Atirador</option>
+          <option value="cogumelo">🍄 Cogumelo</option>
+          <option value="cacador">👂 Caçador</option>
+        </select></div>
+        <div><div class="cfgLab">Caixa surpresa</div>
+        <select class="cfgInput" id="mailBox">
+          <option value="">Sem caixa</option>
+          <option value="bronze">📦 Caixa Bronze</option>
+          <option value="prata">🎁 Caixa Prata</option>
+          <option value="ouro">👑 Caixa Ouro</option>
+        </select></div>
+      </div>
+      <div class="cfgLab">Validade em dias (0 = sem validade)</div>
+      <input class="cfgInput" id="mailExpiresDays" type="number" min="0" max="365" value="0">
+      <div class="panelBtns">
+        <button class="btnMain" id="btnSendMail">📬 ENVIAR CORREIO</button>
+      </div>
+      <div class="cfgLab" style="margin-top:10px">Correios enviados</div>
+      <div id="ownerMailSent"></div>
       <div class="shopH">👥 Jogadores (ajustar saldo)</div>
       <div id="ownerPlayers"></div>
       <div class="shopH">⭐ Símbolo de influenciador — histórico</div>
@@ -14760,7 +14890,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v13:25";
+var BUILD_TAG = "v16:18";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -26362,6 +26492,7 @@ function updateCoinHud(){
   var rai = $("rechAccId"); if (rai) rai.textContent = account.profile && account.profile.id ? account.profile.id : "—";
   var rl = $("rechLevel"); if (rl) rl.textContent = myLevelInfo().level;
   if (typeof updateFriendsBadge === "function") updateFriendsBadge();
+  if (typeof updateMailBadge === "function") updateMailBadge();
   updateCharacterButton();
   var ln = $("lobbyName"), li = $("lobbyId"), lc = $("lobbyCoins"),
       lp = $("lobbyPlateName");
@@ -27356,6 +27487,276 @@ function renderProfile(){
     (logged ? "SAIR / TROCAR CONTA" : "ENTRAR / CRIAR CONTA") + '</span>';
   updateCoinHud();
 }
+/* ===== CORREIO estilo FF: bolinha vermelha, lista, abrir=lida,
+   recompensa COLETAR 1x, apagar. Conta = servidor/banco;
+   visitante = boas-vindas local. Sem simbolo/logo FF. ===== */
+var mailData = [], mailSelId = null, mailLoadedAt = 0, mailPrevUnread = null;
+var MAIL_KINDS = { manutencao:"🛠️ Manutenção", atualizacao:"🔄 Atualização",
+  evento:"🎉 Evento", novidade:"✨ Novidade", ranqueada:"🏆 Ranqueada",
+  compensacao:"🎁 Compensação", comunicado:"📣 Comunicado",
+  aviso:"📬 Aviso", presente:"🎁 Presente", "boas-vindas":"🎉 Boas-vindas",
+  pix:"💎 Pix", temporada:"🏆 Temporada", dono:"👑 Dono" };
+function mailKindTxt(k){ return MAIL_KINDS[k] || "📬 Aviso"; }
+function mailCacheKey(){ return "zf3d-mail-cache-" +
+  ((account.profile && account.profile.id) || "conta"); }
+function saveMailCache(){
+  try{ localStorage.setItem(mailCacheKey(), JSON.stringify(mailData)); }catch(e){}
+}
+function loadMailCache(){
+  try{ return JSON.parse(localStorage.getItem(mailCacheKey()) || "[]") || []; }
+  catch(e){ return []; }
+}
+function mailToast(t){
+  var el = $("mailToast"); if (!el) return;
+  el.textContent = t; el.className = "on";
+  setTimeout(function(){ el.className = ""; }, 4200);
+}
+function mailMsg(t){ var el = $("mailMsg"); if (el) el.textContent = t || ""; }
+function mailUnreadCount(){
+  if (account.profile && account.profile.mailUnread != null)
+    return Math.max(0, account.profile.mailUnread);
+  return mailData.filter(function(m){ return !m.read; }).length;
+}
+function updateMailBadge(){
+  var n = account.token ? mailUnreadCount()
+    : guestMail().filter(function(m){ return !m.read; }).length;
+  var b = $("mailBadge");
+  if (b){ b.textContent = n > 9 ? "9+" : String(n);
+         b.className = "frBadgeCnt" + (n > 0 ? " on" : ""); }
+  var btn = $("btnMail");
+  if (btn) btn.className = btn.className.replace(/\s*hasMail/g, "") +
+    (n > 0 ? " hasMail" : "");
+  /* notificacao no lobby quando chega correio novo */
+  if (mailPrevUnread != null && n > mailPrevUnread)
+    mailToast("📬 Correio novo! Toca em CORREIO pra ver.");
+  mailPrevUnread = n;
+}
+function guestMail(){
+  try{
+    var raw = localStorage.getItem("zf3d-mail-guest");
+    if (raw) return JSON.parse(raw) || [];
+  }catch(e){}
+  var seed = [{ id:"guest-boas-vindas", kind:"boas-vindas",
+    title:"🎉 Bem-vindo ao Zona de Fogo 3D!",
+    body:"Aqui no 📬 CORREIO chegam os avisos do jogo. Cria tua conta " +
+      "(ENTRAR / CRIAR no lobby) pra receber recompensas, avisos de " +
+      "temporada, manutenção e compra Pix confirmada. BOOYAH! 🏆",
+    at:Date.now(), read:false, claimed:false, reward:null }];
+  try{ localStorage.setItem("zf3d-mail-guest", JSON.stringify(seed)); }catch(e){}
+  return seed;
+}
+function saveGuestMail(list){
+  try{ localStorage.setItem("zf3d-mail-guest", JSON.stringify(list)); }catch(e){}
+}
+function mailRewardTxt(r){
+  if (!r) return "";
+  var parts = [];
+  if (r.gold) parts.push("🪙 " + Number(r.gold).toLocaleString("pt-BR") + " ouro");
+  if (r.diamonds) parts.push("💎 " + Number(r.diamonds).toLocaleString("pt-BR") + " diamantes");
+  if (r.itemId) parts.push((r.itemIcon || "🎁") + " " + (r.itemName || r.itemId));
+  if (r.characterId) parts.push(r.characterName || r.characterId);
+  if (r.boxId) parts.push((r.boxIcon || "📦") + " " + (r.boxName || "Caixa"));
+  return parts.join(" · ");
+}
+function mailExpiryTxt(m){
+  if (!m.expiresAt) return "";
+  if (m.expired || Date.now() > m.expiresAt) return "⏰ Expirada";
+  var dias = Math.ceil((m.expiresAt - Date.now()) / 86400000);
+  return "⏰ Vale por mais " + dias + (dias === 1 ? " dia" : " dias");
+}
+function mailWhen(at){
+  var d = new Date(at || Date.now());
+  return d.toLocaleDateString("pt-BR") + " " +
+    d.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+}
+function renderMail(){
+  var list = $("mailList"), det = $("mailDetail");
+  if (!list || !det) return;
+  if (!mailData.length){
+    list.innerHTML = '<div class="frEmpty">📭 Nenhuma mensagem ainda.<br>Quando chegar aviso, aparece aqui!</div>';
+    det.innerHTML = '<div class="frEmpty">📬 Teu correio tá vazio.</div>';
+    updateMailBadge(); return;
+  }
+  if (!mailData.some(function(m){ return m.id === mailSelId; }))
+    mailSelId = mailData[0].id;
+  list.innerHTML = mailData.map(function(m){
+    var chip = m.reward
+      ? '<span class="mailChip' + (m.claimed ? " done" : "") + '">' +
+        (m.claimed ? "✅ Coletado: " : "🎁 ") + escHtml(mailRewardTxt(m.reward)) + "</span>"
+      : "";
+    return '<button type="button" class="mailRow' +
+      (m.id === mailSelId ? " on" : "") + (m.read ? " read" : "") +
+      '" data-mailid="' + escHtml(m.id) + '">' +
+      (m.read ? "" : '<span class="mailDot"></span>') +
+      '<span class="mailIco">' + (m.read ? "📭" : "📬") + "</span>" +
+      '<span style="flex:1;min-width:0"><span class="mailKind">' +
+      escHtml(mailKindTxt(m.kind)) + '</span> <span class="mailT">' +
+      escHtml(m.title) + '</span><div class="mailD">' + mailWhen(m.at) +
+      (m.expiresAt ? " · " + mailExpiryTxt(m) : "") +
+      "</div>" + chip + "</span></button>";
+  }).join("");
+  var m = mailData.find(function(x){ return x.id === mailSelId; });
+  if (!m){ det.innerHTML = ""; return; }
+  var rewardHtml = "";
+  if (m.reward){
+    rewardHtml = '<div class="mailReward">🎁 Recompensa<br>' +
+      escHtml(mailRewardTxt(m.reward)) +
+      (m.claimed
+        ? '<div style="margin-top:9px;color:#7dffb0">✅ Já coletada' +
+          (m.claimedReward ? ": " + escHtml(mailRewardTxt(m.claimedReward)) : "") + "</div>"
+        : (m.expired || (m.expiresAt && Date.now() > m.expiresAt))
+          ? '<div style="margin-top:9px;color:#ffb3ab">⏰ Recompensa expirada</div>'
+          : '<div class="panelBtns" style="margin-top:11px">' +
+            '<button class="btnMain" id="btnMailClaim" type="button">🎁 COLETAR</button></div>') +
+      "</div>";
+  }
+  det.innerHTML = '<span class="mailKind">' + escHtml(mailKindTxt(m.kind)) +
+    '</span><div class="mailT" style="font-size:20px;margin-top:6px">' + escHtml(m.title) +
+    '</div><div class="mailD">' + mailWhen(m.at) +
+    (m.expiresAt ? " · " + mailExpiryTxt(m) : "") + "</div>" +
+    '<div class="mailBody">' + escHtml(m.body) + "</div>" + rewardHtml +
+    '<div class="panelBtns" style="margin-top:13px">' +
+    '<button class="btnGhost" id="btnMailDelete" type="button">🗑️ APAGAR MENSAGEM</button></div>';
+  var ca = $("btnMailClaimAll");
+  if (ca) ca.disabled = !mailData.some(function(x){
+    return x.reward && !x.claimed && !x.expired; });
+  var claim = $("btnMailClaim");
+  if (claim) claim.addEventListener("click", function(){ claimMail(m.id, claim); });
+  $("btnMailDelete").addEventListener("click", function(){ deleteMail(m.id); });
+  updateMailBadge();
+}
+function applyMailResponse(j){
+  if (j.profile) account.profile = j.profile;
+  if (j.mail && Array.isArray(j.mail)) mailData = j.mail;
+  else if (j.mail && j.mail.id){
+    var i = mailData.findIndex(function(x){ return x.id === j.mail.id; });
+    if (i >= 0) mailData[i] = j.mail;
+  }
+  if (account.profile && j.unread != null) account.profile.mailUnread = j.unread;
+  if (account.token) saveMailCache(); /* offline: mensagens baixadas ficam */
+  renderMail(); updateCoinHud();
+}
+function loadMail(force){
+  if (!account.token){
+    mailData = guestMail(); renderMail(); return Promise.resolve();
+  }
+  if (!force && Date.now() - mailLoadedAt < 30000) return Promise.resolve();
+  mailLoadedAt = Date.now();
+  var pending = [];
+  try{ pending = JSON.parse(localStorage.getItem("zf3d-mail-pending-reads") || "[]"); }catch(e){}
+  var flush = pending.length
+    ? Promise.all(pending.map(function(id){
+        return apiPost("/api/correio/ler", { token:account.token, id:id })
+          .catch(function(){});
+      })).then(function(){
+        try{ localStorage.removeItem("zf3d-mail-pending-reads"); }catch(e){}
+      })
+    : Promise.resolve();
+  return flush.then(function(){
+    return apiPost("/api/correio/lista", { token:account.token });
+  }).then(function(j){
+      if (!j.ok){ mailMsg(shopErr(j, "❌ Não deu pra abrir o correio.")); return; }
+      mailMsg(""); applyMailResponse(j);
+    }).catch(function(){
+      /* offline: mostra o que ja baixou; resgate so online */
+      var cached = loadMailCache();
+      if (cached.length){ mailData = cached; renderMail();
+        mailMsg("📴 Offline: mostrando mensagens salvas. Coletar só online."); }
+      else mailMsg("❌ Sem conexão. Tenta de novo.");
+    });
+}
+function openMail(){
+  $("mailOverlay").style.display = "flex";
+  mailMsg("Carregando correio…");
+  loadMail(true).then(function(){ if (mailMsg) mailMsg(""); });
+}
+function closeMail(){ $("mailOverlay").style.display = "none"; }
+function selectMail(id){
+  mailSelId = id;
+  var m = mailData.find(function(x){ return x.id === id; });
+  if (m && !m.read){
+    m.read = true; /* abrir marca lida na hora */
+    if (account.profile) account.profile.mailUnread =
+      Math.max(0, (account.profile.mailUnread || 1) - 1);
+    if (!account.token) saveGuestMail(mailData);
+    else apiPost("/api/correio/ler", { token:account.token, id:id })
+      .then(function(j){ if (j.ok) applyMailResponse(j); })
+      .catch(function(){ /* lida offline: sincroniza quando voltar */
+        try{ var p = JSON.parse(localStorage.getItem("zf3d-mail-pending-reads") || "[]");
+          if (p.indexOf(id) < 0) p.push(id);
+          localStorage.setItem("zf3d-mail-pending-reads", JSON.stringify(p));
+          saveMailCache(); }catch(e){}
+      });
+  }
+  renderMail();
+}
+function claimMail(id, btn){
+  if (!account.token){ mailMsg("👤 Entra na tua conta pra coletar recompensa."); return; }
+  btn.disabled = true; btn.textContent = "🎁 COLETANDO…";
+  apiPost("/api/correio/coletar", { token:account.token, id:id })
+    .then(function(j){
+      if (!j.ok){ btn.disabled = false; mailMsg(shopErr(j)); renderMail(); return; }
+      applyMailResponse(j);
+      mailMsg(j.already ? "✅ Essa recompensa já tinha sido coletada."
+        : "🎉 Recompensa coletada!" + (j.note ? " " + j.note : ""));
+    }).catch(function(){ btn.disabled = false;
+      mailMsg("📴 Sem conexão: recompensa só coleta online."); });
+}
+function claimAllMail(btn){
+  if (!account.token){ mailMsg("👤 Entra na tua conta pra coletar recompensa."); return; }
+  btn.disabled = true; btn.textContent = "🎁 RECEBENDO…";
+  apiPost("/api/correio/receber-tudo", { token:account.token })
+    .then(function(j){
+      btn.textContent = "🎁 RECEBER TUDO";
+      if (!j.ok){ btn.disabled = false; mailMsg(shopErr(j)); return; }
+      applyMailResponse(j);
+      mailMsg(j.count ? "🎉 Recebeu " + j.count + " recompensa(s)!" +
+          (j.gold ? " 🪙 +" + j.gold.toLocaleString("pt-BR") : "") +
+          (j.diamonds ? " 💎 +" + j.diamonds.toLocaleString("pt-BR") : "") +
+          (j.items && j.items.length ? " · " + j.items.join(", ") : "")
+        : "Nenhuma recompensa pendente.");
+    }).catch(function(){ btn.disabled = false; btn.textContent = "🎁 RECEBER TUDO";
+      mailMsg("📴 Sem conexão: recompensa só coleta online."); });
+}
+function deleteReadMail(){
+  if (!account.token){
+    mailData = mailData.filter(function(m){ return !m.read; });
+    saveGuestMail(mailData); renderMail(); return;
+  }
+  apiPost("/api/correio/apagar-lidas", { token:account.token })
+    .then(function(j){
+      if (!j.ok){ mailMsg(shopErr(j)); return; }
+      mailSelId = null; applyMailResponse(j);
+      mailMsg(j.removed ? "🗑️ " + j.removed + " mensagem(ns) apagada(s)."
+                        : "Nenhuma lida pra apagar.");
+    }).catch(function(){ mailMsg("📴 Sem conexão."); });
+}
+function deleteMail(id){
+  mailData = mailData.filter(function(m){ return m.id !== id; });
+  if (mailSelId === id) mailSelId = null;
+  if (!account.token){ saveGuestMail(mailData); renderMail(); return; }
+  renderMail();
+  apiPost("/api/correio/apagar", { token:account.token, id:id })
+    .then(function(j){
+      if (j.ok) applyMailResponse(j);
+      else { mailMsg(shopErr(j)); loadMail(true); }
+    }).catch(function(){ mailMsg("❌ Sem conexão."); loadMail(true); });
+}
+$("btnMailClaimAll").addEventListener("click", function(){ claimAllMail(this); });
+$("btnMailDeleteRead").addEventListener("click", deleteReadMail);
+$("btnMail").addEventListener("click", openMail);
+$("btnMailBack").addEventListener("click", closeMail);
+$("mailList").addEventListener("click", function(e){
+  var row = e.target.closest ? e.target.closest("[data-mailid]") : null;
+  if (row) selectMail(row.getAttribute("data-mailid"));
+});
+/* bolinha vermelha: busca ao entrar no lobby e de minuto em minuto */
+setTimeout(function(){ loadMail(true); }, 2500);
+setInterval(function(){
+  var menu = $("menu");
+  if (menu && getComputedStyle(menu).display !== "none") loadMail(false);
+}, 60000);
+
 /* ===== AMIGOS estilo FF: lista, pedidos, adicionar, convite pra sala ===== */
 var frTab = "friends";
 var frData = { friends:[], requestsIn:[], requestsOut:[], invites:[] };
@@ -28830,6 +29231,37 @@ function loadOwnerPanel(){
       pend.appendChild(d);
     });
     ownerPlayersCache = j.players || [];
+    var mi = $("mailItem");
+    if (mi){
+      var curItem = mi.value;
+      mi.innerHTML = '<option value="">Sem item</option>' +
+        (j.items || []).filter(function(it){ return !it.masterOnly && !it.deleted; })
+          .map(function(it){
+            return '<option value="' + escHtml(it.id) + '">' +
+              escHtml((it.icon || "🎁") + " " + it.name) + "</option>";
+          }).join("");
+      mi.value = curItem;
+    }
+    var ms = $("ownerMailSent");
+    if (ms){
+      ms.innerHTML = (j.mailSent && j.mailSent.length)
+        ? j.mailSent.map(function(m){
+            return '<div class="orderRow">' + escHtml(mailKindTxt(m.kind)) +
+              " <b>" + escHtml(m.title) + "</b> → " + escHtml(m.target) +
+              "<br>📥 Receberam: " + (m.received != null ? m.received : (m.sent || 0)) +
+              " · 👀 Leram: " + (m.readCount || 0) +
+              " · 🎁 Resgataram: " + (m.claimedCount || 0) +
+              (m.recipients && m.recipients.length
+                ? "<br>" + m.recipients.map(function(r){
+                    return escHtml(r.name) + " (ID " + (r.id || "?") + ")" +
+                      (r.claimed ? " 🎁" : r.read ? " 👀" : ""); }).join(", ")
+                : "") +
+              (m.reward ? "<br>🎁 " + escHtml(mailRewardTxt(m.reward)) : "") +
+              (m.expiresAt ? "<br>⏰ Expira " + mailWhen(m.expiresAt) : "") +
+              "<br>" + mailWhen(m.createdAt) + "</div>";
+          }).join("")
+        : '<p class="note">Nenhum correio enviado ainda.</p>';
+    }
     renderDonatePreview();
     renderLevelPreview();
     renderBadgePreview();
@@ -29184,6 +29616,50 @@ if ($("btnResetSeason")) $("btnResetSeason").addEventListener("click", function(
     }).catch(function(){ ownerMsg("❌ Sem conexão."); });
 });
 $("btnOwnerRefresh").addEventListener("click", loadOwnerPanel);
+var mailSendArmed = false;
+$("btnSendMail").addEventListener("click", function(){
+  var target = $("mailTarget").value;
+  var title = $("mailTitle").value.trim(), text = $("mailBody").value.trim();
+  if (!title || !text){ ownerMsg("❌ Coloca título e texto do correio."); return; }
+  if (target !== "todos" && !$("mailQuery").value.trim()){
+    ownerMsg("❌ Coloca o ID ou nome do jogador."); return; }
+  if (!mailSendArmed){
+    mailSendArmed = true;
+    $("btnSendMail").textContent = target === "todos"
+      ? "✅ CONFIRMAR: ENVIAR PRA TODOS"
+      : "✅ CONFIRMAR: ENVIAR PRA " + $("mailQuery").value.trim();
+    ownerMsg("Confere e toca de novo pra enviar o correio 📬");
+    return;
+  }
+  mailSendArmed = false;
+  var btn = $("btnSendMail"); btn.disabled = true;
+  apiPost("/api/dono/correio", { ownerToken:ownerToken, target:target,
+    query:$("mailQuery").value.trim(), kind:$("mailKind").value,
+    title:title, body:text,
+    gold:parseInt($("mailGold").value, 10) || 0,
+    diamonds:parseInt($("mailDiamonds").value, 10) || 0,
+    itemId:$("mailItem").value || "",
+    characterId:$("mailCharacter").value || "",
+    boxId:$("mailBox").value || "",
+    expiresDays:parseInt($("mailExpiresDays").value, 10) || 0 })
+  .then(function(j){
+    btn.disabled = false;
+    btn.textContent = "📬 ENVIAR CORREIO";
+    if (!j.ok){ ownerMsg(shopErr(j)); return; }
+    $("mailTitle").value = ""; $("mailBody").value = "";
+    $("mailGold").value = "0"; $("mailDiamonds").value = "0";
+    $("mailItem").value = ""; $("mailCharacter").value = "";
+    $("mailBox").value = ""; $("mailExpiresDays").value = "0";
+    loadOwnerPanel().then(function(){
+      ownerMsg("📬 Correio enviado pra " + j.target +
+        " (" + j.sent + " entregue(s))!");
+    });
+    loadMail(true);
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = "📬 ENVIAR CORREIO";
+    ownerMsg("❌ Sem conexão.");
+  });
+});
 $("btnOwnerSaveCfg").addEventListener("click", function(){
   var coinsEls = document.querySelectorAll(".cfgPackCoins");
   var priceEls = document.querySelectorAll(".cfgPackPrice");
