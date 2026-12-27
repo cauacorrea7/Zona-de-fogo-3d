@@ -1674,7 +1674,7 @@ function tickRankedBots(room, now) {
     const healingNow = bot.aiHealUntil && now < bot.aiHealUntil;
 
     /* ---- movimento ---- */
-    let mx = 0, mz = 0, speed = 5.6;
+    let mx = 0, mz = 0, speed = 6.3;
     const target = bot.aiTarget && bot.aiTarget.alive ? bot.aiTarget : null;
     if (bot.aiGoal === "revive" && bot.aiDownMate && bot.aiDownMate.downed) {
       const mate = bot.aiDownMate;
@@ -1682,7 +1682,7 @@ function tickRankedBots(room, now) {
       if (d <= 2.8) {
         speed = 0; bot.pose = 1;
         if (!mate.reviveBy) startRevive(room, mate, bot, now, REVIVE_BOT_MS);
-      } else { mx = (mate.x - bot.x) / d; mz = (mate.z - bot.z) / d; speed = 6.6; }
+      } else { mx = (mate.x - bot.x) / d; mz = (mate.z - bot.z) / d; speed = 7.4; }
     } else if (target && bot.aiGoal === "fight" &&
                !(bot.aiCoverUntil && now < bot.aiCoverUntil &&
                  bot.aiPath && bot.aiPath.length)) {
@@ -1695,7 +1695,7 @@ function tickRankedBots(room, now) {
       /* flanco: anda de lado enquanto mantem a distancia da arma */
       mx = ux * radial + uz * bot.aiFlank * 0.8;
       mz = uz * radial - ux * bot.aiFlank * 0.8;
-      speed = bot.hp < 60 ? 6.2 : 5.4;
+      speed = bot.hp < 60 ? 7.0 : 6.1;
       bot.ry = Math.atan2(target.x - bot.x, target.z - bot.z);
     } else if (bot.aiPath && bot.aiPath.length) {
       const [tx, tz] = bot.aiPath[0];
@@ -1722,7 +1722,7 @@ function tickRankedBots(room, now) {
         }
       } else {
         mx = (tx - bot.x) / d; mz = (tz - bot.z) / d;
-        speed = bot.aiGoal === "zone" || bot.aiGoal === "drop" ? 6.9 : 6.1;
+        speed = bot.aiGoal === "zone" || bot.aiGoal === "drop" ? 7.8 : 6.9;
         bot.ry = Math.atan2(mx, mz);
       }
     }
@@ -2556,7 +2556,7 @@ const server = http.createServer((req, res) => {
       }
       if (p.alive && s.inv) p.inv = cleanInv(s.inv);
       p.speed = p.downed ? Math.min(1.6, clamp(s.sp, 0, 40))
-        : clamp(s.sp, 0, charOf(p) === "corredor" ? ((p.abilityUntil || 0) > Date.now() ? 16 : 11) : 10); /* teto corredor +12% */
+        : clamp(s.sp, 0, charOf(p) === "corredor" ? ((p.abilityUntil || 0) > Date.now() ? 17.5 : 12.2) : 11); /* v13:21 sprint 10,4; corredor +12%; habilidade x1,45 */
       p.pose = p.downed ? 2 : (p.alive ? cleanPose(s.ps) : 0);
       p.grounded = !!s.g;
       p.firing = !!s.f;

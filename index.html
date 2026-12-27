@@ -58,7 +58,7 @@
   /* so os controles pegam o toque; o resto da tela e pra arrastar a camera */
   #hud *{pointer-events:none !important;}
   #hud button, #hud #joyBase, #hud #weaponBar{pointer-events:auto !important;}
-  #topLeft{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;}
+  #topLeft{position:absolute;top:calc(174px + env(safe-area-inset-top,0px));left:12px;} /* FPS logo abaixo do minimapa (canto sup. esq.) */
   /* v10:10: sem placa da sala atras do minimapa (pedido do Vice) —
      so o minimapa limpo no canto. */
   #roomChip{display:none !important;}
@@ -68,7 +68,7 @@
      arma/botao e sem pegar toque. */
   #hpWrap{position:absolute;left:50%;transform:translateX(-50%);
     top:auto;
-    bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    bottom:calc(128px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     width:min(252px,54vw);z-index:12;pointer-events:none;
     background:rgba(6,12,20,.55);border:1.5px solid rgba(255,255,255,.35);
     border-radius:9px;padding:3px 7px 4px;box-shadow:0 4px 12px rgba(0,0,0,.45);}
@@ -130,7 +130,7 @@
   #stats .chip{background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:5px 10px;}
   #stats .chip b{color:var(--accent2);font-variant-numeric:tabular-nums;}
   /* contador de vivos/kills estilo Free Fire: topo, compacto, icone+numero */
-  #ffCounter{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;
+  #ffCounter{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(50% - 72px); /* vivos/kills no topo, sem pegar nos botoes da direita */
     transform:translateX(-50%);display:flex;align-items:center;gap:14px;
     background:rgba(8,14,22,.62);border:1.5px solid rgba(255,255,255,.38);
     border-radius:999px;padding:5px 16px;z-index:14;pointer-events:none;
@@ -151,10 +151,10 @@
   #btnPause{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
     pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
-  #zoneMsg{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  #zoneMsg{position:absolute;top:calc(218px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:13;
     background:rgba(160,20,30,.88);border:1px solid rgba(255,255,255,.4);border-radius:9px;padding:7px 14px;
     font-size:14px;font-weight:800;white-space:nowrap;max-width:94vw;display:none;}
-  #killFeed{position:absolute;top:calc(110px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  #killFeed{position:absolute;top:calc(262px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:13;
     max-width:94vw;overflow:hidden;text-overflow:ellipsis;
     font-size:16px;font-weight:900;font-style:italic;color:var(--accent2);text-shadow:0 2px 6px rgba(0,0,0,.8);
     white-space:nowrap;opacity:0;transition:opacity .25s;}
@@ -240,13 +240,18 @@
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
     pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
   /* minimapa fixo na tela igual FF: canto esquerdo, toque abre o grande */
-  #miniMap{position:absolute;top:calc(168px + env(safe-area-inset-top,0px));left:10px;
-    width:118px;height:118px;border-radius:14px;overflow:hidden;z-index:11;
+  #miniMap{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:10px;
+    width:104px;height:104px;border-radius:14px;overflow:hidden;z-index:11;
     border:2px solid rgba(255,255,255,.55);background:#2e5e34;pointer-events:auto;
     cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);padding:0;}
   #miniMap canvas{width:100%;height:100%;display:block;}
-  @media (orientation:landscape) and (max-height:500px){
-    #miniMap{top:calc(126px + env(safe-area-inset-top,0px));width:104px;height:104px;}
+  @media (orientation:landscape) and (max-height:560px){
+    /* minimapa no CANTO superior esquerdo, igual FF; FPS do lado dele */
+    #miniMap{top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:104px;height:104px;}
+    #topLeft{top:calc(12px + env(safe-area-inset-top,0px));left:122px;}
+    #fpsChip{margin-top:0 !important;}
+    #zoneMsg{top:calc(56px + env(safe-area-inset-top,0px));max-width:52vw;font-size:13px;padding:5px 12px;}
+    #killFeed{top:calc(96px + env(safe-area-inset-top,0px));max-width:52vw;}
   }
   #btnFullscreen{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:124px;width:48px;height:48px;
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
@@ -288,18 +293,21 @@
     background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.5),rgba(255,255,255,.22) 70%);
     border:2px solid rgba(255,255,255,.8);transform:translate(-50%,-50%);
     box-shadow:0 4px 14px rgba(0,0,0,.45);}
-  .cbtn{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);
-    background:rgba(8,14,22,.45);color:#fff;pointer-events:auto;cursor:pointer;
+  .cbtn{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);
+    background:rgba(8,14,22,.48);color:#fff;pointer-events:auto;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    touch-action:none;padding:0;-webkit-tap-highlight-color:transparent;}
-  .cbtn svg{width:60%;height:60%;fill:none;stroke:#fff;stroke-width:3.1;
+    touch-action:none;padding:0;-webkit-tap-highlight-color:transparent;
+    transition:scale .08s ease-out,background .15s ease,border-color .15s ease,box-shadow .15s ease;}
+  .cbtn:active{scale:.92;} /* resposta imediata no toque (scale separado do editor de HUD) */
+  .cbtn svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:3.1;
     stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));}
   #hudStage svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round;}
   #hudStage svg[viewBox="0 0 64 30"]{fill:#fff;stroke:none;}
-  .cbtn .lbl{font-size:8px;font-weight:900;letter-spacing:.09em;line-height:1;
-    margin-top:1px;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.8);
+  .cbtn .lbl{display:none; /* HUD limpo estilo FF: so icone, sem texto no botao */
     pointer-events:none;}
+  #camModeLabel{display:block;font-size:8px;font-weight:900;line-height:1;margin-top:1px;
+    color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.8);}
   .cbtn:active{background:rgba(255,138,30,.6);}
   .cbtn.on{background:rgba(255,122,26,.82);border-color:#ffd23e;
     box-shadow:0 0 0 3px rgba(255,176,46,.45),0 6px 18px rgba(0,0,0,.45);}
@@ -307,42 +315,60 @@
     background:radial-gradient(circle at 50% 42%,rgba(255,150,60,.75),rgba(205,55,18,.62) 72%);
     border:2.5px solid rgba(255,205,150,.9);
     box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 7px rgba(255,255,255,.08);}
-  #btnFire svg{width:64%;height:64%;stroke-width:3.4;}
+  #btnFire svg{width:62%;height:62%;stroke-width:3.4;}
   /* atirar arrastando (FF): botao acompanha o dedo de leve (translate/scale
      sao propriedades separadas do transform do editor de HUD) e volta
      suave ao soltar; apertado = mais vivo e um tiquinho menor */
   #btnFire.firing{background:radial-gradient(circle at 50% 42%,rgba(255,190,90,.95),rgba(235,70,20,.88) 72%);
     border-color:#fff;box-shadow:0 0 0 4px rgba(255,176,46,.55),0 8px 24px rgba(0,0,0,.5),inset 0 0 0 7px rgba(255,255,255,.14);}
   #btnFire.fire-return{transition:translate .18s ease-out,scale .12s ease-out;}
-  #btnJump svg{width:58%;height:58%;}
-  #btnReload svg{width:56%;height:56%;}
-  #btnJump{right:138px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:68px;height:68px;}
-  #btnReload{right:34px;bottom:calc(152px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
+  
+  #btnJump{right:118px;bottom:calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
+  #btnReload{right:92px;bottom:calc(220px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
   #weaponName{font-size:16px;font-weight:900;font-style:italic;color:var(--accent2);letter-spacing:.03em;}
-  .invbtn svg{width:58%;height:58%;}
+  
   .invbtn .cnt{position:absolute;right:-3px;bottom:-3px;min-width:24px;height:24px;
     padding:0 5px;border-radius:999px;background:rgba(8,14,22,.92);
     border:1.5px solid rgba(255,255,255,.75);color:#ffd23e;
     font-size:14px;font-weight:900;line-height:21px;text-align:center;
     font-variant-numeric:tabular-nums;pointer-events:none;}
   .invbtn.dim{opacity:.42;}
-  #btnKit{left:26px;bottom:calc(182px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:70px;height:70px;}
-  #btnGrenade{right:124px;bottom:calc(116px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
-  .posebtn svg{width:56%;height:56%;}
-  #btnCrouch{left:26px;bottom:calc(256px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
-  #btnProne{left:26px;bottom:calc(330px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
-  #btnAbility{right:124px;bottom:calc(264px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:72px;height:72px;border:3px solid #ffe27a;background:radial-gradient(circle at 50% 35%,#ffcf4d,#ff7a00 75%);color:#241300;font-weight:1000;overflow:hidden}
-  #btnAbility .abIco{display:block;font-size:27px;line-height:1}#btnAbility .abName{display:block;font-size:9px;letter-spacing:.04em}
-  #btnAbility .abCd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;text-shadow:0 2px 5px #000;background:conic-gradient(rgba(0,0,0,.72) calc(var(--cd,0)*1turn),transparent 0)}
+  #btnKit{left:18px;bottom:calc(186px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+  #btnGrenade{right:18px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+  
+  #btnCrouch{left:18px;bottom:calc(258px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+  #btnProne{left:18px;bottom:calc(330px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+  /* HABILIDADE com EMOJI do personagem (pedido do Vice): circulo escuro
+     translucido igual aos outros botoes FF, emoji grande no meio, anel
+     na cor do personagem; recarga escurece em volta + numero; pronto
+     pulsa o anel; ativa acende. Sem circulo laranja, sem texto. */
+  #btnAbility{right:92px;bottom:calc(284px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:68px;height:68px;overflow:hidden;
+    border:2.5px solid var(--abColor,#ffd23e);
+    background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.16),rgba(8,14,22,.55) 72%);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.5);}
+  #btnAbility .abIco{display:block;font-size:36px;line-height:1.05;pointer-events:none;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.75));}
+  #btnAbility .abCd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:24px;font-weight:1000;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none;
+    background:conic-gradient(rgba(0,0,0,.74) calc(var(--cd,0)*1turn),rgba(0,0,0,.18) 0)}
   #btnAbility.ready{animation:abPulse .8s ease-in-out infinite alternate}
-  #btnAbility.active{border-color:#7dffb0;box-shadow:0 0 0 3px rgba(55,214,122,.65),0 0 18px rgba(55,214,122,.55)}
-  #btnAbility.active .abCd{background:conic-gradient(rgba(20,120,60,.55) calc(var(--cd,0)*1turn),transparent 0)}@keyframes abPulse{from{box-shadow:0 0 0 0 rgba(255,210,62,.8)}to{box-shadow:0 0 0 10px rgba(255,210,62,0)}}
-  #btnIce{right:124px;bottom:calc(192px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
-  #btnAim{right:16px;bottom:calc(330px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:72px;height:72px;}
-  #btnCamera{right:100px;bottom:calc(338px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
-  #btnBackpack{left:26px;bottom:calc(404px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
-  #btnRun{left:168px;bottom:calc(40px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
-  #btnEmote{right:16px;bottom:calc(412px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
+  #btnAbility.active{border-color:#fff;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.3),var(--abColor,#37d67a) 130%);
+    box-shadow:0 0 0 3px var(--abColor,#37d67a),0 0 20px var(--abColor,#37d67a);}
+  #btnAbility.active .abCd{background:conic-gradient(rgba(0,0,0,.45) calc(var(--cd,0)*1turn),transparent 0)}
+  @keyframes abPulse{from{box-shadow:0 0 0 0 var(--abColor,#ffd23e),0 6px 18px rgba(0,0,0,.5)}
+    to{box-shadow:0 0 0 9px transparent,0 6px 18px rgba(0,0,0,.5)}}
+  #btnAbility.pop{animation:abBurst .45s ease-out;}
+  #btnAbility.pop .abIco{animation:abPop .45s ease-out;}
+  @keyframes abPop{0%{transform:scale(.6) rotate(-10deg)}45%{transform:scale(1.45) rotate(6deg)}
+    100%{transform:scale(1) rotate(0deg)}}
+  @keyframes abBurst{0%{box-shadow:0 0 0 0 var(--abColor,#ffd23e),0 6px 18px rgba(0,0,0,.5)}
+    100%{box-shadow:0 0 0 18px transparent,0 6px 18px rgba(0,0,0,.5)}}
+  #btnIce{right:18px;bottom:calc(288px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+  #btnAim{right:18px;bottom:calc(360px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
+  #btnCamera{right:92px;bottom:calc(362px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+  #btnBackpack{left:18px;bottom:calc(402px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+  #btnRun{left:140px;bottom:calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+  #btnEmote{right:18px;bottom:calc(434px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
   #btnHolster{display:none !important; /* punho na barra de armas substitui */ right:16px;bottom:calc(492px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:66px;height:66px;}
   #btnHolster .lbl{font-size:7.5px;}
   /* rodinha/grade rapida de animacoes (partida e lobby) */
@@ -455,26 +481,28 @@
     .wslot.primary::before,.wslot.pistol::before{left:6px;right:12px;bottom:3px;height:3px;}
     #joyBase{left:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:118px;height:118px;}
     #joyKnob{width:52px;height:52px;}
-    #btnBackpack{left:20px;bottom:calc(146px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
-    #btnKit{left:20px;bottom:calc(212px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
-    #btnCrouch{left:146px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:58px;height:58px;}
-    #btnProne{left:146px;bottom:calc(86px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:58px;height:58px;}
-    #btnRun{left:146px;bottom:calc(154px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:58px;height:58px;}
+    #btnBackpack{left:20px;bottom:calc(142px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnKit{left:84px;bottom:calc(142px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnCrouch{left:148px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnProne{left:148px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnRun{left:148px;bottom:calc(150px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     #btnFire{right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:98px;height:98px;}
-    #btnJump{right:124px;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
-    #btnReload{right:36px;bottom:calc(128px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
-    #btnAim{right:122px;bottom:calc(98px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
-    #btnGrenade{right:186px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
-    #btnIce{right:186px;bottom:calc(98px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnJump{right:192px;bottom:calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnReload{right:38px;bottom:calc(124px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnAim{right:126px;bottom:calc(94px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnGrenade{right:258px;bottom:calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
+    #btnIce{right:258px;bottom:calc(94px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     #btnEmote{right:236px;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));width:48px;height:48px;}
     #btnCamera{right:180px;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));width:48px;height:48px;}
-    #btnEmote .lbl,#btnCamera .lbl{display:none;}
+    #btnEmote .lbl{display:none;}
     #btnHolster{right:186px;bottom:calc(166px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
-    #btnAbility{right:292px;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));width:48px;height:48px;}
-    #btnAbility .abName{display:none;} #btnAbility .abIco{font-size:22px;}
+    /* habilidade no meio do agrupamento da direita (perto do atirar),
+       emoji grande; emote/camera ficam na fileira de cima */
+    #btnAbility{right:192px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));top:auto;width:60px;height:60px;}
+    #btnAbility .abIco{font-size:32px;} #btnAbility .abCd{font-size:22px;}
     #ammo{right:20px;bottom:auto;top:calc(134px + env(safe-area-inset-top,0px));}
     #lookHint{display:none !important;}
-    #hpWrap{width:min(258px,34vw);left:calc(50% - 16px);
+    #hpWrap{width:min(228px,32vw);left:calc(50% - 44px);
       transform:translateX(-50%);top:auto;
       bottom:calc(60px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
       padding:3px 7px 4px;}
@@ -1797,10 +1825,10 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
 #btnLootClose{width:44px;height:44px;}
 @media (orientation:landscape) and (max-height:560px){
   /* kit/mochila descem um pouco: nao ficam atras da vida/barrinhas */
-  #btnKit{bottom:calc(204px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
-  #btnBackpack{bottom:calc(140px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
-  /* FPS ao lado da vida, sem empurrar nada nem ficar atras do kit */
-  #fpsChip{position:absolute;left:202px;top:2px;margin-top:0 !important;}
+  #btnKit{left:84px;bottom:calc(142px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  #btnBackpack{bottom:calc(142px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  /* FPS do lado do minimapa, no canto superior esquerdo */
+  #fpsChip{margin-top:0 !important;}
   /* rodinha de emotes cabe na altura da paisagem */
   #emoteWheel{bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     width:min(520px,96vw);padding:9px;}
@@ -1816,10 +1844,10 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
 @media (orientation:portrait) and (max-width:480px){
   /* retrato estreito: fileira de baixo sem um botao em cima do outro e
      barra de armas em cima (embaixo ela tampava kit/granada/recarregar) */
-  #joyBase{left:8px;bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:110px;height:110px;}
-  #btnRun{left:118px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
-  #btnJump{right:114px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
-  #btnFire{right:14px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:92px;height:92px;}
+  #joyBase{left:8px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:110px;height:110px;}
+  #btnRun{left:126px;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
+  #btnJump{right:114px;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:60px;height:60px;}
+  #btnFire{right:14px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:92px;height:92px;}
   #weaponBar{top:calc(64px + env(safe-area-inset-top,0px));right:8px;bottom:auto;
     width:min(238px,64vw);}
   .wbMag{font-size:39px;} .wbRes{font-size:20px;} .wbSub{font-size:15px;}
@@ -2879,7 +2907,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <button class="cbtn posebtn" id="btnCrouch" data-icon="crouch" aria-label="Agachar"><span class="lbl">AGACHAR</span></button>
   <button class="cbtn posebtn" id="btnProne" data-icon="prone" aria-label="Deitar"><span class="lbl">DEITAR</span></button>
   <button class="cbtn invbtn" id="btnIce" data-icon="icewall" aria-label="Colocar parede de gelo"><span class="cnt" id="iceNum">2</span></button>
-  <button class="cbtn" id="btnAbility" aria-label="Usar habilidade"><span class="abIco" id="abIco">🏃</span><span class="abName">HABILIDADE</span><span class="abCd" id="abCd" style="display:none"></span></button>
+  <button class="cbtn" id="btnAbility" aria-label="Usar habilidade"><span class="abIco" id="abIco">🏃</span><span class="abCd" id="abCd" style="display:none"></span></button>
   <button class="cbtn posebtn" id="btnAim" data-icon="scope" aria-label="Mirar"><span class="lbl">MIRAR</span></button>
   <button class="cbtn posebtn" id="btnCamera" data-icon="eye" aria-label="Trocar câmera 1ª ou 3ª pessoa"><span class="lbl" id="camModeLabel">3ª</span></button>
   <button class="cbtn posebtn" id="btnBackpack" data-icon="backpack" aria-label="Abrir mochila"><span class="lbl">MOCHILA</span></button>
@@ -3208,7 +3236,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v13:15</div>
+  <div id="buildTag">v13:25</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -9557,7 +9585,7 @@ function botShotDamage(wk, dist, diffScale){
 }
 /* poses: 0 em pe, 1 agachado, 2 deitado — velocidade, altura dos olhos,
    altura do alvo pros bots e chance de acerto dos bots */
-var POSE_SPEED = [1, 0.55, 0.30];
+var POSE_SPEED = [1, 0.58, 0.34];
 var POSE_EYE = [1.78, 1.32, 0.72];
 var POSE_TARGET_Y = [1.3, 0.95, 0.45];
 var POSE_HIT = [1, 0.68, 0.45];
@@ -9890,29 +9918,29 @@ window.__zfFullscreen = { toggle:toggleFullscreen, isFullscreen:isFullscreen,
    Posicoes em % da tela (centro do botao), salvas no celular. Sem edicao,
    o HUD fica exatamente como o padrao. */
 var HUD_ITEMS = [
-  { id:"joyBase",  label:"Joystick",    icon:"joystick", w:132, h:132 },
-  { id:"btnFire",  label:"Atirar",      icon:"fire", w:104, h:104 },
-  { id:"btnJump",  label:"Pular",       icon:"jump", w:68,  h:68 },
-  { id:"btnReload",label:"Recarregar",  icon:"reload", w:60,  h:60 },
-  { id:"btnKit",   label:"Kit médico",  icon:"kit", w:70,  h:70 },
-  { id:"btnGrenade",label:"Granada",    icon:"grenade", w:64,  h:64 },
-  { id:"btnCrouch",label:"Agachar",     icon:"crouch", w:66,  h:66 },
-  { id:"btnProne", label:"Deitar",      icon:"prone", w:66,  h:66 },
-  { id:"btnAbility", label:"Habilidade", icon:"fire", w:72, h:72 },
-  { id:"btnIce",   label:"Gelo",        icon:"icewall", w:64,  h:64 },
-  { id:"btnAim",   label:"Mirar",       icon:"scope", w:72,  h:72 },
-  { id:"btnCamera",label:"Câmera",      icon:"eye", w:60,  h:60 },
-  { id:"btnBackpack",label:"Mochila",   icon:"backpack", w:66,  h:66 },
-  { id:"btnRun",     label:"Correr",     icon:"run", w:66,  h:66 },
-  { id:"btnEmote",   label:"Emote",      icon:"dance", w:66,  h:66 },
-  { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:268, h:146 },
+  { id:"joyBase",  label:"Joystick",    icon:"joystick", w:118, h:118 },
+  { id:"btnFire",  label:"Atirar",      icon:"fire", w:98, h:98 },
+  { id:"btnJump",  label:"Pular",       icon:"jump", w:56,  h:56 },
+  { id:"btnReload",label:"Recarregar",  icon:"reload", w:56,  h:56 },
+  { id:"btnKit",   label:"Kit médico",  icon:"kit", w:56,  h:56 },
+  { id:"btnGrenade",label:"Granada",    icon:"grenade", w:56,  h:56 },
+  { id:"btnCrouch",label:"Agachar",     icon:"crouch", w:56,  h:56 },
+  { id:"btnProne", label:"Deitar",      icon:"prone", w:56,  h:56 },
+  { id:"btnAbility", label:"Habilidade", icon:"ability", w:60, h:60 },
+  { id:"btnIce",   label:"Gelo",        icon:"icewall", w:56,  h:56 },
+  { id:"btnAim",   label:"Mirar",       icon:"scope", w:56,  h:56 },
+  { id:"btnCamera",label:"Câmera",      icon:"eye", w:48,  h:48 },
+  { id:"btnBackpack",label:"Mochila",   icon:"backpack", w:56,  h:56 },
+  { id:"btnRun",     label:"Correr",     icon:"run", w:56,  h:56 },
+  { id:"btnEmote",   label:"Emote",      icon:"dance", w:48,  h:48 },
+  { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:268, h:113 },
   { id:"btnPickup",label:"Pegar",       icon:"pickup", w:170, h:60 },
   { id:"btnMap",   label:"Mapa",        icon:"map", w:48,  h:48 },
-  { id:"miniMap",  label:"Minimapa",    icon:"map", w:118, h:118 },
+  { id:"miniMap",  label:"Minimapa",    icon:"map", w:104, h:104 },
   { id:"btnFullscreen", label:"Tela cheia", icon:"fullscreen", w:48,  h:48 },
   { id:"btnPause", label:"Pausa",       icon:"gear", w:48,  h:48 },
   { id:"ffCounter",label:"Vivos/Kills", icon:"person", w:150, h:42 },
-  { id:"hpWrap",   label:"Vida (HP)",   icon:"kit", w:258, h:52 }
+  { id:"hpWrap",   label:"Vida (HP)",   icon:"kit", w:228, h:52 }
 ];
 /* Layout salvo POR ORIENTACAO: posicao editada em retrato nao joga botao
    pra cima de outro (ou pra fora) em paisagem, e vice-versa. */
@@ -9945,6 +9973,32 @@ try{
                            delete hudLayouts[o].btnHolster; }
     });
     localStorage.setItem("zf3d-hud-v0931", "1");
+  }
+  if (!localStorage.getItem("zf3d-hud-v1325")){
+    /* HUD organizado (v13:25): posicao salva pelo EDITAR HUD continua
+       valendo; so volta pro padrao o item que esta POR CIMA de outro
+       (sobreposicao forte), pra nenhum botao ficar escondido. */
+    var hudRef = { landscape:[800,360], portrait:[360,800] };
+    ["portrait","landscape"].forEach(function(o){
+      var lay = hudLayouts[o] || {}, W = hudRef[o][0], H = hudRef[o][1];
+      var rects = [];
+      HUD_ITEMS.forEach(function(item){
+        var cfg = lay[item.id]; if (!cfg) return;
+        var sc = Math.max(0.6, Math.min(1.6, Number(cfg.s) || 1));
+        var w = item.w * sc, h = item.h * sc;
+        var r = { id:item.id, x:cfg.x/100*W - w/2, y:cfg.y/100*H - h/2, w:w, h:h };
+        var clash = rects.some(function(q){
+          var ix = Math.min(r.x+r.w, q.x+q.w) - Math.max(r.x, q.x);
+          var iy = Math.min(r.y+r.h, q.y+q.h) - Math.max(r.y, q.y);
+          return ix > 0 && iy > 0 &&
+            ix*iy > 0.25 * Math.min(r.w*r.h, q.w*q.h);
+        });
+        if (clash) delete lay[item.id]; else rects.push(r);
+      });
+      hudLayouts[o] = lay;
+    });
+    try{ localStorage.setItem("zf3d-hud", JSON.stringify(hudLayouts)); }catch(e2){}
+    localStorage.setItem("zf3d-hud-v1325", "1");
   }
 }catch(e){}
 var hudLayout = hudLayouts[hudOrientation()];
@@ -10042,8 +10096,13 @@ function openHudEditor(){
   HUD_ITEMS.forEach(function(item){
     var proxy = document.createElement("button");
     proxy.type = "button";
-    proxy.innerHTML = "<span style='width:34px;height:34px;display:flex'>" +
-      (item.id === "weaponBar" ? weaponIconSvg("rifle") : hudIcon(item.icon)) +
+    proxy.innerHTML = "<span style='width:34px;height:34px;display:flex;align-items:center;justify-content:center'>" +
+      (item.id === "weaponBar" ? weaponIconSvg("rifle")
+       : item.id === "btnAbility"
+         ? "<span style='font-size:30px;line-height:1'>" +
+           ((typeof charDef === "function" && typeof myCharacter === "function")
+             ? charDef(myCharacter()).icon : "🏃") + "</span>"
+         : hudIcon(item.icon)) +
       "</span><span style='font-size:11px;font-weight:900'>" + item.label + "</span>" +
       "<style></style>";
     proxy.style.cssText = "position:absolute;display:flex;flex-direction:column;align-items:center;" +
@@ -14701,7 +14760,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v13:15";
+var BUILD_TAG = "v13:25";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -17108,7 +17167,7 @@ function updateAimAssist(dt){
 function aimSpreadTarget(w, speed, running, grounded, pose, aim, bloom){
   var base = w.pellets > 1 ? w.spread : w.spread * 1.7;
   var moveScale = w.pellets > 1 ? 0.45 : w.mag <= 12 ? 0.8 : 1;
-  var moveK = Math.min(1, Math.max(0, speed) / 9.14);
+  var moveK = Math.min(1, Math.max(0, speed) / 10.4);
   var add = 0.016 * Math.pow(moveK, 1.2) * moveScale;
   if (running) add += 0.008 * moveScale;
   if (!grounded) add += (w.pellets > 1 ? 0.012 : 0.024) * moveScale;
@@ -20225,7 +20284,10 @@ function updateAbilityHud(){
   var d = charDef(myCharacter()), now = performance.now();
   var left = Math.max(0, (state.abilityReadyAt || 0) - now);
   var activeLeft = Math.max(0, (state.abilityUntil || 0) - now);
-  $("abIco").textContent = d.icon;
+  var icoEl = $("abIco");
+  if (icoEl.textContent !== d.icon) icoEl.textContent = d.icon; /* emoji do personagem */
+  if (b._abColor !== d.css){ b._abColor = d.css;
+    b.style.setProperty("--abColor", d.css || "#ffd23e"); }
   b.classList.toggle("ready", left <= 0);
   b.classList.toggle("active", activeLeft > 0);
   var cd = $("abCd");
@@ -20254,6 +20316,11 @@ function useAbility(){
   if (d.id === "cogumelo") state.ep = Math.min(MAX_EP, (state.ep || 0) + 100);
   if (d.id === "gelador") placeIce();   /* gelo gratis: na janela nao gasta */
   feed(d.icon + " " + d.ability + "! (15s)");
+  var abBtn = $("btnAbility");
+  if (abBtn){ abBtn.classList.remove("pop"); void abBtn.offsetWidth;
+    abBtn.classList.add("pop");
+    setTimeout(function(){ abBtn.classList.remove("pop"); }, 480); }
+  updateAbilityHud(); /* recarga/ativa na tela no mesmo toque */
   if (typeof SFX !== "undefined" && SFX.pickup) SFX.pickup();
   updateHUD();
   if (online.active){
@@ -21319,7 +21386,7 @@ function updateBot(bot, dt){
   }
 
   var move = tv.move.set(0, 0, 0);
-  var speed = 4.6 * (bot.character === "corredor" ? 1.12 : 1);
+  var speed = 5.2 * (bot.character === "corredor" ? 1.12 : 1);
   var br = botBrain(bot);
   br.boomCd -= dt; br.iceCd -= dt; br.coverT -= dt; br.crouchT -= dt;
   br.abilityCd = (br.abilityCd == null ? 6 + Math.random()*8 : br.abilityCd - dt);
@@ -21403,7 +21470,7 @@ function updateBot(bot, dt){
     if (healing || br.coverT > 0){
       /* recua pra cobertura enquanto cura / se protege */
       move.add(tv.norm.copy(toTargetC).normalize().multiplyScalar(-1.15));
-      speed = 6.0;
+      speed = 6.7;
     } else if (combat.dist > (idealFar ? 38 : idealNear ? 13 : 22))
       move.add(tv.norm.copy(toTargetC).normalize());
     else if (combat.dist < (idealFar ? 24 : idealNear ? 6 : 11))
@@ -21478,7 +21545,7 @@ function updateBot(bot, dt){
       /* bot indo atras do drop: corre pra caixa e pega item forte */
       bot.path = [];
       bot.target.set(bot.dropHunt.x, 0, bot.dropHunt.z);
-      speed = 6.8;
+      speed = 7.6;
       var dDrop = Math.hypot(pos.x - bot.dropHunt.x, pos.z - bot.dropHunt.z);
       if (dDrop < 3.6){
         bot.dropHunt = null;
@@ -21514,7 +21581,7 @@ function updateBot(bot, dt){
       br.loot = null;
       botPathTo(bot, zone.x + (Math.random()*2-1)*8,
                      zone.z + (Math.random()*2-1)*8);
-      speed = 6.7;
+      speed = 7.5;
     } else if (br.loot && !br.loot.taken){
       var lootPos = br.loot.group.position;
       if (!bot.path.length ||
@@ -21523,7 +21590,7 @@ function updateBot(bot, dt){
         botPathTo(bot, lootPos.x, lootPos.z);
       bot.target.copy(bot.path[0]);
       if (Math.hypot(pos.x-bot.target.x, pos.z-bot.target.z) < 1.8) bot.path.shift();
-      speed = 6.2;
+      speed = 7.0;
     } else if (bot.path && bot.path.length){
       bot.target.copy(bot.path[0]);                    /* porta -> dentro -> porta */
       if (Math.hypot(pos.x-bot.target.x, pos.z-bot.target.z) < 1.8) bot.path.shift();
@@ -21601,7 +21668,7 @@ function updateBot(bot, dt){
   bot.walkPhase += bot.speed * dt * 1.55;
   var botPose = (br.crouchT > 0 || br.healT > 0 ||
                  (combat && bot.weapon === "awm" && combat.dist > 34)) ? 1 : 0;
-  animateWalk(bot.parts, bot.walkPhase, Math.min(0.8, bot.speed / 7),
+  animateWalk(bot.parts, bot.walkPhase, Math.min(0.85, bot.speed / 7.8),
               !!combat, botPose);
   bot.parts.group.rotation.x = Math.min(0.1, bot.speed * 0.014);
   bot.barBg.lookAt(camera.position.x, pos.y + 2.5, camera.position.z);
@@ -21614,20 +21681,30 @@ function joyShape(len){
   var t = Math.min(1, (len - 0.07) / 0.93);
   return Math.pow(t, 1.15);
 }
-/* velocidade alvo pelo quanto empurrou: ate 82% anda (6,3), dai pra
-   frente entra correndo suave ate 9,14 (sem salto de velocidade).
-   Botao CORRER/Shift: teto de corrida proporcional ao empurrao.
-   Velocidade maxima igual a de antes: servidor nao muda. */
+/* velocidade alvo pelo quanto empurrou (v13:21, mais rapido estilo
+   FF): ate 82% anda (base 7,2), dai pra frente entra correndo suave
+   ate 10,4 (sem salto de velocidade). Botao CORRER/Shift: teto de
+   corrida proporcional ao empurrao. Corredor +12%, habilidade x1,45
+   por cima. Servidor acompanha os tetos novos (server.js). */
+var WALK_SPEED = 7.2, SPRINT_SPEED = 10.4;
 function moveTargetSpeed(shaped, sprint, toggle){
   var mul = (myCharacter() === "corredor" ? 1.12 : 1) * (state && state.abilityUntil > performance.now() && myCharacter() === "corredor" ? 1.45 : 1);
-  if (!sprint) return 6.3 * shaped * mul;
-  if (toggle) return 9.14 * shaped * mul;
-  var base = shaped <= 0.82 ? 6.3
-    : 6.3 + (9.14 - 6.3) * Math.min(1, (shaped - 0.82) / 0.18);
+  if (!sprint) return WALK_SPEED * shaped * mul;
+  if (toggle) return SPRINT_SPEED * shaped * mul;
+  var base = shaped <= 0.82 ? WALK_SPEED
+    : WALK_SPEED + (SPRINT_SPEED - WALK_SPEED) * Math.min(1, (shaped - 0.82) / 0.18);
   return base * shaped * mul;
 }
 var _pFwd = null, _pRight = null, _pTargetVel = null, _pFx = null;
+/* FPS baixo: quebra o passo do jogador em pedacos de ate 1/30s pra
+   gravidade/colisao/tiro continuarem certos com dt grande (tempo
+   real), sem rodar a simulacao inteira varias vezes. */
 function updatePlayer(dt){
+  var n = Math.max(1, Math.min(4, Math.ceil(dt / (1/30))));
+  var sdt = dt / n;
+  for (var i=0;i<n;i++) updatePlayerStep(sdt);
+}
+function updatePlayerStep(dt){
   if (state && !state.vel) state.vel = new THREE.Vector3();
   if (!_pFwd){
     _pFwd = new THREE.Vector3(); _pRight = new THREE.Vector3();
@@ -21657,8 +21734,8 @@ function updatePlayer(dt){
   var targetVel = _pTargetVel.set(0, 0, 0);
   if (hasInput){
     var maxSpeed = moveTargetSpeed(shaped, sprint, sprintToggle) *
-                   (input.firing ? 0.62 : 1) *
-                   ((state.healing || state.mushroomUse) ? 0.42 : 1) * (input.aiming ? 0.48 : 1) * POSE_SPEED[state.pose || 0]; /* curando: anda devagar igual FF */
+                   (input.firing ? 0.66 : 1) *
+                   ((state.healing || state.mushroomUse) ? 0.45 : 1) * (input.aiming ? 0.52 : 1) * POSE_SPEED[state.pose || 0]; /* curando: anda devagar igual FF */
     targetVel.copy(fwd).multiplyScalar(mz).addScaledVector(right, mx)
       .normalize().multiplyScalar(maxSpeed);
   }
@@ -21672,14 +21749,15 @@ function updatePlayer(dt){
     if (hasInput){
       /* guia pra direcao nova mantendo o embalo com que saiu do chao */
       var wantSp = Math.max(targetVel.length(),
-                            Math.min(state.airSpeed || 0, 9.14));
+                            Math.min(state.airSpeed || 0,
+                                     moveTargetSpeed(1, true, true)));
       if (targetVel.lengthSq() > 0.0001)
         targetVel.setLength(wantSp);
       rate = 3.9;
     } else rate = 0.22;
-  } else if (!hasInput) rate = 27;
+  } else if (!hasInput) rate = 32;
   else rate = (state.vel.x * targetVel.x + state.vel.z * targetVel.z) < 0
-    ? 31 : 24;
+    ? 36 : 28;
   state.vel.lerp(targetVel, dampK(rate, dt));
   if (state.vel.lengthSq() > 0.0004)
     moveActor(player.position, state.vel.x * dt, state.vel.z * dt, 0.55);
@@ -21751,7 +21829,7 @@ function updatePlayer(dt){
 
   state.walkPhase += state.speed * dt * 1.55 * (state.pose === 2 ? 2.2 : state.pose === 1 ? 1.5 : 1);
   animateWalk(playerParts, state.walkPhase,
-    Math.min(0.85, state.speed / 7.2 * (state.pose ? 1.7 : 1)),
+    Math.min(0.85, state.speed / 8.0 * (state.pose ? 1.7 : 1)),
     !state.holstered && (input.aiming || input.firing || !state.running),
     state.pose);
   if (!state.grounded){
@@ -22065,9 +22143,9 @@ function updateCamera(dt){
 
   var zoomFov = state ? scopeZoomFov(state.weapon) : 52;
   if (state){
-    if (!state._fovRun && state.speed > 7.6 && state.grounded)
+    if (!state._fovRun && state.speed > 8.4 && state.grounded)
       state._fovRun = true;
-    else if (state._fovRun && (state.speed < 6.8 || !state.grounded))
+    else if (state._fovRun && (state.speed < 7.6 || !state.grounded))
       state._fovRun = false;
   }
   var wantFov = spectate.on ? 62
@@ -22090,13 +22168,20 @@ var _camAnchor = null, _camLookSm = null, _camLookInit = false;
 var _planeAnchor = null, _camTsm = null;
 var _camFwd = null, _camRight = null, _camHead = null, _camDesired = null,
     _camLook = null, _camEye = null, _camDir = null;
-/* ===== FISICA EM PASSO FIXO (60 Hz) =====
-   A simulacao roda sempre em passos de 1/60s, nao importa o FPS do
-   celular: movimento/pulo/bala/granada ficam iguais em 30 ou 120fps.
-   Sobra de tempo fica no acumulador; teto de 4 passos por frame pra
-   nao espiralar em aparelho fraco (o jogo desacelera um tiquinho em
-   vez de travar). */
-var PHYS_STEP = 1/60, physAcc = 0, _realFrameDt = 1/60, _perfCounted = false;
+/* ===== FISICA EM TEMPO REAL (v13:21) =====
+   Antes: passo fixo de 1/60 com teto de 1-2 passos por quadro. Com
+   FPS baixo (6-14 no celular do Vice) cada quadro simulava so 1/60s
+   e o jogo inteiro andava em CAMERA LENTA (boneco lento). Agora:
+   1 simulacao por quadro com o dt REAL do quadro, teto de 0,1s
+   (aba trocada/travada nao teleporta). Sem espiral: nunca roda a
+   simulacao varias vezes por quadro. Colisao nao tunela: moveActor
+   quebra o deslocamento em passinhos de 0,16m e o jogador quebra o
+   passo em pedacos de ate 1/30s (updatePlayer). */
+var _realFrameDt = 1/60, _perfCounted = false;
+function simDtForFrame(rawDt){
+  if (!(rawDt > 0)) return 0;
+  return Math.min(rawDt, 0.1);
+}
 function simStep(dt, rawDt){
 if (inGame && !paused && state){
   /* --- otimizacao: mede o frame, conta FPS e ajusta a qualidade --- */
@@ -22320,25 +22405,14 @@ function loop(){
     var dt = Math.min(rawDt, 0.05);
     if (inGame && !paused && state){
       _realFrameDt = rawDt; _perfCounted = false;
-      /* teto de passos: a 10 FPS eram 4 simulacoes por quadro e
-         cada uma afundava o proximo (espiral). Max 2, e 1 no
-         resgate: jogo desacelera um pouco em vez de travar. */
-      var maxSteps = perf.ema > 42 ? 1 : 2;
-      physAcc += Math.min(rawDt, maxSteps * PHYS_STEP + 0.001);
-      var steps = 0;
-      while (physAcc >= PHYS_STEP && steps < maxSteps){
-        try{ simStep(PHYS_STEP, PHYS_STEP); }
-        catch(simErr){
-          physAcc = 0;
-          if (window.__zfBooted && window.__zfShowError)
-            window.__zfShowError(simErr.message || String(simErr), false);
-          break;
-        }
-        physAcc -= PHYS_STEP; steps++;
-        if (!inGame || paused || !state) break;
+      /* tempo real: 1 simulacao por quadro com dt real (teto 0,1s).
+         FPS baixo nao vira camera lenta e nao espirala. */
+      try{ simStep(simDtForFrame(rawDt), rawDt); }
+      catch(simErr){
+        if (window.__zfBooted && window.__zfShowError)
+          window.__zfShowError(simErr.message || String(simErr), false);
       }
-      if (steps >= maxSteps) physAcc = 0;   /* nao acumula divida */
-    } else physAcc = 0;
+    }
     if (!_menuEl) _menuEl = $("menu");
     /* overlay aberto: confere no maximo ~8x/s (querySelector por frame
        pesava no lobby); abrir/fechar responde em ate ~120ms */
