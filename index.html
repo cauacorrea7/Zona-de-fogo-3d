@@ -256,7 +256,11 @@
   #btnFullscreen{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:124px;width:48px;height:48px;
     border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,14,22,.55);color:#fff;
     pointer-events:auto;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
-  #btnMap svg,#btnFullscreen svg,#btnPause svg{width:27px;height:27px;fill:none;stroke:#fff;
+  #btnMap,#btnFullscreen,#btnPause{flex-direction:column;gap:0;}
+  #btnMap .lbl,#btnFullscreen .lbl,#btnPause .lbl{display:block;font-size:7px;
+    font-weight:900;line-height:1.05;white-space:nowrap;color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none;}
+  #btnMap svg,#btnFullscreen svg,#btnPause svg{width:22px;height:22px;fill:none;stroke:#fff;
     stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
   #btnFullscreen.fsOn{background:rgba(255,138,30,.72);border-color:#ffd23e;color:#fff;}
   #fsMsg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);
@@ -299,14 +303,17 @@
     touch-action:none;padding:0;-webkit-tap-highlight-color:transparent;
     transition:scale .08s ease-out,background .15s ease,border-color .15s ease,box-shadow .15s ease;}
   .cbtn:active{scale:.92;} /* resposta imediata no toque (scale separado do editor de HUD) */
-  .cbtn svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:3.1;
+  .cbtn svg{width:50%;height:50%;fill:none;stroke:#fff;stroke-width:3.1;
     stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));}
   #hudStage svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round;}
   #hudStage svg[viewBox="0 0 64 30"]{fill:#fff;stroke:none;}
-  .cbtn .lbl{display:none; /* HUD limpo estilo FF: so icone, sem texto no botao */
+  /* nome pequeno embaixo do icone (Vice: igual tava antes) */
+  .cbtn .lbl{display:block;font-size:8px;font-weight:900;line-height:1.05;
+    letter-spacing:.02em;margin-top:1px;white-space:nowrap;max-width:98%;
+    color:rgba(255,255,255,.95);text-shadow:0 1px 3px rgba(0,0,0,.9);
     pointer-events:none;}
-  #camModeLabel{display:block;font-size:8px;font-weight:900;line-height:1;margin-top:1px;
+  #camModeLabel{display:block;font-size:7.5px;font-weight:900;line-height:1;margin-top:1px;
     color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.8);}
   .cbtn:active{background:rgba(255,138,30,.6);}
   .cbtn.on{background:rgba(255,122,26,.82);border-color:#ffd23e;
@@ -315,7 +322,8 @@
     background:radial-gradient(circle at 50% 42%,rgba(255,150,60,.75),rgba(205,55,18,.62) 72%);
     border:2.5px solid rgba(255,205,150,.9);
     box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 7px rgba(255,255,255,.08);}
-  #btnFire svg{width:62%;height:62%;stroke-width:3.4;}
+  #btnFire svg{width:52%;height:52%;stroke-width:3.4;}
+  #btnFire .lbl{font-size:10px;}
   /* atirar arrastando (FF): botao acompanha o dedo de leve (translate/scale
      sao propriedades separadas do transform do editor de HUD) e volta
      suave ao soltar; apertado = mais vivo e um tiquinho menor */
@@ -346,7 +354,7 @@
     border:2.5px solid var(--abColor,#ffd23e);
     background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.16),rgba(8,14,22,.55) 72%);
     box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.5);}
-  #btnAbility .abIco{display:block;font-size:36px;line-height:1.05;pointer-events:none;
+  #btnAbility .abIco{display:block;font-size:30px;line-height:1.05;pointer-events:none;
     filter:drop-shadow(0 3px 5px rgba(0,0,0,.75));}
   #btnAbility .abCd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-size:24px;font-weight:1000;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none;
@@ -494,12 +502,11 @@
     #btnIce{right:258px;bottom:calc(94px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     #btnEmote{right:236px;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));width:48px;height:48px;}
     #btnCamera{right:180px;bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));width:48px;height:48px;}
-    #btnEmote .lbl{display:none;}
     #btnHolster{right:186px;bottom:calc(166px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:56px;height:56px;}
     /* habilidade no meio do agrupamento da direita (perto do atirar),
        emoji grande; emote/camera ficam na fileira de cima */
     #btnAbility{right:192px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));top:auto;width:60px;height:60px;}
-    #btnAbility .abIco{font-size:32px;} #btnAbility .abCd{font-size:22px;}
+    #btnAbility .abIco{font-size:27px;} #btnAbility .abCd{font-size:22px;}
     #ammo{right:20px;bottom:auto;top:calc(134px + env(safe-area-inset-top,0px));}
     #lookHint{display:none !important;}
     #hpWrap{width:min(228px,32vw);left:calc(50% - 44px);
@@ -2907,10 +2914,10 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <span class="ffCount alive" title="Vivos"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">14</b></span>
     <span class="ffCount kill" title="Eliminações"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><path d="M21 38v-5M27 38v-5"/></svg><b id="killNum">0</b></span>
   </div>
-  <button id="btnMap" data-icon="map" aria-label="Abrir o mapa"></button>
+  <button id="btnMap" data-icon="map" aria-label="Abrir o mapa"><span class="lbl">MAPA</span></button>
   <button id="miniMap" aria-label="Minimapa — tocar abre o mapa grande"><canvas id="miniMapCanvas" width="236" height="236"></canvas></button>
-  <button id="btnFullscreen" data-icon="fullscreen" aria-label="Colocar em tela cheia" title="Tela cheia"></button>
-  <button id="btnPause" data-icon="gear" aria-label="Pausar e ajustes"></button>
+  <button id="btnFullscreen" data-icon="fullscreen" aria-label="Colocar em tela cheia" title="Tela cheia"><span class="lbl">TELA CHEIA</span></button>
+  <button id="btnPause" data-icon="gear" aria-label="Pausar e ajustes"><span class="lbl">PAUSA</span></button>
   <div id="zoneMsg">⚠ A zona está fechando! Fique no círculo</div>
   <div id="killFeed"></div>
   <div id="crosshair"><i></i><i></i><i></i><i></i></div>
@@ -2951,14 +2958,14 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   </div>
   <div id="respawnMsg">💀 Você caiu!<br><span id="respawnCount" style="font-size:16px;color:var(--dim)">Voltando em 4…</span></div>
   <div id="ammo"><div id="weaponName">Pistola</div><span class="ammoIco" id="ammoIco"></span> <span class="mag" id="magNum">12</span> <span class="res" id="ammoRes">/ 36</span></div>
-  <button class="cbtn invbtn dim" id="btnKit" data-icon="kit" aria-label="Usar kit médico"><span class="cnt" id="kitNum">0</span></button>
-  <button class="cbtn invbtn dim" id="btnGrenade" data-icon="grenade" aria-label="Jogar granada"><span class="cnt" id="grenNum">0</span></button>
+  <button class="cbtn invbtn dim" id="btnKit" data-icon="kit" aria-label="Usar kit médico"><span class="lbl">KIT</span><span class="cnt" id="kitNum">0</span></button>
+  <button class="cbtn invbtn dim" id="btnGrenade" data-icon="grenade" aria-label="Jogar granada"><span class="lbl">GRANADA</span><span class="cnt" id="grenNum">0</span></button>
   <button class="cbtn posebtn" id="btnCrouch" data-icon="crouch" aria-label="Agachar"><span class="lbl">AGACHAR</span></button>
   <button class="cbtn posebtn" id="btnProne" data-icon="prone" aria-label="Deitar"><span class="lbl">DEITAR</span></button>
-  <button class="cbtn invbtn" id="btnIce" data-icon="icewall" aria-label="Colocar parede de gelo"><span class="cnt" id="iceNum">2</span></button>
-  <button class="cbtn" id="btnAbility" aria-label="Usar habilidade"><span class="abIco" id="abIco">🏃</span><span class="abCd" id="abCd" style="display:none"></span></button>
+  <button class="cbtn invbtn" id="btnIce" data-icon="icewall" aria-label="Colocar parede de gelo"><span class="lbl">GELO</span><span class="cnt" id="iceNum">2</span></button>
+  <button class="cbtn" id="btnAbility" aria-label="Usar habilidade"><span class="abIco" id="abIco">🏃</span><span class="lbl">HABILIDADE</span><span class="abCd" id="abCd" style="display:none"></span></button>
   <button class="cbtn posebtn" id="btnAim" data-icon="scope" aria-label="Mirar"><span class="lbl">MIRAR</span></button>
-  <button class="cbtn posebtn" id="btnCamera" data-icon="eye" aria-label="Trocar câmera 1ª ou 3ª pessoa"><span class="lbl" id="camModeLabel">3ª</span></button>
+  <button class="cbtn posebtn" id="btnCamera" data-icon="eye" aria-label="Trocar câmera 1ª ou 3ª pessoa"><span class="lbl" id="camModeLabel">CÂMERA 3ª</span></button>
   <button class="cbtn posebtn" id="btnBackpack" data-icon="backpack" aria-label="Abrir mochila"><span class="lbl">MOCHILA</span></button>
   <button class="cbtn posebtn" id="btnRun" data-icon="run" aria-label="Correr"><span class="lbl">CORRER</span></button>
   <button class="cbtn posebtn" id="btnEmote" data-icon="dance" aria-label="Fazer animação"><span class="lbl">EMOTE</span></button>
@@ -2970,9 +2977,9 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <button id="btnFollowJump" type="button">👥 SEGUIR O LÍDER</button>
   <div id="lookHint">Arraste na tela pra girar a câmera</div>
   <div id="joyBase"><div id="joyKnob"></div></div>
-  <button class="cbtn" id="btnFire" data-icon="fire" aria-label="Atirar"></button>
-  <button class="cbtn" id="btnJump" data-icon="jump" aria-label="Pular"></button>
-  <button class="cbtn" id="btnReload" data-icon="reload" aria-label="Recarregar"></button>
+  <button class="cbtn" id="btnFire" data-icon="fire" aria-label="Atirar"><span class="lbl">ATIRAR</span></button>
+  <button class="cbtn" id="btnJump" data-icon="jump" aria-label="Pular"><span class="lbl">PULAR</span></button>
+  <button class="cbtn" id="btnReload" data-icon="reload" aria-label="Recarregar"><span class="lbl">RECARREGAR</span></button>
 </div>
 
 <div id="inviteBanner" role="dialog" aria-label="Convite de equipe">
@@ -3286,7 +3293,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v19:05</div>
+  <div id="buildTag">v19:36</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -9808,7 +9815,7 @@ function syncCameraSeg(){
   $("cameraSeg").querySelectorAll("button").forEach(function(b){
     b.classList.toggle("on", b.getAttribute("data-v") === settings.camMode);
   });
-  $("camModeLabel").textContent = settings.camMode === "fpp" ? "1ª" : "3ª";
+  $("camModeLabel").textContent = settings.camMode === "fpp" ? "CÂMERA 1ª" : "CÂMERA 3ª";
 }
 function setCamMode(mode){
   settings.camMode = mode === "fpp" ? "fpp" : "tpp";
@@ -9829,9 +9836,10 @@ function applyFirstPersonVisibility(){
   if (!playerParts || !playerParts.body) return;
   var fp = isFirstPerson();
   playerParts.body.children.forEach(function(child){
-    /* 1a pessoa: some tronco/cabeca/pernas, mas bracos+arma ficam */
-    child.visible = !fp || child === playerParts.armL ||
-                    child === playerParts.armR;
+    /* 1a pessoa: corpo inteiro some; quem aparece e o viewmodel
+       (arma + maos segurando). Bracos do corpo perto da camera
+       duplicavam e a arma parecia fora da mao (Vice v19:36) */
+    child.visible = !fp;
   });
 }
 segWire("soundSeg", function(v){ settings.sound = (v === "on"); });
@@ -11593,6 +11601,11 @@ function makeCharacter(shirt, pants, skin){
      acessorios continuam por cima: mascara/skin com rosto proprio
      esconde o rosto 4D e skin com roupa propria esconde a jaqueta. */
   function D(m){ m.userData.fine4d = true; m.castShadow = false; return m; }
+  /* v19:34 (Vice: "o boneco ta sem cara"): rosto e CORE — olhos,
+     sobrancelha, nariz, boca, orelha e cabelo nunca somem no LOD,
+     nem longe nem no resgate de FPS (antes eram fine4d e o boneco
+     ficava so a cabeca preta chapada) */
+  function FC(m){ m.userData.faceCore = true; m.castShadow = false; return m; }
   var skinShadowMat = mat(0xd99a6c, 0.65);
   var eyeWhiteMat = cMat(0xf7f3ea, 0.35), irisMat = cMat(0x4a2c17, 0.3);
   var pupilMat = cMat(0x0d0a08, 0.3), lipMat = cMat(0xa96a52, 0.55);
@@ -11679,14 +11692,18 @@ function makeCharacter(shirt, pants, skin){
   var faceGear = new THREE.Group(); head.add(faceGear);
   cBox(faceGear, 0.26, 0.16, 0.2, skinMat, 0, -0.16, 0.05);           /* queixo/mandibula */
   /* armacao fina do oculos esportivo (lente aberta: olho 4D aparece) */
-  cBox(faceGear, 0.36, 0.028, 0.03, glassMat, 0, 0.095, 0.215);
+  cBox(faceGear, 0.36, 0.028, 0.03, glassMat, 0, 0.14, 0.215); /* acima da sobrancelha */
   cBox(faceGear, 0.04, 0.03, 0.22, glassMat, -0.205, 0.07, 0.1);
   cBox(faceGear, 0.04, 0.03, 0.22, glassMat, 0.205, 0.07, 0.1);
-  var hairMesh = cSph(head, 0.25, hairMat, 0, 0.05, -0.05, 0.95, 0.95, 0.95); /* cabelo */
+  /* cabelo base so no topo/nuca: nao cobre o rosto nem as orelhas
+     (antes a esfera envolvia a cabeca inteira = cabeca preta) */
+  var hairMesh = cSph(head, 0.25, hairMat, 0, 0.1, -0.075, 0.96, 0.78, 0.96);
+  hairMesh.userData.faceCore = true;
   /* v12:20 boneca feminina: cabelo comprido atras e nas laterais +
      rabo de cavalo; some no masculino e sob mascara/skin com rosto proprio */
   var femaleHair = new THREE.Group(); femaleHair.visible = false; head.add(femaleHair);
-  cSph(femaleHair, 0.26, hairMat, 0, -0.18, -0.16, 0.92, 1.55, 0.62);
+  cSph(femaleHair, 0.26, hairMat, 0, -0.18, -0.16, 0.92, 1.55, 0.62)
+    .userData.faceCore = true;
   cBox(femaleHair, 0.11, 0.62, 0.13, hairMat, -0.24, -0.3, -0.02, 0, 0, 0.06);
   cBox(femaleHair, 0.11, 0.62, 0.13, hairMat, 0.24, -0.3, -0.02, 0, 0, -0.06);
   cCyl(femaleHair, 0.075, 0.11, 0.62, hairMat, 0, -0.4, -0.3, 0.28, 0, 0, 10);
@@ -11698,69 +11715,69 @@ function makeCharacter(shirt, pants, skin){
   /* rosto 4D: olhos, sobrancelha, nariz, boca, orelha, queixo */
   var faceDetail = new THREE.Group(); head.add(faceDetail);
   [-1, 1].forEach(function(sd){
-    D(cSph(faceDetail, 0.034, eyeWhiteMat, 0.088 * sd, 0.03, 0.212, 1, 0.82, 0.5));
-    D(cSph(faceDetail, 0.0165, irisMat, 0.088 * sd, 0.03, 0.236, 1, 1, 0.45));
-    D(cSph(faceDetail, 0.008, pupilMat, 0.088 * sd, 0.03, 0.245, 1, 1, 0.4));
-    D(cSph(faceDetail, 0.0045, eyeWhiteMat, 0.094 * sd, 0.04, 0.25));
-    D(cBox(faceDetail, 0.088, 0.017, 0.026, hairMat, 0.09 * sd, 0.108, 0.218, 0, 0, -0.13 * sd));
-    D(cSph(faceDetail, 0.045, skinMat, 0.222 * sd, -0.01, 0, 0.45, 1, 0.7));  /* orelha */
-    D(cSph(faceDetail, 0.055, skinShadowMat, 0.135 * sd, -0.065, 0.165, 1, 0.8, 0.55)); /* macas */
+    FC(cSph(faceDetail, 0.034, eyeWhiteMat, 0.088 * sd, 0.03, 0.212, 1, 0.82, 0.5));
+    FC(cSph(faceDetail, 0.0165, irisMat, 0.088 * sd, 0.03, 0.236, 1, 1, 0.45));
+    FC(cSph(faceDetail, 0.008, pupilMat, 0.088 * sd, 0.03, 0.245, 1, 1, 0.4));
+    FC(cSph(faceDetail, 0.0045, eyeWhiteMat, 0.094 * sd, 0.04, 0.25));
+    FC(cBox(faceDetail, 0.088, 0.017, 0.026, hairMat, 0.09 * sd, 0.108, 0.218, 0, 0, -0.13 * sd));
+    FC(cSph(faceDetail, 0.045, skinMat, 0.222 * sd, -0.01, 0, 0.45, 1, 0.7));  /* orelha */
+    FC(cSph(faceDetail, 0.055, skinShadowMat, 0.135 * sd, -0.065, 0.165, 1, 0.8, 0.55)); /* macas */
   });
-  D(cBox(faceDetail, 0.034, 0.095, 0.038, skinMat, 0, -0.008, 0.235, 0.12, 0, 0)); /* ponte do nariz */
-  D(cSph(faceDetail, 0.031, skinMat, 0, -0.062, 0.25, 1.18, 0.8, 0.8));            /* ponta */
-  D(cBox(faceDetail, 0.052, 0.014, 0.02, skinShadowMat, 0, -0.084, 0.248));         /* narinas */
-  D(cBox(faceDetail, 0.088, 0.017, 0.026, lipMat, 0, -0.146, 0.203));              /* labio de cima */
-  D(cBox(faceDetail, 0.072, 0.019, 0.026, lipMat, 0, -0.168, 0.198));              /* labio de baixo */
-  D(cBox(faceDetail, 0.082, 0.006, 0.012, pupilMat, 0, -0.157, 0.21));             /* linha da boca */
-  D(cSph(faceDetail, 0.052, skinMat, 0, -0.208, 0.135, 1, 0.72, 0.72));            /* queixo */
+  FC(cBox(faceDetail, 0.034, 0.095, 0.038, skinMat, 0, -0.008, 0.235, 0.12, 0, 0)); /* ponte do nariz */
+  FC(cSph(faceDetail, 0.031, skinMat, 0, -0.062, 0.25, 1.18, 0.8, 0.8));            /* ponta */
+  FC(cBox(faceDetail, 0.052, 0.014, 0.02, skinShadowMat, 0, -0.084, 0.248));         /* narinas */
+  FC(cBox(faceDetail, 0.088, 0.017, 0.026, lipMat, 0, -0.146, 0.203));              /* labio de cima */
+  FC(cBox(faceDetail, 0.072, 0.019, 0.026, lipMat, 0, -0.168, 0.198));              /* labio de baixo */
+  FC(cBox(faceDetail, 0.082, 0.006, 0.012, pupilMat, 0, -0.157, 0.21));             /* linha da boca */
+  FC(cSph(faceDetail, 0.052, skinMat, 0, -0.208, 0.135, 1, 0.72, 0.72));            /* queixo */
   [-1,1].forEach(function(sd){
-    D(cBox(faceDetail, 0.07, 0.012, 0.018, skinShadowMat, 0.088*sd, 0.058, 0.23, 0, 0, -0.08*sd)); /* palpebra */
-    D(cSph(faceDetail, 0.026, skinShadowMat, 0.222*sd, -0.015, 0.018, 0.32, 0.72, 0.5)); /* dentro da orelha */
-    D(cSph(faceDetail, 0.075, skinMat, 0.13*sd, -0.14, 0.085, 0.72, 1.05, 0.78)); /* mandibula */
-    D(cBox(faceDetail, 0.014, 0.07, 0.014, skinShadowMat, 0.052*sd, -0.105, 0.215, 0, 0, 0.28*sd)); /* sulco do sorriso */
+    FC(cBox(faceDetail, 0.07, 0.012, 0.018, skinShadowMat, 0.088*sd, 0.058, 0.23, 0, 0, -0.08*sd)); /* palpebra */
+    FC(cSph(faceDetail, 0.026, skinShadowMat, 0.222*sd, -0.015, 0.018, 0.32, 0.72, 0.5)); /* dentro da orelha */
+    FC(cSph(faceDetail, 0.075, skinMat, 0.13*sd, -0.14, 0.085, 0.72, 1.05, 0.78)); /* mandibula */
+    FC(cBox(faceDetail, 0.014, 0.07, 0.014, skinShadowMat, 0.052*sd, -0.105, 0.215, 0, 0, 0.28*sd)); /* sulco do sorriso */
   });
-  D(cSph(faceDetail, 0.045, skinMat, 0, -0.225, 0.1, 1.05, 0.62, 0.8)); /* queixo arredondado */
+  FC(cSph(faceDetail, 0.045, skinMat, 0, -0.225, 0.1, 1.05, 0.62, 0.8)); /* queixo arredondado */
   /* masculino: barba curta + bigode + costeleta */
   var maleFace = new THREE.Group(); faceDetail.add(maleFace);
-  D(cSph(maleFace, 0.19, hairMat, 0, -0.188, 0.015, 0.95, 0.55, 0.78));
-  D(cBox(maleFace, 0.092, 0.02, 0.022, hairMat, 0, -0.13, 0.212));
-  D(cBox(maleFace, 0.035, 0.14, 0.05, hairMat, -0.2, -0.06, 0.08));
-  D(cBox(maleFace, 0.035, 0.14, 0.05, hairMat, 0.2, -0.06, 0.08));
+  FC(cSph(maleFace, 0.19, hairMat, 0, -0.188, 0.015, 0.95, 0.55, 0.78));
+  FC(cBox(maleFace, 0.092, 0.02, 0.022, hairMat, 0, -0.13, 0.212));
+  FC(cBox(maleFace, 0.035, 0.14, 0.05, hairMat, -0.2, -0.06, 0.08));
+  FC(cBox(maleFace, 0.035, 0.14, 0.05, hairMat, 0.2, -0.06, 0.08));
   /* feminino: cilios + labio rosa cheio (blush ja vem no femaleFace) */
   var femaleFaceDetail = new THREE.Group(); femaleFaceDetail.visible = false;
   faceDetail.add(femaleFaceDetail);
   [-1, 1].forEach(function(sd){
-    D(cBox(femaleFaceDetail, 0.072, 0.011, 0.016, pupilMat,
+    FC(cBox(femaleFaceDetail, 0.072, 0.011, 0.016, pupilMat,
            0.088 * sd, 0.06, 0.232, 0, 0, -0.16 * sd));
   });
-  D(cBox(femaleFaceDetail, 0.096, 0.026, 0.03, lipPinkMat, 0, -0.152, 0.208));
+  FC(cBox(femaleFaceDetail, 0.096, 0.026, 0.03, lipPinkMat, 0, -0.152, 0.208));
   /* cabelo 4D: volume, franja em mechas, laterais e nuca */
   var hairDetail = new THREE.Group(); head.add(hairDetail);
-  D(cSph(hairDetail, 0.255, hairMat, 0, 0.095, -0.045, 0.96, 0.82, 1));
+  FC(cSph(hairDetail, 0.255, hairMat, 0, 0.12, -0.07, 0.96, 0.74, 0.98));
   [-0.135, -0.045, 0.045, 0.135].forEach(function(fx, fi){
-    D(cBox(hairDetail, 0.072, 0.115, 0.042, hairMat, fx, 0.14, 0.185,
+    FC(cBox(hairDetail, 0.072, 0.115, 0.042, hairMat, fx, 0.14, 0.185,
            0.28, 0, (fi - 1.5) * 0.09));
   });
-  D(cBox(hairDetail, 0.055, 0.21, 0.17, hairMat, -0.212, 0.01, -0.02));
-  D(cBox(hairDetail, 0.055, 0.21, 0.17, hairMat, 0.212, 0.01, -0.02));
-  D(cSph(hairDetail, 0.24, hairMat, 0, -0.02, -0.1, 0.94, 1, 0.72));
+  FC(cBox(hairDetail, 0.055, 0.21, 0.17, hairMat, -0.212, 0.01, -0.02));
+  FC(cBox(hairDetail, 0.055, 0.21, 0.17, hairMat, 0.212, 0.01, -0.02));
+  FC(cSph(hairDetail, 0.24, hairMat, 0, -0.02, -0.1, 0.94, 1, 0.72));
   [-0.16,-0.08,0,0.08,0.16].forEach(function(hx,hi){
-    D(cCyl(hairDetail, 0.026, 0.012, 0.2, hairMat, hx, 0.17, 0.13-Math.abs(hx)*0.25,
+    FC(cCyl(hairDetail, 0.026, 0.012, 0.2, hairMat, hx, 0.17, 0.13-Math.abs(hx)*0.25,
            0.55, 0, (hi-2)*0.12, 7)); /* mechas da franja */
   });
   /* feminino: mechas da frente + rabo segmentado atras */
   var femaleHairDetail = new THREE.Group(); femaleHairDetail.visible = false;
   head.add(femaleHairDetail);
   [-1, 1].forEach(function(sd){
-    D(cCyl(femaleHairDetail, 0.048, 0.028, 0.58, hairMat,
+    FC(cCyl(femaleHairDetail, 0.048, 0.028, 0.58, hairMat,
            0.215 * sd, -0.3, 0.09, 0.06, 0, 0.05 * sd, 8));
-    D(cCyl(femaleHairDetail, 0.04, 0.024, 0.5, hairMat,
+    FC(cCyl(femaleHairDetail, 0.04, 0.024, 0.5, hairMat,
            0.16 * sd, -0.34, -0.24, 0.18, 0, 0.08 * sd, 8));
   });
-  D(cSph(femaleHairDetail, 0.085, hairMat, 0, -0.34, -0.33, 0.9, 1.25, 0.9));
-  D(cSph(femaleHairDetail, 0.065, hairMat, 0, -0.56, -0.36, 0.9, 1.3, 0.9));
-  cBox(faceGear, 0.09, 0.16, 0.14, darkMat, -0.26, 0, 0);             /* fones do headset */
-  cBox(faceGear, 0.09, 0.16, 0.14, darkMat, 0.26, 0, 0);
+  FC(cSph(femaleHairDetail, 0.085, hairMat, 0, -0.34, -0.33, 0.9, 1.25, 0.9));
+  FC(cSph(femaleHairDetail, 0.065, hairMat, 0, -0.56, -0.36, 0.9, 1.3, 0.9));
+  cBox(faceGear, 0.09, 0.16, 0.14, darkMat, -0.27, 0, -0.04);         /* fones atras da orelha */
+  cBox(faceGear, 0.09, 0.16, 0.14, darkMat, 0.27, 0, -0.04);
   cBox(faceGear, 0.03, 0.03, 0.24, darkMat, 0.26, -0.12, 0.12, 0.5, 0, 0); /* microfone */
   cBox(faceGear, 0.07, 0.05, 0.07, darkerMat, 0.24, -0.18, 0.2);
   var cap = new THREE.Group(); head.add(cap);
@@ -12290,6 +12307,10 @@ function makeCharacter(shirt, pants, skin){
         cSph(gr.head, 0.026, pink, 0.095*sd, 0.03, 0.255, 1.2, 0.8, 0.5);
         spike(gr.head, 0.016, 0.07, cMat(0xffffff,0.4), 0.055*sd, -0.17, 0.22, Math.PI, 0, 0);
       });
+      cBox(gr.head, 0.034, 0.09, 0.04, pale, 0, -0.02, 0.26, 0.12, 0, 0); /* nariz */
+      cBox(gr.head, 0.09, 0.018, 0.025, cMat(0x8a3049, 0.55), 0, -0.155, 0.245); /* boca */
+      [-1,1].forEach(function(sd)
+        { cSph(gr.head, 0.045, pale, 0.21*sd, -0.02, 0.02, 0.45, 1, 0.7); }); /* orelhas */
       /* gola alta gigante preta/rosa */
       [-1,1].forEach(function(sd){
         cBox(gr.body, 0.26, 0.52, 0.05, coatBlack, 0.24*sd, 1.62, -0.1, -0.12, 0.55*sd, 0.3*sd);
@@ -12394,8 +12415,9 @@ function makeCharacter(shirt, pants, skin){
     var masked = st === "caveira" || st === "dragao_fogo" ||
                  st === "caveira_neon" || st === "samurai_gelo" ||
                  st === "ninja_robo";
-    var ownFace = st === "pirata_espacial" || st === "cacadora_deserto" ||
-                  st === "vampiro";
+    /* pirata/cacadora nao tem olhos/nariz/boca proprios: o rosto
+       normal continua aparecendo por baixo do chapeu/oculos */
+    var ownFace = st === "vampiro";
     helmet.visible = parts.helmLevel > 0;
     cap.visible = parts.helmLevel === 0 && !st;
     skull.visible = st === "caveira" || st === "caveira_neon";
@@ -12405,7 +12427,8 @@ function makeCharacter(shirt, pants, skin){
     femaleFace.visible = parts.gender === "f" && !masked && !ownFace;
     /* rosto/cabelo 4D somem sob mascara, skin com rosto proprio e capacete */
     faceDetail.visible = !masked && !ownFace;
-    hairDetail.visible = !masked && !ownFace && parts.helmLevel === 0;
+    hairDetail.visible = !masked && !ownFace && parts.helmLevel === 0 &&
+      st !== "pirata_espacial" && st !== "cacadora_deserto";
     femaleHairDetail.visible = parts.gender === "f" && !masked &&
       !ownFace && parts.helmLevel === 0;
     /* coroa/capuz somem sob o capacete pegavel; mascaras ficam */
@@ -12651,6 +12674,7 @@ function collectLod(parts){
     if (!o.isMesh) return;
     if (o.castShadow) parts._lodShadow.push(o);
     if (o.userData && o.userData.core) return;  /* mao/junta: nunca some */
+    if (o.userData && o.userData.faceCore) return; /* rosto/cabelo: nunca some */
     if (o.userData && o.userData.fine4d){ parts._lodFine.push(o); return; }
     var geo = o.geometry;
     if (!geo) return;
@@ -14805,7 +14829,8 @@ function applyQuality(){
      propria (de costas pra camera quase nao se ve) */
   if (typeof playerParts !== "undefined" && playerParts &&
       typeof applyBotLod === "function")
-    applyBotLod(playerParts, k.degrade >= 5, k.degrade >= 5 ? 999 : 0);
+    /* jogador sempre de perto: rosto/detalhe ficam mesmo no resgate */
+    applyBotLod(playerParts, k.degrade >= 5, 0);
   /* needsUpdate em tudo recompila material e engasga: so quando
      sombra/luz muda de verdade */
   var lightKey = (shadowOn ? 1 : 0) + "|" + (k.degrade >= 1 ? 1 : 0) +
@@ -14952,7 +14977,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v19:05";
+var BUILD_TAG = "v19:36";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -19332,6 +19357,10 @@ function updateFpWeapon(){
     fpModels[kind] = model;
   }
   for (var k in fpModels) fpModels[k].visible = (k === kind);
+  /* modelo da arma aponta o cano pra +Z; na camera o certo e -Z.
+     Sem girar, o cano vinha pra camera e as maos ficavam atras da
+     arma (Vice: "arma fora da mao"). Tamanho NAO muda. */
+  if (kind !== "bastao") fpModels[kind].rotation.y = Math.PI;
   fpKind = kind;
   var w = WEAPONS[kind];
   applyGunSkinMat(fpSkinMat, myGunSkinId(), w.gunColor);
@@ -19350,25 +19379,36 @@ function updateFpWeapon(){
   if (fpHandL) fpHandL.scale.set(fpHandScale, fpHandScale, fpHandScale);
   /* maos nos lugares certos: direita no cabo, esquerda na frente */
   var ud = fpModels[kind].userData;
+  /* maos encaixadas com o modelo girado: cabo local z~-0,09 vira
+     z+0,09 na camera; guarda-mao local +foreZ vira -foreZ */
   if (kind === "bastao"){
-    fpHandR.position.set(0, 0.02, 0);
-    fpHandL.position.set(0, -0.34, -0.06);
+    fpHandR.position.set(0.035, 0.05, 0);
+    fpHandL.position.set(-0.035, -0.05, 0);
   } else if (kind === "pistola"){
-    fpHandR.position.set(0, -0.17, -0.055);
-    fpHandL.position.set(-0.015, -0.2, -0.03);
+    fpHandR.position.set(0.035, -0.15, 0.055);
+    fpHandL.position.set(-0.035, -0.19, 0.045);
   } else {
-    fpHandR.position.set(0, -0.16, kind === "escopeta" ? -0.13 : -0.1);
-    fpHandL.position.set(0, -0.075, ud.foreZ);
+    fpHandR.position.set(0.035, -0.15, 0.09);
+    fpHandL.position.set(-0.035, -0.06, -ud.foreZ + 0.02);
   }
+  fpHandR.rotation.set(0.25, -0.2, 0.15);
+  fpHandL.rotation.set(0.35, 0.25, -0.2);
 }
 function updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK){
   if (!fpView) return;
   var show = inGame && isFirstPerson() && state && !state.over &&
-             !state.holstered && !scopeAdsLevel() &&
+             !scopeAdsLevel() &&
              !(playerParts && playerParts.emoteId);
   fpView.visible = !!show;
   if (!show) return;
   if (fpKind !== state.weapon) updateFpWeapon();
+  if (fpModels[state.weapon])
+    fpModels[state.weapon].visible = !state.holstered;
+  if (state.holstered){ /* punho: duas maos na frente, sem arma */
+    fpHandR.position.set(0.16, -0.3, -0.42);
+    fpHandL.position.set(-0.14, -0.34, -0.46);
+  } else if (fpView.userData._fist){ updateFpWeapon(); }
+  fpView.userData._fist = !!state.holstered;
   var kind = state.weapon, model = fpModels[kind];
   var hip = FP_HIP[kind] || FP_HIP.rifle;
   var sc = FP_SCALE[kind] || 0.88;
@@ -19386,6 +19426,7 @@ function updateFpView(dt, bobX, bobY, reloadDip, swapDip, swingK){
   var boltDip = state.boltT > 0
     ? Math.sin((1 - state.boltT / 0.62) * Math.PI) : 0;
   var z = hip[2] + (az - hip[2]) * aim + state.recoil * 0.035 + boltDip * 0.03;
+  if (state.holstered){ x = 0; y = 0.02; z = -0.05; }
   var k = dampK(18, dt);
   fpView.position.x += (x - fpView.position.x) * k;
   fpView.position.y += (y - fpView.position.y) * k;
