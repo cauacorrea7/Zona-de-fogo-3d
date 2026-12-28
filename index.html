@@ -1163,15 +1163,8 @@
   .vaultSlot .seal{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#ff8a1e,#ffd23e);
     color:#241300;font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 0;}
   .vaultSlot.selected{outline:3px solid #fff;outline-offset:-1px;}
-  /* v12:40 cards de roupa: foto GRANDE e inteira + nome (nada pequeno/vazio) */
-  .vaultGrid.skinGrid{grid-template-columns:repeat(3,1fr);}
-  .vaultGrid.skinGrid .vaultSlot{aspect-ratio:3/4.15;justify-content:flex-end;padding:5px 4px 7px;}
-  .vaultSlot.skinCard .ic{flex:1 1 auto;min-height:0;width:100%;display:flex;
-    align-items:flex-end;justify-content:center;}
-  .vaultSlot.skinCard .ic img.skinPhoto{width:100%;height:100%;max-width:100%;
-    object-fit:contain;object-position:center bottom;}
-  .vaultSlot.skinCard .ic svg{width:auto;height:92%;max-width:100%;}
-  .vaultSlot.skinCard .nm{font-size:12.5px;min-height:29px;display:flex;align-items:center;}
+  /* v13:45 cofre igual era antes (Vice): grade de 4, cards/fotos
+     no tamanho de antes, sem camisa generica gigante */
   .vaultSlot .ic img.skinPhoto{height:64px;}
   .vaultSlot .ic svg{width:58px;height:auto;max-width:100%;}
   .vaultSlot.empty{cursor:default;background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.09);
@@ -3353,7 +3346,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v12:40</div>
+  <div id="buildTag">v13:45</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -15097,7 +15090,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v12:40";
+var BUILD_TAG = "v13:45";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -29078,13 +29071,13 @@ function renderVault(){
   }
   // grade de slots (todos os itens + vazios pra completar)
   var grid = $("vaultGrid"); grid.innerHTML = "";
-  grid.className = "vaultGrid" + (vaultTab === "skin" ? " skinGrid" : "");
+  grid.className = "vaultGrid";   /* igual antes: grade de 4 em todas as abas */
   list.forEach(function(it){
     var owned = vaultOwned(it);
     var equipped = vaultEquipped(it);
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "vaultSlot" + (it.slot === "skin" || it.slot === "pants" ? " skinCard" : "") +
+    b.className = "vaultSlot" +
       (owned ? " owned" : " locked") +
       (equipped ? " equipped" : "") + (vaultSel[vaultTab] === it.id ? " selected" : "") +
       (it.rarity === "mitica" ? " mythic" : it.rarity === "lendaria" || it.price >= 800 ? " legend"
@@ -29112,9 +29105,8 @@ function renderVault(){
     });
     grid.appendChild(b);
   });
-  /* roupas: sem card vazio (foto grande ocupa o lugar); outras abas completam a grade */
-  var total = vaultTab === "skin" ? list.length
-    : Math.max(12, Math.ceil(list.length / 4) * 4);
+  /* igual antes: vazios completam a grade de 4 */
+  var total = Math.max(12, Math.ceil(list.length / 4) * 4);
   for (var i = list.length; i < total; i++){
     var e = document.createElement("div");
     e.className = "vaultSlot empty";
@@ -29172,6 +29164,8 @@ function openVault(tab){
     return;
   }
   $("vaultOverlay").style.display = "flex";
+  lobby.yaw = 0.45; lobby.yawVel = 0; lobby.idleT = 0;   /* cofre: boneco de frente */
+  if (lobby.parts) lobby.parts.group.rotation.y = lobby.yaw;
   vaultMsg(account.profile ? "" : "Entra na tua conta pra ver teus itens.");
   renderVault();
   if (account.token) refreshAccount(false);
@@ -30496,14 +30490,15 @@ function updateLobby(dt){
   if (lobby.dragId === null){
     lobby.idleT += dt;
     if ((typeof char3dOpen === "function" && char3dOpen()) ||
-        (typeof vault3dOpen === "function" && vault3dOpen()) ||
         (typeof pf3dOpen === "function" && pf3dOpen()) ||
         (typeof end3dOpen === "function" && end3dOpen()))
-      lobby.yaw += dt * 0.9;   /* escolher/perfil/resultado: gira sozinho */
+      lobby.yaw += dt * 0.9;   /* escolher/perfil/resultado: gira sozinho;
+                                  cofre NAO: fica de frente (arrastar gira) */
     if (lobby.yawVel !== 0){
       lobby.yaw += lobby.yawVel * dt;
       lobby.yawVel = inertiaStep(lobby.yawVel, dt);
-    } else if (lobby.idleT > 3.5) lobby.yaw += dt * 0.35;
+    } else if (lobby.idleT > 3.5 && !(typeof vault3dOpen === "function" && vault3dOpen()))
+      lobby.yaw += dt * 0.35;
   }
   parts.group.rotation.y = angleLerp(parts.group.rotation.y, lobby.yaw,
     dampK(20, dt));   /* giro do boneco sem degrau */
