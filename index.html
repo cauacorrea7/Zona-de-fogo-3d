@@ -3346,7 +3346,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v13:45</div>
+  <div id="buildTag">v17:12</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -4404,7 +4404,7 @@ setTimeout(function(){
         <button data-v="ultra">🔴<br>Ultra<br><small>bonito</small></button>
         <button data-v="auto" class="on">🤖<br>Automático</button>
       </div>
-      <p class="note">🟢 Suave = mais FPS (resolução menor, sem sombra). 🟡 Médio = equilibrado. 🔴 Ultra = gráfico bonito (resolução alta, sombra e detalhe longe). Automático ajusta sozinho. Ultra também alivia sombra/detalhe/resolução sozinho pra segurar o FPS escolhido. Aplica na hora e fica salvo.</p>
+      <p class="note">🟢 Suave = mais FPS (resolução menor, sem sombra). 🟡 Médio = equilibrado. 🔴 Ultra = gráfico bonito (resolução alta, sombra e detalhe longe). Automático ajusta sozinho. Ultra nítido: alivia primeiro sombra/detalhe longe e só depois a resolução, pra segurar o FPS sem borrar. Aplica na hora e fica salvo.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>⚡ FPS máximo</span></div>
@@ -9446,7 +9446,7 @@ function syncAimModeSeg(){
 var perf = { tier:1, ema:16, since:0, lastChange:0, fpsN:0, fpsT:0, fps:0,
              warned:false, dyn:1, dynIdx:0, dynT:0, dynCool:0, upStreak:0,
              refreshHz:60, minDt:99,
-             degrade:(settings.fpsCap >= 90 && settings.quality !== "suave") ? 1 : 0,
+             degrade:(settings.fpsCap >= 90 && settings.quality === "medio") ? 1 : 0,
              realSince:0 };
 var DYN_STEPS = [1, 0.9, 0.8, 0.71, 0.63, 0.57]; /* piso decente, sem borrao */
 function fpsTarget(){
@@ -9470,8 +9470,16 @@ function perfAdapt(dt){
   var ema = perf.ema, budget = fpsBudgetMs(), ratio = ema / budget;
   if (ratio > 1.12 && perf.dynCool <= 0){   /* abaixo do alvo: alivia JA */
     perf.upStreak = 0;
-    var dynJump = ratio > 3.5 ? 4 : ratio > 2.2 ? 3 : ratio > 1.5 ? 2 : 1;
-    var degJump = ratio > 3 ? 3 : ratio > 1.8 ? 2
+    /* v17:12 Ultra nitido: corta primeiro o escondido/longe
+       (degrade: sombra/vista/detalhe/particula) e so depois a
+       resolucao — imagem nao borra pra segurar FPS. Suave/Medio
+       seguem exatamente como antes. */
+    var ultraNow = effectiveQuality() === "ultra";
+    var dynJump = ultraNow ? (ratio > 3.5 ? 2 : 1)
+      : ratio > 3.5 ? 4 : ratio > 2.2 ? 3 : ratio > 1.5 ? 2 : 1;
+    var degJump = ultraNow
+      ? (ratio > 3 ? 3 : ratio > 1.8 ? 2 : ratio > 1.2 ? 1 : 0)
+      : ratio > 3 ? 3 : ratio > 1.8 ? 2
                 : (ratio > 1.35 || perf.dynIdx >= DYN_STEPS.length - 1) ? 1 : 0;
     var moved = false;
     if (perf.dynIdx < DYN_STEPS.length - 1){
@@ -9530,9 +9538,9 @@ function qualityKnobs(){
      90/120 o teto de resolucao ja nasce menor (quadro curto nao
      paga pixel a toa); o degrade corta o resto se precisar. */
   var k = q === "ultra"
-    ? { pr:Math.min(dpr, hiFps ? 1.0 : 1.35), shadow:1536, cull:0.96, particles:48,
+    ? { pr:Math.min(dpr, hiFps ? 1.35 : 1.6), shadow:1536, cull:0.96, particles:48,
         bots:82, detail:52, lod:34, charDetail:24, pickup:40,
-        viewBig:96, viewSmall:68, shadowDist:46, fogFar:165,
+        viewBig:96, viewSmall:68, shadowDist:40, fogFar:185,
         grass4d:0, pebble4d:120, bush4d:70, cloud4d:12 }
     : q === "medio"
     ? { pr:Math.min(dpr, hiFps ? 0.92 : 1.0), shadow:512, cull:0.77, particles:24,
@@ -9545,16 +9553,24 @@ function qualityKnobs(){
         grass4d:0, pebble4d:32, bush4d:18, cloud4d:7 };
   /* niveis de alivio: resolucao + sombra + vista + detalhe +
      particula + cenario + boneco, tudo junto conforme a pressao */
-  var DEG = [
+  var DEG = (q === "ultra" ? [
+    { pr:1,    view:1,    detail:1,    part:1,    scen:1,    char:1,    fog:1 },
+    { pr:0.98, view:0.92, detail:0.84, part:0.78, scen:0.68, char:0.85, fog:0.98 },
+    { pr:0.95, view:0.86, detail:0.72, part:0.62, scen:0.5,  char:0.7,  fog:0.95 },
+    { pr:0.92, view:0.79, detail:0.6,  part:0.48, scen:0.36, char:0.55, fog:0.92 },
+    { pr:0.89, view:0.72, detail:0.5,  part:0.38, scen:0.26, char:0.42, fog:0.88 },
+    { pr:0.86, view:0.66, detail:0.42, part:0.3,  scen:0.18, char:0.32, fog:0.85 }
+  ] : [
     { pr:1,    view:1,    detail:1,    part:1,    scen:1,    char:1,    fog:1 },
     { pr:0.96, view:0.94, detail:0.88, part:0.85, scen:0.8,  char:0.85, fog:0.97 },
     { pr:0.92, view:0.88, detail:0.76, part:0.7,  scen:0.62, char:0.7,  fog:0.94 },
     { pr:0.88, view:0.82, detail:0.64, part:0.55, scen:0.45, char:0.55, fog:0.9 },
     { pr:0.84, view:0.76, detail:0.52, part:0.42, scen:0.32, char:0.42, fog:0.86 },
     { pr:0.8,  view:0.7,  detail:0.42, part:0.32, scen:0.22, char:0.32, fog:0.82 }
-  ][deg];
+  ])[deg];
   k.degrade = deg;
-  k.shadow = Math.min(k.shadow, deg >= 2 ? 512 : deg === 1 ? 1024 : 1536); /* sombra fica, so encolhe */
+  k.shadow = q === "ultra" ? [1536,1280,1024,768,640,512][deg]
+    : Math.min(k.shadow, deg >= 2 ? 512 : deg === 1 ? 1024 : 1536); /* sombra fica, so encolhe */
   k.shadowDist = k.shadow ? Math.round(k.shadowDist * DEG.view) : 0;
   k.viewBig = Math.round(k.viewBig * DEG.view);
   k.viewSmall = Math.round(k.viewSmall * DEG.view);
@@ -9569,9 +9585,18 @@ function qualityKnobs(){
   k.bush4d = Math.round(k.bush4d * DEG.scen);
   k.cloud4d = Math.max(2, Math.round(k.cloud4d * (0.35 + 0.65 * DEG.scen)));
   k.fogFar = Math.round(k.fogFar * DEG.fog);
-  k.aniso = deg >= 3 ? 2 : q === "ultra" ? (deg === 2 ? 4 : 8) : q === "medio" ? 2 : 1;
-  k.bump = q === "ultra" && deg < 2 ? 1.3 : 1; /* relevo fica sempre; Ultra mais forte */
-  k.pr = Math.max(q === "suave" ? 0.55 : 0.62, k.pr * DEG.pr * perf.dyn);
+  k.aniso = q === "ultra" ? [16,16,8,4,4,2][deg]
+    : deg >= 3 ? 2 : q === "medio" ? 2 : 1;
+  k.bump = q === "ultra" ? (deg < 2 ? 1.45 : deg === 2 ? 1.2 : 1) : 1;
+  if (q === "ultra"){
+    /* resolucao dinamica rasa + piso alto: nunca cai pro borrao
+       (antes Ultra+90 chegava a 0,62). O peso sai do degrade. */
+    var dynEff = 1 - (1 - perf.dyn) * 0.55;
+    var prFloor = Math.min(k.pr, hiFps ? 0.95 : 1.05);
+    k.pr = Math.max(prFloor, k.pr * DEG.pr * dynEff);
+  } else {
+    k.pr = Math.max(q === "suave" ? 0.55 : 0.62, k.pr * DEG.pr * perf.dyn);
+  }
   _knobsCache = k;
   return k;
 }
@@ -9841,14 +9866,14 @@ function segWire(id, fn){
 segWire("qualitySeg", function(v){
   settings.quality = v; perf.since = 0;
   perf.dynIdx = 0; perf.dyn = 1; perf.upStreak = 0; perf.dynCool = 0;
-  perf.degrade = (settings.fpsCap >= 90 && v !== "suave") ? 2 : 0;
+  perf.degrade = (settings.fpsCap >= 90 && v === "medio") ? 2 : 0;
   saveSetting("zf3d-quality", v); syncLobbyLavaFx(); applyQuality();
 });
 segWire("fpsCapSeg", function(v){
   settings.fpsCap = [30,60,90,120].indexOf(parseInt(v,10)) >= 0 ? parseInt(v,10) : 60;
   saveSetting("zf3d-fpscap", settings.fpsCap);
   perf.dynCool = 0; perf.upStreak = 0;   /* readapta mirando o novo FPS */
-  if (settings.fpsCap >= 90 && settings.quality !== "suave" && perf.degrade < 1)
+  if (settings.fpsCap >= 90 && settings.quality === "medio" && perf.degrade < 1)
     perf.degrade = 1;
   if (typeof applyQuality === "function") applyQuality();
 });
@@ -10677,7 +10702,7 @@ function boxM(w,h,d,material,x,y,z,parent){
 var texMats = [], lastTexSize = 0;
 function texSize(){ var q = effectiveQuality();
   if (q !== "ultra") return 128;
-  return settings.fpsCap >= 90 ? 384 : 512; }
+  return 512; /* Ultra nitido tambem com alvo 90 (era 384) */ }
 function seeded(seed){ var a = seed >>> 0; return function(){
   a |= 0; a = a + 0x6D2B79F5 | 0;
   var t = Math.imul(a ^ a >>> 15, 1 | a);
@@ -13938,7 +13963,10 @@ function buildWorld(mapId){
     info.roomDoorX = rd[0]; info.roomDoorZ = rd[1];
     housesInfo.push(info);
     houseVolumes.push({ x:hx, z:hz, hw:(sideways?d:w)/2, hd:(sideways?w:d)/2,
-                        h:hh + 2.5, house:true });
+                        h:hh + 2.5, house:true, rot:rot,
+                        style:theme.houseStyle,
+                        roofH:theme.houseStyle === "cidade" ? 0
+                          : theme.houseStyle === "porto" ? 3.4 : 2.6 });
     var houseCull = { obj:g, x:hx, z:hz, r:112, kind:"big", details:[] };
     cullables.push(houseCull);
 
@@ -14006,6 +14034,20 @@ function buildWorld(mapId){
     boxM(doorW-0.1, doorH-0.08, 0.09, doorMat, (doorW-0.1)/2, doorH/2, 0, hinge);
     hinge.rotation.y = 2.55;
     g.add(hinge); houseCull.details.push(hinge);
+    /* v17:12 folha da porta aberta tem colisao (antes atravessava):
+       caixa justa nos cantos da folha, sem fechar o vao da porta */
+    var leafC = houseLocal(info, -1.7, 3.8);
+    obstacles.push({ x:leafC[0], z:leafC[1],
+      hw:(sideways?0.55:0.8), hd:(sideways?0.8:0.55), h:doorH });
+    /* pilares da varanda/toldo tambem seguram (ilha/porto) */
+    if (theme.houseStyle === "ilha" || theme.houseStyle === "porto"){
+      var pilX = theme.houseStyle === "ilha" ? 2.3 : 2.2;
+      var pilZ = d/2 + (theme.houseStyle === "ilha" ? 1.25 : 1.15);
+      [-pilX, pilX].forEach(function(px){
+        var pp2 = houseLocal(info, px, pilZ);
+        obstacles.push({ x:pp2[0], z:pp2[1], hw:0.16, hd:0.16, h:3.0 });
+      });
+    }
     houseCull.details.push(boxM(2.1, 0.14, 0.9, foundMat, 0, 0.07, d/2 + 0.5, g)); /* degrau */
 
     [[-segC, d/2+0.03],[segC, d/2+0.03],[-2.6,-d/2-0.03],[2.6,-d/2-0.03]].forEach(function(win){
@@ -14887,16 +14929,16 @@ function applyQuality(){
   syncLobbyLavaFx();
   if (!renderer) return;
   var k = qualityKnobs();
-  renderer.setPixelRatio(flightLight.on ? Math.min(k.pr, 1) : k.pr);
+  var qNow = effectiveQuality();
+  renderer.setPixelRatio(flightLight.on ? Math.min(k.pr, qNow === "ultra" ? 1.15 : 1) : k.pr);
   var shadowOn = k.shadow > 0 && !flightLight.on && !flightLight.shadowPending;
   renderer.shadowMap.enabled = k.shadow > 0;
-  renderer.shadowMap.type = k.degrade >= 1 ? THREE.PCFShadowMap
-                                            : THREE.PCFSoftShadowMap;
-  var qNow = effectiveQuality();
-  renderer.toneMappingExposure = qNow === "ultra" ? 1.17 : 1.12;
-  if (sunLight) sunLight.intensity = qNow === "ultra" ? 1.78 : 1.65;
-  if (hemiLight) hemiLight.intensity = qNow === "ultra" ? 1.06 : 1.0;
-  if (fillLight) fillLight.intensity = qNow === "ultra" ? 0.38 : 0.32;
+  renderer.shadowMap.type = (qNow === "ultra" ? k.degrade >= 3 : k.degrade >= 1)
+    ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  renderer.toneMappingExposure = qNow === "ultra" ? 1.13 : 1.12;
+  if (sunLight) sunLight.intensity = qNow === "ultra" ? 1.84 : 1.65;
+  if (hemiLight) hemiLight.intensity = qNow === "ultra" ? 1.03 : 1.0;
+  if (fillLight) fillLight.intensity = qNow === "ultra" ? 0.35 : 0.32;
   renderer.shadowMap.needsUpdate = true;
   if (sunLight){
     sunLight.castShadow = shadowOn;
@@ -14907,7 +14949,7 @@ function applyQuality(){
   }
   if (scene && scene.fog && !flightLight.on){
     scene.fog.far = k.fogFar;
-    scene.fog.near = Math.round(k.fogFar * 0.46);
+    scene.fog.near = Math.round(k.fogFar * (qNow === "ultra" ? 0.55 : 0.46));
   }
   if (sunLight && k.shadow > 0){
     var sh = k.shadowDist + 10;
@@ -14921,8 +14963,9 @@ function applyQuality(){
   if (typeof applyWorldDetail4D === "function") applyWorldDetail4D();
   /* pressao alta: luz de preenchimento e luz do clarão saem do
      shader (cada luz cobra de todo pixel); volta quando aliviar */
-  if (fillLight) fillLight.visible = k.degrade < 3;
-  if (flashLight) flashLight.visible = k.degrade < 4;
+  var fillLim = qNow === "ultra" ? 2 : 3, flashLim = qNow === "ultra" ? 3 : 4;
+  if (fillLight) fillLight.visible = k.degrade < fillLim;
+  if (flashLight) flashLight.visible = k.degrade < flashLim;
   /* anisotropia/relevo acompanham o alivio sem repintar textura */
   var texKey = k.degrade + "|" + k.aniso + "|" + k.bump;
   if (typeof texMats !== "undefined" && applyQuality._deg !== texKey){
@@ -14935,7 +14978,7 @@ function applyQuality(){
       if (e.m.map && e.m.map.anisotropy !== anisoCap){
         e.m.map.anisotropy = anisoCap; e.m.map.needsUpdate = true;
       }
-      if (e.m.bumpMap) e.m.bumpScale = k.bump ? (e.bump || 0) : 0;
+      if (e.m.bumpMap) e.m.bumpScale = (e.bump || 0) * k.bump;
     });
   }
   /* resgate: ate o boneco do jogador perde detalhe fino/sombra
@@ -14946,8 +14989,10 @@ function applyQuality(){
     applyBotLod(playerParts, k.degrade >= 5, 0);
   /* needsUpdate em tudo recompila material e engasga: so quando
      sombra/luz muda de verdade */
-  var lightKey = (shadowOn ? 1 : 0) + "|" + (k.degrade >= 1 ? 1 : 0) +
-                 "|" + (k.degrade >= 3 ? 1 : 0) + "|" + (k.degrade >= 4 ? 1 : 0);
+  var lightKey = (shadowOn ? 1 : 0) + "|" +
+                 ((qNow === "ultra" ? k.degrade >= 3 : k.degrade >= 1) ? 1 : 0) +
+                 "|" + (k.degrade >= fillLim ? 1 : 0) +
+                 "|" + (k.degrade >= flashLim ? 1 : 0);
   if (scene && lastShadowOn !== lightKey){
     lastShadowOn = lightKey;
     scene.traverse(function(o){
@@ -15090,7 +15135,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v13:45";
+var BUILD_TAG = "v17:12";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -15222,6 +15267,10 @@ function initThree(mapId){
   return true;
 }
 
+function smallCanvasPr(){
+  return effectiveQuality() === "ultra"
+    ? Math.min(devicePixelRatio || 1, 2) : 1;
+}
 function lobbyCanvasSize(){
   var land = innerWidth > innerHeight && innerHeight <= 560;
   if (land) return {
@@ -15259,15 +15308,16 @@ function onResize(){
       lobby.cam.aspect = ls.w / ls.h;
       lobby.cam.updateProjectionMatrix();
     }
-    renderer.setPixelRatio(1);
+    renderer.setPixelRatio(smallCanvasPr());
     renderer.setSize(Math.round(ls.w), Math.round(ls.h), false);
     renderer.domElement.style.width = Math.round(ls.w) + "px";
     renderer.domElement.style.height = Math.round(ls.h) + "px";
     return;
   }
   if (typeof qualityKnobs === "function")
-    renderer.setPixelRatio(flightLight.on ? Math.min(qualityKnobs().pr, 1)
-                                            : qualityKnobs().pr);
+    renderer.setPixelRatio(flightLight.on
+      ? Math.min(qualityKnobs().pr, effectiveQuality() === "ultra" ? 1.15 : 1)
+      : qualityKnobs().pr);
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener("resize", onResize);
@@ -15352,7 +15402,8 @@ function setFlightLight(on){
     flightLight.landedAt = perf.since;
   }
   if (renderer){
-    if (on){ renderer.setPixelRatio(Math.min(qualityKnobs().pr, 1)); onResize(); }
+    if (on){ renderer.setPixelRatio(Math.min(qualityKnobs().pr,
+      effectiveQuality() === "ultra" ? 1.15 : 1)); onResize(); }
     else flightLight.restoreTimer = setTimeout(function(){
       flightLight.restoreTimer = 0;
       if (!flightLight.on && renderer){
@@ -16906,8 +16957,20 @@ function losHit(from, to, ignoreIceWall){
     _losHouseSrc = houseVolumes; _losHouseBoxes = [];
     for (var j=0;j<houseVolumes.length;j++){
       var hv = houseVolumes[j];
-      _losHouseBoxes.push({ x:hv.x, z:hv.z, hw:hv.hw+0.15, hd:hv.hd+0.15,
-                            h:6.7, y0:4.15 });
+      var sw = Math.abs(Math.sin(hv.rot || 0)) > 0.5;
+      if (!hv.roofH){ /* cidade: laje plana baixa (tiro por cima passa) */
+        _losHouseBoxes.push({ x:hv.x, z:hv.z,
+          hw:(sw?4.85:5.35), hd:(sw?5.35:4.85), h:4.65, y0:4.15 });
+      } else { /* duas aguas: 3 faixas acompanhando a inclinacao */
+        var cR = Math.cos(hv.rot || 0), sR = Math.sin(hv.rot || 0);
+        [-3.5, 0, 3.5].forEach(function(lz){
+          var top = 4.3 + hv.roofH *
+            (1 - Math.max(0, Math.abs(lz) - 1.75) / 5.25);
+          _losHouseBoxes.push({
+            x:hv.x + lz * sR, z:hv.z + lz * cR,
+            hw:(sw?1.75:5.65), hd:(sw?5.65:1.75), h:top, y0:4.15 });
+        });
+      }
     }
   }
   if (_losWellSrc !== structuresInfo){
@@ -16952,8 +17015,28 @@ function angleLerp(cur, want, k){
   var diff = ((want - cur + Math.PI*3) % (Math.PI*2)) - Math.PI;
   return cur + diff * k;
 }
+/* Altura do telhado da casa neste ponto (0 fora): laje plana na
+   cidade, duas aguas inclinadas ilha/porto. Cair/pular no telhado
+   pousa nele e anda subindo/descendo a agua, sem cair pra dentro. */
+function roofHeightAt(x, z){
+  for (var i=0;i<houseVolumes.length;i++){
+    var hv = houseVolumes[i];
+    var dx = x - hv.x, dz = z - hv.z;
+    if (Math.abs(dx) > 6.2 || Math.abs(dz) > 6.2) continue;
+    var c = Math.cos(hv.rot || 0), sn = Math.sin(hv.rot || 0);
+    var lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+    if (!hv.roofH){
+      if (Math.abs(lx) <= 5.35 && Math.abs(lz) <= 4.85) return 4.65;
+    } else if (Math.abs(lx) <= 5.65 && Math.abs(lz) <= 5.25){
+      return 4.3 + hv.roofH * (1 - Math.abs(lz) / 5.25);
+    }
+  }
+  return 0;
+}
 function groundHeightAt(pos){
   var g = 0;
+  var roofY = roofHeightAt(pos.x, pos.z);
+  if (roofY && pos.y >= roofY - 1.25) g = roofY;
   for (var i=0;i<obstacles.length;i++){
     var o = obstacles[i];
     /* so conta como chao se estiver perto do topo (caindo/pousando em cima);
@@ -18216,12 +18299,9 @@ function primaryWeaponSlot(){
   return slots[0];
 }
 function weaponBarSubText(wk){
-  if (state.reloading > 0) return "Recarregando…";
-  var attrs = null;
-  try{ attrs = gunAttrsOf(myGunSkinId(), wk); }catch(e){}
-  if (attrs && attrs.recarga) return "Recarga Rápida";
-  if (attrs && attrs.velocidade)
-    return "Velocidade +" + attrs.velocidade;
+  /* Vice v17:12: na barra vai o NOME da arma equipada, nao o
+     atributo. O bonus da skin continua valendo e
+     aparecendo na loja/cofre — aqui e so o texto da barra. */
   var sc = scopeOf(wk);
   if (sc) return WEAPONS[wk].name + " · Mira " + sc + "x";
   return WEAPONS[wk].name;
@@ -20867,12 +20947,9 @@ function updateGrenades(dt){
     for (var ss=0; ss<subSteps; ss++){
       gr.group.position.addScaledVector(gr.vel, sdt);
       var gp = gr.group.position;
+      /* telhado de verdade (inclinado/laje) via groundHeightAt:
+         granada pousa/rola nele, nao afunda nem flutua */
       var gy = Math.max(0, groundHeightAt(gp)) + 0.32;
-      for (var hvI=0; hvI<houseVolumes.length; hvI++){
-        var hv = houseVolumes[hvI];
-        if (Math.abs(gp.x-hv.x) < hv.hw+0.2 && Math.abs(gp.z-hv.z) < hv.hd+0.2 &&
-            gp.y > 4.1) gy = Math.max(gy, 5.55);
-      }
       for (var rfI=0; rfI<LOS_ROOFS.length; rfI++){
         var rf = LOS_ROOFS[rfI];
         if (Math.abs(gp.x-rf.x) < rf.hw && Math.abs(gp.z-rf.z) < rf.hd &&
@@ -26591,8 +26668,9 @@ function char3dSync(){
   art.classList.add("has3d");
   var w = Math.max(160, art.clientWidth || 300), h = Math.max(160, art.clientHeight || 300);
   if (Math.abs((parseFloat(cv.style.width) || 0) - w) > 2 ||
-      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2){
-    renderer.setPixelRatio(1);
+      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2 ||
+      renderer.getPixelRatio() !== smallCanvasPr()){
+    renderer.setPixelRatio(smallCanvasPr());
     renderer.setSize(Math.round(w), Math.round(h), false);
     cv.style.width = Math.round(w) + "px";
     cv.style.height = Math.round(h) + "px";
@@ -26652,8 +26730,9 @@ function pf3dSync(){
   var w = Math.max(200, wrap.clientWidth || 300);
   var h = Math.max(220, wrap.clientHeight || 330);
   if (Math.abs((parseFloat(cv.style.width) || 0) - w) > 2 ||
-      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2){
-    renderer.setPixelRatio(1);
+      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2 ||
+      renderer.getPixelRatio() !== smallCanvasPr()){
+    renderer.setPixelRatio(smallCanvasPr());
     renderer.setSize(Math.round(w), Math.round(h), false);
     cv.style.width = Math.round(w) + "px";
     cv.style.height = Math.round(h) + "px";
@@ -26740,8 +26819,9 @@ function end3dSync(){
   var w = Math.max(150, art.clientWidth || 240);
   var h = Math.max(170, art.clientHeight || 300);
   if (Math.abs((parseFloat(cv.style.width) || 0) - w) > 2 ||
-      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2){
-    renderer.setPixelRatio(1);
+      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2 ||
+      renderer.getPixelRatio() !== smallCanvasPr()){
+    renderer.setPixelRatio(smallCanvasPr());
     renderer.setSize(Math.round(w), Math.round(h), false);
     cv.style.width = Math.round(w) + "px";
     cv.style.height = Math.round(h) + "px";
@@ -28923,8 +29003,9 @@ function vault3dSync(){
   var w = Math.max(170, wrap.clientWidth || 240);
   var h = Math.max(200, wrap.clientHeight || 300);
   if (Math.abs((parseFloat(cv.style.width) || 0) - w) > 2 ||
-      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2){
-    renderer.setPixelRatio(1);
+      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2 ||
+      renderer.getPixelRatio() !== smallCanvasPr()){
+    renderer.setPixelRatio(smallCanvasPr());
     renderer.setSize(Math.round(w), Math.round(h), false);
     cv.style.width = Math.round(w) + "px";
     cv.style.height = Math.round(h) + "px";

@@ -1064,12 +1064,16 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v13:45",
-    novidades:"cofre de volta igual era antes (grade e cards como " +
-      "antes), com o boneco 3D de frente sem capacete/colete " +
-      "vestindo a skin escolhida; continua lobby sem " +
-      "capacete/colete, botao CORRER correndo sozinho e fundo " +
-      "de lava do lobby animado" };
+  const MAIL_UPDATE = { version:"v17:12",
+    novidades:"renderizacao do Ultra ajeitada: imagem mais nitida " +
+      "e bonita (resolucao, textura, sombra e luz), sem borrar " +
+      "pra segurar o FPS; na barra de arma agora aparece o nome " +
+      "da arma equipada no lugar do atributo (o bonus continua " +
+      "valendo); fisica das casas ajeitada (parede, porta, janela " +
+      "e telhado sem atravessar nem prender, tiro/granada " +
+      "bloqueados); continua cofre de volta igual era antes, lobby " +
+      "sem capacete/colete, CORRER correndo sozinho e lava do lobby " +
+      "animada" };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }

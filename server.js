@@ -609,7 +609,27 @@ function mapGeo(mapId) {
     wall(1.7,1.8,0.32,1.6,4.2,2.6); /* verga do vao interno */
     wall(-3.1,3.45,2.7,1.15,1.15);
     wall(4.35,-1.9,0.6,2.6,2.1);
-    obs(house.x,house.z,sideways?4.65:5.15,sideways?5.15:4.65,7.0,4.15); /* telhado */
+    /* v17:12 telhado por estilo: cidade laje plana baixa, ilha/porto
+       duas aguas em 3 faixas (tiro por cima da laje passa, tiro na
+       agua/cumeeira bloqueia) + folha da porta aberta + pilares */
+    const style = def.id;
+    if (style === "cidade") {
+      obs(house.x,house.z,sideways?4.85:5.35,sideways?5.35:4.85,4.65,4.15);
+    } else {
+      const roofH = style === "porto" ? 3.4 : 2.6;
+      for (const lz of [-3.5,0,3.5]) {
+        const c = houseLocalPoint(house,0,lz);
+        const top = 4.3 + roofH * (1 - Math.max(0,Math.abs(lz)-1.75)/5.25);
+        obs(c[0],c[1],sideways?1.75:5.65,sideways?5.65:1.75,top,4.15);
+      }
+      const pilX = style === "ilha" ? 2.3 : 2.2;
+      const pilZ = 4.5 + (style === "ilha" ? 1.25 : 1.15);
+      for (const px of [-pilX,pilX]) {
+        const pp = houseLocalPoint(house,px,pilZ);
+        obs(pp[0],pp[1],0.16,0.16,3.0);
+      }
+    }
+    wall(-1.7,3.8,1.6,1.1,2.75); /* folha da porta (wall ja gira) */
     if (house.idx % 3 === 2) wall(-3.55,-3.1,1.4,1.4,2.35);
     else wall(0,-3.4,sideways?1.2:2.6,sideways?2.6:1.2,1.05);
   }
