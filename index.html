@@ -3718,15 +3718,23 @@ setTimeout(function(){
       <div class="ffTitle">🔵🔴 CONTRA SQUAD<small>4 CONTRA 4 · PRIMEIRO A 4 RODADAS</small></div>
     </div>
     <div class="rkScroll">
-      <div class="rkHero">
-        <div class="rkIco" id="csIco"></div>
-        <div style="flex:1;min-width:0">
-          <div class="rkHeroName" id="csRankName">Bronze 1</div>
-          <div class="rkHeroPts" id="csRankPts">1.000 pontos</div>
-          <div class="rkBar"><i id="csBarFill" style="width:0%"></i></div>
-          <div class="rkNext" id="csRankNext"></div>
-          <div class="rkNext" id="csStatsLine"></div>
+      <!-- caixa igual a TEMPORADA 1 do perfil (Vice): faixa dourada,
+           patente CS a esquerda, medalha/estatisticas a direita -->
+      <div class="pfMasterBand" id="csSeasonBand">
+        <div class="pfSeasonBig">TEMPORADA <b id="csSeasonN">1</b></div>
+        <div class="pfMasterTop">
+          <div class="pfBandRank"><span class="ico" id="csIco"></span>
+            <span class="txt"><span class="t">PATENTE ATUAL</span><br>
+            <span class="n" id="csRankName">Bronze 1</span><br>
+            <span class="p" id="csRankPts">1.000 pontos CS</span><br>
+            <span class="s" id="csRankNext"></span></span></div>
+          <div class="pfMedalWrap"><div class="pfMasterMedal off" id="csMedal"></div>
+            <div class="pfMedalCountWrap"><div class="pfMasterTitle">MEDALHA<br>DO CONTRA SQUAD</div>
+            <span class="masterChip pfMedalCount off" id="csWinChip">🏆 ×0</span></div></div>
+          <div aria-hidden="true"></div>
         </div>
+        <div class="rkBar" style="margin-top:8px"><i id="csBarFill" style="width:0%"></i></div>
+        <div class="rkNext" id="csStatsLine" style="text-align:center;margin-top:5px"></div>
       </div>
       <div id="csQueueBox">
         <div style="font-weight:900" id="csQueueTitle">🔎 Procurando partida 4x4…</div>
@@ -3750,6 +3758,8 @@ setTimeout(function(){
         <button class="btnGhost" id="btnCsSolo" type="button">🤖 SOLO COM BOTS (tu + 3 aliados)</button>
       </div>
       <div class="shopMsg" id="csMsg"></div>
+      <div class="rkSec">🏅 PATENTES E PONTOS</div>
+      <table class="rkTable" id="csRankTable"></table>
     </div>
   </div>
 </div>
@@ -15361,7 +15371,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v19:00";
+var BUILD_TAG = "v20:18";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -17507,6 +17517,23 @@ function renderCsScreen(){
     " · Empates " + (info.draws || 0) + " · Eliminações " + (info.kills || 0) +
     " · Taxa " + (info.winRate || 0) + "%" +
     ((info.streak || 0) > 1 ? " · 🔥 " + info.streak + " vitórias seguidas" : "");
+  var season = (typeof rankedSeasonInfo === "function")
+    ? rankedSeasonInfo() : null;
+  var sn = $("csSeasonN");
+  if (sn) sn.textContent = season && season.season ? season.season : 1;
+  var wins = Math.max(0, Math.floor(Number(info.wins) || 0));
+  var medal = $("csMedal");
+  if (medal){
+    medal.innerHTML = masterMedalSvg();
+    medal.classList.toggle("off", wins <= 0);
+  }
+  var chip = $("csWinChip");
+  if (chip){
+    chip.textContent = "🏆 ×" + wins;
+    chip.classList.toggle("off", wins <= 0);
+  }
+  var csTbl = $("csRankTable");
+  if (csTbl) csTbl.innerHTML = rankTableRows(info);
   updateCsQueueUi();
 }
 function openCs(){
@@ -27785,6 +27812,27 @@ function masterRewardHtml(unlocked){
           "só pegando Mestre.") +
     '</span></button>';
 }
+/* Lista de patentes/pontos (mesmo visual na ranqueada e no
+   Contra Squad, Vice): icone, nome na cor, faixa de pontos e
+   destaque dourado na patente atual ("<- tu"). */
+function rankTableRows(info){
+  var rows = "";
+  RANK_TIERS.forEach(function(tier){
+    tier.divs.forEach(function(floor, di){
+      var next = null;
+      RANK_TIERS.forEach(function(t2){ t2.divs.forEach(function(f2){
+        if (f2 > floor && (next == null || f2 < next)) next = f2; }); });
+      var label = tier.name + (tier.divs.length > 1 ? " " + (di + 1) : "");
+      var mine = info && info.key === tier.key && info.div === di + 1;
+      rows += '<tr' + (mine ? ' class="me"' : "") + '><td class="rkTdIco">' +
+        rankIconSvg(rankFromPointsClient(floor)) + '</td><td style="color:' +
+        tier.color + '">' + label + (mine ? " ← tu" : "") + '</td><td>' +
+        floor.toLocaleString("pt-BR") + (next ? " – " + (next - 1).toLocaleString("pt-BR") : "+") +
+        ' pontos</td></tr>';
+    });
+  });
+  return rows;
+}
 function renderRankedScreen(){
   var info = myRankedInfo();
   $("rkIco").innerHTML = rankIconSvg(info);
@@ -27806,22 +27854,7 @@ function renderRankedScreen(){
     ? "Temporada " + season.season + " · termina em " +
       new Date(season.endsAt).toLocaleDateString("pt-BR")
     : "Temporada 1";
-  var rows = "";
-  RANK_TIERS.forEach(function(tier){
-    tier.divs.forEach(function(floor, di){
-      var next = null;
-      RANK_TIERS.forEach(function(t2){ t2.divs.forEach(function(f2){
-        if (f2 > floor && (next == null || f2 < next)) next = f2; }); });
-      var label = tier.name + (tier.divs.length > 1 ? " " + (di + 1) : "");
-      var mine = info.key === tier.key && info.div === di + 1;
-      rows += '<tr' + (mine ? ' class="me"' : "") + '><td class="rkTdIco">' +
-        rankIconSvg(rankFromPointsClient(floor)) + '</td><td style="color:' +
-        tier.color + '">' + label + (mine ? " ← tu" : "") + '</td><td>' +
-        floor.toLocaleString("pt-BR") + (next ? " – " + (next - 1).toLocaleString("pt-BR") : "+") +
-        ' pontos</td></tr>';
-    });
-  });
-  $("rkTable").innerHTML = rows;
+  $("rkTable").innerHTML = rankTableRows(info);
   var rewards = (season && season.rewards) ||
     { bronze:200, prata:400, ouro:700, platina:1200, diamante:2000, heroico:3500, mestre:6000 };
   $("rkRewards").innerHTML = RANK_TIERS.map(function(tier){

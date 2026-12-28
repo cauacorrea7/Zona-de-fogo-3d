@@ -1129,14 +1129,13 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v19:00",
-    novidades:"CONTRA SQUAD com HUD novo: placar de rodadas " +
-      "azul x vermelho no topo com bolinhas e destaque dourado " +
-      "pra equipe que venceu a rodada, cronometro em minutos e " +
-      "segundos bem visivel e barra de vida dos 4 parceiros na " +
-      "lateral, com nome, numero, cor conforme a vida e aviso " +
-      "de caido ou eliminado, atualizando em tempo real no " +
-      "solo e no online. Inclui tudo da v18:55." };
+  const MAIL_UPDATE = { version:"v20:18",
+    novidades:"lista PATENTES E PONTOS tambem na tela do " +
+      "CONTRA SQUAD, igual a da ranqueada: icone, nome na cor " +
+      "e faixa de pontos de cada patente (Bronze 1 ate " +
+      "Mestre), com a tua patente do Contra Squad destacada, " +
+      "embaixo da caixa da temporada e dos botoes. Inclui " +
+      "tudo da v20:09." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
