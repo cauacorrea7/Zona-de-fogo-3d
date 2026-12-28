@@ -775,7 +775,10 @@
     text-shadow:0 2px 6px rgba(0,0,0,.8);z-index:2;}
   .vaultCharTitle{text-align:center;font-weight:900;font-size:14px;color:#ffd23e;min-height:19px;
     text-shadow:0 2px 6px rgba(0,0,0,.8);z-index:2;}
-  .vaultCharWrap{position:relative;line-height:0;transform-origin:50% 92%;}
+  .vaultCharWrap{position:relative;line-height:0;transform-origin:50% 92%;
+    width:min(72vw,270px);height:min(34vh,300px);touch-action:none;cursor:grab;}
+  .vaultCharWrap canvas{display:block;margin:0 auto;}
+  .vaultCharWrap.has3d>svg{display:none;} /* 3D igual lobby; SVG so reserva */
   /* previa da animacao no cofre: o boneco SVG danca com CSS */
   .vaultCharWrap.emo-acenar{animation:vcAcenar .55s ease-in-out infinite alternate;}
   .vaultCharWrap.emo-passinho{animation:vcPassinho .34s ease-in-out infinite alternate;}
@@ -1160,6 +1163,17 @@
   .vaultSlot .seal{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#ff8a1e,#ffd23e);
     color:#241300;font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 0;}
   .vaultSlot.selected{outline:3px solid #fff;outline-offset:-1px;}
+  /* v12:40 cards de roupa: foto GRANDE e inteira + nome (nada pequeno/vazio) */
+  .vaultGrid.skinGrid{grid-template-columns:repeat(3,1fr);}
+  .vaultGrid.skinGrid .vaultSlot{aspect-ratio:3/4.15;justify-content:flex-end;padding:5px 4px 7px;}
+  .vaultSlot.skinCard .ic{flex:1 1 auto;min-height:0;width:100%;display:flex;
+    align-items:flex-end;justify-content:center;}
+  .vaultSlot.skinCard .ic img.skinPhoto{width:100%;height:100%;max-width:100%;
+    object-fit:contain;object-position:center bottom;}
+  .vaultSlot.skinCard .ic svg{width:auto;height:92%;max-width:100%;}
+  .vaultSlot.skinCard .nm{font-size:12.5px;min-height:29px;display:flex;align-items:center;}
+  .vaultSlot .ic img.skinPhoto{height:64px;}
+  .vaultSlot .ic svg{width:58px;height:auto;max-width:100%;}
   .vaultSlot.empty{cursor:default;background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.09);
     box-shadow:inset 0 0 16px rgba(0,0,0,.6);}
   .vaultSelBar{margin-top:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.18);border-radius:14px;
@@ -1177,6 +1191,7 @@
   @media (orientation:landscape) and (max-height:560px){
     #vaultMainView{flex-direction:row;}
     .vaultStage{flex:0 0 38%;justify-content:center;padding-bottom:10px;}
+    .vaultCharWrap{width:min(31vw,290px);height:min(62vh,350px);}
     .vaultCharWrap svg,.vaultCharWrap img.skinPhotoBig{height:min(58vh,300px);}
     .vaultSide{flex:1;}
     .vaultGrid{grid-template-columns:repeat(4,1fr);}
@@ -1416,6 +1431,42 @@
   .ringPulse{animation:ringFade 2.6s ease-in-out infinite alternate;}
   @keyframes ringFade{from{opacity:.55}to{opacity:1}}
   #menu.fx-off #lobbyScenery *{animation:none !important;}
+  /* v12:40 foto da lava VIVA: brilho pulsando, fluxo, fumaca e faiscas
+     por cima da foto (so transform/opacity = nao pesa no FPS).
+     Grafico ajusta: Suave so brilho; Medio +fluxo/fumaca; Ultra tudo. */
+  #lobbyLavaFx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  #lobbyLavaFx .lavaGlow{position:absolute;left:-10%;right:-10%;bottom:-18%;height:58%;
+    background:radial-gradient(55% 90% at 28% 100%,rgba(255,122,26,.5),rgba(255,60,10,0) 70%),
+      radial-gradient(50% 85% at 72% 100%,rgba(255,176,46,.45),rgba(255,80,16,0) 70%),
+      radial-gradient(38% 70% at 50% 108%,rgba(255,210,62,.5),rgba(255,120,20,0) 72%);
+    mix-blend-mode:screen;animation:lavaPulse 3.4s ease-in-out infinite alternate;}
+  @keyframes lavaPulse{from{opacity:.45;transform:translateY(6px) scale(1)}
+    to{opacity:.95;transform:translateY(-4px) scale(1.05)}}
+  #lobbyLavaFx .lavaFlow{position:absolute;left:-25%;right:-25%;bottom:0;height:34%;
+    background:repeating-linear-gradient(96deg,rgba(255,190,60,0) 0 34px,
+      rgba(255,190,60,.34) 44px,rgba(255,110,24,.4) 58px,rgba(255,190,60,0) 86px);
+    mix-blend-mode:screen;filter:blur(3px);
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 55%);
+    mask-image:linear-gradient(180deg,transparent,#000 55%);
+    animation:lavaFlowMove 7s linear infinite;}
+  @keyframes lavaFlowMove{from{transform:translateX(-86px)}to{transform:translateX(86px)}}
+  #lobbyLavaFx .lavaSmoke{position:absolute;bottom:16%;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(30,24,28,.42),rgba(30,24,28,0) 68%);
+    filter:blur(10px);opacity:0;animation:lavaSmokeUp 9s ease-in infinite;}
+  #lobbyLavaFx .lavaSmoke.s1{left:12%;}
+  #lobbyLavaFx .lavaSmoke.s2{left:58%;animation-delay:3s;width:190px;height:190px;}
+  #lobbyLavaFx .lavaSmoke.s3{left:36%;animation-delay:6s;width:120px;height:120px;}
+  @keyframes lavaSmokeUp{0%{opacity:0;transform:translate(0,30px) scale(.7)}
+    30%{opacity:.75}100%{opacity:0;transform:translate(38px,-46vh) scale(1.5)}}
+  #lobbyLavaFx .lavaHeat{position:absolute;inset:auto 0 0 0;height:46%;
+    background:linear-gradient(180deg,transparent,rgba(255,140,40,.14));
+    animation:lavaPulse 2.6s ease-in-out infinite alternate-reverse;}
+  #menu.lava-suave #lobbyLavaFx .lavaFlow,#menu.lava-suave #lobbyLavaFx .lavaSmoke,
+  #menu.lava-suave #lobbyLavaFx .lavaHeat{display:none;}
+  #menu.lava-suave .spark:nth-of-type(n+4){display:none;}
+  #menu.lava-medio #lobbyLavaFx .lavaSmoke.s3{display:none;}
+  #menu.fx-off #lobbyLavaFx{display:none;}
+  #lobbyStage.animPaused #lobbyLavaFx *{animation-play-state:paused;}
   /* boneco maior em destaque (3D leve e reserva no mesmo lugar) */
   #lobbyStage canvas{width:min(56vw,400px);height:min(60vh,480px);bottom:15%;}
   #lobbyFallback{bottom:17.5%;}
@@ -2306,6 +2357,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     #vaultMainView{min-height:0;}
     .vaultStage{flex:0 0 32%;padding-top:2px;}
     .vaultCharName{font-size:16px;} .vaultCharTitle{font-size:12px;min-height:15px;}
+    .vaultCharWrap{width:min(30vw,270px);height:min(52vh,300px);}
     .vaultCharWrap svg,.vaultCharWrap img.skinPhotoBig{height:min(46vh,240px);max-width:30vw;}
     .vaultSide{padding-top:6px;}
     .vaultTabs button{min-height:44px;font-size:14px;}
@@ -3212,6 +3264,10 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <span class="spark" style="left:70%;bottom:10%;animation-delay:.7s"></span>
     <span class="spark" style="left:46%;bottom:8%;animation-delay:3.2s"></span>
     <span class="spark" style="left:80%;bottom:20%;animation-delay:4s"></span>
+    <div id="lobbyLavaFx" aria-hidden="true"><div class="lavaGlow"></div>
+      <div class="lavaFlow"></div><div class="lavaHeat"></div>
+      <div class="lavaSmoke s1"></div><div class="lavaSmoke s2"></div>
+      <div class="lavaSmoke s3"></div></div>
     <div id="lobbyFallback" aria-hidden="true">
       <div id="lobbyFallbackChar">
         <svg width="110" height="150" viewBox="0 0 220 300" role="img" aria-label="Teu personagem">
@@ -3297,7 +3353,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v22:23</div>
+  <div id="buildTag">v12:40</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3774,10 +3830,12 @@ setTimeout(function(){
             <ellipse cx="110" cy="278" rx="76" ry="16" fill="#0a1420"/>
             <ellipse id="vcRing" cx="110" cy="278" rx="70" ry="14" fill="none" stroke="#ffb02e" stroke-width="5" opacity="0"/>
             <ellipse cx="110" cy="274" rx="58" ry="11" fill="#24374f"/>
-            <!-- mochila atras -->
+            <!-- sem mochila/capacete/colete no cofre (v12:40); SVG e so reserva do 3D -->
+            <g id="vcPackGear" style="display:none">
             <rect id="vcPack" x="58" y="98" width="104" height="86" rx="16" fill="#1d5f86"/>
             <rect x="58" y="98" width="104" height="24" rx="12" fill="rgba(0,0,0,.28)"/>
             <rect x="86" y="88" width="48" height="14" rx="7" fill="#22262c"/>
+            </g>
             <!-- pernas / calca / joelheiras / botas -->
             <path id="vcPants" d="M82 174 L76 248 L99 248 L105 198 L115 198 L121 248 L144 248 L138 174 Z" fill="#173f5c"/>
             <rect x="78" y="204" width="20" height="22" rx="5" fill="#22262c"/>
@@ -3795,12 +3853,14 @@ setTimeout(function(){
             </g>
             <!-- tronco / camisa / colete tatico -->
             <path id="vcShirt" d="M70 94 Q110 80 150 94 L144 180 Q110 190 76 180 Z" fill="#2ea6ff"/>
+            <g id="vcVestGear" style="display:none">
             <path id="vcVest" d="M82 98 L138 98 L134 166 Q110 174 86 166 Z" fill="#123a55"/>
             <rect x="88" y="104" width="44" height="9" rx="3" fill="rgba(255,255,255,.28)"/>
             <rect x="103" y="118" width="14" height="14" rx="3" fill="#ffd23e"/>
             <rect x="88" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>
             <rect x="104" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>
             <rect x="120" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>
+            </g>
             <rect x="76" y="174" width="68" height="11" rx="3" fill="#141f2e"/>
             <rect x="101" y="175" width="18" height="9" rx="2" fill="#ffd23e"/>
             <g id="vcMaster" style="display:none">
@@ -3832,9 +3892,11 @@ setTimeout(function(){
             <rect id="vcHeadsetL" x="79" y="52" width="9" height="20" rx="4" fill="#22262c"/>
             <rect id="vcHeadsetR" x="132" y="52" width="9" height="20" rx="4" fill="#22262c"/>
             <path id="vcMic" d="M136 72 Q134 84 122 86" stroke="#22262c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <g id="vcCapGear" style="display:none">
             <path id="vcCap" d="M81 56 Q83 26 110 26 Q137 26 139 56 Q110 45 81 56 Z" fill="#35b6ff"/>
             <path id="vcCapBrim" d="M79 56 Q110 44 148 54 Q150 63 139 63 Q108 54 83 63 Q75 63 79 56 Z" fill="#1d7ab8"/>
             <rect id="vcCapPatch" x="103" y="34" width="14" height="10" rx="2" fill="#ffd23e"/>
+            </g>
             <g id="vcSkull" style="display:none">
               <ellipse cx="110" cy="60" rx="28.5" ry="31" fill="#f2ede2"/>
               <rect x="95" y="78" width="30" height="15" rx="5" fill="#f2ede2"/>
@@ -4318,6 +4380,14 @@ setTimeout(function(){
         <button data-v="off">Desligado</button>
       </div>
       <p class="note">Segura o botão de atirar e arrasta o dedo pra mexer a mira atirando, igual ao Free Fire. Pra cima sobe pra capa, pra baixo segura o recuo. Desligado = botão de atirar parado.</p>
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>Corrida automática 🏃</span></div>
+      <div class="seg" id="autoRunSeg">
+        <button data-v="on" class="on">Ligada</button>
+        <button data-v="off">Desligada</button>
+      </div>
+      <p class="note">Ligada: toca em CORRER e o boneco corre sozinho pra frente, seguindo a câmera. Toca de novo, mexe no joystick, atira, pula, agacha/deita, usa kit ou gelo pra parar. Desligada: CORRER só acelera enquanto tu anda no joystick.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Vibrar ao acertar 📳</span></div>
@@ -9299,7 +9369,7 @@ window.addEventListener("error", function(e){
 /* ================= AJUSTES ================= */
 var settings = { sens:1.0, aimSens:0.6, fireSens:0.8, aimAssist:1, aimMode:"padrao", vibrate:true,
                  camMode:"tpp", quality:"auto", diff:"normal", players:14,
-                 color:0xff8a1e, sound:true, showFps:true, fpsCap:60, dynAim:true, fireDrag:true, minimap:true };
+                 color:0xff8a1e, sound:true, showFps:true, fpsCap:60, dynAim:true, fireDrag:true, autoRun:true, minimap:true };
 try{
   var savedCam = localStorage.getItem("zf3d-cam");
   if (savedCam === "fpp" || savedCam === "tpp") settings.camMode = savedCam;
@@ -9329,6 +9399,7 @@ try{
   if ([30,60,90,120].indexOf(savedFpsCap) >= 0) settings.fpsCap = savedFpsCap;
   if (localStorage.getItem("zf3d-dynaim") === "off") settings.dynAim = false;
   if (localStorage.getItem("zf3d-firedrag") === "off") settings.fireDrag = false;
+  if (localStorage.getItem("zf3d-autorun") === "off") settings.autoRun = false;
   if (localStorage.getItem("zf3d-minimap") === "off") settings.minimap = false;
   var savedPlayers = parseInt(localStorage.getItem("zf3d-players"), 10);
   /* maximo 14: quem tinha 16/20 salvo cai pra 14 */
@@ -9778,7 +9849,7 @@ segWire("qualitySeg", function(v){
   settings.quality = v; perf.since = 0;
   perf.dynIdx = 0; perf.dyn = 1; perf.upStreak = 0; perf.dynCool = 0;
   perf.degrade = (settings.fpsCap >= 90 && v !== "suave") ? 2 : 0;
-  saveSetting("zf3d-quality", v); applyQuality();
+  saveSetting("zf3d-quality", v); syncLobbyLavaFx(); applyQuality();
 });
 segWire("fpsCapSeg", function(v){
   settings.fpsCap = [30,60,90,120].indexOf(parseInt(v,10)) >= 0 ? parseInt(v,10) : 60;
@@ -9884,6 +9955,17 @@ segWire("fireDragSeg", function(v){
   var fd = $("fireDragSeg");
   if (fd) fd.querySelectorAll("button").forEach(function(b){
     b.classList.toggle("on", (b.getAttribute("data-v") === "on") === settings.fireDrag);
+  });
+})();
+segWire("autoRunSeg", function(v){
+  settings.autoRun = (v === "on");
+  saveSetting("zf3d-autorun", settings.autoRun ? "on" : "off");
+  if (!settings.autoRun && typeof setRunToggle === "function") setRunToggle(false);
+});
+(function(){
+  var ar = $("autoRunSeg");
+  if (ar) ar.querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on", (b.getAttribute("data-v") === "on") === settings.autoRun);
   });
 })();
 segWire("lobby3dSeg", function(v){ setLobby3dMode(v); });
@@ -10573,7 +10655,7 @@ function setLoadMap(id){
   el.appendChild(sm);
 }
 var state = null;
-var input = { joyX:0, joyY:0, firing:false, aiming:false, runToggle:false, keys:{} };
+var input = { joyX:0, joyY:0, firing:false, aiming:false, runToggle:false, runJoyId:null, runJoyX:0, runJoyY:0, keys:{} };
 var bullets = [], casings = [];
 var camYaw = 0, camPitch = 0.08, camInit = false;
 var threeReady = false;   /* mundo da partida montado */
@@ -14801,7 +14883,15 @@ function spawnWorldDetail4D(def){
 }
 
 var lastShadowOn = null, hemiLight = null, fillLight = null;
+function syncLobbyLavaFx(){
+  var menu = $("menu"); if (!menu) return;
+  var q = (typeof effectiveQuality === "function") ? effectiveQuality() : "medio";
+  if (typeof perf !== "undefined" && perf.degrade >= 2) q = "suave";
+  menu.classList.remove("lava-suave", "lava-medio", "lava-ultra");
+  menu.classList.add("lava-" + q);
+}
 function applyQuality(){
+  syncLobbyLavaFx();
   if (!renderer) return;
   var k = qualityKnobs();
   renderer.setPixelRatio(flightLight.on ? Math.min(k.pr, 1) : k.pr);
@@ -15007,7 +15097,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v22:23";
+var BUILD_TAG = "v12:40";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -15158,6 +15248,8 @@ function onResize(){
   }
   if (typeof end3dOpen === "function" && end3dOpen() &&
       typeof end3dSync === "function"){ end3dSync(); return; }
+  if (!inGame && typeof vault3dOpen === "function" && vault3dOpen() &&
+      typeof vault3dSync === "function"){ vault3dSync(); return; }
   if (!inGame && typeof pf3dOpen === "function" && pf3dOpen() &&
       typeof pf3dSync === "function"){ pf3dSync(); return; }
   if (!inGame && typeof char3dOpen === "function" && char3dOpen() &&
@@ -17961,6 +18053,7 @@ function meleeSwing(punch){
   }
 }
 function playerShoot(){
+  cancelAutoRun();                          /* atirar para a corrida automatica */
   if (isDropping() || state.reloading > 0) return; /* trocar de arma nao trava o tiro */
   if (online.active && online.downed) return; /* caido nao atira */
   cancelMyEmote();   /* atirar cancela a animacao */
@@ -20252,6 +20345,7 @@ function updateAirdrop(dt){
 }
 var HEAL_TIME = 3;   /* segundos usando o kit, igual FF */
 function useKit(){
+  cancelAutoRun();                          /* kit para a corrida automatica */
   if (!state || state.over || paused || isDropping()) return;
   if (online.active && online.downed){ feed("🆘 Caído não usa kit — espera teu companheiro!"); return; }
   if (state.healing){ feed("✚ Já tá usando o kit…"); return; }
@@ -20606,6 +20700,7 @@ function useAbility(){
 }
 setInterval(updateAbilityHud, 200);
 function placeIce(){
+  cancelAutoRun();                          /* gelo para a corrida automatica */
   if (!state || state.over || paused || isDropping()) return;
   cancelHeal("gelo"); cancelMushroom("gelo");
   if (online.active && online.downed) return;
@@ -20873,14 +20968,27 @@ function setPose(p){
   updatePoseButtons();
 }
 function updateRunButton(){
-  $("btnRun").classList.toggle("on", !!input.runToggle);
+  var b = $("btnRun");
+  b.classList.toggle("on", !!input.runToggle);
+  b.setAttribute("aria-pressed", input.runToggle ? "true" : "false");
+  b.setAttribute("aria-label", input.runToggle
+    ? (settings.autoRun ? "Corrida automática ligada — tocar pra parar" : "Correndo — tocar pra parar")
+    : "Correr");
 }
 function setRunToggle(on){
   input.runToggle = !!on;
+  if (input.runToggle){
+    input.runJoyId = (typeof joyId !== "undefined") ? joyId : null;
+    input.runJoyX = input.joyX; input.runJoyY = input.joyY;
+  } else input.runJoyId = null;
   updateRunButton();
 }
+function cancelAutoRun(){
+  if (input.runToggle) setRunToggle(false);
+}
 function toggleRun(){
-  if (!state || state.over || paused || isDropping()) return;
+  if (!state || state.over || paused || isDropping() ||
+      (online.active && online.downed)) return;
   if (!input.runToggle){
     cancelMyEmote();
     if (state.pose) setPose(0);              /* correr levanta */
@@ -20889,7 +20997,7 @@ function toggleRun(){
       $("btnAim").classList.remove("on");
     }
     setRunToggle(true);
-    feed("🏃 Correndo! Toca de novo pra parar");
+    feed(settings.autoRun ? "🏃 Corrida automática! Toca em CORRER de novo pra parar" : "🏃 Correndo! Toca de novo pra parar");
   } else setRunToggle(false);
 }
 function toggleCrouch(){ if (state) setPose(state.pose === 1 ? 0 : 1); }
@@ -20898,6 +21006,7 @@ function doJump(){
   if (!state || state.over || paused) return;
   if (state.dropPhase === "plane"){ jumpFromPlane(false); return; }
   if (isDropping()) return;
+  cancelAutoRun();                          /* pular para a corrida automatica */
   if (state.grounded || state.coyote > 0){
     cancelHeal("pulou"); cancelMushroom("pulou");                     /* pular cancela a cura, sem gastar kit */
     cancelMyEmote();                         /* pular cancela */
@@ -22006,6 +22115,13 @@ function updatePlayerStep(dt){
   if (input.keys["KeyS"] || input.keys["ArrowDown"]) mz -= 1;
   if (input.keys["KeyD"] || input.keys["ArrowRight"]) mx += 1;
   if (input.keys["KeyA"] || input.keys["ArrowLeft"]) mx -= 1;
+  /* CORRIDA AUTOMATICA (Vice v12:40): sem joystick, corre sozinho
+     pra frente da camera (girar a camera muda a direcao). Mexer no
+     joystick cancela no toque; velocidade = sprint normal (10,4),
+     a mesma que o servidor ja aceita online. */
+  if (settings.autoRun && input.runToggle && Math.hypot(mx, mz) <= 0.07){
+    mx = 0; mz = 1;
+  }
   var len = Math.hypot(mx, mz);
   var shaped = joyShape(len);
   var hasInput = shaped > 0 && !state.over;
@@ -22748,11 +22864,13 @@ function loop(){
         !document.hidden && _menuEl && _menuEl.style.display !== "none" &&
         (!_overlayOpen ||
          (typeof char3dOpen === "function" && char3dOpen()) ||
+         (typeof vault3dOpen === "function" && vault3dOpen()) ||
          (typeof pf3dOpen === "function" && pf3dOpen()))){
       /* lobby a ~30fps: metade do trabalho, botao sempre responde */
       lobby.frameSkip = settings.fpsCap >= 60 ? !lobby.frameSkip : true; /* cap 30 ja segura */
       if (lobby.frameSkip || lobby.dragId !== null){
         if (typeof char3dSync === "function") char3dSync();
+        if (typeof vault3dSync === "function") vault3dSync();
         if (typeof pf3dSync === "function") pf3dSync();
         updateLobby(dt * 2);
         var tRender = performance.now();
@@ -22794,8 +22912,15 @@ function joySet(dx, dy){
   }
   input.joyX = dx / max; input.joyY = dy / max;
   if (Math.hypot(input.joyX, input.joyY) < 0.07){ input.joyX = 0; input.joyY = 0; }
+  /* joystick que ja estava segurado ao ligar: mexer ele cancela */
+  if (settings.autoRun && input.runToggle && joyId !== null &&
+      joyId === input.runJoyId &&
+      Math.hypot(input.joyX - input.runJoyX,
+                 input.joyY - input.runJoyY) > 0.22)
+    cancelAutoRun();
 }
 joyBase.addEventListener("pointerdown", function(e){
+  if (settings.autoRun) cancelAutoRun();   /* tocar no joystick para */
   joyId = e.pointerId;
   try{ joyBase.setPointerCapture(e.pointerId); }catch(err){}
   var r = joyBase.getBoundingClientRect();   /* centro 1x por toque */
@@ -22930,6 +23055,7 @@ function resetFireButton(keepFiring){
     el.classList.add("firing");
     el.style.scale = "0.94";
     if (!paused && state && !state.over){
+      cancelAutoRun();                      /* atirar para a corrida */
       input.firing = true;
       if (state.fireCd <= 0) playerShoot();
     }
@@ -23017,6 +23143,9 @@ holdButton("btnPickup", function(){
 tapButton("btnLootClose", function(){ closeLootPanel(true); });
 
 addEventListener("keydown", function(e){
+  if (settings.autoRun && !e.repeat &&
+      ["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) >= 0)
+    cancelAutoRun();
   input.keys[e.code] = true;
   if (e.code === "Space"){ e.preventDefault(); doJump(); }
   if (e.code === "KeyR") startReload();
@@ -26449,6 +26578,8 @@ function char3dApply(d){
     if (lobby.parts.setSkinStyle) lobby.parts.setSkinStyle(null);
     if (lobby.parts.setPantsStyle) lobby.parts.setPantsStyle(null);
     applyCharacterGender(lobby.parts, d.id);
+    if (lobby.parts.setArmor) lobby.parts.setArmor(0, 0); /* escolher: sem capacete/colete */
+    if (typeof vault3dSync === "function") vault3dSync._sig = null;
     lobby.parts.shirtMat.color.setHex(d.color);
     if (lobby.ringGlow) lobby.ringGlow.material.color.setHex(d.color);
     if (char3d.props)
@@ -26586,7 +26717,7 @@ function end3dShow(won){
   }
   if (!lobby.ready || !lobby.parts) return;
   lobby.killed = false;
-  applyLobbyCosmetics();   /* skin/roupa/arma/colete/personagem atuais */
+  applyLobbyCosmetics(true);   /* resultado: mantem capacete/colete da partida */
   if (typeof char3dBuildProps === "function") char3dBuildProps();
   if (typeof char3d !== "undefined" && char3d.props){
     var cid = myCharacter();
@@ -26881,7 +27012,7 @@ function shopItemById(id){
   return null;
 }
 /* boneco desenhado com roupa/arma aplicadas (previa da loja e do perfil) */
-function shopCharSvg(skinId, gunId, characterId, pantsId){
+function shopCharSvg(skinId, gunId, characterId, pantsId, hideVest){
   var skin = skinId && COSMETICS[skinId], gun = gunId && COSMETICS[gunId];
   var shirt = skin ? hexCss(skin.color) : "#2ea6ff";
   var vest = vaultShade(shirt, 0.55), arm = vaultShade(shirt, 0.85);
@@ -27019,6 +27150,7 @@ function shopCharSvg(skinId, gunId, characterId, pantsId){
     '<path d="M72 248 L101 248 L101 264 L66 264 Q66 248 72 248 Z" fill="' + boot + '"/>' +
     '<path d="M119 248 L148 248 Q154 248 154 264 L119 264 Z" fill="' + boot + '"/>' +
     '<path d="M70 94 Q110 80 150 94 L144 180 Q110 190 76 180 Z" fill="' + shirt + '"/>' +
+    (hideVest ? "" :   /* lobby/perfil: sem colete tatico por cima da skin */
     '<path d="M82 98 L138 98 L134 166 Q110 174 86 166 Z" fill="' + vest + '"/>' +
     '<path d="M110 96 L110 172" stroke="rgba(0,0,0,.45)" stroke-width="3"/>' +
     '<path d="M106 100 L106 168 M114 100 L114 168" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/>' +
@@ -27028,7 +27160,7 @@ function shopCharSvg(skinId, gunId, characterId, pantsId){
     '<rect x="103" y="118" width="14" height="14" rx="3" fill="#ffd23e"/>' +
     '<rect x="88" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>' +
     '<rect x="104" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>' +
-    '<rect x="120" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>' +
+    '<rect x="120" y="138" width="13" height="22" rx="3" fill="rgba(0,0,0,.4)"/>') +
     '<rect x="76" y="174" width="68" height="11" rx="3" fill="#141f2e"/>' +
     '<rect x="101" y="175" width="18" height="9" rx="2" fill="#ffd23e"/>' + masterTop + masterPantsFx +
     '<path d="M72 100 Q48 122 56 150 L84 164 L92 148 L74 132 Q74 112 84 104 Z" fill="' + arm + '"/>' +
@@ -27715,7 +27847,7 @@ function pfAvatarSvg(skinId, characterId){
 function profileCharHtml(eq, characterId){
   eq = eq || { skin:null, gun:null };
   var d = charDef(characterId || myCharacter());
-  var inner = shopCharSvg(eq.skin, eq.gun, d.id, eq.pants);
+  var inner = shopCharSvg(eq.skin, eq.gun, d.id, eq.pants, true); /* perfil sem colete */
   /* sem barra/selo embaixo do boneco (pedido do Vice: tirar a barra
      do coracao com o nome do personagem dentro dela) */
   return '<span class="pfCharInner" data-character="' + d.id +
@@ -28689,15 +28821,22 @@ function vaultEquipped(it){
 function vaultDemoEmote(it){
   var wrap = $("vaultCharWrap");
   if (!wrap || !it || !it.emoteId) return;
-  wrap.className = "vaultCharWrap";
-  void wrap.offsetWidth;                 /* reinicia a animacao CSS */
-  wrap.className = "vaultCharWrap emo-" + it.emoteId;
+  if (lobby.ready && lobby.parts && typeof startEmoteOn === "function"){
+    startEmoteOn(lobby.parts, it.emoteId);   /* 3D danca de verdade */
+  } else {
+    wrap.classList.remove("emo-acenar","emo-passinho","emo-comemorar","emo-rir",
+      "emo-forte","emo-coracao","emo-danca_fogo","emo-sentar");
+    void wrap.offsetWidth;                 /* reinicia a animacao CSS */
+    wrap.classList.add("emo-" + it.emoteId);
+  }
   vaultMsg((it.slot === "gun" ? gunDisplayName(it, gunPickWeapon) : it.name) + " — assim que fica no jogo!");
   SFX.emote(it.emoteId);
 }
 function vaultStopDemo(){
   var wrap = $("vaultCharWrap");
-  if (wrap) wrap.className = "vaultCharWrap";
+  if (wrap) wrap.classList.remove("emo-acenar","emo-passinho","emo-comemorar",
+    "emo-rir","emo-forte","emo-coracao","emo-danca_fogo","emo-sentar");
+  if (lobby.parts && typeof stopEmoteOn === "function") stopEmoteOn(lobby.parts);
 }
 function vaultItemById(id){
   if (id && String(id).indexOf("emote_") === 0){
@@ -28730,6 +28869,118 @@ function vaultPreviewItem(slot){
          : account.profile && account.profile.equipped[slot];
   return eq ? vaultItemById(eq) : null;
 }
+/* ===== COFRE 3D (v12:40): MESMO boneco do lobby, girando, sem
+   capacete/colete, vestindo a skin selecionada (ou a equipada).
+   Reaproveita canvas/renderer; SVG so de reserva se o 3D nao abrir. */
+function vault3dOpen(){
+  var ov = $("vaultOverlay");
+  return !!(ov && ov.style.display === "flex" && account.profile);
+}
+function vaultPantsPreview(){
+  var selVc = vaultSel.skin && vaultItemById(vaultSel.skin);
+  return selVc && selVc.slot === "pants" && vaultGuarded.pants !== selVc.id
+    ? selVc
+    : account.profile && account.profile.equipped.pants &&
+        vaultGuarded.pants !== account.profile.equipped.pants
+      ? vaultItemById(account.profile.equipped.pants) : null;
+}
+function applyVaultPreview(){
+  if (!lobby.ready || !lobby.parts) return;
+  var skin = vaultPreviewItem("skin"), gun = vaultPreviewItem("gun");
+  var pants = vaultPantsPreview();
+  var skinDef = skin && COSMETICS[skin.id] ? COSMETICS[skin.id] : skin;
+  var pantsDef = pants && COSMETICS[pants.id] ? COSMETICS[pants.id] : pants;
+  lobby.parts.shirtMat.color.setHex(skinDef && skinDef.color != null
+    ? skinDef.color : settings.color);
+  if (typeof applyCharacterGender === "function")
+    applyCharacterGender(lobby.parts, myCharacter());
+  if (lobby.parts.setSkinStyle)
+    lobby.parts.setSkinStyle(skinDef && skinDef.style);
+  if (lobby.parts.setPantsStyle)
+    lobby.parts.setPantsStyle(pantsDef && pantsDef.style);
+  if (lobby.parts.setGunSkin)
+    lobby.parts.setGunSkin(gun && gun.id, 0x2a2e35);
+  if (lobby.parts.setBackpack) lobby.parts.setBackpack(0);
+  if (lobby.parts.setArmor) lobby.parts.setArmor(0, 0); /* cofre sem capacete/colete */
+  if (typeof char3dBuildProps === "function") char3dBuildProps();
+  if (typeof char3d !== "undefined" && char3d.props){
+    var cid = myCharacter();
+    Object.keys(char3d.props).forEach(function(k){
+      char3d.props[k].visible = k.indexOf(cid) === 0;
+    });
+  }
+}
+function vault3dSync(){
+  if (!vault3dOpen()) return;
+  var wrap = $("vaultCharWrap"); if (!wrap) return;
+  if (!lobby.ready || !renderer){
+    if (typeof initLobby === "function" && !inGame) initLobby(true);
+    return;   /* reserva desenhada ate o 3D montar */
+  }
+  if (typeof char3dOpen === "function" && char3dOpen()) return;
+  var skin = vaultPreviewItem("skin"), gun = vaultPreviewItem("gun");
+  var pants = vaultPantsPreview();
+  var sig = [skin && skin.id, pants && pants.id, gun && gun.id,
+             myCharacter()].join("|");
+  if (vault3dSync._sig !== sig){ vault3dSync._sig = sig; applyVaultPreview(); }
+  var cv = renderer.domElement;
+  if (cv.parentNode !== wrap) wrap.appendChild(cv);
+  cv.classList.add("on");
+  wrap.classList.add("has3d");
+  var w = Math.max(170, wrap.clientWidth || 240);
+  var h = Math.max(200, wrap.clientHeight || 300);
+  if (Math.abs((parseFloat(cv.style.width) || 0) - w) > 2 ||
+      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2){
+    renderer.setPixelRatio(1);
+    renderer.setSize(Math.round(w), Math.round(h), false);
+    cv.style.width = Math.round(w) + "px";
+    cv.style.height = Math.round(h) + "px";
+    if (lobby.cam){
+      lobby.cam.aspect = w / h;
+      lobby.cam.position.set(0, 1.62, 4.35);
+      lobby.cam.lookAt(0, 1.02, 0);
+      lobby.cam.updateProjectionMatrix();
+    }
+  }
+}
+function vault3dDetach(){
+  var wrap = $("vaultCharWrap");
+  if (wrap) wrap.classList.remove("has3d");
+  vault3dSync._sig = null;
+  if (typeof char3d !== "undefined" && char3d.props)
+    Object.keys(char3d.props).forEach(function(k){
+      char3d.props[k].visible = false;
+    });
+  if (renderer && renderer.domElement && $("lobbyStage") && !inGame &&
+      !(typeof char3dOpen === "function" && char3dOpen()) &&
+      !(typeof pf3dOpen === "function" && pf3dOpen())){
+    $("lobbyStage").appendChild(renderer.domElement);
+    if (lobby.cam){
+      lobby.cam.position.set(0, 1.7, 4.95);
+      lobby.cam.lookAt(0, 1.04, 0);
+    }
+    onResize();
+  }
+  applyLobbyCosmetics();   /* lobby volta com a skin equipada, sem armadura */
+}
+/* arrastar no boneco do cofre gira ele na mao (igual lobby) */
+(function(){
+  var wrap = $("vaultCharWrap"); if (!wrap) return;
+  var dragId = null, lastX = 0;
+  wrap.addEventListener("pointerdown", function(e){
+    if (!vault3dOpen()) return;
+    dragId = e.pointerId; lastX = e.clientX; lobby.yawVel = 0; lobby.idleT = 0;
+    try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  wrap.addEventListener("pointermove", function(e){
+    if (e.pointerId !== dragId) return;
+    lobby.yaw += (e.clientX - lastX) * 0.014;
+    lastX = e.clientX; lobby.idleT = 0;
+  });
+  function end(e){ if (e.pointerId === dragId) dragId = null; }
+  wrap.addEventListener("pointerup", end);
+  wrap.addEventListener("pointercancel", end);
+})();
 function renderVaultChar(){
   var nameEl = $("vaultCharName"), titleEl = $("vaultCharTitle");
   if (!nameEl) return;
@@ -28764,9 +29015,13 @@ function renderVaultChar(){
   ["vcSkull", "vcLegDesign"].forEach(function(id){
     var el = $(id); if (el) el.style.display = caveira ? "" : "none";
   });
-  ["vcCap", "vcCapBrim", "vcCapPatch", "vcHairL", "vcHairR",
-   "vcGlasses", "vcHeadsetL", "vcHeadsetR", "vcMic", "vcNose", "vcMouth"].forEach(function(id){
+  ["vcHairL", "vcHairR", "vcGlasses", "vcHeadsetL", "vcHeadsetR",
+   "vcMic", "vcNose", "vcMouth"].forEach(function(id){
     var el = $(id); if (el) el.style.display = caveira ? "none" : "";
+  });
+  /* cofre sem capacete/colete/mochila tambem no desenho de reserva */
+  ["vcCapGear", "vcVestGear", "vcPackGear"].forEach(function(id){
+    var el = $(id); if (el) el.style.display = "none";
   });
   fill("vcGun", gunC); fill("vcGunTop", vaultShade(gunC, .8)); fill("vcGunGrip", vaultShade(gunC, .65));
   var ring = $("vcRing"), glow = $("vcGlow");
@@ -28781,6 +29036,7 @@ function renderVaultChar(){
     if (ring) ring.setAttribute("opacity", "0");
     if (glow){ glow.setAttribute("fill", shirt); glow.setAttribute("opacity", "0.14"); }
   }
+  vault3dSync();   /* boneco 3D do lobby vestindo a skin selecionada/equipada */
 }
 function renderVault(){
   registerCustomGunSkins(account.catalog && account.catalog.items);
@@ -28822,12 +29078,14 @@ function renderVault(){
   }
   // grade de slots (todos os itens + vazios pra completar)
   var grid = $("vaultGrid"); grid.innerHTML = "";
+  grid.className = "vaultGrid" + (vaultTab === "skin" ? " skinGrid" : "");
   list.forEach(function(it){
     var owned = vaultOwned(it);
     var equipped = vaultEquipped(it);
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "vaultSlot" + (owned ? " owned" : " locked") +
+    b.className = "vaultSlot" + (it.slot === "skin" || it.slot === "pants" ? " skinCard" : "") +
+      (owned ? " owned" : " locked") +
       (equipped ? " equipped" : "") + (vaultSel[vaultTab] === it.id ? " selected" : "") +
       (it.rarity === "mitica" ? " mythic" : it.rarity === "lendaria" || it.price >= 800 ? " legend"
        : it.rarity === "epica" || it.price >= 500 ? " epic" : it.price >= 300 ? " rare" : "");
@@ -28854,7 +29112,9 @@ function renderVault(){
     });
     grid.appendChild(b);
   });
-  var total = Math.max(12, Math.ceil(list.length / 4) * 4);
+  /* roupas: sem card vazio (foto grande ocupa o lugar); outras abas completam a grade */
+  var total = vaultTab === "skin" ? list.length
+    : Math.max(12, Math.ceil(list.length / 4) * 4);
   for (var i = list.length; i < total; i++){
     var e = document.createElement("div");
     e.className = "vaultSlot empty";
@@ -28916,7 +29176,11 @@ function openVault(tab){
   renderVault();
   if (account.token) refreshAccount(false);
 }
-function closeVault(){ vaultStopDemo(); $("vaultOverlay").style.display = "none"; }
+function closeVault(){
+  vaultStopDemo();
+  $("vaultOverlay").style.display = "none";
+  vault3dDetach();   /* canvas volta pro lobby com a skin equipada */
+}
 $("btnVault").addEventListener("click", function(){ openVault(); });
 $("btnCharacter").addEventListener("click", function(){ openCharacter(); });
 $("btnCharClose").addEventListener("click", closeCharacter);
@@ -30178,7 +30442,7 @@ function buildLobby(){
   sc.traverse(function(o){ if (o.isMesh) lobby.meshCount++; });
   applyLobbyCosmetics();
 }
-function applyLobbyCosmetics(){
+function applyLobbyCosmetics(showArmor){
   var eq0 = equippedCosmetics();
   /* lobby leve/desenhado: personagem INTEIRO (cabeca/corpo/pernas)
      vestindo o conjunto equipado — nunca foto da peca solta */
@@ -30187,7 +30451,7 @@ function applyLobbyCosmetics(){
     var fbSig = [eq0.skin, eq0.pants, eq0.gun, myCharacter()].join("|");
     if (fbChar.getAttribute("data-sig") !== fbSig){
       fbChar.setAttribute("data-sig", fbSig);
-      fbChar.innerHTML = shopCharSvg(eq0.skin, eq0.gun, myCharacter(), eq0.pants);
+      fbChar.innerHTML = shopCharSvg(eq0.skin, eq0.gun, myCharacter(), eq0.pants, true);
     }
   }
   var pt0 = $("lobbyPlateTitle");
@@ -30215,11 +30479,12 @@ function applyLobbyCosmetics(){
   /* mochila nao aparece nas costas no lobby (Vice v19:43) */
   if (lobby.parts.setBackpack)
     lobby.parts.setBackpack(state ? state.backpack || 0 : 0);
-  /* colete/capacete equipados na partida aparecem no boneco do
-     lobby/resultado (modelo novo encaixado, cor por nivel) */
+  /* v12:40 capacete/colete SO na partida e no resultado. Lobby,
+     perfil, cofre e escolher personagem: boneco sem os dois. */
   if (lobby.parts.setArmor)
-    lobby.parts.setArmor(state ? state.vest || 0 : 0,
-                         state ? state.helm || 0 : 0);
+    lobby.parts.setArmor(showArmor && state ? state.vest || 0 : 0,
+                         showArmor && state ? state.helm || 0 : 0);
+  if (typeof vault3dSync === "function") vault3dSync._sig = null;
 }
 function updateLobby(dt){
   if (!lobby.ready) return;
@@ -30231,6 +30496,7 @@ function updateLobby(dt){
   if (lobby.dragId === null){
     lobby.idleT += dt;
     if ((typeof char3dOpen === "function" && char3dOpen()) ||
+        (typeof vault3dOpen === "function" && vault3dOpen()) ||
         (typeof pf3dOpen === "function" && pf3dOpen()) ||
         (typeof end3dOpen === "function" && end3dOpen()))
       lobby.yaw += dt * 0.9;   /* escolher/perfil/resultado: gira sozinho */

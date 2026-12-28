@@ -1064,10 +1064,14 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v22:23",
-    novidades:"resultado da partida com o boneco 3D do lobby " +
-      "(sem desenho 2D) e colete refeito encaixado no corpo, " +
-      "com cor e pecas por nivel, e copa da arvore encostada no tronco" };
+  const MAIL_UPDATE = { version:"v12:40",
+    novidades:"lobby, perfil, cofre e escolher personagem sem " +
+      "capacete/colete (na partida e no resultado continua), " +
+      "botao CORRER com corrida automatica (toca e corre sozinho, " +
+      "da pra desligar nos Ajustes), cofre com boneco 3D igual ao " +
+      "lobby girando e vestindo a skin escolhida, cards de roupa " +
+      "com foto grande inteira e nome, e fundo de lava do lobby " +
+      "animado com brilho, fluxo, fumaca e faiscas" };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
