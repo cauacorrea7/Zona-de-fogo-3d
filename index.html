@@ -1602,30 +1602,67 @@
   #modePick button#modeContra.on{background:linear-gradient(90deg,#1c7ed6 0 49%,#e03131 51% 100%);
     color:#fff;border-color:#fff;text-shadow:0 1px 3px #000;}
   #csHud{display:none;position:absolute;top:calc(6px + env(safe-area-inset-top,0px));
-    left:50%;transform:translateX(-50%);z-index:16;width:min(760px,97vw);
+    left:50%;transform:translateX(-50%);z-index:16;width:min(440px,95vw);
     pointer-events:none;font-variant-numeric:tabular-nums;}
   #csHud.on{display:block;}
   #csScore{display:flex;align-items:stretch;justify-content:center;gap:0;
     filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));}
-  .csTeam{display:flex;gap:3px;flex:1;min-width:0;}
-  .csTeam.blue{justify-content:flex-end;}
-  .csTeam.red{justify-content:flex-start;}
-  .csChip{flex:1;min-width:0;max-width:92px;background:rgba(5,12,24,.82);
-    border:1.5px solid rgba(255,255,255,.35);border-radius:8px;padding:2px 4px;
-    color:#fff;text-align:center;line-height:1.08;}
-  .csTeam.blue .csChip{border-color:rgba(77,171,247,.9);background:rgba(10,45,86,.85);}
-  .csTeam.red .csChip{border-color:rgba(255,107,107,.9);background:rgba(86,16,24,.85);}
-  .csChip.me{outline:2px solid #ffd23e;}
-  .csChip.dead{opacity:.42;filter:grayscale(.8);}
-  .csChip .nm{display:block;font-size:10.5px;font-weight:900;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;}
-  .csChip .st{display:block;font-size:10px;font-weight:900;color:#ffe9b8;}
-  #csScoreMid{flex:0 0 auto;min-width:118px;text-align:center;color:#fff;
-    background:linear-gradient(90deg,#1864ab 0 49%,#111 49% 51%,#c92a2a 51% 100%);
-    border:2px solid rgba(255,255,255,.75);border-radius:10px;padding:1px 8px 3px;
-    margin:0 4px;}
-  #csScoreNum{font-size:25px;font-weight:900;line-height:1;text-shadow:0 2px 4px #000;}
-  #csPhaseLine{font-size:11px;font-weight:900;color:#ffe9b8;white-space:nowrap;}
+  .csSide{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:2px;padding:4px 2px;color:#fff;line-height:1.1;
+    border:2px solid rgba(255,255,255,.55);}
+  .csSide.blue{background:linear-gradient(180deg,rgba(28,126,214,.92),rgba(10,45,86,.92));
+    border-radius:12px 0 0 12px;border-right:0;}
+  .csSide.red{background:linear-gradient(180deg,rgba(224,49,49,.92),rgba(86,16,24,.92));
+    border-radius:0 12px 12px 0;border-left:0;}
+  .csSide.winner{border-color:#ffd23e;box-shadow:inset 0 0 0 2px #ffd23e,
+    0 0 18px rgba(255,210,62,.85);animation:csWinPulse .7s ease-in-out infinite alternate;}
+  @keyframes csWinPulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+  .csSideName{font-size:13px;font-weight:900;letter-spacing:.04em;white-space:nowrap;
+    text-shadow:0 1px 3px #000;}
+  .csSideAlive{font-size:10.5px;font-weight:900;color:#ffe9b8;white-space:nowrap;}
+  .csPips{display:flex;gap:4px;}
+  .csPips i{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.85);
+    background:rgba(0,0,0,.35);}
+  .csPips i.on{background:#ffd23e;border-color:#fff3bf;box-shadow:0 0 7px rgba(255,210,62,.9);}
+  #csScoreMid{flex:0 0 auto;min-width:112px;text-align:center;color:#fff;
+    background:rgba(5,10,20,.92);border:2px solid rgba(255,255,255,.75);
+    padding:1px 8px 3px;}
+  #csScoreNum{font-size:30px;font-weight:900;line-height:1;text-shadow:0 2px 4px #000;}
+  #csScoreBlue{color:#74c0fc;} #csScoreRed{color:#ff8787;}
+  #csScoreNum .csX{font-size:20px;color:#fff;margin:0 5px;}
+  #csTimer{font-size:22px;font-weight:900;line-height:1.05;color:#ffd23e;
+    text-shadow:0 2px 4px #000;letter-spacing:.06em;}
+  #csTimer.low{color:#ff4757;animation:csTimerPulse .5s ease-in-out infinite alternate;}
+  @keyframes csTimerPulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+  #csPhaseLine{font-size:10.5px;font-weight:900;color:#ffe9b8;white-space:nowrap;}
+  /* parceiros: lateral esquerda, compacto, sem roubar toque */
+  #csPartners{display:none;position:absolute;z-index:16;pointer-events:none;
+    left:calc(8px + env(safe-area-inset-left,0px));
+    top:calc(104px + env(safe-area-inset-top,0px));width:154px;
+    font-variant-numeric:tabular-nums;}
+  #csPartners.on{display:block;}
+  .csMate{background:rgba(5,12,24,.78);border:1.5px solid rgba(255,255,255,.32);
+    border-left:5px solid #4dabf7;border-radius:9px;padding:3px 7px 5px;
+    margin-bottom:5px;color:#fff;}
+  #csPartners.red .csMate{border-left-color:#ff6b6b;}
+  .csMate.me{outline:2px solid #ffd23e;}
+  .csMate.dead{opacity:.45;filter:grayscale(.85);}
+  .csMate.downed{border-color:#ff4757;animation:csDownPulse .55s ease-in-out infinite alternate;}
+  @keyframes csDownPulse{from{box-shadow:0 0 0 rgba(255,71,87,0)}
+    to{box-shadow:0 0 13px rgba(255,71,87,.95)}}
+  .csMateTop{display:flex;align-items:center;gap:5px;font-size:11.5px;
+    font-weight:900;line-height:1.25;}
+  .csMateTop .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;text-shadow:0 1px 2px #000;}
+  .csMateTop .hpNum{white-space:nowrap;color:#ffe9b8;}
+  .csMateBar{height:7px;border-radius:99px;background:rgba(255,255,255,.22);
+    overflow:hidden;margin-top:2px;}
+  .csMateBar i{display:block;height:100%;border-radius:99px;width:100%;
+    transition:width .18s linear;}
+  .csMateBar i.hpHigh{background:linear-gradient(90deg,#2b8a3e,#51cf66);}
+  .csMateBar i.hpMid{background:linear-gradient(90deg,#e67700,#ffd23e);}
+  .csMateBar i.hpLow{background:linear-gradient(90deg,#c92a2a,#ff4757);}
+  .csMateBar i.hpDown{background:repeating-linear-gradient(45deg,#ff4757 0 7px,#a61e2e 7px 14px);}
   #csCoins{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:10px;
     z-index:16;display:none;background:rgba(5,12,24,.85);color:#ffd23e;
     border:2px solid rgba(255,210,62,.85);border-radius:999px;padding:5px 13px;
@@ -1680,10 +1717,6 @@
   .csQueueTeam.blue{background:rgba(24,100,171,.4);border:1.5px solid #4dabf7;}
   .csQueueTeam.red{background:rgba(201,42,42,.36);border:1.5px solid #ff6b6b;}
   .csQueueTeam .empty{opacity:.55;font-weight:700;}
-  #csPrices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
-  #csPrices .csPrice{background:rgba(255,255,255,.06);border-radius:10px;
-    padding:7px 8px;font-weight:800;font-size:13px;}
-  #csPrices .csPrice b{color:#ffd23e;float:right;}
   .pfCsBand{background:linear-gradient(90deg,rgba(16,55,102,.92),rgba(10,12,20,.94) 55%,rgba(96,18,28,.92));
     border:2px solid rgba(120,190,255,.7);border-radius:14px;padding:10px 12px;margin-top:10px;}
   .pfCsBand .ttl{font-weight:900;letter-spacing:.05em;font-size:13px;color:#a5d8ff;}
@@ -1694,19 +1727,23 @@
   body.csMode #ffCounter,body.csMode #miniMap,body.csMode #btnMap,
   body.csMode #zoneMsg{display:none !important;}
   @media (orientation:portrait){
-    #csScoreMid{min-width:92px;padding:1px 4px 2px;margin:0 2px;}
-    #csScoreNum{font-size:21px;} #csPhaseLine{font-size:9.5px;}
-    .csChip{padding:1px 2px;border-radius:6px;}
-    .csChip .nm{font-size:8.5px;} .csChip .st{font-size:8.5px;}
-    #csCoins{top:calc(58px + env(safe-area-inset-top,0px));font-size:15px;}
+    #csScoreMid{min-width:96px;padding:1px 4px 2px;}
+    #csScoreNum{font-size:25px;} #csTimer{font-size:19px;}
+    #csPhaseLine{font-size:9.5px;} .csSideName{font-size:11.5px;}
+    #csPartners{top:calc(100px + env(safe-area-inset-top,0px));width:128px;}
+    .csMate{padding:2px 6px 4px;margin-bottom:4px;}
+    .csMateTop{font-size:10.5px;} .csMateBar{height:6px;}
+    #csCoins{top:calc(100px + env(safe-area-inset-top,0px));font-size:15px;}
     #csShopGrid{grid-template-columns:repeat(3,1fr);}
-    #csPrices{grid-template-columns:repeat(2,1fr);}
     #btnCsShop{bottom:calc(150px + env(safe-area-inset-bottom,0px));}
   }
   @media (orientation:landscape) and (max-height:560px){
     #csHud{top:calc(3px + env(safe-area-inset-top,0px));}
-    #csScoreNum{font-size:20px;} .csChip .nm{font-size:9.5px;}
-    #csCoins{top:calc(52px + env(safe-area-inset-top,0px));}
+    #csScoreNum{font-size:24px;} #csTimer{font-size:18px;}
+    #csPartners{top:calc(84px + env(safe-area-inset-top,0px));width:140px;}
+    .csMate{padding:2px 6px 4px;margin-bottom:4px;}
+    .csMateTop{font-size:10.5px;} .csMateBar{height:6px;}
+    #csCoins{top:calc(84px + env(safe-area-inset-top,0px));}
     #csShop{max-height:78dvh;} .csItem{min-height:62px;}
     #btnCsShop{bottom:calc(96px + env(safe-area-inset-bottom,0px));min-height:46px;}
   }
@@ -3076,13 +3113,14 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <span class="ffCount alive" title="Vivos"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">14</b></span>
     <span class="ffCount kill" title="Eliminações"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><path d="M21 38v-5M27 38v-5"/></svg><b id="killNum">0</b></span>
   </div>
-  <div id="csHud" aria-label="Contra Squad: equipes e placar">
+  <div id="csHud" aria-label="Contra Squad: placar de rodadas e cronômetro">
     <div id="csScore">
-      <div class="csTeam blue" id="csTeamBlue"></div>
-      <div id="csScoreMid"><div id="csScoreNum">0 × 0</div><div id="csPhaseLine">CONTRA SQUAD</div></div>
-      <div class="csTeam red" id="csTeamRed"></div>
+      <div class="csSide blue" id="csSideBlue"><span class="csSideName">🔵 AZUL</span><span class="csPips" id="csPipsBlue"></span><span class="csSideAlive" id="csAliveBlue">vivos 4/4</span></div>
+      <div id="csScoreMid"><div id="csScoreNum"><span id="csScoreBlue">0</span><span class="csX">×</span><span id="csScoreRed">0</span></div><div id="csTimer">0:00</div><div id="csPhaseLine">CONTRA SQUAD</div></div>
+      <div class="csSide red" id="csSideRed"><span class="csSideName">VERMELHO 🔴</span><span class="csPips" id="csPipsRed"></span><span class="csSideAlive" id="csAliveRed">vivos 4/4</span></div>
     </div>
   </div>
+  <div id="csPartners" aria-label="Vida dos parceiros"></div>
   <div id="csCoins">🪙 500</div>
   <div id="csBanner"></div>
   <button id="btnCsShop" type="button">🛒 COMPRAS DA RODADA</button>
@@ -3478,7 +3516,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v18:40</div>
+  <div id="buildTag">v19:00</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3540,12 +3578,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v18:40.", false);
+      "Confere se no canto do lobby aparece v19:00.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v18:40.", true);
+      "e confere se no canto do lobby aparece v19:00.", true);
   }
 }, 7000);
 </script>
@@ -3699,11 +3737,9 @@ setTimeout(function(){
           <div class="csQueueTeam blue" id="csQueueBlue"></div>
           <div class="csQueueTeam red" id="csQueueRed"></div>
         </div>
-        <p class="note">Código pra teu amigo entrar junto: <b id="csQueueCode">----</b><br>
-        Se faltar gente, completa com bots equilibrando azul e vermelho.</p>
+        <p class="note">Se faltar gente, completa com bots equilibrando azul e vermelho.</p>
         <div class="panelBtns">
           <button class="btnMain" id="btnCsStartRoom" type="button" style="display:none">▶ COMEÇAR 4x4</button>
-          <button class="btnGhost" id="btnCsCopyCode" type="button">📋 COPIAR CÓDIGO</button>
           <button class="btnGhost" id="btnCsCancel" type="button">SAIR</button>
         </div>
       </div>
@@ -3712,31 +3748,8 @@ setTimeout(function(){
       </div>
       <div class="panelBtns">
         <button class="btnGhost" id="btnCsSolo" type="button">🤖 SOLO COM BOTS (tu + 3 aliados)</button>
-        <button class="btnGhost" id="btnCsCreate" type="button">➕ CRIAR SALA COM CÓDIGO</button>
-      </div>
-      <div class="setRow">
-        <div class="lab"><span>Entrar na sala/fila do amigo</span></div>
-        <input class="onlineInput" id="csFriendCode" maxlength="8" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
-      </div>
-      <div class="panelBtns">
-        <button class="btnGhost" id="btnCsJoin" type="button">🚪 ENTRAR COM CÓDIGO</button>
       </div>
       <div class="shopMsg" id="csMsg"></div>
-      <p class="note">Como funciona: <b>🔵 azul contra 🔴 vermelho, 4x4, uma vida por rodada</b> —
-      eliminou a equipe inteira, venceu a rodada. <b>Primeiro a 4</b> (até 7 rodadas).
-      Antes de cada rodada abre a <b>🛒 loja</b>: começa com 🪙 500 moedas da partida,
-      ganha <b>+200 por eliminação</b>, <b>+500 vencendo a rodada</b> e +150 perdendo.
-      Compre armas, munição, gelo, granada, kit, colete e capacete.
-      Quem sobrevive mantém o equipamento; quem morreu perde armas longas e proteção.
-      Morreu? Tu <b>tela teus companheiros vivos</b> e troca entre eles com as setas.
-      Patente do Contra Squad é <b>separada</b> da ranqueada: vitória sobe, derrota desce,
-      <b>quitar no meio perde 30 pontos</b>. Sem avião, sem gás, sem fogo amigo.</p>
-      <div class="rkSec">🛒 PREÇOS DA LOJA DA RODADA</div>
-      <div id="csPrices"></div>
-      <div class="rkSec">🧾 ÚLTIMAS PARTIDAS DO CONTRA SQUAD</div>
-      <div id="csHistory"><p class="note">Nenhuma partida ainda.</p></div>
-      <div class="rkSec">🏆 RANKING DO CONTRA SQUAD</div>
-      <div id="csRanking"><p class="note">Carregando ranking…</p></div>
     </div>
   </div>
 </div>
@@ -15348,7 +15361,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v18:40";
+var BUILD_TAG = "v19:00";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -16372,7 +16385,7 @@ function csExitArena(){
     csMode.saved = null;
   }
   document.body.classList.remove("csMode");
-  ["csHud","csCoins","csBanner","btnCsShop","csShop"].forEach(function(id){
+  ["csHud","csPartners","csCoins","csBanner","btnCsShop","csShop"].forEach(function(id){
     var el = $(id); if (el) el.classList.remove("on");
   });
   csMode.shopOpen = false;
@@ -16519,43 +16532,109 @@ function csActors(){
   var myName = account.profile ? account.profile.name
     : (online.name || ($("playerNameInput") && $("playerNameInput").value) || "Você");
   out.push({ id:online.id || "me", name:myName, team:csMode.team,
-             alive:!!(state && state.hp > 0), kills:csMode.kills, me:true });
+             alive:!!(state && state.hp > 0), kills:csMode.kills, me:true,
+             hp:state ? Math.max(0, state.hp) : 0, maxHp:MAX_HP,
+             downed:!!(csMode.online && online.downed && state && state.hp > 0) });
   bots.forEach(function(b){
     var t = csActorTeam(b);
     if (!t) return;
     out.push({ id:b.id || b.name, name:b.name, team:t,
                alive:!!b.alive, kills:b.csKills != null ? b.csKills : (b.kills || 0),
-               me:false });
+               me:false, hp:Math.max(0, b.hp || 0),
+               maxHp:b.maxHp || MAX_HP,
+               downed:!!(b.alive && b.downed) });
   });
   return out;
 }
+function csFmtClock(sec){
+  sec = Math.max(0, Math.ceil(sec || 0));
+  var m = Math.floor(sec / 60), r = sec % 60;
+  return m + ":" + (r < 10 ? "0" : "") + r;
+}
 function csRenderHud(force){
   if (!csActive()) return;
+  /* HUD tem que APARECER: placar/cronometro/parceiros/moedas */
+  ["csHud","csPartners","csCoins"].forEach(function(id){
+    var el = $(id); if (el) el.classList.add("on");
+  });
   var actors = csActors();
   var left = csPhaseLeft();
   var sig = [csMode.scoreBlue, csMode.scoreRed, csMode.round, csMode.phase,
-             left, csMode.coins,
+             left, csMode.coins, csMode.lastWinner, csMode.team,
              actors.map(function(a){
-               return a.team + a.name + (a.alive ? 1 : 0) + a.kills; }).join(",")
+               return a.team + a.name + (a.alive ? 1 : 0) +
+                 (a.downed ? "d" : "") + Math.ceil(a.hp || 0) + "/" +
+                 a.kills; }).join(",")
             ].join("|");
   if (!force && sig === csMode.hudSig) return;
   csMode.hudSig = sig;
-  $("csScoreNum").textContent = csMode.scoreBlue + " × " + csMode.scoreRed;
-  $("csPhaseLine").textContent = "RODADA " + Math.max(1, csMode.round) +
-    "/7 · " + (CS_PHASE_TXT[csMode.phase] || "CONTRA SQUAD") +
-    (left ? " " + left + "s" : "");
+  /* placar de rodadas no topo (azul x vermelho) + bolinhas */
+  $("csScoreBlue").textContent = csMode.scoreBlue;
+  $("csScoreRed").textContent = csMode.scoreRed;
   ["blue","red"].forEach(function(team){
-    var el = $(team === "blue" ? "csTeamBlue" : "csTeamRed");
-    var list = actors.filter(function(a){ return a.team === team; });
-    while (list.length < 4)
-      list.push({ name:"—", alive:false, kills:0, me:false });
-    el.innerHTML = list.slice(0,4).map(function(a){
-      return '<div class="csChip' + (a.me ? " me" : "") +
-        (a.alive ? "" : " dead") + '"><span class="nm">' +
-        (team === "blue" ? "🔵 " : "🔴 ") + escHtml(a.name) +
-        '</span><span class="st">' + (a.alive ? "❤️ vivo" : "💀 fora") +
-        " · 💀 " + a.kills + "</span></div>";
+    var score = team === "blue" ? csMode.scoreBlue : csMode.scoreRed;
+    var pips = "";
+    for (var i = 0; i < 4; i++)
+      pips += '<i class="' + (i < score ? "on" : "") + '"></i>';
+    $(team === "blue" ? "csPipsBlue" : "csPipsRed").innerHTML = pips;
+    var aliveN = actors.filter(function(a){
+      return a.team === team && a.alive && !a.downed; }).length;
+    $(team === "blue" ? "csAliveBlue" : "csAliveRed").textContent =
+      "vivos " + aliveN + "/4";
+  });
+  /* destaque da equipe vencedora da rodada (e da partida no fim) */
+  var winTeam = null;
+  if (csMode.phase === "roundEnd" &&
+      (csMode.lastWinner === "blue" || csMode.lastWinner === "red"))
+    winTeam = csMode.lastWinner;
+  else if (csMode.phase === "finished" &&
+           csMode.scoreBlue !== csMode.scoreRed)
+    winTeam = csMode.scoreBlue > csMode.scoreRed ? "blue" : "red";
+  $("csSideBlue").classList.toggle("winner", winTeam === "blue");
+  $("csSideRed").classList.toggle("winner", winTeam === "red");
+  /* cronometro mm:ss bem visivel (compra/contagem/luta/fim) */
+  var timer = $("csTimer");
+  timer.textContent = csFmtClock(left);
+  timer.classList.toggle("low", left > 0 &&
+    ((csMode.phase === "fight" && left <= 10) ||
+     (csMode.phase !== "fight" && left <= 3)));
+  $("csPhaseLine").textContent = "RODADA " + Math.max(1, csMode.round) +
+    "/7 · " + (CS_PHASE_TXT[csMode.phase] || "CONTRA SQUAD");
+  /* barra de vida dos 4 parceiros na lateral (eu primeiro) */
+  var mates = actors.filter(function(a){ return a.team === csMode.team; });
+  mates.sort(function(a, b){ return (b.me ? 1 : 0) - (a.me ? 1 : 0); });
+  while (mates.length < 4)
+    mates.push({ name:"—", alive:false, downed:false, hp:0,
+                 maxHp:MAX_HP, me:false, waiting:true });
+  mates = mates.slice(0, 4);
+  var panel = $("csPartners");
+  panel.className = "on " + (csMode.team === "red" ? "red" : "blue");
+  var rosterSig = mates.map(function(a){
+    return a.name + (a.me ? "*" : ""); }).join("|");
+  if (rosterSig !== csMode.mateSig || panel.children.length !== 4){
+    csMode.mateSig = rosterSig;
+    panel.innerHTML = mates.map(function(a){
+      return '<div class="csMate' + (a.me ? " me" : "") + '">' +
+        '<div class="csMateTop"><span class="nm">' + escHtml(a.name) +
+        (a.me ? " (tu)" : "") + '</span><span class="hpNum"></span></div>' +
+        '<div class="csMateBar"><i></i></div></div>';
     }).join("");
+  }
+  mates.forEach(function(a, i){
+    var row = panel.children[i]; if (!row) return;
+    var maxHp = a.maxHp || MAX_HP;
+    var hp = a.alive ? Math.max(0, Math.min(maxHp, Math.ceil(a.hp || 0))) : 0;
+    var pct = maxHp > 0 ? Math.round(hp / maxHp * 100) : 0;
+    row.classList.toggle("dead", !a.alive);
+    row.classList.toggle("downed", !!a.downed);
+    row.querySelector(".hpNum").textContent = a.waiting ? "aguardando"
+      : !a.alive ? "💀 fora"
+      : a.downed ? "🆘 " + hp
+      : "❤️ " + hp;
+    var fill = row.querySelector(".csMateBar i");
+    fill.style.width = pct + "%";
+    fill.className = a.downed ? "hpDown"
+      : pct > 50 ? "hpHigh" : pct > 25 ? "hpMid" : "hpLow";
   });
   $("csCoins").textContent = "🪙 " + csMode.coins;
   $("csShopCoins").textContent = "🪙 " + csMode.coins;
@@ -17428,46 +17507,12 @@ function renderCsScreen(){
     " · Empates " + (info.draws || 0) + " · Eliminações " + (info.kills || 0) +
     " · Taxa " + (info.winRate || 0) + "%" +
     ((info.streak || 0) > 1 ? " · 🔥 " + info.streak + " vitórias seguidas" : "");
-  $("csPrices").innerHTML = CS_ITEMS_CLIENT.map(function(it){
-    return '<div class="csPrice"><span>' + it.icon + " " + it.name +
-      '</span><b>🪙 ' + it.price + "</b></div>";
-  }).join("");
-  var hist = (info.history || []).slice().reverse();
-  $("csHistory").innerHTML = hist.length ? hist.map(function(h){
-    var res = h.quit ? "🚪 quitou" : h.draw ? "🤝 empate"
-      : h.won ? "🏆 vitória" : "💀 derrota";
-    return '<div class="csHist"><span>' + res + " · " +
-      (h.scoreBlue || 0) + "×" + (h.scoreRed || 0) +
-      " · 💀 " + (h.kills || 0) + '</span><b class="' +
-      ((h.delta || 0) >= 0 ? "plus" : "minus") + '">' +
-      ((h.delta || 0) > 0 ? "+" : "") + (h.delta || 0) + " pts</b></div>";
-  }).join("") : '<p class="note">Nenhuma partida de Contra Squad ainda. Joga a primeira! 🔵🔴</p>';
   updateCsQueueUi();
-}
-function loadCsRanking(){
-  var el = $("csRanking");
-  if (location.protocol.indexOf("http") !== 0){
-    el.innerHTML = '<p class="note">Ranking só pelo link do jogo.</p>';
-    return;
-  }
-  el.innerHTML = '<p class="note">Carregando ranking…</p>';
-  apiPost("/api/loja/cs-ranking", {}).then(function(j){
-    if (!j || !j.ok || !Array.isArray(j.ranking)) throw new Error("rank");
-    el.innerHTML = j.ranking.length ? j.ranking.map(function(p, i){
-      return '<div class="csRankRow"><span>' + (i + 1) + ". " +
-        escHtml(p.name) + ' <small style="color:' + p.counterSquad.color +
-        '">' + escHtml(p.counterSquad.label) + '</small></span><b>' +
-        p.counterSquad.points.toLocaleString("pt-BR") + " pts</b></div>";
-    }).join("") : '<p class="note">Ninguém no ranking ainda — sê o primeiro! 👑</p>';
-  }).catch(function(){
-    el.innerHTML = '<p class="note">Não consegui carregar o ranking agora.</p>';
-  });
 }
 function openCs(){
   setGameMode("contra");
   renderCsScreen();
   $("csOverlay").style.display = "flex";
-  loadCsRanking();
 }
 function updateCsQueueUi(){
   var box = $("csQueueBox");
@@ -17488,7 +17533,6 @@ function updateCsQueueUi(){
   $("csQueueTitle").textContent = cs.privateRoom
     ? "🏠 Sala privada do Contra Squad" : "⏳ Fila do Contra Squad";
   $("csQueueCount").textContent = humans + "/8";
-  $("csQueueCode").textContent = online.code || "----";
   var left = cs.queueEndsAt
     ? Math.max(0, Math.ceil((cs.queueEndsAt -
         (Date.now() + (online.serverOffset || 0))) / 1000)) : 0;
@@ -32872,25 +32916,6 @@ $("btnCsSolo").addEventListener("click", function(){ startCsSolo(); });
 $("btnCsOnline").addEventListener("click", function(){
   csOnlineRequest("/api/cs/queue", null, "Entrando na fila…");
 });
-$("btnCsCreate").addEventListener("click", function(){
-  csOnlineRequest("/api/cs/create", null, "Criando a sala…");
-});
-$("btnCsJoin").addEventListener("click", function(){
-  var code = cleanRoomCode($("csFriendCode").value);
-  $("csFriendCode").value = code;
-  if (code.length !== 4){
-    csMsg("✏️ Digita o código de 4 letras/números da sala do amigo.");
-    return;
-  }
-  csOnlineRequest("/api/cs/join", { code:code },
-    "Entrando na sala " + code + "…");
-});
-$("csFriendCode").addEventListener("input", function(){
-  this.value = cleanRoomCode(this.value);
-});
-$("csFriendCode").addEventListener("keydown", function(e){
-  if (e.key === "Enter") $("btnCsJoin").click();
-});
 $("btnCsStartRoom").addEventListener("click", function(){
   if (!online.active || !online.cs) return;
   audio();
@@ -32909,14 +32934,6 @@ $("btnCsStartRoom").addEventListener("click", function(){
     btn.disabled = false;
     csMsg("❌ Sem conexão. Tenta de novo.");
   });
-});
-$("btnCsCopyCode").addEventListener("click", function(){
-  var code = online.code || "";
-  function done(){ csMsg("📋 Código " + code + " copiado! Manda pros amigos entrarem."); }
-  if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(code).then(done)
-      .catch(function(){ csMsg("Código da sala: " + code); });
-  else csMsg("Código da sala: " + code);
 });
 $("btnCsCancel").addEventListener("click", function(){
   leaveOnline();

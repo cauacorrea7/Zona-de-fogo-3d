@@ -1129,13 +1129,14 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v18:40",
-    novidades:"CONTRA SQUAD 4x4 chegou: azul x vermelho, ate 7 " +
-      "rodadas (primeiro a 4), loja antes de cada rodada com moedas " +
-      "por eliminacao/vitoria, arenas com bases e barreira, HUD das " +
-      "equipes, patente propria com historico, telar companheiros " +
-      "vivos, solo com bots e online com fila/sala. Inclui tudo da " +
-      "v17:12." };
+  const MAIL_UPDATE = { version:"v19:00",
+    novidades:"CONTRA SQUAD com HUD novo: placar de rodadas " +
+      "azul x vermelho no topo com bolinhas e destaque dourado " +
+      "pra equipe que venceu a rodada, cronometro em minutos e " +
+      "segundos bem visivel e barra de vida dos 4 parceiros na " +
+      "lateral, com nome, numero, cor conforme a vida e aviso " +
+      "de caido ou eliminado, atualizando em tempo real no " +
+      "solo e no online. Inclui tudo da v18:55." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
