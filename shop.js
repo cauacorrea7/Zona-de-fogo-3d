@@ -981,8 +981,33 @@ function createShop(env) {
   function mailUnread(p) {
     return (p.mail || []).filter((m) => !m.read).length;
   }
+  /* v20:08 (Vice): apagada nao volta. mailSeen guarda o dedupe de
+     tudo que JA foi entregue pra conta (broadcast/boas-vindas/
+     automatica); apagar tira da caixa mas o dedupe fica, entao
+     deliverMail nao entrega de novo. Sem isso, apagar broadcast
+     fazia a mensagem renascer na proxima abertura do correio. */
+  function mailSeen(p) {
+    if (!Array.isArray(p.mailSeen)) p.mailSeen = [];
+    for (const m of p.mail || [])
+      if (m.dedupe && !p.mailSeen.includes(m.dedupe))
+        p.mailSeen.push(m.dedupe);
+    return p.mailSeen;
+  }
+  function markMailSeen(p, dedupe) {
+    if (!dedupe) return;
+    const seen = mailSeen(p);
+    if (!seen.includes(dedupe)) seen.push(dedupe);
+    /* teto sem perder broadcast/boas-vindas (sao os que reentregam) */
+    while (seen.length > 500) {
+      const i = seen.findIndex((d) =>
+        d !== "boas-vindas" && !String(d).startsWith("broadcast:"));
+      if (i < 0) break;
+      seen.splice(i, 1);
+    }
+  }
   function pruneMail(p) {
     if (!Array.isArray(p.mail)) { p.mail = []; return; }
+    mailSeen(p); /* dedupe do que sair pelo limite tambem fica */
     while (p.mail.length > MAIL_MAX) {
       let idx = p.mail.findIndex((m) => m.read && (!m.reward || m.claimed));
       if (idx < 0) idx = p.mail.findIndex((m) => !m.reward || m.claimed);
@@ -993,8 +1018,9 @@ function createShop(env) {
   function sendMail(p, msg) {
     if (!p) return false;
     if (!Array.isArray(p.mail)) p.mail = [];
-    if (msg.dedupe && p.mail.some((m) => m.dedupe === msg.dedupe))
-      return false; // sem spam duplicado
+    if (msg.dedupe && (mailSeen(p).includes(msg.dedupe) ||
+        p.mail.some((m) => m.dedupe === msg.dedupe)))
+      return false; // ja entregue (mesmo se apagada): nao volta
     p.mail.push({
       id: "m" + Date.now().toString(36) +
           crypto.randomBytes(4).toString("hex"),
@@ -1005,8 +1031,10 @@ function createShop(env) {
       expiresAt: msg.expiresAt || null,
       reward: msg.reward || null, dedupe: msg.dedupe || null
     });
+    markMailSeen(p, msg.dedupe);
     pruneMail(p);
-    return p.mail[p.mail.length - 1].id;
+    const delivered = p.mail.find((m) => m.dedupe && m.dedupe === msg.dedupe);
+    return delivered ? delivered.id : p.mail[p.mail.length - 1].id;
   }
   function welcomeMail(p) {
     return sendMail(p, { kind:"boas-vindas", dedupe:"boas-vindas",
@@ -1031,6 +1059,14 @@ function createShop(env) {
     }
     return changed;
   }
+  /* AVISO DE ATUALIZACAO (Vice): cada versao nova gera 1 correio
+     por conta. Versao futura: trocar version + novidades AQUI (e o
+     BUILD_TAG do index.html igual); o broadcast nasce sozinho no
+     banco, entrega 1x por conta (mailSeen) e apagado nao volta.
+     Sem novidades escritas, cai no texto padrao. */
+  const MAIL_UPDATE = { version:"v20:09",
+    novidades:"correio ajeitado (mensagem apagada nao volta mais) e " +
+      "aviso de atualizacao aqui no correio a cada versao nova" };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
@@ -1057,8 +1093,41 @@ function createShop(env) {
         at:Date.now(), reward:null });
       changed = true;
     }
+    /* aviso da versao atual: 1 broadcast por versao, pra todo mundo
+       e conta nova; dedupe+mailSeen = 1x por conta, apagado nao volta */
+    const updId = "update-" + MAIL_UPDATE.version.replace(/[^0-9a-z]/gi, "-");
+    if (!state.mailBroadcasts.some((b) => b.id === updId)) {
+      state.mailBroadcasts.push({ id:updId, kind:"atualizacao",
+        title:"🔄 Jogo atualizado! (" + MAIL_UPDATE.version + ")",
+        body:"Saiu a " + MAIL_UPDATE.version + ": " +
+          (cleanMailText(MAIL_UPDATE.novidades, 400) ||
+           "melhorias e correcoes no jogo") +
+          ". Fecha e abre o jogo se a versao no lobby nao for a " +
+          MAIL_UPDATE.version + ". BOOYAH! 🏆",
+        at:Date.now(), reward:null });
+      changed = true;
+    }
     if (state.mailBroadcasts.length > 20)
       state.mailBroadcasts = state.mailBroadcasts.slice(-20);
+    /* migracao v20:08, 1x: conta que ja existia e apagou boas-vindas/
+       aviso de atualizacao/broadcast do dono (registrado em quem
+       recebeu) nao recebe de novo. Broadcast com recompensa que a
+       conta nunca recebeu continua entregando normalmente. */
+    if (!state.mailSeenMigrated) {
+      state.mailSeenMigrated = true; changed = true;
+      for (const p of Object.values(state.players || {})) {
+        markMailSeen(p, "boas-vindas");
+        markMailSeen(p, "broadcast:update-v16-15");
+        markMailSeen(p, "broadcast:update-v16-18");
+        for (const sent of state.mailSent || []) {
+          if (!sent.broadcastId) continue;
+          const got = (sent.recipients || []).some((r) =>
+            (r.id != null && p.id != null && r.id === p.id) ||
+            (r.id == null && r.name === p.name));
+          if (got) markMailSeen(p, "broadcast:" + sent.broadcastId);
+        }
+      }
+    }
     return changed;
   }
 
@@ -2627,14 +2696,21 @@ function createShop(env) {
                     unread:mailUnread(player), profile:publicProfile(player) };
       return changed ? out : { __noSave:true, value:out };
     }),
+    /* apagar definitivo: sai da conta/banco e o dedupe fica em
+       mailSeen, entao broadcast/automatica apagada NAO volta.
+       Recompensa pendente valida so apaga com confirmacao. */
     "/api/correio/apagar": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
-      const before = (player.mail || []).length;
-      player.mail = (player.mail || [])
-        .filter((x) => x.id !== String(body.id || ""));
-      if (player.mail.length === before) fail(404, "Mensagem não encontrada.");
-      return { ok:true, unread:mailUnread(player),
-               profile:publicProfile(player) };
+      const m = (player.mail || []).find((x) => x.id === String(body.id || ""));
+      if (!m) fail(404, "Mensagem não encontrada.");
+      if (m.reward && !m.claimed && !mailExpired(m) && body.confirm !== true)
+        fail(409, "Essa mensagem tem recompensa pendente. Confirma pra apagar mesmo assim.");
+      markMailSeen(player, m.dedupe);
+      player.mail = (player.mail || []).filter((x) => x.id !== m.id);
+      return { ok:true, deleted:m.id,
+               mail:player.mail.slice().sort((a, b) => b.at - a.at)
+                 .map(mailPublic),
+               unread:mailUnread(player), profile:publicProfile(player) };
     }),
     "/api/correio/coletar": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
@@ -2674,6 +2750,7 @@ function createShop(env) {
     "/api/correio/apagar-lidas": async (body) => mutate((state) => {
       const { player } = authPlayer(state, body.token);
       const before = (player.mail || []).length;
+      mailSeen(player); /* dedupe das que sairem fica: nao voltam */
       player.mail = (player.mail || []).filter((m) =>
         !mailExpired(m) && !(m.read && (!m.reward || m.claimed)));
       const removed = before - player.mail.length;

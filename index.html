@@ -3293,7 +3293,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v19:43</div>
+  <div id="buildTag">v20:09</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -14968,7 +14968,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v19:43";
+var BUILD_TAG = "v20:09";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -27790,16 +27790,31 @@ function loadMail(force){
   }
   if (!force && Date.now() - mailLoadedAt < 30000) return Promise.resolve();
   mailLoadedAt = Date.now();
-  var pending = [];
+  var pending = [], pendingDel = [], pendingDelRead = false;
   try{ pending = JSON.parse(localStorage.getItem("zf3d-mail-pending-reads") || "[]"); }catch(e){}
-  var flush = pending.length
-    ? Promise.all(pending.map(function(id){
-        return apiPost("/api/correio/ler", { token:account.token, id:id })
+  try{ pendingDel = JSON.parse(localStorage.getItem("zf3d-mail-pending-deletes") || "[]"); }catch(e){}
+  try{ pendingDelRead = localStorage.getItem("zf3d-mail-pending-delete-reads") === "1"; }catch(e){}
+  /* apagar offline sincroniza ANTES de buscar a lista, senao a
+     mensagem apagada voltava do cache/servidor (Vice v20:09) */
+  var flush = Promise.all(pendingDel.map(function(d){
+        return apiPost("/api/correio/apagar",
+          { token:account.token, id:d.id, confirm:!!d.confirm })
           .catch(function(){});
       })).then(function(){
+        try{ localStorage.removeItem("zf3d-mail-pending-deletes"); }catch(e){}
+        if (!pendingDelRead) return null;
+        return apiPost("/api/correio/apagar-lidas", { token:account.token })
+          .catch(function(){});
+      }).then(function(){
+        try{ localStorage.removeItem("zf3d-mail-pending-delete-reads"); }catch(e){}
+        if (!pending.length) return null;
+        return Promise.all(pending.map(function(id){
+          return apiPost("/api/correio/ler", { token:account.token, id:id })
+            .catch(function(){});
+        }));
+      }).then(function(){
         try{ localStorage.removeItem("zf3d-mail-pending-reads"); }catch(e){}
-      })
-    : Promise.resolve();
+      });
   return flush.then(function(){
     return apiPost("/api/correio/lista", { token:account.token });
   }).then(function(j){
@@ -27866,29 +27881,71 @@ function claimAllMail(btn){
     }).catch(function(){ btn.disabled = false; btn.textContent = "🎁 RECEBER TUDO";
       mailMsg("📴 Sem conexão: recompensa só coleta online."); });
 }
+function syncMailBadgeLocal(){
+  if (account.profile) account.profile.mailUnread =
+    mailData.filter(function(m){ return !m.read; }).length;
+}
 function deleteReadMail(){
-  if (!account.token){
-    mailData = mailData.filter(function(m){ return !m.read; });
-    saveGuestMail(mailData); renderMail(); return;
-  }
+  /* mesma regra do servidor: lida sem recompensa pendente e expirada
+     saem; recompensa pendente valida fica */
+  var before = mailData.length;
+  mailData = mailData.filter(function(m){
+    var expired = m.expired || (m.expiresAt && Date.now() > m.expiresAt);
+    return !expired && !(m.read && (!m.reward || m.claimed));
+  });
+  var removedLocal = before - mailData.length;
+  if (!mailData.some(function(m){ return m.id === mailSelId; })) mailSelId = null;
+  syncMailBadgeLocal();
+  if (!account.token){ saveGuestMail(mailData); renderMail();
+    mailMsg(removedLocal ? "🗑️ " + removedLocal + " mensagem(ns) apagada(s)."
+                         : "Nenhuma lida pra apagar."); return; }
+  saveMailCache(); renderMail();
   apiPost("/api/correio/apagar-lidas", { token:account.token })
     .then(function(j){
-      if (!j.ok){ mailMsg(shopErr(j)); return; }
+      if (!j.ok){ mailMsg(shopErr(j)); loadMail(true); return; }
       mailSelId = null; applyMailResponse(j);
       mailMsg(j.removed ? "🗑️ " + j.removed + " mensagem(ns) apagada(s)."
                         : "Nenhuma lida pra apagar.");
-    }).catch(function(){ mailMsg("📴 Sem conexão."); });
+    }).catch(function(){
+      try{ localStorage.setItem("zf3d-mail-pending-delete-reads", "1"); }catch(e){}
+      mailMsg("📴 Apagadas aqui; sincroniza quando a conexão voltar.");
+    });
 }
+var mailDeleteArm = null;
 function deleteMail(id){
-  mailData = mailData.filter(function(m){ return m.id !== id; });
+  var m = mailData.find(function(x){ return x.id === id; });
+  var pendingReward = !!(m && m.reward && !m.claimed &&
+    !(m.expired || (m.expiresAt && Date.now() > m.expiresAt)));
+  /* recompensa pendente: confirma em 2 toques antes de apagar */
+  if (pendingReward && mailDeleteArm !== id){
+    mailDeleteArm = id;
+    var btn = $("btnMailDelete");
+    if (btn) btn.textContent = "⚠️ APAGAR MESMO? PERDE A RECOMPENSA";
+    mailMsg("Essa mensagem tem recompensa pendente. Toca de novo pra apagar mesmo assim.");
+    return;
+  }
+  mailDeleteArm = null;
+  mailData = mailData.filter(function(x){ return x.id !== id; });
   if (mailSelId === id) mailSelId = null;
+  syncMailBadgeLocal();
   if (!account.token){ saveGuestMail(mailData); renderMail(); return; }
+  saveMailCache(); /* cache sem ela: offline nao ressuscita */
   renderMail();
-  apiPost("/api/correio/apagar", { token:account.token, id:id })
+  apiPost("/api/correio/apagar",
+      { token:account.token, id:id, confirm:pendingReward })
     .then(function(j){
-      if (j.ok) applyMailResponse(j);
+      if (j.ok){ applyMailResponse(j); mailMsg("🗑️ Mensagem apagada."); }
+      else if (j._status === 404 || /não encontrada/i.test(j.message || ""))
+        mailMsg("🗑️ Mensagem apagada.");
       else { mailMsg(shopErr(j)); loadMail(true); }
-    }).catch(function(){ mailMsg("❌ Sem conexão."); loadMail(true); });
+    }).catch(function(){
+      try{ var q = JSON.parse(localStorage.getItem("zf3d-mail-pending-deletes") || "[]");
+        if (!q.some(function(d){ return d.id === id; }))
+          q.push({ id:id, confirm:pendingReward });
+        localStorage.setItem("zf3d-mail-pending-deletes", JSON.stringify(q));
+      }catch(e){}
+      mailMsg("📴 Apagada aqui; sincroniza quando a conexão voltar.");
+    });
 }
 $("btnMailClaimAll").addEventListener("click", function(){ claimAllMail(this); });
 $("btnMailDeleteRead").addEventListener("click", deleteReadMail);
