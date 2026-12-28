@@ -1129,13 +1129,13 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v20:18",
-    novidades:"lista PATENTES E PONTOS tambem na tela do " +
-      "CONTRA SQUAD, igual a da ranqueada: icone, nome na cor " +
-      "e faixa de pontos de cada patente (Bronze 1 ate " +
-      "Mestre), com a tua patente do Contra Squad destacada, " +
-      "embaixo da caixa da temporada e dos botoes. Inclui " +
-      "tudo da v20:09." };
+  const MAIL_UPDATE = { version:"v20:28",
+    novidades:"a caixa da TEMPORADA saiu da tela do CONTRA " +
+      "SQUAD (la voltou a patente simples, com JOGAR ONLINE, " +
+      "SOLO COM BOTS e a lista de patentes) e foi pro PERFIL, " +
+      "embaixo da caixa da ranqueada e igual a ela: faixa " +
+      "TEMPORADA, patente do Contra Squad, medalha com as " +
+      "vitorias e estatisticas. Inclui tudo da v20:18." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }

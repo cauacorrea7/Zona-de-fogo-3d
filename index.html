@@ -3718,23 +3718,15 @@ setTimeout(function(){
       <div class="ffTitle">🔵🔴 CONTRA SQUAD<small>4 CONTRA 4 · PRIMEIRO A 4 RODADAS</small></div>
     </div>
     <div class="rkScroll">
-      <!-- caixa igual a TEMPORADA 1 do perfil (Vice): faixa dourada,
-           patente CS a esquerda, medalha/estatisticas a direita -->
-      <div class="pfMasterBand" id="csSeasonBand">
-        <div class="pfSeasonBig">TEMPORADA <b id="csSeasonN">1</b></div>
-        <div class="pfMasterTop">
-          <div class="pfBandRank"><span class="ico" id="csIco"></span>
-            <span class="txt"><span class="t">PATENTE ATUAL</span><br>
-            <span class="n" id="csRankName">Bronze 1</span><br>
-            <span class="p" id="csRankPts">1.000 pontos CS</span><br>
-            <span class="s" id="csRankNext"></span></span></div>
-          <div class="pfMedalWrap"><div class="pfMasterMedal off" id="csMedal"></div>
-            <div class="pfMedalCountWrap"><div class="pfMasterTitle">MEDALHA<br>DO CONTRA SQUAD</div>
-            <span class="masterChip pfMedalCount off" id="csWinChip">🏆 ×0</span></div></div>
-          <div aria-hidden="true"></div>
-        </div>
+      <!-- patente simples, como estava antes (Vice): a caixa
+           da temporada do CS fica no PERFIL, igual ranqueada -->
+      <div class="pfCsBand" id="csRankBand">
+        <div class="ttl">🔵🔴 PATENTE DO CONTRA SQUAD</div>
+        <div class="row"><span id="csIco"></span>
+          <span><span class="nm" id="csRankName">Bronze 1</span><br>
+          <span class="st"><b id="csRankPts">1.000 pontos CS</b> · <span id="csRankNext"></span></span></span></div>
         <div class="rkBar" style="margin-top:8px"><i id="csBarFill" style="width:0%"></i></div>
-        <div class="rkNext" id="csStatsLine" style="text-align:center;margin-top:5px"></div>
+        <div class="rkNext" id="csStatsLine" style="margin-top:5px"></div>
       </div>
       <div id="csQueueBox">
         <div style="font-weight:900" id="csQueueTitle">🔎 Procurando partida 4x4…</div>
@@ -15371,7 +15363,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v20:18";
+var BUILD_TAG = "v20:28";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -17517,21 +17509,6 @@ function renderCsScreen(){
     " · Empates " + (info.draws || 0) + " · Eliminações " + (info.kills || 0) +
     " · Taxa " + (info.winRate || 0) + "%" +
     ((info.streak || 0) > 1 ? " · 🔥 " + info.streak + " vitórias seguidas" : "");
-  var season = (typeof rankedSeasonInfo === "function")
-    ? rankedSeasonInfo() : null;
-  var sn = $("csSeasonN");
-  if (sn) sn.textContent = season && season.season ? season.season : 1;
-  var wins = Math.max(0, Math.floor(Number(info.wins) || 0));
-  var medal = $("csMedal");
-  if (medal){
-    medal.innerHTML = masterMedalSvg();
-    medal.classList.toggle("off", wins <= 0);
-  }
-  var chip = $("csWinChip");
-  if (chip){
-    chip.textContent = "🏆 ×" + wins;
-    chip.classList.toggle("off", wins <= 0);
-  }
   var csTbl = $("csRankTable");
   if (csTbl) csTbl.innerHTML = rankTableRows(info);
   updateCsQueueUi();
@@ -27708,6 +27685,45 @@ function masterBandHtml(info){
     '<div aria-hidden="true"></div>' +
     '</div></div>';
 }
+/* Caixa do Contra Squad no PERFIL, igual a da ranqueada (Vice):
+   faixa TEMPORADA, patente CS a esquerda, medalha CS a direita,
+   barrinha e estatisticas. Na tela do CS fica so patente simples. */
+function csBandHtml(info){
+  if (!info) return "";
+  var wins = Math.max(0, Math.floor(Number(info.wins) || 0));
+  var season = rankedSeasonInfo();
+  var seasonN = season && season.season ? season.season : 1;
+  var pts = Math.max(0, Math.floor(Number(info.points) || 0));
+  var sub = info.nextAt
+    ? "Faltam " + Math.max(0, info.nextAt - pts).toLocaleString("pt-BR") +
+      " pra próxima divisão"
+    : "Patente máxima do Contra Squad 👑";
+  var pct = info.nextAt
+    ? Math.max(0, Math.min(100, info.into / info.span * 100)) : 100;
+  return '<div class="pfMasterBand" style="margin-top:10px">' +
+    '<div class="pfSeasonBig">TEMPORADA <b>' + seasonN + '</b></div>' +
+    '<div class="pfMasterTop">' +
+    '<div class="pfBandRank"><span class="ico">' + rankIconSvg(info) + '</span>' +
+      '<span class="txt"><span class="t">🔵🔴 CONTRA SQUAD</span><br>' +
+      '<span class="n" style="color:' + escHtml(info.color || "#fff") + '">' +
+        escHtml(info.label || "") + '</span><br>' +
+      '<span class="p">' + pts.toLocaleString("pt-BR") + ' pontos CS</span><br>' +
+      '<span class="s">' + sub + '</span></span></div>' +
+    '<div class="pfMedalWrap"><div class="pfMasterMedal' + (wins > 0 ? "" : " off") + '">' +
+      masterMedalSvg() + '</div>' +
+      '<div class="pfMedalCountWrap"><div class="pfMasterTitle">MEDALHA<br>DO CONTRA SQUAD</div>' +
+      '<span class="masterChip pfMedalCount' + (wins > 0 ? "" : " off") + '">🏆 ×' + wins + '</span></div></div>' +
+    '<div aria-hidden="true"></div>' +
+    '</div>' +
+    '<div class="rkBar" style="margin-top:8px"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="rkNext" style="text-align:center;margin-top:5px">Partidas ' +
+      (info.matches || 0) + ' · Vitórias ' + wins + ' · Derrotas ' +
+      (info.losses || 0) + ' · Empates ' + (info.draws || 0) +
+      ' · Eliminações ' + (info.kills || 0) + ' · Taxa ' +
+      (info.winRate || 0) + '%' +
+      ((info.streak || 0) > 1 ? ' · 🔥 ' + info.streak + ' vitórias seguidas' : '') +
+    '</div></div>';
+}
 function myRankedInfo(){
   if (account.profile && account.profile.ranked)
     return account.profile.ranked;
@@ -27772,16 +27788,8 @@ function updateRankedUi(){
   var band = $("pfMasterBand");
   if (band) band.innerHTML = masterBandHtml(info);
   var csBand = $("pfCsBand");
-  if (csBand && typeof myCsInfo === "function"){
-    var ci = myCsInfo();
-    csBand.innerHTML = '<div class="pfCsRow">' + rankIconSvg(ci) +
-      '<span><b>🔵🔴 CONTRA SQUAD</b><br>' +
-      '<span style="color:' + ci.color + '">' + escHtml(ci.label) +
-      "</span> · " + ci.points.toLocaleString("pt-BR") + " pontos CS<br>" +
-      "<small>Partidas " + (ci.matches || 0) + " · Vitórias " +
-      (ci.wins || 0) + " · Eliminações " + (ci.kills || 0) +
-      " · Taxa " + (ci.winRate || 0) + "%</small></span></div>";
-  }
+  if (csBand && typeof myCsInfo === "function")
+    csBand.innerHTML = csBandHtml(myCsInfo());
 }
 function rkMsg(t){ var el = $("rkMsg"); if (el) el.textContent = t || ""; }
 /* Conquista do Mestre: Camisa + Calca (foto aprovada de cada peca).
