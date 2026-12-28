@@ -1597,6 +1597,119 @@
   #endRankPromo{display:none;font-size:19px;font-weight:900;color:#ffd23e;}
   #endRankPromo.pop{animation:rkPop .8s ease-in-out 3;}
   @keyframes rkPop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+  /* ===== CONTRA SQUAD 4x4 (azul x vermelho) ===== */
+  #modePick button#modeContra.on{background:linear-gradient(90deg,#1c7ed6 0 49%,#e03131 51% 100%);
+    color:#fff;border-color:#fff;text-shadow:0 1px 3px #000;}
+  #csHud{display:none;position:absolute;top:calc(6px + env(safe-area-inset-top,0px));
+    left:50%;transform:translateX(-50%);z-index:16;width:min(760px,97vw);
+    pointer-events:none;font-variant-numeric:tabular-nums;}
+  #csHud.on{display:block;}
+  #csScore{display:flex;align-items:stretch;justify-content:center;gap:0;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));}
+  .csTeam{display:flex;gap:3px;flex:1;min-width:0;}
+  .csTeam.blue{justify-content:flex-end;}
+  .csTeam.red{justify-content:flex-start;}
+  .csChip{flex:1;min-width:0;max-width:92px;background:rgba(5,12,24,.82);
+    border:1.5px solid rgba(255,255,255,.35);border-radius:8px;padding:2px 4px;
+    color:#fff;text-align:center;line-height:1.08;}
+  .csTeam.blue .csChip{border-color:rgba(77,171,247,.9);background:rgba(10,45,86,.85);}
+  .csTeam.red .csChip{border-color:rgba(255,107,107,.9);background:rgba(86,16,24,.85);}
+  .csChip.me{outline:2px solid #ffd23e;}
+  .csChip.dead{opacity:.42;filter:grayscale(.8);}
+  .csChip .nm{display:block;font-size:10.5px;font-weight:900;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .csChip .st{display:block;font-size:10px;font-weight:900;color:#ffe9b8;}
+  #csScoreMid{flex:0 0 auto;min-width:118px;text-align:center;color:#fff;
+    background:linear-gradient(90deg,#1864ab 0 49%,#111 49% 51%,#c92a2a 51% 100%);
+    border:2px solid rgba(255,255,255,.75);border-radius:10px;padding:1px 8px 3px;
+    margin:0 4px;}
+  #csScoreNum{font-size:25px;font-weight:900;line-height:1;text-shadow:0 2px 4px #000;}
+  #csPhaseLine{font-size:11px;font-weight:900;color:#ffe9b8;white-space:nowrap;}
+  #csCoins{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:10px;
+    z-index:16;display:none;background:rgba(5,12,24,.85);color:#ffd23e;
+    border:2px solid rgba(255,210,62,.85);border-radius:999px;padding:5px 13px;
+    font-size:17px;font-weight:900;pointer-events:none;}
+  #csCoins.on{display:block;}
+  #csBanner{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);
+    z-index:19;display:none;text-align:center;color:#fff;pointer-events:none;
+    font-size:clamp(30px,8vw,58px);font-weight:900;font-style:italic;line-height:1.05;
+    text-shadow:0 3px 0 rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.8);width:96vw;}
+  #csBanner small{display:block;font-size:clamp(15px,3.6vw,22px);color:#ffe9b8;
+    font-style:normal;margin-top:6px;}
+  #csBanner.on{display:block;animation:csBannerPop .32s ease-out;}
+  @keyframes csBannerPop{0%{transform:translate(-50%,-50%) scale(.72);opacity:0}
+    100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+  #btnCsShop{position:absolute;left:50%;bottom:calc(118px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);z-index:17;display:none;min-height:54px;
+    padding:8px 24px;border:0;border-radius:14px;cursor:pointer;font:inherit;
+    font-size:19px;font-weight:900;color:#241300;
+    background:linear-gradient(180deg,#ffd23e,#ff8a1e);box-shadow:0 6px 0 #a85a00;}
+  #btnCsShop.on{display:block;}
+  #csShop{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);z-index:20;display:none;width:min(720px,97vw);
+    max-height:62dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:rgba(6,12,24,.94);border:2px solid rgba(255,210,62,.8);
+    border-radius:18px;padding:10px;pointer-events:auto;}
+  #csShop.on{display:block;}
+  #csShopHead{display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;}
+  #csShopHead .ttl{flex:1;font-size:18px;}
+  #csShopCoins{color:#ffd23e;font-size:18px;white-space:nowrap;}
+  #csShopGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px;}
+  .csItem{min-height:74px;border-radius:12px;border:2px solid rgba(255,255,255,.28);
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+    color:#fff;font:inherit;font-weight:900;cursor:pointer;padding:6px 3px;line-height:1.12;}
+  .csItem .ic{display:block;font-size:24px;}
+  .csItem .nm{display:block;font-size:13px;}
+  .csItem .pr{display:block;color:#ffd23e;font-size:13px;margin-top:2px;}
+  .csItem .own{display:block;color:#8ce99a;font-size:11px;}
+  .csItem:disabled{opacity:.42;cursor:default;}
+  .csItem:active:not(:disabled){transform:scale(.96);}
+  #csShopBtns{display:flex;gap:8px;margin-top:9px;}
+  #csShopBtns button{flex:1;min-height:50px;border-radius:12px;border:0;cursor:pointer;
+    font:inherit;font-size:16px;font-weight:900;}
+  #btnCsReady{background:linear-gradient(180deg,#51cf66,#2b8a3e);color:#fff;}
+  #btnCsShopClose{background:rgba(255,255,255,.14);color:#fff;
+    border:2px solid rgba(255,255,255,.4) !important;}
+  #csQueueBox{display:none;text-align:center;background:rgba(8,16,28,.85);
+    border:2px solid #4dabf7;border-radius:16px;padding:14px;margin-top:12px;}
+  #csQueueCount{font-size:40px;font-weight:900;line-height:1;}
+  #csQueueTimer{font-size:16px;font-weight:900;color:#ffd23e;min-height:22px;}
+  .csQueueTeams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;text-align:left;}
+  .csQueueTeam{border-radius:12px;padding:8px 10px;font-weight:900;line-height:1.5;}
+  .csQueueTeam.blue{background:rgba(24,100,171,.4);border:1.5px solid #4dabf7;}
+  .csQueueTeam.red{background:rgba(201,42,42,.36);border:1.5px solid #ff6b6b;}
+  .csQueueTeam .empty{opacity:.55;font-weight:700;}
+  #csPrices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  #csPrices .csPrice{background:rgba(255,255,255,.06);border-radius:10px;
+    padding:7px 8px;font-weight:800;font-size:13px;}
+  #csPrices .csPrice b{color:#ffd23e;float:right;}
+  .pfCsBand{background:linear-gradient(90deg,rgba(16,55,102,.92),rgba(10,12,20,.94) 55%,rgba(96,18,28,.92));
+    border:2px solid rgba(120,190,255,.7);border-radius:14px;padding:10px 12px;margin-top:10px;}
+  .pfCsBand .ttl{font-weight:900;letter-spacing:.05em;font-size:13px;color:#a5d8ff;}
+  .pfCsBand .row{display:flex;align-items:center;gap:10px;margin-top:4px;}
+  .pfCsBand .row svg{width:52px;height:52px;flex:none;}
+  .pfCsBand .nm{font-size:21px;font-weight:900;line-height:1.1;}
+  .pfCsBand .st{font-size:13px;font-weight:800;color:var(--dim);line-height:1.45;}
+  body.csMode #ffCounter,body.csMode #miniMap,body.csMode #btnMap,
+  body.csMode #zoneMsg{display:none !important;}
+  @media (orientation:portrait){
+    #csScoreMid{min-width:92px;padding:1px 4px 2px;margin:0 2px;}
+    #csScoreNum{font-size:21px;} #csPhaseLine{font-size:9.5px;}
+    .csChip{padding:1px 2px;border-radius:6px;}
+    .csChip .nm{font-size:8.5px;} .csChip .st{font-size:8.5px;}
+    #csCoins{top:calc(58px + env(safe-area-inset-top,0px));font-size:15px;}
+    #csShopGrid{grid-template-columns:repeat(3,1fr);}
+    #csPrices{grid-template-columns:repeat(2,1fr);}
+    #btnCsShop{bottom:calc(150px + env(safe-area-inset-bottom,0px));}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #csHud{top:calc(3px + env(safe-area-inset-top,0px));}
+    #csScoreNum{font-size:20px;} .csChip .nm{font-size:9.5px;}
+    #csCoins{top:calc(52px + env(safe-area-inset-top,0px));}
+    #csShop{max-height:78dvh;} .csItem{min-height:62px;}
+    #btnCsShop{bottom:calc(96px + env(safe-area-inset-bottom,0px));min-height:46px;}
+  }
   .masterChip{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(90deg,#6d28b8,#c77dff);color:#fff;font-weight:900;border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap;}
   .masterChip.hero{background:linear-gradient(90deg,#a81f2d,#ff5a5a);}
   /* faixa do perfil: patente atual (insignia+pontos) | medalha |
@@ -2963,6 +3076,24 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <span class="ffCount alive" title="Vivos"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">14</b></span>
     <span class="ffCount kill" title="Eliminações"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><path d="M21 38v-5M27 38v-5"/></svg><b id="killNum">0</b></span>
   </div>
+  <div id="csHud" aria-label="Contra Squad: equipes e placar">
+    <div id="csScore">
+      <div class="csTeam blue" id="csTeamBlue"></div>
+      <div id="csScoreMid"><div id="csScoreNum">0 × 0</div><div id="csPhaseLine">CONTRA SQUAD</div></div>
+      <div class="csTeam red" id="csTeamRed"></div>
+    </div>
+  </div>
+  <div id="csCoins">🪙 500</div>
+  <div id="csBanner"></div>
+  <button id="btnCsShop" type="button">🛒 COMPRAS DA RODADA</button>
+  <div id="csShop" aria-label="Loja da rodada do Contra Squad">
+    <div id="csShopHead"><span class="ttl">🛒 Loja da rodada</span><span id="csShopCoins">🪙 500</span></div>
+    <div id="csShopGrid"></div>
+    <div id="csShopBtns">
+      <button id="btnCsReady" type="button">✅ PRONTO</button>
+      <button id="btnCsShopClose" type="button">FECHAR</button>
+    </div>
+  </div>
   <button id="btnMap" data-icon="map" aria-label="Abrir o mapa"><span class="lbl">MAPA</span></button>
   <button id="miniMap" aria-label="Minimapa — tocar abre o mapa grande"><canvas id="miniMapCanvas" width="236" height="236"></canvas></button>
   <button id="btnFullscreen" data-icon="fullscreen" aria-label="Colocar em tela cheia" title="Tela cheia"><span class="lbl">TELA CHEIA</span></button>
@@ -3340,13 +3471,14 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="modePick">
       <button type="button" id="modeClassic" class="on">🎮 CLÁSSICO<small>solo contra bots</small></button>
       <button type="button" id="modeRanked">🏆 RANQUEADA<small>online com players</small></button>
+      <button type="button" id="modeContra">🔵🔴 CONTRA SQUAD<small>4 contra 4</small></button>
     </div>
     <button type="button" id="rankChip"></button>
     <button class="bigbtn sel" id="btnPlay">▶&nbsp; JOGAR</button>
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v17:12</div>
+  <div id="buildTag">v18:40</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3408,12 +3540,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v13:35.", false);
+      "Confere se no canto do lobby aparece v18:40.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v13:35.", true);
+      "e confere se no canto do lobby aparece v18:40.", true);
   }
 }, 7000);
 </script>
@@ -3536,6 +3668,75 @@ setTimeout(function(){
       <div id="rkHistory"><p class="note">Nenhuma partida ranqueada ainda.</p></div>
       <div class="rkSec">🏆 RANKING — TOP PLAYERS</div>
       <div id="rkRanking"><p class="note">Carregando ranking…</p></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="overlay" id="csOverlay">
+  <div class="ffScreen">
+    <div class="ffTop">
+      <button class="ffBack" id="btnCsBack" aria-label="Voltar">←</button>
+      <div class="ffTitle">🔵🔴 CONTRA SQUAD<small>4 CONTRA 4 · PRIMEIRO A 4 RODADAS</small></div>
+    </div>
+    <div class="rkScroll">
+      <div class="rkHero">
+        <div class="rkIco" id="csIco"></div>
+        <div style="flex:1;min-width:0">
+          <div class="rkHeroName" id="csRankName">Bronze 1</div>
+          <div class="rkHeroPts" id="csRankPts">1.000 pontos</div>
+          <div class="rkBar"><i id="csBarFill" style="width:0%"></i></div>
+          <div class="rkNext" id="csRankNext"></div>
+          <div class="rkNext" id="csStatsLine"></div>
+        </div>
+      </div>
+      <div id="csQueueBox">
+        <div style="font-weight:900" id="csQueueTitle">🔎 Procurando partida 4x4…</div>
+        <div id="csQueueCount">1/8</div>
+        <div>players reais</div>
+        <div id="csQueueTimer"></div>
+        <div class="csQueueTeams">
+          <div class="csQueueTeam blue" id="csQueueBlue"></div>
+          <div class="csQueueTeam red" id="csQueueRed"></div>
+        </div>
+        <p class="note">Código pra teu amigo entrar junto: <b id="csQueueCode">----</b><br>
+        Se faltar gente, completa com bots equilibrando azul e vermelho.</p>
+        <div class="panelBtns">
+          <button class="btnMain" id="btnCsStartRoom" type="button" style="display:none">▶ COMEÇAR 4x4</button>
+          <button class="btnGhost" id="btnCsCopyCode" type="button">📋 COPIAR CÓDIGO</button>
+          <button class="btnGhost" id="btnCsCancel" type="button">SAIR</button>
+        </div>
+      </div>
+      <div class="panelBtns" id="csPlayBtns">
+        <button class="btnMain" id="btnCsOnline" type="button">🌐 JOGAR ONLINE 4x4</button>
+      </div>
+      <div class="panelBtns">
+        <button class="btnGhost" id="btnCsSolo" type="button">🤖 SOLO COM BOTS (tu + 3 aliados)</button>
+        <button class="btnGhost" id="btnCsCreate" type="button">➕ CRIAR SALA COM CÓDIGO</button>
+      </div>
+      <div class="setRow">
+        <div class="lab"><span>Entrar na sala/fila do amigo</span></div>
+        <input class="onlineInput" id="csFriendCode" maxlength="8" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="panelBtns">
+        <button class="btnGhost" id="btnCsJoin" type="button">🚪 ENTRAR COM CÓDIGO</button>
+      </div>
+      <div class="shopMsg" id="csMsg"></div>
+      <p class="note">Como funciona: <b>🔵 azul contra 🔴 vermelho, 4x4, uma vida por rodada</b> —
+      eliminou a equipe inteira, venceu a rodada. <b>Primeiro a 4</b> (até 7 rodadas).
+      Antes de cada rodada abre a <b>🛒 loja</b>: começa com 🪙 500 moedas da partida,
+      ganha <b>+200 por eliminação</b>, <b>+500 vencendo a rodada</b> e +150 perdendo.
+      Compre armas, munição, gelo, granada, kit, colete e capacete.
+      Quem sobrevive mantém o equipamento; quem morreu perde armas longas e proteção.
+      Morreu? Tu <b>tela teus companheiros vivos</b> e troca entre eles com as setas.
+      Patente do Contra Squad é <b>separada</b> da ranqueada: vitória sobe, derrota desce,
+      <b>quitar no meio perde 30 pontos</b>. Sem avião, sem gás, sem fogo amigo.</p>
+      <div class="rkSec">🛒 PREÇOS DA LOJA DA RODADA</div>
+      <div id="csPrices"></div>
+      <div class="rkSec">🧾 ÚLTIMAS PARTIDAS DO CONTRA SQUAD</div>
+      <div id="csHistory"><p class="note">Nenhuma partida ainda.</p></div>
+      <div class="rkSec">🏆 RANKING DO CONTRA SQUAD</div>
+      <div id="csRanking"><p class="note">Carregando ranking…</p></div>
     </div>
   </div>
 </div>
@@ -3745,6 +3946,7 @@ setTimeout(function(){
         </div>
         <div class="pfInfo">
           <div id="pfMasterBand" style="margin-top:14px"></div>
+          <div id="pfCsBand"></div>
           <div class="pfSec">📊 ESTATÍSTICAS</div>
           <div class="pfStats">
             <div class="pfStat"><div class="v" id="pfStMatches">0</div><div class="l">🎮 PARTIDAS</div></div>
@@ -4525,7 +4727,7 @@ setTimeout(function(){
       </div>
     </div>
     <div id="endRanked">
-      <div style="font-weight:900">🏆 RANQUEADA</div>
+      <div style="font-weight:900" id="endRankedTitle">🏆 RANQUEADA</div>
       <div><span id="endRankShield"></span><span id="endRankDelta">+0 pontos</span></div>
       <div id="endRankPromo"></div>
       <div id="endRankInfo" class="rkNext"></div>
@@ -4580,7 +4782,7 @@ setTimeout(function(){
 
 <div class="overlay" id="quitOverlay" style="z-index:70">
   <div class="panel">
-    <h2>🚪 Sair da ranqueada?</h2>
+    <h2 id="quitTitle">🚪 Sair da ranqueada?</h2>
     <p id="quitWarn" style="font-size:17px;font-weight:800;line-height:1.45"></p>
     <div class="panelBtns">
       <button class="btnGhost" id="btnQuitStay" type="button">🏆 FICAR NA PARTIDA</button>
@@ -10011,9 +10213,20 @@ tapButton("btnPause", function(){ openSettings(true); });
 $("btnSettingsClose").addEventListener("click", closeSettings);
 $("btnQuitToMenu").addEventListener("click", function(){
   closeSettings();
+  if (csActive() && csMode.online && online.cs &&
+      online.cs.state === "playing" && !csMode.resultShown){
+    $("quitTitle").textContent = "🚪 Sair do Contra Squad?";
+    $("quitWarn").innerHTML =
+      "Se sair agora tu perde <b style='color:#ff5a5a'>30 pontos</b> " +
+      "da patente do Contra Squad e conta como derrota.<br>" +
+      "Um bot entra no teu lugar pra manter o 4x4.";
+    $("quitOverlay").style.display = "flex";
+    return;
+  }
   var est = (typeof rankedQuitEstimate === "function")
     ? rankedQuitEstimate() : null;
   if (!est){ endToMenu(); return; }
+  $("quitTitle").textContent = "🚪 Sair da ranqueada?";
   $("quitWarn").innerHTML =
     "Se sair agora tu perde <b style='color:#ff5a5a'>" + Math.abs(est.delta) +
     " pontos</b> (colocação #" + est.place + " + punição de -" + est.penalty +
@@ -15135,7 +15348,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v17:12";
+var BUILD_TAG = "v18:40";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -15941,6 +16154,1420 @@ function updateBotDrop(bot, dt){
   }
 }
 
+
+/* ================= CONTRA SQUAD 4x4 =================
+   Azul x vermelho, ate 7 rodadas (primeiro a 4), loja antes de
+   cada rodada com moedas da partida, arena propria espelhada com
+   barreira na compra/contagem, patente PROPRIA separada da
+   ranqueada. Solo com bots (tu + 3 aliados x 4) e online com
+   fila/sala validados pelo servidor. Identidade propria, sem
+   logo/assets de outro jogo. */
+var CS_ITEMS_CLIENT = [
+  { id:"ump", icon:"🔫", name:"UMP", price:400, weapon:"ump", ammo:{ smg:64 } },
+  { id:"escopeta", icon:"💥", name:"Escopeta", price:500, weapon:"escopeta", ammo:{ sg:18 } },
+  { id:"mp40", icon:"🔫", name:"MP40", price:600, weapon:"mp40", ammo:{ smg:64 } },
+  { id:"rifle", icon:"🎯", name:"Rifle Rápido", price:700, weapon:"rifle", ammo:{ ar:60 } },
+  { id:"scar", icon:"🎯", name:"SCAR", price:900, weapon:"scar", ammo:{ ar:60 } },
+  { id:"awm", icon:"🔭", name:"AWM", price:1500, weapon:"awm", ammo:{ sr:10 } },
+  { id:"municao", icon:"🧰", name:"Munição", price:100, ammo:{ ar:60, smg:64, sg:18, sr:10, hg:36 } },
+  { id:"gelo", icon:"❄️", name:"Gelo", price:150 },
+  { id:"granada", icon:"💣", name:"Granada", price:150 },
+  { id:"kit", icon:"💊", name:"Kit médico", price:200 },
+  { id:"colete", icon:"🦺", name:"Colete Nv.2", price:400 },
+  { id:"capacete", icon:"🪖", name:"Capacete Nv.2", price:300 }
+];
+var CS_BOUNDS_CLIENT = { x:38, z:26 };
+/* MESMA tabela do servidor (server.js CS_ARENA_HALF): lados
+   espelhados em x = arena equilibrada pros dois times. */
+var CS_ARENA_HALF_CLIENT = [
+  [[0,0,3,1.2,1.6],[0,-14,1.2,4,2.2],[0,14,1.2,4,2.2],
+   [10,-8,4,1,1.2],[10,8,4,1,1.2],[18,0,1.2,5,2.4],
+   [24,-14,3,3,1.1],[24,14,3,3,1.1],[14,-19,5,1,1.4],[14,19,5,1,1.4]],
+  [[0,-8,5,1.2,2.4],[0,8,5,1.2,2.4],[12,0,1.2,6,2.4],
+   [20,-12,4,1,1.2],[20,12,4,1,1.2],[26,0,3,3,1.1],
+   [8,-18,3,3,1.4],[8,18,3,3,1.4],[28,-19,4,1,1.4],[28,19,4,1,1.4]],
+  [[0,0,1.2,7,2.2],[10,-14,6,1,1.4],[10,14,6,1,1.4],
+   [18,0,4,4,1.1],[26,-10,1.2,5,2.2],[26,10,1.2,5,2.2],
+   [14,-20,3,1,1.1],[14,20,3,1,1.1],[30,0,1,4,1.6]]
+];
+var CS_PHASE_TXT = { buy:"🛒 COMPRA", count:"⏳ PREPARA", fight:"⚔️ LUTA",
+                     roundEnd:"🏁 FIM DA RODADA", finished:"🏆 FIM" };
+var csMode = { active:false, online:false, phase:null, round:0,
+  scoreBlue:0, scoreRed:0, arena:0, team:"blue", coins:500,
+  kills:0, deaths:0, capas:0, dmg:0, matchId:null, startedAt:0,
+  phaseEndsAt:0, lastWinner:null, deathsLog:[], ready:false,
+  shopOpen:false, resultShown:false, awarded:false, equipVersion:0,
+  arenaGroup:null, barrier:null, saved:null, hudSig:"",
+  bannerUntil:0, countShown:0, queueTimer:null, myDiedPrev:false,
+  myDiedRound:false, resultEv:null, hudT:0, shopSig:"" };
+function csActive(){ return !!(csMode && csMode.active); }
+function csCanFight(){ return csActive() && csMode.phase === "fight" &&
+  state && state.hp > 0 && !csMode.resultShown; }
+function csTeamName(t){ return t === "red" ? "🔴 Vermelho" : "🔵 Azul"; }
+function csOtherTeam(t){ return t === "red" ? "blue" : "red"; }
+function csSpawnPos(team, idx){
+  return [team === "blue" ? -32 : 32, [-9,-3,3,9][((idx % 4) + 4) % 4]];
+}
+function csDefaultEquipClient(){
+  return { bar:[null,null], reserve:{ ar:0, hg:36, sg:0, smg:0, sr:0 },
+           kits:0, grenades:0, ice:1, vest:0, helm:0 };
+}
+function csActorTeam(a){
+  if (!a) return null;
+  if (a === state || a.isPlayer) return csMode.team;
+  if (a.csTeam) return a.csTeam;
+  if (a.cs && a.cs.team) return a.cs.team;
+  if (a.teamId === "cs-blue") return "blue";
+  if (a.teamId === "cs-red") return "red";
+  if (a.team === "cs-blue") return "blue";
+  if (a.team === "cs-red") return "red";
+  return null;
+}
+function csIsAlly(a){
+  if (!csActive() || !a) return false;
+  var t = csActorTeam(a);
+  return !!t && t === csMode.team;
+}
+function csIsEnemy(a){
+  if (!csActive() || !a) return false;
+  var t = csActorTeam(a);
+  return !!t && t !== csMode.team;
+}
+/* ---------- arena 3D isolada (FPS: mapa grande sai de cena) ---------- */
+function csArenaBlockersClient(arena){
+  var half = CS_ARENA_HALF_CLIENT[((arena % 3) + 3) % 3];
+  var out = [];
+  half.forEach(function(o){
+    out.push({ x:o[0], z:o[1], hw:o[2], hd:o[3], h:o[4], y0:0 });
+    if (o[0] !== 0)
+      out.push({ x:-o[0], z:o[1], hw:o[2], hd:o[3], h:o[4], y0:0 });
+  });
+  out.push({ x:-CS_BOUNDS_CLIENT.x - 0.6, z:0, hw:0.6, hd:CS_BOUNDS_CLIENT.z + 1, h:3.2, y0:0 });
+  out.push({ x:CS_BOUNDS_CLIENT.x + 0.6, z:0, hw:0.6, hd:CS_BOUNDS_CLIENT.z + 1, h:3.2, y0:0 });
+  out.push({ x:0, z:-CS_BOUNDS_CLIENT.z - 0.6, hw:CS_BOUNDS_CLIENT.x + 1, hd:0.6, h:3.2, y0:0 });
+  out.push({ x:0, z:CS_BOUNDS_CLIENT.z + 0.6, hw:CS_BOUNDS_CLIENT.x + 1, hd:0.6, h:3.2, y0:0 });
+  return out;
+}
+function csBuildArena(arena){
+  csRemoveArenaGroup();
+  var g = new THREE.Group();
+  csMode.arenaGroup = g;
+  /* chao: metade azul, metade vermelha, linha do meio */
+  function floor(w, d, color, x, z, y){
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
+      new THREE.MeshStandardMaterial({ color:color, roughness:0.95 }));
+    m.rotation.x = -Math.PI/2; m.position.set(x, y || 0.01, z);
+    m.receiveShadow = true; g.add(m); return m;
+  }
+  var ground = floor(84, 60, 0x2e3a46, 0, 0, 0);
+  floor(38, 52, 0x1d4e79, -19, 0, 0.012);
+  floor(38, 52, 0x7a2430, 19, 0, 0.012);
+  floor(1.1, 52, 0xf5f7fa, 0, 0, 0.02);
+  floor(12, 30, 0x2e9bff, -32, 0, 0.025);
+  floor(12, 30, 0xff4757, 32, 0, 0.025);
+  /* grade leve do chao (so visual, 1 desenho por linha via textura simples) */
+  var shoot = [ground];
+  var blockers = csArenaBlockersClient(arena);
+  blockers.forEach(function(o, i){
+    var isWall = i >= blockers.length - 4;
+    var color = isWall ? 0x39434f
+      : o.x < -1 ? 0x3d6ea5 : o.x > 1 ? 0xa53d47 : 0x8a93a1;
+    var top = o.h >= 2 ? 0xffd23e : 0xdfe6ee;
+    var mesh = new THREE.Mesh(new THREE.BoxGeometry(o.hw * 2, o.h, o.hd * 2),
+      new THREE.MeshStandardMaterial({ color:color, roughness:0.8 }));
+    mesh.position.set(o.x, o.h / 2, o.z);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    g.add(mesh); shoot.push(mesh);
+    if (!isWall){
+      var cap = new THREE.Mesh(
+        new THREE.BoxGeometry(o.hw * 2 + 0.08, 0.09, o.hd * 2 + 0.08),
+        new THREE.MeshStandardMaterial({ color:top, roughness:0.6 }));
+      cap.position.set(o.x, o.h + 0.045, o.z);
+      cap.castShadow = false; cap.receiveShadow = true;
+      g.add(cap);
+    }
+  });
+  /* bases: postes com luz da cor do time */
+  [["blue",-36,0x2e9bff],["red",36,0xff4757]].forEach(function(b){
+    [-18, 18].forEach(function(z){
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,5.4,8),
+        new THREE.MeshStandardMaterial({ color:0x222a33, roughness:0.6 }));
+      pole.position.set(b[1], 2.7, z); pole.castShadow = true; g.add(pole);
+      var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.42,10,8),
+        new THREE.MeshBasicMaterial({ color:b[2] }));
+      lamp.position.set(b[1], 5.6, z); g.add(lamp);
+    });
+  });
+  /* barreira do meio (compra/contagem): vidro azul/vermelho */
+  var barrier = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.6, 52),
+    new THREE.MeshBasicMaterial({ color:0x74c0fc, transparent:true,
+      opacity:0.34, depthWrite:false }));
+  barrier.position.set(0, 2.3, 0); barrier.renderOrder = 8;
+  g.add(barrier);
+  csMode.barrier = barrier;
+  /* luzes proprias (as do mapa grande ficam no worldGroup escondido) */
+  var hemi = new THREE.HemisphereLight(0xd6ecff, 0x33404d, 1.05);
+  g.add(hemi);
+  var sun = new THREE.DirectionalLight(0xfff2d9, 1.7);
+  sun.position.set(34, 58, 26);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -46; sun.shadow.camera.right = 46;
+  sun.shadow.camera.top = 36; sun.shadow.camera.bottom = -36;
+  sun.shadow.camera.far = 160;
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.025;
+  g.add(sun); g.add(sun.target);
+  csMode.arenaSun = sun;
+  scene.add(g);
+  return { blockers:blockers, shootables:shoot };
+}
+function csRemoveArenaGroup(){
+  if (csMode.arenaGroup && scene){
+    scene.remove(csMode.arenaGroup);
+    csMode.arenaGroup.traverse(function(o){
+      if (o.isMesh && o.geometry) o.geometry.dispose();
+      if (o.isMesh && o.material && o.material.dispose) o.material.dispose();
+    });
+  }
+  csMode.arenaGroup = null; csMode.barrier = null; csMode.arenaSun = null;
+}
+/* Troca o mundo grande pela arena: listas ativas pequenas =
+   colisao/LOS/tiro/minimapa nao varrem o mapa de 528. */
+function csEnterArena(arena){
+  if (!scene) return;
+  if (!csMode.saved){
+    csMode.saved = { obstacles:obstacles, shootables:shootables,
+      pickups:pickups, housesInfo:housesInfo, houseVolumes:houseVolumes,
+      cullables:cullables, structuresInfo:structuresInfo,
+      structureLoot:structureLoot, LOS_ROOFS:LOS_ROOFS, clouds:clouds,
+      background:scene.background, fog:scene.fog,
+      worldVisible:worldGroup ? worldGroup.visible : true,
+      zoneVisible:zoneMesh ? zoneMesh.visible : false };
+  }
+  var built = csBuildArena(arena);
+  obstacles = built.blockers;
+  shootables = built.shootables;
+  pickups = []; housesInfo = []; houseVolumes = []; cullables = [];
+  structuresInfo = []; structureLoot = []; LOS_ROOFS = []; clouds = [];
+  if (worldGroup) worldGroup.visible = false;
+  if (zoneMesh) zoneMesh.visible = false;
+  scene.background = new THREE.Color(0x87b7d9);
+  scene.fog = new THREE.Fog(0xa8c8e0, 90, 220);
+  csMode.arena = arena;
+  csSyncBarrier();
+  if (typeof applyQuality === "function") applyQuality();
+}
+function csExitArena(){
+  csRemoveArenaGroup();
+  var sv = csMode.saved;
+  if (sv){
+    obstacles = sv.obstacles; shootables = sv.shootables;
+    pickups = sv.pickups; housesInfo = sv.housesInfo;
+    houseVolumes = sv.houseVolumes; cullables = sv.cullables;
+    structuresInfo = sv.structuresInfo; structureLoot = sv.structureLoot;
+    LOS_ROOFS = sv.LOS_ROOFS; clouds = sv.clouds;
+    if (scene){ scene.background = sv.background; scene.fog = sv.fog; }
+    if (worldGroup) worldGroup.visible = sv.worldVisible;
+    if (zoneMesh) zoneMesh.visible = sv.zoneVisible;
+    csMode.saved = null;
+  }
+  document.body.classList.remove("csMode");
+  ["csHud","csCoins","csBanner","btnCsShop","csShop"].forEach(function(id){
+    var el = $(id); if (el) el.classList.remove("on");
+  });
+  csMode.shopOpen = false;
+  if (typeof applyQuality === "function") applyQuality();
+}
+function csSyncBarrier(){
+  if (csMode.barrier)
+    csMode.barrier.visible = csActive() && csMode.phase !== "fight" &&
+      csMode.phase !== "finished";
+}
+/* ---------- equipamento ---------- */
+function csApplyEquipToState(eq, fillMags){
+  if (!state || !eq) return;
+  state.bar = [eq.bar && eq.bar[0] || null, eq.bar && eq.bar[1] || null];
+  state.reserve = { ar:0, hg:0, sg:0, smg:0, sr:0 };
+  if (eq.reserve) for (var k in state.reserve)
+    state.reserve[k] = Math.max(0, Math.floor(Number(eq.reserve[k]) || 0));
+  state.kits = eq.kits || 0; state.grenades = eq.grenades || 0;
+  state.ice = eq.ice || 0;
+  state.vest = eq.vest || 0; state.helm = eq.helm || 0;
+  state.vestDur = state.vest ? armorMaxDur("vest", state.vest) : 0;
+  state.helmDur = state.helm ? armorMaxDur("helm", state.helm) : 0;
+  state.backpack = 0; state.hasBat = false; state.holstered = false;
+  state.scopes = {}; state.scopeBag = [];
+  if (fillMags){
+    state.ammo.pistola = WEAPONS.pistola.mag;
+    state.bar.forEach(function(w){ if (w) state.ammo[w] = WEAPONS[w].mag; });
+  }
+  var longs = state.bar.filter(Boolean);
+  if (longs.indexOf(state.weapon) < 0 && state.weapon !== "pistola")
+    state.weapon = longs[0] || "pistola";
+  state.currentSlot = state.weapon === "pistola" ? 2
+    : Math.max(0, state.bar.indexOf(state.weapon));
+  state.mag = state.ammo[state.weapon] != null
+    ? state.ammo[state.weapon] : WEAPONS[state.weapon].mag;
+  state.reloading = 0;
+  if (playerParts && playerParts.setArmor)
+    playerParts.setArmor(state.vest, state.helm);
+  if (playerParts && playerParts.setBackpack) playerParts.setBackpack(0);
+  updateGunVisual(); renderWeaponBar(); updateHUD();
+}
+function csStateEquip(){
+  return { bar:(state.bar || [null,null]).slice(0,2),
+    reserve:Object.assign({}, state.reserve),
+    kits:state.kits || 0, grenades:state.grenades || 0, ice:state.ice || 0,
+    vest:state.vest || 0, helm:state.helm || 0 };
+}
+function csBotEquip(bot){
+  var br = botBrain(bot);
+  return { bar:(br.bar || [null,null]).slice(0,2),
+    reserve:br.csReserve || { ar:0, hg:36, sg:0, smg:0, sr:0 },
+    kits:br.kits || 0, grenades:br.grenades || 0, ice:br.ice || 0,
+    vest:bot.vest || 0, helm:bot.helm || 0 };
+}
+function csApplyEquipToBot(bot, eq){
+  var br = botBrain(bot);
+  br.bar = [eq.bar && eq.bar[0] || null, eq.bar && eq.bar[1] || null];
+  br.csReserve = Object.assign({ ar:0, hg:0, sg:0, smg:0, sr:0 }, eq.reserve || {});
+  br.kits = eq.kits || 0; br.grenades = eq.grenades || 0; br.ice = eq.ice || 0;
+  bot.vest = eq.vest || 0; bot.helm = eq.helm || 0;
+  bot.vestDur = bot.vest ? armorMaxDur("vest", bot.vest) : 0;
+  bot.helmDur = bot.helm ? armorMaxDur("helm", bot.helm) : 0;
+  if (bot.parts.setArmor) bot.parts.setArmor(bot.vest, bot.helm);
+  var longs = br.bar.filter(Boolean);
+  botSetWeapon(bot, longs.indexOf(bot.weapon) >= 0 ? bot.weapon
+    : (longs[0] || "pistola"));
+  botSyncWeapon2(bot);
+}
+/* compra generica (solo): mesma regra do servidor */
+function csBuyApplyLocal(eq, coins, itemId, curWeapon){
+  var item = null;
+  CS_ITEMS_CLIENT.forEach(function(it){ if (it.id === itemId) item = it; });
+  if (!item) return { ok:false, error:"item_invalido" };
+  if (coins < item.price) return { ok:false, error:"sem_moedas", coins:coins };
+  if (itemId === "gelo" && eq.ice >= 9) return { ok:false, error:"cheio" };
+  if (itemId === "granada" && eq.grenades >= 9) return { ok:false, error:"cheio" };
+  if (itemId === "kit" && eq.kits >= 9) return { ok:false, error:"cheio" };
+  coins -= item.price;
+  var weapon = curWeapon;
+  if (item.weapon){
+    if (eq.bar.indexOf(item.weapon) < 0){
+      var empty = eq.bar.indexOf(null);
+      if (empty >= 0) eq.bar[empty] = item.weapon;
+      else {
+        var cur = eq.bar.indexOf(curWeapon);
+        eq.bar[cur >= 0 ? cur : 0] = item.weapon;
+      }
+    }
+    weapon = item.weapon;
+  }
+  if (item.ammo) for (var k in item.ammo)
+    eq.reserve[k] = Math.min(400, (eq.reserve[k] || 0) + item.ammo[k]);
+  if (itemId === "gelo") eq.ice++;
+  if (itemId === "granada") eq.grenades++;
+  if (itemId === "kit") eq.kits++;
+  if (itemId === "colete") eq.vest = Math.max(eq.vest, 2);
+  if (itemId === "capacete") eq.helm = Math.max(eq.helm, 2);
+  return { ok:true, coins:coins, equip:eq, weapon:weapon };
+}
+function csBotBuyLocal(bot){
+  var eq = csBotEquip(bot);
+  var coins = bot.csCoins || 0;
+  function buy(id){
+    var r = csBuyApplyLocal(eq, coins, id, bot.weapon);
+    if (r.ok){ coins = r.coins; eq = r.equip; }
+    return r.ok;
+  }
+  var longs = eq.bar.filter(Boolean);
+  if (!longs.length){
+    if (coins >= 1500 && Math.random() < 0.35) buy("awm");
+    else if (coins >= 900 && Math.random() < 0.6) buy("scar");
+    else if (coins >= 700) buy("rifle");
+    else if (coins >= 600 && Math.random() < 0.5) buy("mp40");
+    else if (coins >= 500 && Math.random() < 0.5) buy("escopeta");
+    else if (coins >= 400) buy("ump");
+  } else if (longs.length === 1 && coins >= 900 && Math.random() < 0.45)
+    buy(["ump","mp40","escopeta"].indexOf(longs[0]) >= 0 ? "rifle" : "ump");
+  if (eq.vest < 2) buy("colete");
+  if (eq.helm < 2 && Math.random() < 0.8) buy("capacete");
+  if (eq.kits < 1) buy("kit");
+  if (eq.ice < 2) buy("gelo");
+  if (eq.grenades < 1 && Math.random() < 0.7) buy("granada");
+  if (coins >= 300) buy("municao");
+  if (eq.kits < 2 && Math.random() < 0.6) buy("kit");
+  bot.csCoins = coins;
+  csApplyEquipToBot(bot, eq);
+}
+/* ---------- HUD / loja / banner ---------- */
+function csBanner(html, ms){
+  var el = $("csBanner"); if (!el) return;
+  el.innerHTML = html;
+  el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  csMode.bannerUntil = performance.now() + (ms || 2600);
+}
+function csPhaseLeft(){
+  if (!csMode.phaseEndsAt) return 0;
+  var now = csMode.online
+    ? Date.now() + (online.serverOffset || 0) : Date.now();
+  return Math.max(0, Math.ceil((csMode.phaseEndsAt - now) / 1000));
+}
+function csActors(){
+  /* lista unificada pros chips: eu + bots/remotos */
+  var out = [];
+  var myName = account.profile ? account.profile.name
+    : (online.name || ($("playerNameInput") && $("playerNameInput").value) || "Você");
+  out.push({ id:online.id || "me", name:myName, team:csMode.team,
+             alive:!!(state && state.hp > 0), kills:csMode.kills, me:true });
+  bots.forEach(function(b){
+    var t = csActorTeam(b);
+    if (!t) return;
+    out.push({ id:b.id || b.name, name:b.name, team:t,
+               alive:!!b.alive, kills:b.csKills != null ? b.csKills : (b.kills || 0),
+               me:false });
+  });
+  return out;
+}
+function csRenderHud(force){
+  if (!csActive()) return;
+  var actors = csActors();
+  var left = csPhaseLeft();
+  var sig = [csMode.scoreBlue, csMode.scoreRed, csMode.round, csMode.phase,
+             left, csMode.coins,
+             actors.map(function(a){
+               return a.team + a.name + (a.alive ? 1 : 0) + a.kills; }).join(",")
+            ].join("|");
+  if (!force && sig === csMode.hudSig) return;
+  csMode.hudSig = sig;
+  $("csScoreNum").textContent = csMode.scoreBlue + " × " + csMode.scoreRed;
+  $("csPhaseLine").textContent = "RODADA " + Math.max(1, csMode.round) +
+    "/7 · " + (CS_PHASE_TXT[csMode.phase] || "CONTRA SQUAD") +
+    (left ? " " + left + "s" : "");
+  ["blue","red"].forEach(function(team){
+    var el = $(team === "blue" ? "csTeamBlue" : "csTeamRed");
+    var list = actors.filter(function(a){ return a.team === team; });
+    while (list.length < 4)
+      list.push({ name:"—", alive:false, kills:0, me:false });
+    el.innerHTML = list.slice(0,4).map(function(a){
+      return '<div class="csChip' + (a.me ? " me" : "") +
+        (a.alive ? "" : " dead") + '"><span class="nm">' +
+        (team === "blue" ? "🔵 " : "🔴 ") + escHtml(a.name) +
+        '</span><span class="st">' + (a.alive ? "❤️ vivo" : "💀 fora") +
+        " · 💀 " + a.kills + "</span></div>";
+    }).join("");
+  });
+  $("csCoins").textContent = "🪙 " + csMode.coins;
+  $("csShopCoins").textContent = "🪙 " + csMode.coins;
+  var showShopBtn = csMode.phase === "buy" && state && state.hp > 0 &&
+    !csMode.shopOpen && !csMode.resultShown;
+  $("btnCsShop").classList.toggle("on", !!showShopBtn);
+  if (csMode.shopOpen) csRenderShop();
+}
+function csOwnedTxt(item){
+  if (!state) return "";
+  if (item.weapon)
+    return state.bar.indexOf(item.weapon) >= 0 ? "✅ já tem" : "";
+  if (item.id === "gelo") return "tem " + (state.ice || 0);
+  if (item.id === "granada") return "tem " + (state.grenades || 0);
+  if (item.id === "kit") return "tem " + (state.kits || 0);
+  if (item.id === "colete") return state.vest ? "Nv." + state.vest : "";
+  if (item.id === "capacete") return state.helm ? "Nv." + state.helm : "";
+  if (item.id === "municao" && state.reserve)
+    return "reserva " + (state.reserve.ar + state.reserve.smg +
+      state.reserve.sg + state.reserve.sr + state.reserve.hg);
+  return "";
+}
+function csRenderShop(){
+  var grid = $("csShopGrid"); if (!grid) return;
+  var sig = csMode.coins + "|" + (state ? JSON.stringify(csStateEquip()) : "");
+  if (sig === csMode.shopSig && grid.children.length) return;
+  csMode.shopSig = sig;
+  grid.innerHTML = "";
+  CS_ITEMS_CLIENT.forEach(function(item){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "csItem";
+    b.disabled = csMode.phase !== "buy" || csMode.coins < item.price ||
+      !state || state.hp <= 0;
+    b.innerHTML = '<span class="ic">' + item.icon + '</span>' +
+      '<span class="nm">' + item.name + '</span>' +
+      '<span class="pr">🪙 ' + item.price + '</span>' +
+      '<span class="own">' + escHtml(csOwnedTxt(item)) + '</span>';
+    b.addEventListener("click", function(){ csBuy(item.id); });
+    grid.appendChild(b);
+  });
+  $("csShopCoins").textContent = "🪙 " + csMode.coins;
+  var ready = $("btnCsReady");
+  ready.textContent = csMode.ready ? "✅ PRONTO!" : "✅ PRONTO";
+  ready.disabled = !!csMode.ready;
+}
+function csOpenShop(){
+  if (!csActive() || csMode.phase !== "buy") return;
+  csMode.shopOpen = true; csMode.shopSig = "";
+  $("csShop").classList.add("on");
+  csRenderShop(); csRenderHud(true);
+}
+function csCloseShop(){
+  csMode.shopOpen = false;
+  var el = $("csShop"); if (el) el.classList.remove("on");
+  if (csActive()) csRenderHud(true);
+}
+function csBuy(itemId){
+  if (!csActive() || csMode.phase !== "buy" || !state || state.hp <= 0)
+    return;
+  audio();
+  if (csMode.online){
+    sendOnlineEvent({ kind:"cs_buy", item:itemId }).then(function(j){
+      if (!j || !j.ok){
+        feed(j && j.error === "sem_moedas"
+          ? "🪙 Moedas insuficientes!"
+          : j && j.error === "cheio" ? "🎒 Já tá cheio disso!"
+          : "🛒 Compra recusada (loja fechou?)");
+        if (j && j.coins != null) csMode.coins = j.coins;
+        csMode.shopSig = ""; csRenderHud(true);
+        return;
+      }
+      csMode.coins = j.coins;
+      csMode.equipVersion = j.equipVersion || csMode.equipVersion;
+      if (j.equip) csApplyEquipToState(j.equip, true);
+      if (j.weapon && WEAPONS[j.weapon]){
+        state.weapon = j.weapon;
+        state.currentSlot = state.bar.indexOf(j.weapon);
+        state.mag = state.ammo[j.weapon];
+        updateGunVisual(); renderWeaponBar();
+      }
+      SFX.pickup();
+      csMode.shopSig = ""; csRenderHud(true);
+    });
+    return;
+  }
+  var eq = csStateEquip();
+  var r = csBuyApplyLocal(eq, csMode.coins, itemId, state.weapon);
+  if (!r.ok){
+    feed(r.error === "sem_moedas" ? "🪙 Moedas insuficientes!"
+      : r.error === "cheio" ? "🎒 Já tá cheio disso!" : "🛒 Não deu pra comprar.");
+    return;
+  }
+  csMode.coins = r.coins;
+  csApplyEquipToState(r.equip, true);
+  if (r.weapon && WEAPONS[r.weapon]){
+    state.weapon = r.weapon;
+    state.currentSlot = state.bar.indexOf(r.weapon);
+    state.mag = state.ammo[r.weapon];
+    updateGunVisual(); renderWeaponBar(); updateHUD();
+  }
+  SFX.pickup();
+  csMode.shopSig = ""; csRenderHud(true);
+}
+function csReady(){
+  if (!csActive() || csMode.phase !== "buy" || csMode.ready) return;
+  csMode.ready = true;
+  audio(); SFX.pickup();
+  if (csMode.online) sendOnlineEvent({ kind:"cs_ready" });
+  else if (csMode.phase === "buy"){
+    /* solo: pronto = contagem ja (bots ja compraram) */
+    csSetPhaseSolo("count", 3000);
+  }
+  csCloseShop();
+  feed("✅ Pronto! Esperando a rodada começar…");
+}
+/* ---------- patente CS local (visitante) ---------- */
+function csLocal(){
+  if (!localLevel.cs || typeof localLevel.cs !== "object")
+    localLevel.cs = { points:1000, reports:[], history:[], matches:0,
+      wins:0, losses:0, draws:0, kills:0, deaths:0, quits:0,
+      streak:0, bestStreak:0 };
+  var c = localLevel.cs;
+  c.points = Math.max(1000, Math.floor(Number(c.points) || 1000));
+  if (!Array.isArray(c.reports)) c.reports = [];
+  if (!Array.isArray(c.history)) c.history = [];
+  ["matches","wins","losses","draws","kills","deaths","quits",
+   "streak","bestStreak"].forEach(function(k){
+     c[k] = Math.max(0, Math.floor(Number(c[k]) || 0)); });
+  return c;
+}
+function myCsInfo(){
+  if (account.profile && account.profile.counterSquad)
+    return account.profile.counterSquad;
+  var c = csLocal();
+  var info = rankFromPointsClient(c.points);
+  info.matches = c.matches; info.wins = c.wins; info.losses = c.losses;
+  info.draws = c.draws; info.kills = c.kills; info.deaths = c.deaths;
+  info.quits = c.quits; info.streak = c.streak;
+  info.bestStreak = c.bestStreak;
+  info.winRate = c.matches ? Math.round(c.wins * 100 / c.matches) : 0;
+  info.history = c.history.slice(-10);
+  info.local = true;
+  return info;
+}
+function csDeltaClient(points, st){
+  var kills = Math.max(0, Math.min(28, Math.floor(Number(st.kills) || 0)));
+  var pts = Math.max(1000, Math.floor(Number(points) || 1000));
+  var delta;
+  if (st.quit) delta = -30;
+  else if (st.draw) delta = 5 + Math.min(10, kills);
+  else if (st.won) delta = 25 + Math.min(20, kills * 2);
+  else delta = -15 + Math.min(10, kills);
+  if (delta > 0 && pts >= 3600) delta = Math.round(delta * 0.75);
+  else if (delta > 0 && pts >= 3200) delta = Math.round(delta * 0.85);
+  if (delta < 0 && !st.quit && pts >= 3200) delta = Math.round(delta * 1.4);
+  return delta;
+}
+function csApplyLocalResult(ev){
+  var c = csLocal();
+  var before = rankFromPointsClient(c.points);
+  if (ev.matchId && c.reports.indexOf(ev.matchId) >= 0)
+    return { already:true, delta:0, rankBefore:before, rankAfter:before };
+  var delta = csDeltaClient(c.points, ev);
+  c.points = Math.max(1000, c.points + delta);
+  c.matches++; c.kills += ev.kills || 0; c.deaths += ev.deaths || 0;
+  if (ev.quit){ c.quits++; c.losses++; c.streak = 0; }
+  else if (ev.draw) c.draws++;
+  else if (ev.won){ c.wins++; c.streak++;
+    if (c.streak > c.bestStreak) c.bestStreak = c.streak; }
+  else { c.losses++; c.streak = 0; }
+  var entry = { matchId:ev.matchId || null, mode:"contra",
+    won:!!ev.won && !ev.quit, draw:!!ev.draw, quit:!!ev.quit,
+    scoreBlue:ev.scoreBlue || 0, scoreRed:ev.scoreRed || 0,
+    rounds:ev.rounds || 0, team:ev.team || csMode.team,
+    kills:ev.kills || 0, deaths:ev.deaths || 0, capas:ev.capas || 0,
+    dmg:ev.dmg || 0, seconds:ev.seconds || 0, total:8,
+    delta:delta, rankPts:c.points, at:Date.now() };
+  c.history.push(entry);
+  if (c.history.length > 20) c.history = c.history.slice(-20);
+  if (ev.matchId){
+    c.reports.push(ev.matchId);
+    if (c.reports.length > 80) c.reports = c.reports.slice(-80);
+  }
+  saveLocalLevel();
+  var after = rankFromPointsClient(c.points);
+  return { already:false, delta:delta, rankBefore:before, rankAfter:after,
+           promoted:after.tier > before.tier ||
+             (after.tier === before.tier && after.div > before.div),
+           demoted:after.tier < before.tier ||
+             (after.tier === before.tier && after.div < before.div) };
+}
+/* ---------- resultado ---------- */
+function csShowResult(ev, res, xpRes){
+  csMode.resultShown = true;
+  csMode.resultEv = ev;
+  spectate.resultShown = true;
+  csCloseShop();
+  $("btnCsShop").classList.remove("on");
+  var won = !!ev.won && !ev.quit, draw = !!ev.draw && !ev.quit;
+  var secs = ev.seconds || Math.floor((Date.now() - csMode.startedAt) / 1000);
+  var gold = (res && res.goldGained) || (xpRes && xpRes.goldGained) || 0;
+  fillResultCommon(won ? 1 : 2, won, ev.kills || 0, ev.dmg || 0, secs, gold);
+  var big = $("endPlaceBig");
+  big.textContent = (ev.scoreBlue || 0) + " × " + (ev.scoreRed || 0);
+  big.className = won ? "booyah" : "";
+  var title = $("endTitle");
+  title.style.display = "";
+  title.textContent = ev.quit ? "🚪 Você quitou"
+    : won ? "🏆 VITÓRIA NO CONTRA SQUAD!"
+    : draw ? "🤝 EMPATE!" : "💀 DERROTA";
+  $("endSub").textContent = csTeamName(ev.team || csMode.team) +
+    " · " + (ev.rounds || csMode.round) + " rodadas · 💀 " +
+    (ev.kills || 0) + " eliminações · " + (ev.deaths || 0) + " mortes" +
+    (ev.quit ? " · punição de quitar aplicada" : "");
+  $("endPlace").textContent = (ev.scoreBlue || 0) + "×" + (ev.scoreRed || 0);
+  $("endRankedTitle").textContent = "🔵🔴 PATENTE DO CONTRA SQUAD";
+  var box = $("endRanked"); box.style.display = "block";
+  var before = (res && res.rankBefore) || myCsInfo();
+  var after = (res && res.rankAfter) || myCsInfo();
+  var delta = res ? (res.delta || 0) : 0;
+  var promo = $("endRankPromo");
+  if (res && res.promoted){
+    promo.textContent = "🎉 SUBIU DE PATENTE CS: " + after.label + "!";
+    promo.style.display = "block"; promo.className = "pop"; SFX.win();
+  } else if (res && res.demoted){
+    promo.textContent = "⬇️ Caiu pra " + after.label + " no Contra Squad";
+    promo.style.display = "block"; promo.className = "";
+  } else promo.style.display = "none";
+  $("endRankInfo").innerHTML = rankIconSvg(after) + " " +
+    escHtml(after.label) + " · " + after.points.toLocaleString("pt-BR") +
+    " pontos CS" + (after.nextAt
+      ? " · faltam " + (after.nextAt - after.points) + " pra subir" : "") +
+    (account.profile ? "" : "<br>pontos neste celular (cria conta pra guardar)");
+  animateRankResult(before, after, delta, !!ev.quit, 0);
+  var xpGain = (res && res.xpGained) || (xpRes && xpRes.xpGained) || 0;
+  $("endXp").style.display = "";
+  $("endXpGain").textContent = "⭐ +" + xpGain + " XP" +
+    (gold > 0 ? "  ·  +🪙 " + gold.toLocaleString("pt-BR") + " ouro" : "");
+  var lv = myLevelInfo();
+  paintXpBar("endLevel", "endXpFill", "endXpTxt",
+    xpRes && xpRes.level ? { level:xpRes.level, into:xpRes.xpInto || 0,
+      next:xpRes.xpNext, maxed:xpRes.maxed } : lv);
+  $("endLevelUp").style.display = "none";
+  $("endXpNote").textContent = account.profile ? ""
+    : "⭐ Level e patente CS guardados só neste celular.";
+  $("btnSpectate").style.display = "none";
+  $("btnEndLike").style.display = "none";
+  $("btnAgain").textContent = "🔵🔴 JOGAR OUTRA";
+  $("respawnMsg").style.display = "none";
+  stopSpectate();
+  if (won) SFX.win(); else if (!draw) SFX.lose();
+  $("endOverlay").style.display = "flex";
+  updateCoinHud(); updateRankedUi();
+  if (typeof renderCsScreen === "function") renderCsScreen();
+}
+function csReportResult(ev){
+  if (csMode.awarded) return;
+  csMode.awarded = true;
+  var before = myCsInfo();
+  if (ev.localEstimate && account.profile){
+    /* quit online com conta: servidor pune -30 ao sair; aqui so
+       mostra a estimativa e atualiza o perfil logo depois */
+    var afterQ = rankFromPointsClient(Math.max(1000, before.points - 30));
+    pushLocalMatchHistory({ matchId:ev.matchId, mode:"contra",
+      won:false, draw:false, quit:true, scoreBlue:ev.scoreBlue,
+      scoreRed:ev.scoreRed, rounds:ev.rounds, team:ev.team,
+      kills:ev.kills, deaths:ev.deaths, capas:ev.capas, dmg:ev.dmg,
+      seconds:ev.seconds, total:8, delta:-30, rankPts:afterQ.points,
+      at:Date.now() });
+    csShowResult(ev, { delta:-30, rankBefore:before, rankAfter:afterQ }, null);
+    setTimeout(function(){ refreshAccount(false, true).then(function(){
+      updateRankedUi(); renderCsScreen(); }); }, 1600);
+    return;
+  }
+  /* online com conta: servidor da sala ja premiou (ev.result) */
+  if (ev.result && ev.result.rankAfter){
+    if (ev.result.profile) account.profile = ev.result.profile;
+    pushLocalMatchHistory({ matchId:ev.matchId, mode:"contra",
+      won:ev.won, draw:ev.draw, quit:ev.quit,
+      scoreBlue:ev.scoreBlue, scoreRed:ev.scoreRed, rounds:ev.rounds,
+      team:ev.team, kills:ev.kills, deaths:ev.deaths, capas:ev.capas,
+      dmg:ev.dmg, seconds:ev.seconds, total:8,
+      delta:ev.result.delta, rankPts:ev.result.rankAfter.points,
+      at:Date.now() });
+    csShowResult(ev, ev.result, ev.result);
+    return;
+  }
+  /* solo com conta: rota validada da loja */
+  if (!csMode.online && account.token && account.profile &&
+      location.protocol.indexOf("http") === 0){
+    $("endXpGain").textContent = "⭐ Calculando pontos…";
+    apiPost("/api/loja/cs-result", { token:account.token,
+      matchId:ev.matchId, scoreBlue:ev.scoreBlue, scoreRed:ev.scoreRed,
+      rounds:ev.rounds, team:ev.team, kills:ev.kills, deaths:ev.deaths,
+      capas:ev.capas, dmg:ev.dmg, seconds:Math.max(20, ev.seconds || 0) })
+    .then(function(j){
+      if (!j || !j.ok) throw new Error("cs-result");
+      if (j.profile) account.profile = j.profile;
+      pushLocalMatchHistory({ matchId:ev.matchId, mode:"contra",
+        won:ev.won, draw:ev.draw, quit:ev.quit,
+        scoreBlue:ev.scoreBlue, scoreRed:ev.scoreRed, rounds:ev.rounds,
+        team:ev.team, kills:ev.kills, deaths:ev.deaths, capas:ev.capas,
+        dmg:ev.dmg, seconds:ev.seconds, total:8, delta:j.delta,
+        rankPts:j.rankAfter ? j.rankAfter.points : before.points,
+        at:Date.now() });
+      csShowResult(ev, j, j);
+    }).catch(function(){
+      var local = csApplyLocalResult(ev);
+      var xp = reportLocalXp({ matchId:ev.matchId, mode:"contra",
+        countMatch:true, kills:ev.kills, capas:ev.capas, dmg:ev.dmg,
+        seconds:ev.seconds, won:ev.won, draw:ev.draw, quit:ev.quit,
+        scoreBlue:ev.scoreBlue, scoreRed:ev.scoreRed, rounds:ev.rounds,
+        team:ev.team, deaths:ev.deaths, total:8,
+        delta:local.delta, rankPts:local.rankAfter.points });
+      csShowResult(ev, local, xp);
+    });
+    /* mostra a tela ja; pontos entram quando a resposta voltar */
+    csShowResult(ev, { delta:0, rankBefore:before, rankAfter:before }, null);
+    csMode.awarded = true;
+    return;
+  }
+  /* visitante (solo ou online): patente/XP locais, 1x por partida */
+  var local2 = csApplyLocalResult(ev);
+  var xp2 = ev.quit
+    ? reportLocalXp({ matchId:ev.matchId, mode:"contra", historyOnly:true,
+        kills:ev.kills, capas:ev.capas, dmg:ev.dmg, seconds:ev.seconds,
+        won:false, draw:false, quit:true, scoreBlue:ev.scoreBlue,
+        scoreRed:ev.scoreRed, rounds:ev.rounds, team:ev.team,
+        deaths:ev.deaths, total:8, delta:local2.delta,
+        rankPts:local2.rankAfter.points })
+    : reportLocalXp({ matchId:ev.matchId, mode:"contra", countMatch:true,
+        kills:ev.kills, capas:ev.capas, dmg:ev.dmg, seconds:ev.seconds,
+        won:ev.won, draw:ev.draw, quit:false, scoreBlue:ev.scoreBlue,
+        scoreRed:ev.scoreRed, rounds:ev.rounds, team:ev.team,
+        deaths:ev.deaths, total:8, delta:local2.delta,
+        rankPts:local2.rankAfter.points });
+  csShowResult(ev, local2, xp2);
+}
+/* ---------- solo com bots ---------- */
+function csMakeSoloBot(team, idx, name){
+  var color = team === "blue" ? 0x2e9bff : 0xff4757;
+  var parts = makeCharacter(color, 0x333a44);
+  var ch = CHARACTER_DEFS[(Math.random() * CHARACTER_DEFS.length) | 0];
+  if (typeof applyCharacterGender === "function")
+    applyCharacterGender(parts, ch.id);
+  parts.setArmor(0, 0);
+  if (parts.setWeapon) parts.setWeapon("pistola");
+  var spawn = csSpawnPos(team, idx);
+  parts.group.position.set(spawn[0], 0, spawn[1]);
+  parts.group.rotation.y = team === "blue" ? Math.PI/2 : -Math.PI/2;
+  scene.add(parts.group);
+  var hitbox = new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,2.0,8),
+    new THREE.MeshBasicMaterial({ visible:false }));
+  hitbox.position.y = 1.05; parts.group.add(hitbox);
+  var barBg = new THREE.Mesh(new THREE.PlaneGeometry(1.15,0.16),
+    new THREE.MeshBasicMaterial({ color:0x101418, transparent:true,
+      opacity:0.75, depthTest:false }));
+  barBg.position.y = 2.5; barBg.renderOrder = 20;
+  var barFg = new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.1),
+    new THREE.MeshBasicMaterial({ color:color, depthTest:false }));
+  barFg.position.set(0,0,0.01); barFg.renderOrder = 21;
+  barBg.add(barFg); parts.group.add(barBg);
+  var label = makeLabel((team === "blue" ? "🔵 " : "🔴 ") + name,
+    team === "blue" ? "#74c0fc" : "#ff8787", false, null, null, ch.id);
+  label.scale.set(1.6, 0.34, 1); label.position.y = 2.88;
+  parts.group.add(label);
+  var ring = makeRing(color); parts.group.add(ring);
+  var bot = { parts:parts, name:name, hitbox:hitbox, character:ch.id,
+    csTeam:team, teamId:"cs-" + team, csCoins:500, csKills:0,
+    csDeaths:0, csDmg:0, csCapas:0, csDiedRound:false, csDiedPrev:false,
+    dropPhase:"landed", dropVy:0, dropTarget:null, jumpT:1,
+    hp:MAX_HP, maxHp:MAX_HP, alive:true, ep:0,
+    target:new THREE.Vector3(spawn[0],0,spawn[1]), retarget:0,
+    shootCd:1 + Math.random() * 1.5, path:[], stuckT:0,
+    vel:new THREE.Vector3(), speed:0, vest:0, helm:0,
+    vestDur:0, helmDur:0, armorMsg:false, gunSkin:null,
+    weapon:"pistola", scope:0, walkPhase:Math.random() * 6,
+    strafeDir:Math.random() < 0.5 ? -1 : 1, strafeT:0,
+    barBg:barBg, barFg:barFg, label:label, labelBaseW:1.6,
+    deadT:0, kills:0, likes:0, foe:null, foeScanT:Math.random() * 0.4,
+    pose:0, charRing:ring };
+  hitbox.userData.bot = bot;
+  var br = botBrain(bot);
+  br.bar = [null,null]; br.kits = 0; br.grenades = 0; br.ice = 1;
+  br.csReserve = { ar:0, hg:36, sg:0, smg:0, sr:0 };
+  bots.push(bot);
+  updateBotBar(bot);
+  return bot;
+}
+function csResetActorVisual(bot, team, idx){
+  var spawn = csSpawnPos(team, idx);
+  bot.parts.group.position.set(spawn[0], 0, spawn[1]);
+  bot.parts.group.rotation.set(0, team === "blue" ? Math.PI/2 : -Math.PI/2, 0);
+  bot.parts.group.visible = true;
+  bot.parts.poseCur = 0;
+  if (bot.parts.body){ bot.parts.body.rotation.x = 0;
+    bot.parts.body.position.y = 0; bot.parts.body.position.z = 0; }
+  if (bot.parts.chute) bot.parts.chute.visible = false;
+  stopEmoteOn(bot.parts);
+  bot.hp = bot.maxHp || MAX_HP; bot.ep = 0; bot.alive = true;
+  bot.deadT = 0; bot.pose = 0; bot.speed = 0;
+  if (bot.vel) bot.vel.set(0,0,0);
+  bot.path = []; bot.foe = null; bot.dropPhase = "landed"; bot.drop = 0;
+  bot.downed = false; bot.predDmg = 0; bot.predDead = false;
+  bot.killedById = null; bot.killedByName = null;
+  if (bot.barBg) bot.barBg.visible = true;
+  if (bot.label) bot.label.visible = true;
+  var br = bot.brain;
+  if (br){ br.healT = 0; br.coverT = 0; br.crouchT = 0; br.reactT = 0;
+    br.loot = null; br.abilityCd = 6 + Math.random() * 8;
+    br.abilityUntil = 0; }
+  bot.abilityUntil = 0;
+  updateBotBar(bot);
+}
+function csResetPlayerRound(idx){
+  var spawn = csSpawnPos(csMode.team, idx || 0);
+  stopSpectate();
+  state.hp = MAX_HP; state.ep = 0; state.over = false;
+  state.pose = 0; state.healing = null; state.mushroomUse = null;
+  hideHealBar(); hideMushBar();
+  state.abilityReadyAt = 0; state.abilityUntil = 0;
+  state.vel.set(0,0,0); state.vy = 0; state.grounded = true;
+  state.dropPhase = "landed"; state.dropVy = 0;
+  state.reloading = 0; state.fireCd = 0;
+  player.position.set(spawn[0], 0, spawn[1]);
+  player.rotation.set(0, csMode.team === "blue" ? Math.PI/2 : -Math.PI/2, 0);
+  player.visible = true; player.scale.set(1,1,1);
+  playerParts.poseCur = 0;
+  resetDropPose(playerParts);
+  stopEmoteOn(playerParts); syncEmoteBtn(); updatePoseButtons();
+  camYaw = csMode.team === "blue" ? Math.PI/2 : -Math.PI/2;
+  camPitch = -0.04; camInit = false;
+  input.firing = false; input.aiming = false;
+  input.joyX = 0; input.joyY = 0; joyId = null; lookId = null;
+  setRunToggle(false);
+  $("btnAim").classList.remove("on");
+  $("respawnMsg").style.display = "none";
+  setFlightLight(false); setDropHud();
+  applyFirstPersonVisibility();
+  updateHUD();
+}
+function csClearRoundFx(){
+  grenades.forEach(function(gr){ scene.remove(gr.group); });
+  grenades = [];
+  clearIceWalls();
+  clearLootBoxes();
+  bullets.forEach(function(b){ b.active = false; b.mesh.visible = false; });
+  casings.forEach(function(c){ c.active = false; c.mesh.visible = false; });
+  currentPickup = null; shownPickup = null;
+  $("btnPickup").style.display = "none";
+}
+function csSetPhaseSolo(phase, durMs){
+  csMode.phase = phase;
+  csMode.phaseEndsAt = Date.now() + durMs;
+  csMode.countShown = 0;
+  csSyncBarrier();
+  if (phase === "buy"){
+    csMode.ready = false; csMode.shopSig = "";
+    csBanner("🛒 COMPRAS DA RODADA<small>Rodada " + csMode.round +
+      " · compra e toca em PRONTO</small>", 2200);
+    csOpenShop();
+  } else if (phase === "count"){
+    csCloseShop();
+    csBanner("⏳ PREPARA…<small>Rodada " + csMode.round + "</small>", 900);
+  } else if (phase === "fight"){
+    csCloseShop();
+    csBanner("⚔️ LUTA!<small>Elimina a equipe inteira</small>", 1400);
+    SFX.pickup();
+  }
+  csRenderHud(true);
+}
+function csResetRoundSolo(){
+  csMode.arena = csMode.round <= 1 ? csMode.arena : (csMode.arena + 1) % 3;
+  csEnterArena(csMode.arena);
+  csClearRoundFx();
+  /* eu */
+  var myEq = csStateEquip();
+  if (csMode.myDiedPrev){ myEq.bar = [null,null]; myEq.vest = 0; myEq.helm = 0; }
+  csMode.myDiedPrev = false; csMode.myDiedRound = false;
+  csResetPlayerRound(0);
+  csApplyEquipToState(myEq, true);
+  /* bots */
+  var slot = { blue:1, red:0 };
+  bots.forEach(function(bot){
+    if (bot.remote) return;
+    var eq = csBotEquip(bot);
+    if (bot.csDiedPrev){ eq.bar = [null,null]; eq.vest = 0; eq.helm = 0; }
+    bot.csDiedPrev = false; bot.csDiedRound = false;
+    csResetActorVisual(bot, bot.csTeam, slot[bot.csTeam]++);
+    csApplyEquipToBot(bot, eq);
+  });
+  bots.forEach(function(bot){ if (!bot.remote) csBotBuyLocal(bot); });
+  csSetPhaseSolo("buy", 12000);
+}
+function csStartMatchInternal(){
+  document.body.classList.add("csMode");
+  csMode.resultShown = false; csMode.awarded = false;
+  csMode.kills = 0; csMode.deaths = 0; csMode.capas = 0; csMode.dmg = 0;
+  csMode.scoreBlue = 0; csMode.scoreRed = 0; csMode.round = 1;
+  csMode.deathsLog = []; csMode.lastWinner = null;
+  csMode.startedAt = Date.now();
+  csMode.myDiedPrev = false; csMode.myDiedRound = false;
+  state.kills = 0; state.headKills = 0; state.dmgDealt = 0;
+  state.matchId = csMode.matchId || newMatchId(csMode.online ? "cs-on" : "cs-solo");
+  csMode.matchId = state.matchId;
+  zone = { x:0, z:0, r:999, fromR:999, toR:999, fromX:0, fromZ:0,
+           toX:0, toZ:0, phase:"wait", t:9999, stage:0, shrinkDur:40 };
+  flight.route = null; flight.done = true;
+  if (flight.mesh) flight.mesh.visible = false;
+  resetMarks();
+  $("roomChip").style.display = csMode.online ? "" : "none";
+  if (csMode.online) $("roomCodeHud").textContent = online.code;
+  $("killFeed").style.opacity = 0;
+  $("zoneMsg").style.display = "none";
+  $("lookHint").style.display = "none";
+  if (csMode.online){
+    csMode.coins = 500;
+    csEnterArena(csMode.arena || 0);
+    csClearRoundFx();
+    csResetPlayerRound(0);
+    csApplyEquipToState(csDefaultEquipClient(), true);
+    csMode.phase = csMode.phase || "buy";
+    csMode.phaseEndsAt = csMode.phaseEndsAt || Date.now() + 12000;
+    csSyncBarrier();
+    feed("🔵🔴 Contra Squad online! Compra na loja e toca em PRONTO 🛒");
+    /* snapshot que ja chegou antes do 3D abrir */
+    if (online.players && online.players[online.id])
+      csApplySelfSnapshot(online.players[online.id], true);
+    if (online.cs) csApplyPublic(online.cs, true);
+    csRenderHud(true);
+    return;
+  }
+  /* solo: eu + 3 aliados azuis x 4 vermelhos */
+  csMode.team = "blue"; csMode.coins = 500;
+  csMode.arena = (Math.random() * 3) | 0;
+  csApplyEquipToState(csDefaultEquipClient(), true);
+  var names = BOT_NAMES.slice().sort(function(){ return Math.random() - 0.5; });
+  var ni = 0;
+  for (var i = 0; i < 3; i++) csMakeSoloBot("blue", i + 1, names[ni++]);
+  for (var j = 0; j < 4; j++) csMakeSoloBot("red", j, names[ni++]);
+  feed("🔵🔴 Contra Squad solo: tu + 3 aliados contra 4! Primeiro a 4 rodadas 🏆");
+  csResetRoundSolo();
+}
+function csAliveTeamSolo(team){
+  var n = team === csMode.team && state && state.hp > 0 ? 1 : 0;
+  bots.forEach(function(b){
+    if (!b.remote && b.csTeam === team && b.alive) n++; });
+  return n;
+}
+function csEndRoundSolo(winner, reason){
+  if (csMode.phase !== "fight") return;
+  if (winner === "blue") csMode.scoreBlue++;
+  else if (winner === "red") csMode.scoreRed++;
+  csMode.lastWinner = winner || "draw";
+  csMode.myDiedPrev = !!csMode.myDiedRound;
+  csMode.coins += !winner ? 250 : winner === csMode.team ? 500 : 150;
+  bots.forEach(function(bot){
+    if (bot.remote) return;
+    bot.csDiedPrev = !!bot.csDiedRound;
+    bot.csCoins = (bot.csCoins || 0) +
+      (!winner ? 250 : bot.csTeam === winner ? 500 : 150);
+  });
+  input.firing = false;
+  csMode.phase = "roundEnd";
+  csMode.phaseEndsAt = Date.now() + 4000;
+  csCloseShop(); csSyncBarrier();
+  var mine = winner === csMode.team;
+  csBanner(!winner ? "🤝 RODADA EMPATADA"
+    : mine ? "🏆 RODADA VENCIDA!" : "💀 RODADA PERDIDA",
+    3400);
+  var sub = document.createElement("small");
+  sub.textContent = csMode.scoreBlue + " × " + csMode.scoreRed +
+    " · +" + (!winner ? 250 : mine ? 500 : 150) + " moedas" +
+    (reason === "tempo" ? " · acabou o tempo" : "");
+  $("csBanner").appendChild(sub);
+  if (mine) SFX.win(); else if (winner) SFX.lose();
+  csRenderHud(true);
+}
+function csCheckRoundEndSolo(){
+  if (csMode.online || csMode.phase !== "fight") return;
+  var ab = csAliveTeamSolo("blue"), ar = csAliveTeamSolo("red");
+  if (ab === 0 && ar === 0) csEndRoundSolo(null, "empate");
+  else if (ab === 0) csEndRoundSolo("red", "eliminacao");
+  else if (ar === 0) csEndRoundSolo("blue", "eliminacao");
+}
+function csOnSoloDeath(victimBot, killerBot, capa){
+  if (csMode.online || !csActive()) return;
+  var victimTeam = victimBot ? victimBot.csTeam : csMode.team;
+  var victimName = victimBot ? victimBot.name : "Você";
+  if (victimBot){
+    victimBot.csDeaths = (victimBot.csDeaths || 0) + 1;
+    victimBot.csDiedRound = true;
+  } else {
+    csMode.deaths++; csMode.myDiedRound = true;
+  }
+  var killerName = null;
+  if (killerBot){
+    killerName = killerBot.name;
+    if (killerBot.csTeam !== victimTeam){
+      killerBot.csKills = (killerBot.csKills || 0) + 1;
+      killerBot.csCoins = (killerBot.csCoins || 0) + 200;
+      if (capa) killerBot.csCapas = (killerBot.csCapas || 0) + 1;
+    }
+  } else if (victimBot && victimTeam !== csMode.team){
+    killerName = account.profile ? account.profile.name : "Você";
+    csMode.kills = state.kills;
+    csMode.capas = state.headKills || 0;
+    csMode.coins += 200;
+    feed("🪙 +200 moedas pela eliminação! Total: " + csMode.coins);
+  }
+  csMode.deathsLog.push({ victimName:victimName, victimTeam:victimTeam,
+    killerName:killerName, round:csMode.round, at:Date.now() });
+  if (csMode.deathsLog.length > 24)
+    csMode.deathsLog = csMode.deathsLog.slice(-24);
+  csRenderHud(true);
+  csCheckRoundEndSolo();
+}
+function csFinishSolo(){
+  var winner = null;
+  if (csMode.scoreBlue > csMode.scoreRed) winner = "blue";
+  else if (csMode.scoreRed > csMode.scoreBlue) winner = "red";
+  else {
+    var kb = csMode.kills, kr = 0, db = state.dmgDealt || 0, dr = 0;
+    bots.forEach(function(b){
+      if (b.remote) return;
+      if (b.csTeam === "blue"){ kb += b.csKills || 0; db += b.csDmg || 0; }
+      else { kr += b.csKills || 0; dr += b.csDmg || 0; }
+    });
+    if (kb > kr) winner = "blue";
+    else if (kr > kb) winner = "red";
+    else if (db > dr) winner = "blue";
+    else if (dr > db) winner = "red";
+  }
+  csMode.phase = "finished";
+  csMode.phaseEndsAt = 0;
+  csSyncBarrier(); csCloseShop();
+  var ev = { matchId:csMode.matchId, won:winner === csMode.team,
+    draw:!winner, quit:false, scoreBlue:csMode.scoreBlue,
+    scoreRed:csMode.scoreRed, rounds:csMode.round, team:csMode.team,
+    kills:state.kills || 0, deaths:csMode.deaths,
+    capas:state.headKills || 0, dmg:Math.round(state.dmgDealt || 0),
+    seconds:Math.max(1, Math.floor((Date.now() - csMode.startedAt) / 1000)) };
+  csReportResult(ev);
+}
+function csUpdate(dt){
+  if (!csActive()) return;
+  if (csMode.bannerUntil && performance.now() > csMode.bannerUntil){
+    csMode.bannerUntil = 0;
+    var b = $("csBanner"); if (b) b.classList.remove("on");
+  }
+  csMode.hudT -= dt;
+  if (csMode.hudT <= 0){ csMode.hudT = 0.15; csRenderHud(false); }
+  if (csMode.online && csMode.phase === "count" && !csMode.resultShown){
+    var leftOn = csPhaseLeft();
+    if (leftOn !== csMode.countShown && leftOn >= 1 && leftOn <= 3){
+      csMode.countShown = leftOn;
+      csBanner(String(leftOn) + "<small>Rodada " + csMode.round +
+        "</small>", 950);
+      SFX.pickup();
+    }
+  }
+  if (csMode.online || csMode.resultShown) return;
+  var now = Date.now();
+  if (csMode.phase === "buy" && now >= csMode.phaseEndsAt)
+    csSetPhaseSolo("count", 3000);
+  else if (csMode.phase === "count"){
+    var left = Math.ceil((csMode.phaseEndsAt - now) / 1000);
+    if (left !== csMode.countShown && left >= 1 && left <= 3){
+      csMode.countShown = left;
+      csBanner(String(left) + "<small>Rodada " + csMode.round + "</small>", 950);
+      SFX.pickup();
+    }
+    if (now >= csMode.phaseEndsAt) csSetPhaseSolo("fight", 100000);
+  } else if (csMode.phase === "fight" && now >= csMode.phaseEndsAt){
+    var ab = csAliveTeamSolo("blue"), ar = csAliveTeamSolo("red");
+    if (ab !== ar) csEndRoundSolo(ab > ar ? "blue" : "red", "tempo");
+    else {
+      var hb = state.hp > 0 ? state.hp : 0, hr = 0;
+      bots.forEach(function(bot){
+        if (bot.remote || !bot.alive) return;
+        if (bot.csTeam === "blue") hb += bot.hp; else hr += bot.hp;
+      });
+      csEndRoundSolo(hb === hr ? null : hb > hr ? "blue" : "red", "tempo");
+    }
+  } else if (csMode.phase === "roundEnd" && now >= csMode.phaseEndsAt){
+    if (csMode.scoreBlue >= 4 || csMode.scoreRed >= 4 || csMode.round >= 7)
+      csFinishSolo();
+    else { csMode.round++; csResetRoundSolo(); }
+  }
+}
+/* ---------- online ---------- */
+function csSlotOfSelf(){
+  var ids = Object.keys(online.players || {}).filter(function(id){
+    var p = online.players[id];
+    return p.cs && p.cs.team === csMode.team;
+  });
+  var i = ids.indexOf(online.id);
+  return i >= 0 ? i : 0;
+}
+function csApplySelfSnapshot(p, force){
+  if (!p || !p.cs || !csActive()) return;
+  csMode.team = p.cs.team || csMode.team;
+  csMode.coins = p.cs.coins || 0;
+  csMode.kills = p.cs.kills || 0;
+  csMode.deaths = p.cs.deaths || 0;
+  if (state) state.kills = csMode.kills;
+  if (csMode.phase === "buy") csMode.ready = !!p.cs.ready;
+  if (state && inGame && p.cs.equip &&
+      (force || (p.cs.equipVersion || 0) !== csMode.equipVersion)){
+    csMode.equipVersion = p.cs.equipVersion || 0;
+    var keepWeapon = state.weapon;
+    csApplyEquipToState(p.cs.equip, true);
+    if (csMode.phase !== "buy" &&
+        (state.bar.indexOf(keepWeapon) >= 0 || keepWeapon === "pistola")){
+      state.weapon = keepWeapon;
+      state.currentSlot = keepWeapon === "pistola" ? 2
+        : state.bar.indexOf(keepWeapon);
+      state.mag = state.ammo[keepWeapon];
+      updateGunVisual(); renderWeaponBar(); updateHUD();
+    }
+    csMode.shopSig = "";
+  }
+  csRenderHud(false);
+}
+function csApplyPublic(cs, force){
+  if (!cs) return;
+  online.cs = cs;
+  if (!csActive()){
+    csMode.active = true; csMode.online = true;
+  }
+  var prevPhase = csMode.phase, prevRound = csMode.round;
+  var prevArena = csMode.arena;
+  csMode.phase = cs.phase || csMode.phase;
+  csMode.round = cs.round || csMode.round;
+  csMode.scoreBlue = cs.scoreBlue || 0;
+  csMode.scoreRed = cs.scoreRed || 0;
+  csMode.arena = cs.arena || 0;
+  csMode.matchId = cs.matchId || csMode.matchId;
+  csMode.phaseEndsAt = cs.phaseEndsAt || 0;
+  csMode.lastWinner = cs.lastWinner || csMode.lastWinner;
+  csMode.deathsLog = (cs.deaths || []).map(function(d){
+    return { victimName:d.victimName, victimTeam:d.victimTeam,
+             killerName:d.killerName, round:d.round, at:d.at };
+  });
+  if (cs.startedAt) csMode.startedAt = cs.startedAt;
+  if (inGame && state && scene){
+    document.body.classList.add("csMode");
+    if (csMode.arena !== prevArena || !csMode.arenaGroup)
+      csEnterArena(csMode.arena);
+    var newBuy = csMode.phase === "buy" &&
+      (prevPhase !== "buy" || prevRound !== csMode.round || force);
+    if (newBuy && cs.state === "playing"){
+      csMode.ready = false; csMode.shopSig = "";
+      csClearRoundFx();
+      stopSpectate();
+      online.dead = false; online.downed = false;
+      csResetPlayerRound(csSlotOfSelf());
+      bots.forEach(function(b){
+        if (!b.remote) return;
+        b.alive = true; b.deadT = 0; b.hp = b.maxHp || MAX_HP;
+        b.parts.group.visible = true;
+        b.parts.group.rotation.x = 0;
+        if (b.tx != null) b.parts.group.position.set(b.tx, b.ty || 0, b.tz);
+        if (b.barBg) b.barBg.visible = true;
+        if (b.label) b.label.visible = true;
+        updateBotBar(b);
+      });
+      csBanner("🛒 COMPRAS DA RODADA<small>Rodada " + csMode.round +
+        " · compra e toca em PRONTO</small>", 2200);
+      csOpenShop();
+    } else if (csMode.phase === "count" && prevPhase !== "count"){
+      csCloseShop();
+      csBanner("⏳ PREPARA…<small>Rodada " + csMode.round + "</small>", 900);
+    } else if (csMode.phase === "fight" && prevPhase !== "fight"){
+      csCloseShop();
+      csBanner("⚔️ LUTA!<small>Elimina a equipe inteira</small>", 1400);
+      SFX.pickup();
+    }
+    csSyncBarrier();
+    csRenderHud(true);
+  }
+  updateCsQueueUi();
+}
+function onCsStart(cs){
+  if (cs) csApplyPublic(cs, false);
+  if (csMode.queueTimer){ clearInterval(csMode.queueTimer);
+    csMode.queueTimer = null; }
+  $("csOverlay").style.display = "none";
+  if (!online.started && !inGame) beginPlay(true);
+}
+function csHandleEvent(ev){
+  if (!ev || String(ev.kind || "").indexOf("cs_") !== 0) return false;
+  if (ev.kind === "cs_start"){ onCsStart(ev.cs); return true; }
+  if (ev.kind === "cs_phase"){ csApplyPublic(ev.cs, false); return true; }
+  if (ev.kind === "cs_round_end"){
+    if (ev.cs) csApplyPublic(ev.cs, false);
+    input.firing = false;
+    csCloseShop();
+    var winner = ev.winner || null;
+    var mine = winner === csMode.team;
+    csBanner(!winner ? "🤝 RODADA EMPATADA"
+      : mine ? "🏆 RODADA VENCIDA!" : "💀 RODADA PERDIDA", 3400);
+    var sub = document.createElement("small");
+    sub.textContent = csMode.scoreBlue + " × " + csMode.scoreRed +
+      " · +" + (!winner ? 250 : mine ? 500 : 150) + " moedas";
+    $("csBanner").appendChild(sub);
+    if (mine) SFX.win(); else if (winner) SFX.lose();
+    csRenderHud(true);
+    return true;
+  }
+  if (ev.kind === "cs_end"){
+    if (ev.cs) csApplyPublic(ev.cs, false);
+    csCloseShop();
+    feed(ev.winner === csMode.team ? "🏆 Teu time venceu o Contra Squad!"
+      : ev.winner ? "💀 O outro time venceu o Contra Squad."
+      : "🤝 Contra Squad empatado!");
+    return true;
+  }
+  if (ev.kind === "cs_result"){
+    csReportResult(ev);
+    return true;
+  }
+  if (ev.kind === "cs_quit"){
+    if (ev.id !== online.id)
+      feed("🚪 " + (ev.name || "Um player") +
+        " quitou do Contra Squad (-30 pts pra ele). Um bot entrou no lugar.");
+    return true;
+  }
+  return true;
+}
+function csCleanup(){
+  if (csMode.queueTimer){ clearInterval(csMode.queueTimer);
+    csMode.queueTimer = null; }
+  csCloseShop();
+  csExitArena();
+  csMode.active = false; csMode.online = false; csMode.phase = null;
+  csMode.round = 0; csMode.scoreBlue = 0; csMode.scoreRed = 0;
+  csMode.resultShown = false; csMode.awarded = false;
+  csMode.hudSig = ""; csMode.shopSig = ""; csMode.bannerUntil = 0;
+  online.cs = null;
+}
+function csQuitEstimate(){
+  return { matchId:csMode.matchId || newMatchId("cs-quit"),
+    won:false, draw:false, quit:true,
+    scoreBlue:csMode.scoreBlue, scoreRed:csMode.scoreRed,
+    rounds:Math.max(1, csMode.round), team:csMode.team,
+    kills:csMode.online ? csMode.kills : (state ? state.kills || 0 : 0),
+    deaths:csMode.deaths, capas:state ? state.headKills || 0 : 0,
+    dmg:state ? Math.round(state.dmgDealt || 0) : 0,
+    seconds:Math.max(1, Math.floor((Date.now() - csMode.startedAt) / 1000)),
+    localEstimate:true };
+}
+/* ---------- tela do Contra Squad ---------- */
+function csMsg(t){ var el = $("csMsg"); if (el) el.textContent = t || ""; }
+function renderCsScreen(){
+  var info = myCsInfo();
+  $("csIco").innerHTML = rankIconSvg(info);
+  $("csRankName").textContent = info.label;
+  $("csRankName").style.color = info.color;
+  $("csRankPts").textContent = info.points.toLocaleString("pt-BR") +
+    " pontos CS" + (info.local ? " · neste celular" : "");
+  var pct = info.nextAt
+    ? Math.max(0, Math.min(100, info.into / info.span * 100)) : 100;
+  $("csBarFill").style.width = pct + "%";
+  $("csRankNext").textContent = info.nextAt
+    ? "Faltam " + (info.nextAt - info.points) + " pra próxima divisão"
+    : "Patente máxima do Contra Squad 👑";
+  $("csStatsLine").textContent = "Partidas " + (info.matches || 0) +
+    " · Vitórias " + (info.wins || 0) + " · Derrotas " + (info.losses || 0) +
+    " · Empates " + (info.draws || 0) + " · Eliminações " + (info.kills || 0) +
+    " · Taxa " + (info.winRate || 0) + "%" +
+    ((info.streak || 0) > 1 ? " · 🔥 " + info.streak + " vitórias seguidas" : "");
+  $("csPrices").innerHTML = CS_ITEMS_CLIENT.map(function(it){
+    return '<div class="csPrice"><span>' + it.icon + " " + it.name +
+      '</span><b>🪙 ' + it.price + "</b></div>";
+  }).join("");
+  var hist = (info.history || []).slice().reverse();
+  $("csHistory").innerHTML = hist.length ? hist.map(function(h){
+    var res = h.quit ? "🚪 quitou" : h.draw ? "🤝 empate"
+      : h.won ? "🏆 vitória" : "💀 derrota";
+    return '<div class="csHist"><span>' + res + " · " +
+      (h.scoreBlue || 0) + "×" + (h.scoreRed || 0) +
+      " · 💀 " + (h.kills || 0) + '</span><b class="' +
+      ((h.delta || 0) >= 0 ? "plus" : "minus") + '">' +
+      ((h.delta || 0) > 0 ? "+" : "") + (h.delta || 0) + " pts</b></div>";
+  }).join("") : '<p class="note">Nenhuma partida de Contra Squad ainda. Joga a primeira! 🔵🔴</p>';
+  updateCsQueueUi();
+}
+function loadCsRanking(){
+  var el = $("csRanking");
+  if (location.protocol.indexOf("http") !== 0){
+    el.innerHTML = '<p class="note">Ranking só pelo link do jogo.</p>';
+    return;
+  }
+  el.innerHTML = '<p class="note">Carregando ranking…</p>';
+  apiPost("/api/loja/cs-ranking", {}).then(function(j){
+    if (!j || !j.ok || !Array.isArray(j.ranking)) throw new Error("rank");
+    el.innerHTML = j.ranking.length ? j.ranking.map(function(p, i){
+      return '<div class="csRankRow"><span>' + (i + 1) + ". " +
+        escHtml(p.name) + ' <small style="color:' + p.counterSquad.color +
+        '">' + escHtml(p.counterSquad.label) + '</small></span><b>' +
+        p.counterSquad.points.toLocaleString("pt-BR") + " pts</b></div>";
+    }).join("") : '<p class="note">Ninguém no ranking ainda — sê o primeiro! 👑</p>';
+  }).catch(function(){
+    el.innerHTML = '<p class="note">Não consegui carregar o ranking agora.</p>';
+  });
+}
+function openCs(){
+  setGameMode("contra");
+  renderCsScreen();
+  $("csOverlay").style.display = "flex";
+  loadCsRanking();
+}
+function updateCsQueueUi(){
+  var box = $("csQueueBox");
+  if (!box) return;
+  var cs = online.cs;
+  var inQueue = !!(online.active && cs &&
+    (cs.state === "queue" || cs.state === "lobby") && !inGame);
+  if (!inQueue){
+    box.style.display = "none";
+    $("csPlayBtns").style.display = "";
+    return;
+  }
+  box.style.display = "block";
+  $("csPlayBtns").style.display = "none";
+  var players = Object.keys(online.players || {}).map(function(id){
+    return online.players[id]; });
+  var humans = players.filter(function(p){ return !p.bot; }).length;
+  $("csQueueTitle").textContent = cs.privateRoom
+    ? "🏠 Sala privada do Contra Squad" : "⏳ Fila do Contra Squad";
+  $("csQueueCount").textContent = humans + "/8";
+  $("csQueueCode").textContent = online.code || "----";
+  var left = cs.queueEndsAt
+    ? Math.max(0, Math.ceil((cs.queueEndsAt -
+        (Date.now() + (online.serverOffset || 0))) / 1000)) : 0;
+  $("csQueueTimer").textContent = cs.privateRoom
+    ? (cs.leaderId === online.id
+        ? "Tu és o líder: manda o código e toca em INICIAR PARTIDA."
+        : "Esperando o líder iniciar… completa com bots.")
+    : left > 0 ? "Começa em " + left + "s (completa com bots se precisar)"
+    : "Começando…";
+  ["blue","red"].forEach(function(team){
+    var el = $(team === "blue" ? "csQueueBlue" : "csQueueRed");
+    var list = players.filter(function(p){
+      return p.cs && p.cs.team === team; });
+    var html = '<div class="csQHead">' + csTeamName(team) + "</div>";
+    for (var i = 0; i < 4; i++){
+      var p = list[i];
+      html += '<div class="csQRow">' + (p
+        ? (team === "blue" ? "🔵 " : "🔴 ") + escHtml(p.name) +
+          (p.id === online.id ? " (tu)" : "") + (p.bot ? " 🤖" : "")
+        : "🤖 bot completa") + "</div>";
+    }
+    el.innerHTML = html;
+  });
+  $("btnCsStartRoom").style.display =
+    cs.privateRoom && cs.leaderId === online.id ? "" : "none";
+}
+function csEnterOnline(j, name){
+  enterRoom(j, name, { cs:true });
+  csMode.active = true; csMode.online = true;
+  if (j.cs) csApplyPublic(j.cs, false);
+  var self = (j.players || []).filter(function(p){
+    return p.id === j.id; })[0];
+  if (self && self.cs) csMode.team = self.cs.team;
+  openCs();
+  updateCsQueueUi();
+  if (csMode.queueTimer) clearInterval(csMode.queueTimer);
+  csMode.queueTimer = setInterval(updateCsQueueUi, 500);
+  if (j.cs && j.cs.state === "playing") onCsStart(j.cs);
+}
+function csOnlineRequest(pathName, extra, waiting){
+  if (location.protocol.indexOf("http") !== 0){
+    csMsg("🌐 Contra Squad online só funciona pelo link do jogo (não no arquivo baixado).");
+    openCs(); return;
+  }
+  openCs();
+  if (online.active && online.cs && !inGame){
+    updateCsQueueUi(); return;
+  }
+  if (online.active) leaveOnline();
+  csCleanup();
+  var name = account.profile ? account.profile.name : onlineName();
+  csMsg(waiting);
+  var body = { name:name, color:settings.color,
+    sessionToken:account.token, character:myCharacter() };
+  if (extra) for (var k in extra) body[k] = extra[k];
+  apiPost(pathName, body).then(function(j){
+    if (!j.ok){
+      csMsg(j.error === "partida_comecou"
+        ? "❌ Essa partida já começou. Entra na fila pública!"
+        : j.error === "sala_cheia" ? "❌ Essa sala já está cheia (8 jogadores)."
+        : roomError(j));
+      return;
+    }
+    csMsg("");
+    csEnterOnline(j, name);
+  }).catch(function(){
+    csMsg("❌ Não consegui conectar. O servidor pode estar acordando, espera 1 min.");
+  });
+}
+function startCsSolo(){
+  audio();
+  if (online.active) leaveOnline();
+  csCleanup();
+  csMode.active = true; csMode.online = false; csMode.team = "blue";
+  csMode.matchId = newMatchId("cs-solo");
+  $("csOverlay").style.display = "none";
+  beginPlay(false);
+}
+
 /* ================= PARTIDA ================= */
 var BOT_COLORS = [0x2e9bff,0x37d67a,0xff4757,0xb45cff,0x17c3c3,0xffd23e,0xff5c8a,0x8a5cff,0x3ddc84,0xff7a45,0x00c2a8,0xff6b1e,0x4db2ff,0xe84393,0x9acd32,0xffc400,0x7a3cff,0x35c4ff,0xf368e0];
 var BOT_NAMES = ["Rex","Luna","Fox","Nina","Bolt","Maya","Zed","Ivy","Thor","Lia","Kai","Bia","Leo","Mel","Rui","Ana","Davi","Lara","Enzo"];
@@ -15962,7 +17589,7 @@ function startMatch(){
   clearBots();
   /* loot aleatorio: solo sorteia novo a cada partida; online usa a
      seed da sala (servidor) = mesmo loot nos mesmos lugares pra todos */
-  applyLootRoll(online.active && online.lootSeed
+  if (!csActive()) applyLootRoll(online.active && online.lootSeed
     ? online.lootSeed
     : (Math.random() * 1e9) | 0);
   grenades.forEach(function(gr){ scene.remove(gr.group); });
@@ -15981,7 +17608,8 @@ function startMatch(){
     vel:new THREE.Vector3(), recoil:0, squash:0, landDip:0,
     coyote:0, jumpBuffer:0, lean:0,
     startAt:performance.now(), over:false, zoneDmgTick:0,
-    matchId:newMatchId(online.active ? "on" : "solo"), headKills:0,
+    matchId:csActive() && csMode.matchId ? csMode.matchId
+      : newMatchId(online.active ? "on" : "solo"), headKills:0,
     dropPhase:"landed", dropVy:0,
     bloom:0, kickPitch:0, aim:0, swapT:0, reloadDur:0, bobPhase:0,
     aimSpread:0.01, aimSpreadVel:0, breathT:0, swayX:0, swayY:0,
@@ -16019,9 +17647,10 @@ function startMatch(){
   bullets.forEach(function(b){ b.active = false; b.mesh.visible = false; });
   casings.forEach(function(c){ c.active = false; c.mesh.visible = false; });
   resetMarks();
-  setupFlightForMatch();          /* comeca no aviao (solo e online no horario) */
+  if (!csActive()) setupFlightForMatch(); /* CS nao tem aviao */
   applyFirstPersonVisibility();
   renderWeaponBar();
+  if (csActive()){ csStartMatchInternal(); return; }
 
   for (var i=0;i<(online.active ? 0 : Math.min(d.bots, Math.min(14, settings.players || 14) - 1));i++){   /* online: sem bots; solo: players dos Ajustes (padrao/maximo 14) */
     var parts = makeCharacter(BOT_COLORS[i%BOT_COLORS.length], 0x333a44);
@@ -16211,7 +17840,8 @@ function showLikeFx(fromName, likes){
    Conta = salvo no servidor (ultimas 30); sem conta = neste celular
    e importa ao entrar. Unifica solo/classico/ranqueada/equipe. */
 var MH_MODES = { solo:"🎮 Solo", classico:"🌐 Clássico online",
-  ranqueada:"🏆 Ranqueada", equipe:"👥 Ranqueada em equipe" };
+  ranqueada:"🏆 Ranqueada", equipe:"👥 Ranqueada em equipe",
+  contra:"🔵🔴 Contra Squad" };
 function cleanMatchEntryClient(raw){
   var r = (raw && typeof raw === "object") ? raw : {};
   function ci(v,a,b){ var n = Math.floor(Number(v));
@@ -16219,20 +17849,30 @@ function cleanMatchEntryClient(raw){
   var mode = String(r.mode || "solo").toLowerCase();
   if (mode === "online") mode = "classico";
   if (mode === "ranked") mode = r.team ? "equipe" : "ranqueada";
+  if (mode === "contra-squad" || mode === "cs") mode = "contra";
   if (!MH_MODES[mode]) mode = "solo";
   if (r.team && mode === "ranqueada") mode = "equipe";
   var place = ci(r.place, 0, 14);
+  var rankedMode = mode === "ranqueada" || mode === "equipe" ||
+    mode === "contra";
   return { matchId:r.matchId || null, mode:mode, place:place,
     total:ci(r.total,0,14), teamPlace:ci(r.teamPlace,0,14),
-    teamCount:ci(r.teamCount,0,14), kills:ci(r.kills,0,20),
-    capas:ci(r.capas,0,20), dmg:ci(r.dmg,0,99999),
-    seconds:ci(r.seconds,0,3600),
-    delta:(mode === "ranqueada" || mode === "equipe") && r.delta != null
-      ? ci(r.delta,-200,200) : null,
-    rankPts:(mode === "ranqueada" || mode === "equipe") && r.rankPts != null
+    teamCount:ci(r.teamCount,0,14),
+    kills:ci(r.kills,0,mode === "contra" ? 28 : 20),
+    capas:ci(r.capas,0,mode === "contra" ? 28 : 20),
+    dmg:ci(r.dmg,0,99999), seconds:ci(r.seconds,0,3600),
+    deaths:ci(r.deaths,0,mode === "contra" ? 7 : 99),
+    scoreBlue:ci(r.scoreBlue,0,4), scoreRed:ci(r.scoreRed,0,4),
+    rounds:ci(r.rounds,0,7),
+    team:mode === "contra" ? (r.team === "red" ? "red" : "blue") : null,
+    draw:!!r.draw,
+    delta:rankedMode && r.delta != null ? ci(r.delta,-200,200) : null,
+    rankPts:rankedMode && r.rankPts != null
       ? ci(r.rankPts,1000,99999) : null,
     quit:!!r.quit, penalty:ci(r.penalty,0,200),
-    won:place === 1 && !r.quit, at:ci(r.at,0,4102444800000) || Date.now() };
+    won:mode === "contra" ? !!r.won && !r.quit
+      : place === 1 && !r.quit,
+    at:ci(r.at,0,4102444800000) || Date.now() };
 }
 function isGhostMatchEntryClient(h){
   return !!h && h.mode === "classico" && !h.place && !h.dmg &&
@@ -16289,24 +17929,31 @@ function mhTime(secs){
 }
 function mhKey(h){ return (h.matchId || "") + "|" + h.mode + "|" + h.at; }
 function matchCardHtml(h){
-  var booyah = h.won || h.place === 1;
-  var placeTxt = booyah ? "BOOYAH!" : h.place ? "#" + h.place : "—";
-  var sub = booyah ? "#1" : h.total ? "de " + h.total : "COLOCAÇÃO";
+  var isCs = h.mode === "contra";
+  var booyah = !isCs && (h.won || h.place === 1);
+  var placeTxt = isCs ? (h.scoreBlue || 0) + "×" + (h.scoreRed || 0)
+    : booyah ? "BOOYAH!" : h.place ? "#" + h.place : "—";
+  var sub = isCs ? (h.quit ? "QUITOU" : h.draw ? "EMPATE"
+      : h.won ? "VITÓRIA" : "DERROTA")
+    : booyah ? "#1" : h.total ? "de " + h.total : "COLOCAÇÃO";
   var delta = h.delta != null
     ? '<span class="mhDelta ' + (h.delta >= 0 ? "plus" : "minus") + '">' +
       (h.delta >= 0 ? "+" : "") + h.delta + '<small>PONTOS</small></span>' : "";
-  return '<button type="button" class="mhCard' + (booyah ? " booyah" :
-      h.place && h.place <= 3 ? " top3" : "") + '" data-mh="' +
+  return '<button type="button" class="mhCard' + (booyah || (isCs && h.won)
+      ? " booyah" : h.place && h.place <= 3 ? " top3" : "") + '" data-mh="' +
     escHtml(mhKey(h)) + '">' +
     '<span class="mhPlace"><span class="n">' + placeTxt + '</span>' +
     '<span class="t">' + sub + '</span></span>' +
     '<span class="mhMain"><span class="mhMode">' + MH_MODES[h.mode] +
     (h.quit ? " · 🚪 quitou" : "") +
-    ((h.mode === "ranqueada" || h.mode === "equipe")
+    ((h.mode === "ranqueada" || h.mode === "equipe" || isCs)
       ? ' <span class="rkInline">' + rankIconSvg(rankFromPointsClient(
-          h.rankPts || myRankedInfo().points)) +
+          h.rankPts || (isCs ? myCsInfo().points
+                             : myRankedInfo().points))) +
         escHtml(rankFromPointsClient(
-          h.rankPts || myRankedInfo().points).label) + '</span>' : "") +
+          h.rankPts || (isCs ? myCsInfo().points
+                             : myRankedInfo().points)).label) +
+        '</span>' : "") +
     '</span>' +
     '<span class="mhDate" style="display:block">' + mhDate(h.at) + '</span>' +
     '<span class="mhStats">' +
@@ -16322,10 +17969,15 @@ function renderMatchCards(el, list, emptyText){
 }
 function openMatchDetail(h){
   if (!h) return;
-  var booyah = h.won || h.place === 1;
+  var isCs = h.mode === "contra";
+  var booyah = !isCs && (h.won || h.place === 1);
   var placeEl = $("mhDetPlace");
-  placeEl.textContent = booyah ? "🏆 BOOYAH!" : h.place ? "#" + h.place : "—";
-  placeEl.className = "mhDetPlace" + (booyah ? " booyah" : "");
+  placeEl.textContent = isCs
+    ? (h.quit ? "🚪 " : h.draw ? "🤝 " : h.won ? "🏆 " : "💀 ") +
+      (h.scoreBlue || 0) + " × " + (h.scoreRed || 0)
+    : booyah ? "🏆 BOOYAH!" : h.place ? "#" + h.place : "—";
+  placeEl.className = "mhDetPlace" +
+    (booyah || (isCs && h.won) ? " booyah" : "");
   $("mhDetMode").textContent = MH_MODES[h.mode] + (h.quit ? " · 🚪 quitou" : "");
   $("mhDetDate").textContent = mhDate(h.at);
   var cells = [
@@ -16333,6 +17985,13 @@ function openMatchDetail(h){
     ["💥 DANO", h.dmg.toLocaleString("pt-BR")],
     ["⏱️ TEMPO", mhTime(h.seconds)]
   ];
+  if (isCs){
+    cells.push(["🔵🔴 PLACAR",
+      (h.scoreBlue || 0) + " × " + (h.scoreRed || 0)]);
+    cells.push(["🏁 RODADAS", h.rounds || 0]);
+    cells.push(["👥 TEU TIME", h.team === "red" ? "🔴 Vermelho" : "🔵 Azul"]);
+    cells.push(["💀 MORTES", h.deaths || 0]);
+  }
   if (h.place) cells.push(["🏅 COLOCAÇÃO",
     "#" + h.place + (h.total ? " de " + h.total : "")]);
   if (h.mode === "equipe" && h.teamPlace)
@@ -16340,10 +17999,12 @@ function openMatchDetail(h){
       (h.teamCount ? " de " + h.teamCount : "")]);
   if (h.delta != null) cells.push(["🏆 PONTOS",
     (h.delta >= 0 ? "+" : "") + h.delta]);
-  if (h.mode === "ranqueada" || h.mode === "equipe"){
-    var rkInfo = rankFromPointsClient(h.rankPts || myRankedInfo().points);
-    cells.push(["PATENTE", '<span class="rkInline big">' +
-      rankIconSvg(rkInfo) + escHtml(rkInfo.label) + "</span>"]);
+  if (h.mode === "ranqueada" || h.mode === "equipe" || isCs){
+    var rkInfo = rankFromPointsClient(h.rankPts ||
+      (isCs ? myCsInfo().points : myRankedInfo().points));
+    cells.push([isCs ? "PATENTE CS" : "PATENTE",
+      '<span class="rkInline big">' + rankIconSvg(rkInfo) +
+      escHtml(rkInfo.label) + "</span>"]);
   }
   if (h.quit && h.penalty) cells.push(["🚪 PUNIÇÃO", "-" + h.penalty]);
   $("mhDetGrid").innerHTML = cells.map(function(a){
@@ -16382,8 +18043,9 @@ $("pfHistMore").addEventListener("click", function(){
   pfHistShowAll = !pfHistShowAll; renderProfileHistory();
 });
 /* REGRA DO TELAR (Vice): tela SO quem te matou, em qualquer modo
-   (solo e equipe). Sem setas/lista pra trocar. Se quem te matou
-   morrer, segue a cadeia (quem matou ele) ou volta pro resultado. */
+   BR (solo e equipe). Sem setas/lista pra trocar. Se quem te matou
+   morrer, segue a cadeia (quem matou ele) ou volta pro resultado.
+   EXCECAO pedida por ele: Contra Squad tela companheiros vivos. */
 function specAlive(b){
   return b.alive && (!b.dropPhase || b.dropPhase === "landed") && b.drop !== 1;
 }
@@ -16396,11 +18058,19 @@ function specChainBot(){
   })[0] || null;
 }
 function specTargets(){
+  if (csActive()){
+    /* CONTRA SQUAD (pedido do Vice): tela os COMPANHEIROS vivos
+       e alterna entre eles. Fora do CS continua so quem te matou. */
+    return bots.filter(function(b){
+      return specAlive(b) && csIsAlly(b) && b.id !== online.id;
+    });
+  }
   var t = specChainBot();
   return t ? [t] : [];
 }
 function endSpectateToResult(){
   stopSpectate();
+  if (csActive()) return; /* rodada/partida CS segue pelo fluxo proprio */
   if (spectate.resultShown) $("endOverlay").style.display = "flex";
   else if (online.active && !online.ranked)
     feed("👀 Fim do telar — voltando já…");
@@ -16408,6 +18078,15 @@ function endSpectateToResult(){
 }
 function advanceSpecChain(deadBot){
   if (!spectate.on) return;
+  if (csActive()){
+    var mates = specTargets();
+    if (mates.length){
+      setSpecTarget(mates[0]);
+      feed("👀 " + (deadBot ? deadBot.name : "Companheiro") +
+        " caiu! Telando " + mates[0].name);
+    } else stopSpectate();
+    return;
+  }
   var next = null;
   if (deadBot && (deadBot.killedById || deadBot.killedByName))
     next = bots.filter(function(b){
@@ -16449,7 +18128,8 @@ function setSpecTarget(bot){
 function startSpectate(preferId){
   var list = specTargets();
   if (!list.length){
-    feed("👀 Quem te matou já caiu também.");
+    feed(csActive() ? "👀 Nenhum companheiro vivo pra telar."
+      : "👀 Quem te matou já caiu também.");
     if (spectate.resultShown) $("endOverlay").style.display = "flex";
     return false;
   }
@@ -16458,9 +18138,11 @@ function startSpectate(preferId){
   $("spectateHud").classList.add("on");
   $("respawnMsg").style.display = "none";
   input.firing = false; input.aiming = false; input.joyX = 0; input.joyY = 0;
-  var pick = list[0];   /* so quem te matou (cadeia), qualquer modo */
+  var pick = list[0];
   setSpecTarget(pick);
-  feed("👀 Telando " + pick.name + " (quem te matou) · 👍 LIKE nele!");
+  if (csActive())
+    feed("👀 Telando teu companheiro " + pick.name + " · usa as setas pra trocar");
+  else feed("👀 Telando " + pick.name + " (quem te matou) · 👍 LIKE nele!");
   return true;
 }
 function stopSpectate(){
@@ -16502,7 +18184,17 @@ function renderSpectateHud(){
     " · 💀 " + (t.kills || 0) + " · " +
     ((WEAPONS[t.weapon] && WEAPONS[t.weapon].name) || t.weapon || "arma") +
     " · 👍 " + likeCountOf(t).toLocaleString("pt-BR") +
-    (online.active && !online.ranked && online.dead ? " · voltando já…" : "");
+    (online.active && !online.ranked && !csActive() && online.dead
+      ? " · voltando já…" : "");
+  if (csActive()){
+    var lastDeath = csMode.deathsLog[csMode.deathsLog.length - 1];
+    metaTxt += " · " + csTeamName(csActorTeam(t)) +
+      (spectate.killerName
+        ? " · quem te eliminou: " + spectate.killerName : "") +
+      (lastDeath && lastDeath.killerName
+        ? " · última: " + lastDeath.killerName + " 💀 " +
+          lastDeath.victimName : "");
+  }
   if (spectate._hudMeta !== metaTxt){
     spectate._hudMeta = metaTxt;
     $("specMeta").textContent = metaTxt;
@@ -16514,7 +18206,8 @@ function renderSpectateHud(){
     $("specHpFill").style.background = hp <= 60
       ? "linear-gradient(90deg,#ff4757,#ff8a5c)" : "linear-gradient(90deg,#37d67a,#b6ff5e)";
   }
-  var canCycle = false;   /* sem setas/lista: so quem te matou */
+  var canCycle = false;
+  if (csActive() && specTargets().length > 1) canCycle = true;
   ["btnSpecPrev", "btnSpecNext", "btnSpecList"].forEach(function(id){
     var b = $(id); if (b) b.style.display = canCycle ? "" : "none";
   });
@@ -17126,6 +18819,18 @@ function moveActor(pos, dx, dz, radius){
     pos.z += sz; resolveAxis(pos, radius, "z", prevZ);
   }
   depenetrate(pos, radius, startPos);
+  if (typeof csActive === "function" && csActive()){
+    pos.x = Math.max(-CS_BOUNDS_CLIENT.x + radius,
+                     Math.min(CS_BOUNDS_CLIENT.x - radius, pos.x));
+    pos.z = Math.max(-CS_BOUNDS_CLIENT.z + radius,
+                     Math.min(CS_BOUNDS_CLIENT.z - radius, pos.z));
+    if (csMode.phase !== "fight" && csMode.phase !== "finished" &&
+        pos === (typeof player !== "undefined" ? player.position : null)){
+      if (csMode.team === "blue") pos.x = Math.min(pos.x, -1.2);
+      else pos.x = Math.max(pos.x, 1.2);
+    }
+    return;
+  }
   pos.x = Math.max(-MAP_HALF+1, Math.min(MAP_HALF-1, pos.x));
   pos.z = Math.max(-MAP_HALF+1, Math.min(MAP_HALF-1, pos.z));
 }
@@ -17187,6 +18892,8 @@ function damagePlayer(amount, fromBot, cause, fromPos){
     if (hb){ hb.classList.add("hurt");
       setTimeout(function(){ hb.classList.remove("hurt"); }, 350); } }
   if (online.active) return;   /* online: quem decide a vida e o servidor */
+  if (csActive() && !csCanFight()) return;
+  if (csActive() && fromBot && csIsAlly(fromBot)) return;
   if (!state || state.over || isDropping()) return;
   if (cause !== "zona" && cause !== "queda"){
     var ap = applyArmorDamage(state, amount, false);
@@ -17205,7 +18912,21 @@ function damagePlayer(amount, fromBot, cause, fromPos){
   updateHUD();
   if (state.hp <= 0){
     state.hp = 0; updateHUD();
-    endMatch(false, fromBot ? fromBot.name : null);
+    if (csActive()){
+      state.over = true;
+      input.firing = false; input.aiming = false;
+      spectate.killerName = fromBot ? fromBot.name : null;
+      spectate.killerId = fromBot ? (fromBot.id || null) : null;
+      spectate.chainId = spectate.killerId;
+      spectate.chainName = spectate.killerName;
+      csOnSoloDeath(null, fromBot || null, false);
+      feed(fromBot ? "💀 " + fromBot.name + " te eliminou! Telando teus companheiros…"
+                   : "💀 Você caiu! Telando teus companheiros…");
+      setTimeout(function(){
+        if (csActive() && state && state.hp <= 0 &&
+            csMode.phase === "fight") startSpectate();
+      }, 900);
+    } else endMatch(false, fromBot ? fromBot.name : null);
   }
 }
 
@@ -17223,7 +18944,7 @@ function killBot(bot, killerBot, capa){
     startEmoteOn(killerBot.parts, botEmotes[(Math.random() * botEmotes.length) | 0]);
   }
   bot.barBg.visible = false;
-  dropBotLoot(bot);   /* caixa de loot do morto, estilo FF */
+  if (!csActive()) dropBotLoot(bot);   /* caixa de loot do morto, estilo FF */
   if (killerBot){
     killerBot.kills = (killerBot.kills || 0) + 1;
     feed("💥 " + killerBot.name + " eliminou " + bot.name);
@@ -17235,11 +18956,14 @@ function killBot(bot, killerBot, capa){
               : "💥 Você eliminou " + bot.name + "!");
   }
   updateHUD();
+  if (csActive()){ csOnSoloDeath(bot, killerBot || null, !!capa); return; }
   if (bots.every(function(b){ return !b.alive; }) && !state.over) endMatch(true, null);
 }
 /* bot apanhando de outro bot: revida mirando em quem atirou */
 function damageBotByBot(victim, amount, attacker){
   if (!victim.alive || victim.remote) return;
+  if (csActive() && (!csCanFight() ||
+      (attacker && csActorTeam(attacker) === victim.csTeam))) return;
   if (attacker && attacker.parts){
     var aEye = attacker.parts.group.position.clone(); aEye.y += 1.55;
     var vEye = victim.parts.group.position.clone(); vEye.y += 1.3;
@@ -17250,6 +18974,8 @@ function damageBotByBot(victim, amount, attacker){
   if (apB.broken && victim.parts.setArmor)
     victim.parts.setArmor(victim.vest, victim.helm);
   victim.hp -= apB.dmg;
+  if (csActive() && attacker)
+    attacker.csDmg = (attacker.csDmg || 0) + apB.dmg;
   victim.foe = attacker;
   victim.foeScanT = Math.max(victim.foeScanT || 0, 0.6);
   updateBotBar(victim);
@@ -17321,10 +19047,16 @@ function endMatch(won, killerName){
 }
 
 function endToMenu(){
+  var csQuitEv = null;
+  if (csActive() && csMode.online && online.active && online.cs &&
+      online.cs.state === "playing" && !csMode.resultShown &&
+      !csMode.awarded)
+    csQuitEv = csQuitEstimate();
   stopSpectate();
   cancelMyEmote();
   closeEmoteWheel();
   if (online.active) leaveOnline();
+  if (csActive()) csCleanup();
   input.aiming = false; input.firing = false;
   setRunToggle(false);
   lookId = null; joyId = null; input.joyX = 0; input.joyY = 0;
@@ -17347,6 +19079,7 @@ function endToMenu(){
   $("loadMsg").textContent = "";
   updateCoinHud();
   initLobby();   /* volta pro lobby com saldo/skin atualizados */
+  if (csQuitEv) csReportResult(csQuitEv);
 }
 
 
@@ -17466,6 +19199,7 @@ function updateAimAssist(dt){
     bot._aimPX = bp.x; bot._aimPZ = bp.z; bot._aimPY = bp.y;
     if (!bot.alive || bot.downed || bot.dropPhase === "plane") continue;
     if (bot.remote && typeof isTeammate === "function" && isTeammate(bot)) continue;
+    if (csActive() && csIsAlly(bot)) continue;
     var lead = strength > 0 ? (scoped ? 0.14 : 0.12) : 0;
     var tx = bp.x + (bot._aimVX || 0) * lead;
     var tz = bp.z + (bot._aimVZ || 0) * lead;
@@ -17815,6 +19549,7 @@ function shotTargetsNear(from, far, out){
   for (var bi=0;bi<bots.length;bi++){
     var b = bots[bi];
     if (!b.alive || (b.remote && isTeammate(b))) continue;
+    if (csActive() && csIsAlly(b)) continue;
     var bp = b.parts.group.position;
     var bx = bp.x - from.x, by = bp.y + 1 - from.y, bz = bp.z - from.z;
     var bl = lim + 2;
@@ -18063,6 +19798,7 @@ function updateBullets(dt){
   }
 }
 function meleeSwing(punch){
+  if (csActive() && !csCanFight()) return;
   var w = WEAPONS.bastao;
   var dmg = punch ? 18 : w.dmg;
   state.fireCd = punch ? 0.45 : w.rate;
@@ -18074,6 +19810,7 @@ function meleeSwing(punch){
   bots.forEach(function(bot){
     if (!bot.alive) return;
     if (bot.remote && isTeammate(bot)) return; /* sem fogo amigo */
+    if (csActive() && csIsAlly(bot)) return;
     var bp = bot.parts.group.position;
     var dx = bp.x - player.position.x, dz = bp.z - player.position.z;
     var dist = Math.hypot(dx, dz);
@@ -18129,6 +19866,7 @@ function meleeSwing(punch){
   }
 }
 function playerShoot(){
+  if (csActive() && !csCanFight()) return;
   cancelAutoRun();                          /* atirar para a corrida automatica */
   if (isDropping() || state.reloading > 0) return; /* trocar de arma nao trava o tiro */
   if (online.active && online.downed) return; /* caido nao atira */
@@ -20418,11 +22156,16 @@ function updateAirdrop(dt){
 }
 var HEAL_TIME = 3;   /* segundos usando o kit, igual FF */
 function useKit(){
+  if (csActive() && !csCanFight()){
+    feed("💊 Kit só durante a luta!"); return;
+  }
   cancelAutoRun();                          /* kit para a corrida automatica */
   if (!state || state.over || paused || isDropping()) return;
   if (online.active && online.downed){ feed("🆘 Caído não usa kit — espera teu companheiro!"); return; }
   if (state.healing){ feed("✚ Já tá usando o kit…"); return; }
-  if (state.kits <= 0){ feed("💊 Sem kit! Pegue um dentro de uma casa 🏠"); return; }
+  if (state.kits <= 0){ feed(csActive()
+    ? "💊 Sem kit! Compra na loja antes da rodada 🛒"
+    : "💊 Sem kit! Pegue um dentro de uma casa 🏠"); return; }
   if (state.hp >= MAX_HP){ feed("❤ Vida cheia! Guarde o kit."); return; }
   /* comeca NA HORA no toque: barrinha + animacao; kit so gasta no fim.
      Medico com habilidade ativa (15s): kit em metade do tempo. */
@@ -20736,6 +22479,9 @@ function updateAbilityHud(){
      : left > 0 ? ", recarregando " + Math.ceil(left/1000) + "s" : ""));
 }
 function useAbility(){
+  if (csActive() && !csCanFight()){
+    feed("⏳ Habilidade só durante a luta!"); return;
+  }
   if (!state || state.over || paused || isDropping()) return;
   if (online.active && online.downed) return;
   var d = charDef(myCharacter()), now = performance.now();
@@ -20773,6 +22519,9 @@ function useAbility(){
 }
 setInterval(updateAbilityHud, 200);
 function placeIce(){
+  if (csActive() && !csCanFight()){
+    feed("❄️ Gelo só durante a luta!"); return;
+  }
   cancelAutoRun();                          /* gelo para a corrida automatica */
   if (!state || state.over || paused || isDropping()) return;
   cancelHeal("gelo"); cancelMushroom("gelo");
@@ -20781,7 +22530,8 @@ function placeIce(){
   var iceFree = myCharacter() === "gelador" &&
     (state.abilityUntil || 0) > performance.now();
   if (!iceFree && state.ice <= 0){
-    feed("❄️ Sem gelo! Pegue um dentro de uma casa 🏠"); return;
+    feed(csActive() ? "❄️ Sem gelo! Compra na loja antes da rodada 🛒"
+      : "❄️ Sem gelo! Pegue um dentro de uma casa 🏠"); return;
   }
   /* sem trava nenhuma: parede nasce no toque, uma atras da outra.
      Solo: mesmo teto de paredes do online (gelador 8, resto 6). */
@@ -20794,8 +22544,10 @@ function placeIce(){
   }
   state.throwT = 0.38; state.throwKind = "gelo";   /* duas maos empurram */
   var fwd = new THREE.Vector3(Math.sin(camYaw), 0, -Math.cos(camYaw));
-  var px = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.x + fwd.x * 1.7));
-  var pz = Math.max(-MAP_HALF+2, Math.min(MAP_HALF-2, player.position.z + fwd.z * 1.7));
+  var iceLimX = csActive() ? CS_BOUNDS_CLIENT.x - 1 : MAP_HALF - 2;
+  var iceLimZ = csActive() ? CS_BOUNDS_CLIENT.z - 1 : MAP_HALF - 2;
+  var px = Math.max(-iceLimX, Math.min(iceLimX, player.position.x + fwd.x * 1.7));
+  var pz = Math.max(-iceLimZ, Math.min(iceLimZ, player.position.z + fwd.z * 1.7));
   var ry = Math.atan2(fwd.x, fwd.z);
   if (online.active){
     /* gelo NA HORA na tela; servidor confirma atras (sem esperar rede) */
@@ -20834,10 +22586,15 @@ function placeIce(){
                  ttl:geladorLocal ? 40 : undefined });
 }
 function throwGrenade(){
+  if (csActive() && !csCanFight()){
+    feed("💣 Granada só durante a luta!"); return;
+  }
   if (!state || state.over || paused || isDropping()) return;
   cancelHeal("granada"); cancelMushroom("granada");
   if (online.active && online.downed) return;
-  if (state.grenades <= 0){ feed("💣 Sem granada! Pegue uma dentro de uma casa 🏠"); return; }
+  if (state.grenades <= 0){ feed(csActive()
+    ? "💣 Sem granada! Compra na loja antes da rodada 🛒"
+    : "💣 Sem granada! Pegue uma dentro de uma casa 🏠"); return; }
   if (state.grenadeCd > 0) return;
   state.grenades--; state.grenadeCd = 0.7;
   state.throwT = 0.38; state.throwKind = "granada";   /* braco arremessa */
@@ -20899,6 +22656,8 @@ function explodeGrenade(pos, visualOnly, fromBot){
   });
   bots.forEach(function(bot){
     if (fromBot && bot === fromBot) return;
+    if (csActive() && fromBot && csActorTeam(bot) === csActorTeam(fromBot)) return;
+    if (csActive() && !fromBot && csIsAlly(bot)) return;
     if (!bot.alive || (bot.dropPhase && bot.dropPhase !== "landed")) return;
     var bp = bot.parts.group.position;
     var dist = Math.hypot(bp.x-pos.x, bp.z-pos.z);
@@ -21768,7 +23527,7 @@ function updateBot(bot, dt){
     stopEmoteOn(bot.parts);
     bot.deadT += dt;
     applyDeathPose(bot.parts, bot.deadT);
-    if (bot.deadT > 2.2) pos.y = Math.max(-2.4, pos.y - dt*0.8);
+    if (!csActive() && bot.deadT > 2.2) pos.y = Math.max(-2.4, pos.y - dt*0.8);
     return;
   }
   if (bot.parts.emoteId){
@@ -21776,6 +23535,16 @@ function updateBot(bot, dt){
     bot.speed = bot.vel.length();
     animateWalk(bot.parts, bot.walkPhase, 0, false);
     if (!updateEmotePose(bot.parts) && bot.parts.gun) bot.parts.gun.visible = true;
+    bot.barBg.lookAt(camera.position.x, pos.y + 2.5, camera.position.z);
+    return;
+  }
+  if (csActive() && csMode.phase !== "fight"){
+    /* compra/contagem/fim: bot fica na base, sem atirar nem invadir */
+    bot.vel.multiplyScalar(Math.exp(-8 * dt));
+    bot.speed = bot.vel.length();
+    bot.walkPhase += bot.speed * dt * 1.55;
+    animateWalk(bot.parts, bot.walkPhase, Math.min(0.5, bot.speed / 7.8),
+                false, 0);
     bot.barBg.lookAt(camera.position.x, pos.y + 2.5, camera.position.z);
     return;
   }
@@ -21787,7 +23556,9 @@ function updateBot(bot, dt){
   var eyePlayer = tv.eyePlayer.copy(player.position);
   eyePlayer.y = player.position.y + POSE_TARGET_Y[state.pose || 0];
   var bp = botWeaponProfile(bot.weapon);
-  var sees = !state.over && !isDropping() && distP < bp.range && hasLOS(eyeBot, eyePlayer);
+  var sees = !state.over && !isDropping() && distP < bp.range &&
+    hasLOS(eyeBot, eyePlayer) &&
+    (!csActive() || bot.csTeam !== csMode.team);
   var iceBlock = !sees && !state.over && distP < bp.range
     ? iceBlocking(eyeBot, eyePlayer) : null;
 
@@ -21796,10 +23567,11 @@ function updateBot(bot, dt){
   bot.foeScanT = (bot.foeScanT || 0) - dt;
   if (!online.active && (!state.over || spectate.on) && !isDropping() && bot.foeScanT <= 0){
     bot.foeScanT = 0.35 + Math.random() * 0.2;
-    var bestFoe = null, bestFoeD = 46;
+    var bestFoe = null, bestFoeD = csActive() ? 85 : 46;
     for (var bi=0; bi<bots.length; bi++){
       var other = bots[bi];
       if (other === bot || !other.alive || other.remote) continue;
+      if (csActive() && other.csTeam === bot.csTeam) continue;
       if (other.dropPhase && other.dropPhase !== "landed") continue;
       var op = other.parts.group.position;
       var od = Math.hypot(op.x - pos.x, op.z - pos.z);
@@ -21841,7 +23613,8 @@ function updateBot(bot, dt){
   var foePos = foe ? foe.parts.group.position : null;
   var foeDist = foe ? Math.hypot(foePos.x - pos.x, foePos.z - pos.z) : 1e9;
   var foeEye = foe ? tv.foeEye.copy(foePos).setY(foePos.y + 1.3) : null;
-  var seesFoe = !!(foe && foeDist < 48 && (!state.over || spectate.on) && !isDropping() &&
+  var seesFoe = !!(foe && foeDist < (csActive() ? 85 : 48) &&
+                   (!state.over || spectate.on) && !isDropping() &&
                    hasLOS(eyeBot, foeEye));
   /* alvo do combate: o bot rival se estiver mais perto, senao o jogador */
   var combat = null;
@@ -22003,13 +23776,44 @@ function updateBot(bot, dt){
     var dz = Math.hypot(pos.x - zone.x, pos.z - zone.z);
     /* inimigo perto mas escondido atras de parede/gelo: granada nele */
     br.hiddenT += dt;
-    if (!online.active && br.grenades > 0 && br.boomCd <= 0 &&
+    if (csActive() && br.grenades > 0 && br.boomCd <= 0 &&
+        br.hiddenT > 2.2 && Math.random() < dt * 0.5){
+      var gBest = null, gBestD = 30;
+      bots.forEach(function(o){
+        if (!o.alive || o.remote || o.csTeam === bot.csTeam) return;
+        var op2 = o.parts.group.position;
+        var od2 = Math.hypot(op2.x - pos.x, op2.z - pos.z);
+        if (od2 >= 9 && od2 < gBestD){ gBestD = od2; gBest = op2; }
+      });
+      if (bot.csTeam !== csMode.team && !state.over &&
+          distP >= 9 && distP < gBestD){ gBest = player.position; }
+      if (gBest){
+        br.grenades--; br.boomCd = 9; br.hiddenT = 0;
+        botThrowGrenade(bot, gBest.x, gBest.z);
+      }
+    }
+    if (!csActive() && !online.active && br.grenades > 0 && br.boomCd <= 0 &&
         br.hiddenT > 2.2 && distP >= 9 && distP <= 30 && !state.over &&
         !isDropping() && Math.random() < dt * 0.5){
       br.grenades--; br.boomCd = 9; br.hiddenT = 0;
       botThrowGrenade(bot, player.position.x, player.position.z);
     }
     if (sees) br.hiddenT = 0;
+    if (csActive()){
+      var nBest = null, nBestD = 1e9;
+      bots.forEach(function(o){
+        if (!o.alive || o.remote || o.csTeam === bot.csTeam) return;
+        var op3 = o.parts.group.position;
+        var od3 = Math.hypot(op3.x - pos.x, op3.z - pos.z);
+        if (od3 < nBestD){ nBestD = od3; nBest = op3; }
+      });
+      if (bot.csTeam !== csMode.team && !state.over && distP < nBestD)
+        nBest = player.position;
+      if (nBest) bot.target.set(nBest.x, 0, nBest.z);
+      else bot.target.set(bot.csTeam === "blue" ? 32 : -32, 0, pos.z);
+      bot.path = []; bot.retarget = 1;
+      speed = 7.4;
+    }
     if (bot.dropHunt && performance.now() < bot.dropHunt.until &&
         dz <= zone.r - 2){
       /* bot indo atras do drop: corre pra caixa e pega item forte */
@@ -22127,9 +23931,11 @@ function updateBot(bot, dt){
       bot.stuckT = 0; bot.path = []; bot.retarget = 2.5;
       var sideSign = Math.random() < 0.5 ? -1 : 1;
       var wv = tv.wv.copy(wantVel).normalize();
+      var limX = csActive() ? CS_BOUNDS_CLIENT.x - 2 : MAP_HALF - 4;
+      var limZ = csActive() ? CS_BOUNDS_CLIENT.z - 2 : MAP_HALF - 4;
       bot.target.set(
-        Math.max(-MAP_HALF+4, Math.min(MAP_HALF-4, pos.x - wv.z*11*sideSign)), 0,
-        Math.max(-MAP_HALF+4, Math.min(MAP_HALF-4, pos.z + wv.x*11*sideSign)));
+        Math.max(-limX, Math.min(limX, pos.x - wv.z*11*sideSign)), 0,
+        Math.max(-limZ, Math.min(limZ, pos.z + wv.x*11*sideSign)));
     }
   }
   bot.speed = bot.vel.length();
@@ -22749,9 +24555,8 @@ if (inGame && !paused && state){
     } else updateBot(b, dt);
   }
   updateEpRegen(dt);
-  updateZone(dt);
-  updateLootBoxes(dt);
-  updateAirdrop(dt);
+  if (csActive()) csUpdate(dt);
+  else { updateZone(dt); updateLootBoxes(dt); updateAirdrop(dt); }
   updateGrenades(dt);
   updateIceWalls(dt);
   loopTimers.cull -= dt;
@@ -22836,7 +24641,8 @@ if (inGame && !paused && state){
             : !!(b.remote && bDistNow < (b._labelOn ? 49 : 45));
           /* escala/posicao da placa: updateNameplates() todo frame,
              suave. Aqui (6x/s) so liga/desliga com histerese. */
-          b.label.visible = !specThis && b._labelOn && !b._plateNear;
+          b.label.visible = !specThis && !b._plateNear &&
+            (b._labelOn || (csActive() && b.alive !== false));
         }
       }
     }
@@ -22854,7 +24660,7 @@ if (inGame && !paused && state){
     loopTimers.mark = 0.1; updateMarkPin(); updateReviveBtn(); updateTeamArrows();
     if (mapOpen){ drawBigMap(); updateMapHint(); }
     loopTimers.mini = (loopTimers.mini || 0) + 1;
-    if (loopTimers.mini % (perf.degrade >= 3 ? 6 : perf.ema > 25 ? 4 : 2) === 0) drawMiniMap();
+    if (!csActive() && loopTimers.mini % (perf.degrade >= 3 ? 6 : perf.ema > 25 ? 4 : 2) === 0) drawMiniMap();
   }
   updateAimAssist(dt);
   if (typeof updateReviveBar === "function") updateReviveBar();
@@ -23247,7 +25053,7 @@ var online = {
   spawn:null, players:{}, es:null, sendTimer:null, respawnTimer:null,
   dead:false, lastHp:100, zoneSnap:null, zoneStage:-1, zoneCycle:-1, errCount:0,
   planeRoute:null, serverOffset:0, pingTimer:null, reconnecting:false, lootSeed:0, ranked:null, mapId:null,
-  downed:false, downLeft:0, reviveTarget:null
+  downed:false, downLeft:0, reviveTarget:null, cs:null
 };
 /* Sessao da sala guardada no celular: trocar pro WhatsApp, recarregar a
    pagina ou perder o sinal NAO perde a sala — volta com o mesmo id/token. */
@@ -23326,7 +25132,7 @@ function reportOnlineXp(finalReport){
   });
 }
 function leaveOnline(){
-  if (online.active && online.started) reportOnlineXp(true);
+  if (online.active && online.started && !online.cs) reportOnlineXp(true);
   stopEmoteOn(playerParts);
   syncEmoteBtn();
   clearRoomSession();
@@ -23344,7 +25150,9 @@ function leaveOnline(){
   if (online.respawnTimer){ clearInterval(online.respawnTimer); online.respawnTimer = null; }
   stopSpectate();
   online.active = false; online.started = false; online.dead = false;
-  online.ranked = null;
+  online.ranked = null; online.cs = null;
+  if (typeof csMode !== "undefined" && csMode.queueTimer){
+    clearInterval(csMode.queueTimer); csMode.queueTimer = null; }
   if (typeof rkQueueTimer !== "undefined" && rkQueueTimer){
     clearInterval(rkQueueTimer); rkQueueTimer = null; }
   resetMarks();
@@ -23381,7 +25189,10 @@ function remoteLabelText(p){
   var lv = Math.max(1, Math.min(100,
     Math.floor(Number(p.level != null ? p.level : cos.level) || 1)));
   var rk = cos.ranked && cos.ranked.label ? cos.ranked.label + " " : "";
-  var mate = (typeof isTeammate === "function" && isTeammate(p)) ? "👥 " : "";
+  if (p.cs && cos.counterSquad && cos.counterSquad.label)
+    rk = "CS " + cos.counterSquad.label + " ";
+  var mate = p.cs ? (p.cs.team === "red" ? "🔴 " : "🔵 ")
+    : (typeof isTeammate === "function" && isTeammate(p)) ? "👥 " : "";
   var chId = p.character || (cos && cos.character);
   var chIco = (typeof charDef === "function" && chId) ? charDef(chId).icon + " " : "";
   return mate + chIco + "Lv." + lv + " " + rk + (title ? title.title + " " : "") + p.name;
@@ -23409,12 +25220,15 @@ function ensureRemote(p){
     new THREE.MeshBasicMaterial({ color:0x101418, transparent:true, opacity:0.75, depthTest:false }));
   barBg.position.y = 2.5; barBg.renderOrder = 20;
   var barFg = new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.1),
-    new THREE.MeshBasicMaterial({ color:0x37d67a, depthTest:false }));
+    new THREE.MeshBasicMaterial({ color:p.cs
+      ? (p.cs.team === "red" ? 0xff4757 : 0x2e9bff) : 0x37d67a,
+      depthTest:false }));
   barFg.position.set(0,0,0.01); barFg.renderOrder = 21;
   barBg.add(barFg); parts.group.add(barBg);
   var title0 = cos0.title && COSMETICS[cos0.title];
   var label = makeLabel(remoteLabelText(p),
-    (typeof isTeammate === "function" && isTeammate(p)) ? "#37d67a"
+    p.cs ? (p.cs.team === "red" ? "#ff8787" : "#74c0fc")
+      : (typeof isTeammate === "function" && isTeammate(p)) ? "#37d67a"
       : cos0.influencer || title0 ? "#ffd23e" : "#4db2ff", !!cos0.influencer,
     cos0.nameColor, cos0.ranked || null, p.character || cos0.character);
   label.scale.set(title0 ? 1.9 : 1.6, 0.34, 1);
@@ -23427,6 +25241,7 @@ function ensureRemote(p){
     tx:p.x, ty:p.y || 0, tz:p.z, try_:p.ry || 0, tspeed:0, tgrounded:true, pose:p.pose || 0,
     weapon:p.weapon || "pistola", firingUntil:0,
     teamId:p.team || null, downed:!!p.downed, serverHp:p.hp, predDmg:0,
+    csTeam:p.cs ? p.cs.team : null, csKills:p.cs ? p.cs.kills || 0 : 0,
     vel:new THREE.Vector3(), speed:0,
     walkPhase:Math.random()*6, barBg:barBg, barFg:barFg, deadT:0,
     label:label, labelBaseW:(title0 ? 1.9 : 1.6),
@@ -23468,6 +25283,8 @@ function updateRemoteCosmetics(remote, p){
              cos.ranked ? cos.ranked.label : "",
              p.character || cos.character || "", p.level || 1, p.name,
              p.team || "", p.downed ? 1 : 0,
+             p.cs ? p.cs.team : "",
+             cos.counterSquad ? cos.counterSquad.label : "",
              isTeammate(p) ? 1 : 0].join("|");
   if (remote.cosKey === key) return;
   remote.cosKey = key;
@@ -23487,7 +25304,8 @@ function updateRemoteCosmetics(remote, p){
   if (remote.label) remote.parts.group.remove(remote.label);
   var title = cos.title && COSMETICS[cos.title];
   remote.label = makeLabel(remoteLabelText(p),
-    (typeof isTeammate === "function" && isTeammate(p)) ? "#37d67a"
+    p.cs ? (p.cs.team === "red" ? "#ff8787" : "#74c0fc")
+      : (typeof isTeammate === "function" && isTeammate(p)) ? "#37d67a"
       : cos.influencer || title ? "#ffd23e" : "#4db2ff", !!cos.influencer,
     cos.nameColor, cos.ranked || null, p.character || cos.character);
   remote.labelBaseW = title ? 1.9 : 1.6;
@@ -23521,7 +25339,7 @@ function updateRemote(bot, dt){
     bot.deadT += dt;
     applyDeathPose(bot.parts, bot.deadT);
     bot.barBg.visible = false;
-    if (bot.deadT > 2.2) pos.y = Math.max(-2.4, pos.y - dt*0.8);
+    if (!csActive() && bot.deadT > 2.2) pos.y = Math.max(-2.4, pos.y - dt*0.8);
     return;
   }
   if (bot.drop === 1){                    /* amigo ainda dentro do aviao */
@@ -23636,7 +25454,16 @@ function onSelfDeath(killerName, killerId){
   spectate.chainId = spectate.killerId;
   spectate.chainName = spectate.killerName;
   flashDamage(); SFX.lose();
-  /* morreu = tela SO quem te matou, em qualquer modo */
+  if (csActive()){
+    feed(killerName ? "💀 " + killerName + " te eliminou! Telando teus companheiros…"
+                    : "💀 Você caiu! Telando teus companheiros…");
+    setTimeout(function(){
+      if (online.dead && csActive() && csMode.phase === "fight")
+        startSpectate();
+    }, 650);
+    return;
+  }
+  /* morreu = tela SO quem te matou, em qualquer modo BR */
   setTimeout(function(){ if (online.dead) startSpectate(spectate.killerId); }, 650);
   if (online.ranked && online.ranked.state === "playing"){
     /* ranqueada: sem respawn — resultado com colocacao/pontos vem do servidor */
@@ -23658,6 +25485,17 @@ function onSelfDeath(killerName, killerId){
   }, 1000);
 }
 function onSelfRespawn(x, z){
+  if (csActive()){
+    stopSpectate();
+    online.dead = false; online.downed = false; updateDownedUi();
+    online.lastHp = MAX_HP;
+    $("respawnMsg").style.display = "none";
+    csResetPlayerRound(csSlotOfSelf());
+    var selfP = online.players && online.players[online.id];
+    if (selfP) csApplySelfSnapshot(selfP, true);
+    feed("🔵🔴 Nova rodada! Compra na loja e toca em PRONTO 🛒");
+    return;
+  }
   stopSpectate();
   online.dead = false; online.downed = false; updateDownedUi();
   online.lastHp = MAX_HP;
@@ -23697,6 +25535,7 @@ function onSelfRespawn(x, z){
 }
 function applySnapshot(snap){
   if (!online.active) return;
+  if (snap.t) online.serverOffset = snap.t - Date.now();
   if (snap.ranked){
     var wasQueue = online.ranked && online.ranked.state === "queue";
     online.ranked = snap.ranked;
@@ -23708,15 +25547,16 @@ function applySnapshot(snap){
     if (snap.map && MAP_DEFS[snap.map] && snap.map !== online.mapId){
       online.mapId = snap.map; updateMapChip();
     }
-  if (typeof applyAirSnapshot === "function") applyAirSnapshot(snap.air);
-  if (Array.isArray(snap.marks)){
+  if (!snap.cs && typeof applyAirSnapshot === "function")
+    applyAirSnapshot(snap.air);
+  if (!snap.cs && Array.isArray(snap.marks)){
     roomMarks = {};
     snap.marks.forEach(function(m){ roomMarks[m.id] = m; });
     var mine = roomMarks[online.id];
     myMark = mine ? { x:mine.x, z:mine.z } : myMark;
   }
-  applyOnlineZone(snap.zone);
-  if (snap.plane){
+  if (!snap.cs) applyOnlineZone(snap.zone);
+  if (!snap.cs && snap.plane){
     online.planeRoute = snap.plane;
     online.serverOffset = snap.t - Date.now();
     /* quem esta no chao ainda ve o aviao passando (mesma rota pra todos) */
@@ -23780,7 +25620,9 @@ function applySnapshot(snap){
     if (!remote) return;
     remote.name = p.name;
     remote.teamId = p.team || null;
-    remote.kills = p.kills || 0;
+    remote.csTeam = p.cs ? p.cs.team : null;
+    remote.csKills = p.cs ? p.cs.kills || 0 : 0;
+    remote.kills = p.cs ? p.cs.kills || 0 : p.kills || 0;
     remote.accountId = p.accountId || null;
     remote.botFlag = !!p.bot;
     if (p.likes != null) remote.likes = p.likes;
@@ -23823,7 +25665,8 @@ function applySnapshot(snap){
     var dispHp = Math.max(0, remote.serverHp - (remote.predDmg || 0));
     if (remote.hp !== dispHp){ remote.hp = dispHp; updateBotBar(remote); }
     if (remote.barFg) remote.barFg.material.color.setHex(
-      p.downed ? 0xff4757 : isTeammate(p) ? 0x37d67a : 0x37d67a);
+      p.cs ? (p.cs.team === "red" ? 0xff4757 : 0x2e9bff)
+      : p.downed ? 0xff4757 : 0x37d67a);
     if (p.em && EMOTE_BY_ID[p.em.id] && p.alive && !newDrop){
       if (remote.parts.emoteId !== p.em.id)
         startEmoteOn(remote.parts, p.em.id, performance.now(),
@@ -23837,6 +25680,8 @@ function applySnapshot(snap){
       remote.parts.group.rotation.x = 0;
       remote.parts.group.position.set(p.x, p.y || 0, p.z);
       remote.barBg.visible = true;
+      if (remote.label) remote.label.visible = true;
+      stopEmoteOn(remote.parts);
     } else if (!p.alive && remote.alive){
       remote.alive = false; remote.deadT = 0;
     }
@@ -23873,9 +25718,10 @@ function applySnapshot(snap){
     if (b.remote && !seen[b.id]){ scene.remove(b.parts.group); return false; }
     return true;
   });
-  if (online.started && onlineXp && Date.now() - onlineXp.startAt >= 300000)
+  if (!snap.cs && online.started && onlineXp &&
+      Date.now() - onlineXp.startAt >= 300000)
     reportOnlineXp(false);
-  if (scene && online.started && Array.isArray(snap.loot)){
+  if (!snap.cs && scene && online.started && Array.isArray(snap.loot)){
     var lootSeen = {};
     snap.loot.forEach(function(bd){ lootSeen[bd.id] = true; syncOnlineLootBox(bd); });
     lootBoxes.slice().forEach(function(b){
@@ -23883,12 +25729,21 @@ function applySnapshot(snap){
     });
   }
   var count = snap.players.length;
-  $("lobbyCount").textContent = count + "/14";
-  $("roomCountHud").textContent = count + "/14";
+  var maxCount = snap.cs ? "/8" : "/14";
+  $("lobbyCount").textContent = count + maxCount;
+  $("roomCountHud").textContent = count + maxCount;
+  if (snap.cs){
+    csApplyPublic(snap.cs, false);
+    var selfSnap = online.players[online.id];
+    if (selfSnap) csApplySelfSnapshot(selfSnap, false);
+    if (snap.cs.state === "playing" && !online.started && !inGame)
+      onCsStart(snap.cs);
+  }
   if (online.started && state) updateHUD();
 }
 function applyOnlineEvent(ev){
   if (!online.active || !ev) return;
+  if (typeof csHandleEvent === "function" && csHandleEvent(ev)) return;
   if (ev.kind === "ranked_start"){
       if (ev.map && MAP_DEFS[ev.map]) online.mapId = ev.map;
       onRankedStart(ev.ranked); return;
@@ -24028,7 +25883,8 @@ function applyOnlineEvent(ev){
       updateResultLikeBtn();
     }
     else if (ev.killerId === online.id){
-      if (onlineXp){ onlineXp.kills++; onlineXp.totalKills = (onlineXp.totalKills || 0) + 1;
+      if (csActive()) feed("🪙 +200 moedas pela eliminação!");
+      if (!csActive() && onlineXp){ onlineXp.kills++; onlineXp.totalKills = (onlineXp.totalKills || 0) + 1;
         if (ev.head || ev.cause === "cabeca"){
           onlineXp.capas++; onlineXp.totalCapas = (onlineXp.totalCapas || 0) + 1; } }
       if (ev.head || ev.cause === "cabeca"){
@@ -24391,6 +26247,10 @@ function reconnectRoom(){
       }
       online.code = j.code; online.id = j.id; online.token = j.token;
       if (j.ranked) online.ranked = j.ranked;
+      if (j.cs){
+        online.cs = j.cs;
+        csMode.active = true; csMode.online = true;
+      }
       online.spawn = j.spawn; online.zoneSnap = j.zone;
       online.planeRoute = j.plane || online.planeRoute;
       if (j.self){ online.selfDrop = j.self.ds || 0;
@@ -24399,10 +26259,21 @@ function reconnectRoom(){
       online.serverOffset = (j.serverNow || Date.now()) - Date.now();
       online.players = {};
       (j.players || []).forEach(function(pl){ online.players[pl.id] = pl; });
-      $("lobbyCount").textContent = (j.players || []).length + "/14";
+      $("lobbyCount").textContent = (j.players || []).length +
+        (j.cs ? "/8" : "/14");
       $("lobbyCode").textContent = online.code;
       saveRoomSession();
       connectOnline();
+      if (j.cs){
+        var selfR = (j.players || []).filter(function(pl){
+          return pl.id === j.id; })[0];
+        if (selfR && selfR.cs) csMode.team = selfR.cs.team;
+        csApplyPublic(j.cs, false);
+        if (j.cs.state === "playing" && !inGame) onCsStart(j.cs);
+        else if (!wasStarted){ openCs(); updateCsQueueUi(); }
+        if (wasStarted) feed("📶 Reconectado no Contra Squad!");
+        return;
+      }
       if (wasStarted && j.id !== oldId && player && state){
         /* caiu da partida e voltou como jogador novo: renasce no spawn */
         online.dead = false; online.lastHp = MAX_HP;
@@ -24422,6 +26293,8 @@ function showLobby(){
 function enterRoom(data, name, opts){
   online.active = true; online.started = false; online.dead = false;
   online.ranked = data.ranked || null;
+  online.cs = data.cs || null;
+  if (data.cs){ csMode.active = true; csMode.online = true; }
   online.code = data.code; online.id = data.id; online.token = data.token;
   online.name = name; online.spawn = data.spawn; online.zoneSnap = data.zone;
   online.planeRoute = data.plane || null;
@@ -24433,12 +26306,17 @@ function enterRoom(data, name, opts){
   online.serverOffset = (data.serverNow || Date.now()) - Date.now();
   online.players = {};
   (data.players || []).forEach(function(p){ online.players[p.id] = p; });
-  $("lobbyCount").textContent = (data.players || []).length + "/14";
+  $("lobbyCount").textContent = (data.players || []).length +
+    (data.cs ? "/8" : "/14");
   var lmn = $("lobbyMapName");
   if (lmn) lmn.textContent = mapDefOf(online.mapId).name;
   saveRoomSession();
   connectOnline();
-  if (opts && opts.ranked){
+  if (opts && opts.cs){
+    $("onlineOverlay").style.display = "none";
+    $("rankedOverlay").style.display = "none";
+    openCs(); updateCsQueueUi();
+  } else if (opts && opts.ranked){
     $("onlineOverlay").style.display = "none";
     $("rankedOverlay").style.display = "flex";
     renderRankedScreen(); updateQueueUi();
@@ -24497,6 +26375,7 @@ $("btnJoinRoom").addEventListener("click", function(){
     .catch(function(){ onlineMsg(roomError(null)); });
 });
 function startOnlinePlay(){
+  if (csActive() && online.cs){ beginPlay(true); return; }
   resetOnlineXp();
   /* pede a rota do aviao: o primeiro a jogar liga o relogio da sala,
      os outros pegam a MESMA rota; quem chega depois do voo nasce no chao */
@@ -24575,6 +26454,7 @@ addEventListener("online", function(){ if (online.active) reconnectRoom(); });
     if (!online.active || tries > 20){ clearInterval(iv); return; }
     if (online.players && Object.keys(online.players).length){
       clearInterval(iv);
+      if (online.cs){ openCs(); updateCsQueueUi(); return; }
       $("onlineJoinView").style.display = "none";
       $("onlineLobbyView").style.display = "block";
       $("lobbyCode").textContent = online.code;
@@ -25341,8 +27221,10 @@ function xpForMatchClient(st){
     return isFinite(n) ? Math.max(a, Math.min(b, n)) : a; }
   var kills = ci(st.kills,0,20), capas = ci(st.capas,0,kills),
       seconds = ci(st.seconds,0,3600), onlineMode = st.mode === "online",
-      place = onlineMode ? 0 : ci(st.place,0,11),
-      won = !onlineMode && !!st.won && place === 1, xp = kills*25 + capas*15;
+      contra = st.mode === "contra",
+      place = onlineMode || contra ? 0 : ci(st.place,0,11),
+      won = contra ? !!st.won : !onlineMode && !!st.won && place === 1,
+      xp = kills*25 + capas*15;
   if (seconds >= 30) xp += Math.min(60, Math.floor(seconds/5));
   if (seconds >= 45) xp += 20;
   if (won) xp += 120;
@@ -25352,6 +27234,9 @@ function xpForMatchClient(st){
 }
 var localLevel = { xp:0, gold:0, reported:[], rankedPoints:1000, rankedReports:[],
   rankedHistory:[], matchHistory:[],
+  cs:{ points:1000, reports:[], history:[], matches:0, wins:0,
+       losses:0, draws:0, kills:0, deaths:0, quits:0, streak:0,
+       bestStreak:0 },
   stats:{ matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 } };
 try{
   var savedLocalLevel = JSON.parse(localStorage.getItem("zf3d-level") || "null");
@@ -25372,6 +27257,8 @@ try{
       localLevel.matchHistory = localLevel.rankedHistory.map(function(h){
         return Object.assign({}, h,
           { mode:h.team ? "equipe" : "ranqueada" }); });
+    if (savedLocalLevel.cs && typeof savedLocalLevel.cs === "object")
+      localLevel.cs = savedLocalLevel.cs;
     if (savedLocalLevel.stats && typeof savedLocalLevel.stats === "object")
       ["matches","kills","capas","booyahs","bestPlace"].forEach(function(k){
         localLevel.stats[k] = Math.max(0, Math.floor(Number(savedLocalLevel.stats[k]) || 0));
@@ -25385,8 +27272,9 @@ function goldForMatchClient(st){
     return isFinite(n) ? Math.max(a, Math.min(b, n)) : a; }
   var kills = ci(st.kills,0,20), capas = ci(st.capas,0,kills),
       seconds = ci(st.seconds,0,3600), onlineMode = st.mode === "online",
-      place = onlineMode ? 0 : ci(st.place,0,11),
-      won = !onlineMode && !!st.won && place === 1,
+      contra = st.mode === "contra",
+      place = onlineMode || contra ? 0 : ci(st.place,0,11),
+      won = contra ? !!st.won : !onlineMode && !!st.won && place === 1,
       gold = kills*(r.kill||0) + capas*(r.capa||0);
   if (seconds >= 30) gold += Math.min(r.survive||0, Math.floor(seconds/5));
   if (seconds >= 45) gold += r.participation || 0;
@@ -25496,7 +27384,8 @@ function reportLocalXp(stats){
     var kills = ci(stats.kills,0,20);
     st.kills += kills; st.capas += ci(stats.capas,0,kills);
     if (stats.countMatch) st.matches += 1;
-    var place = stats.mode === "online" ? 0 : ci(stats.place,0,11);
+    var place = stats.mode === "online" || stats.mode === "contra"
+      ? 0 : ci(stats.place,0,11);
     if (place >= 1){
       if (!st.bestPlace || place < st.bestPlace) st.bestPlace = place;
       if (stats.won && place === 1) st.booyahs += 1;
@@ -25524,22 +27413,28 @@ function reportLocalXp(stats){
 /* XP local entra na conta 1 unica vez ao criar/entrar (teto no servidor) */
 function importLocalXp(){
   var hasStats = localLevel.stats && (localLevel.stats.matches > 0 || localLevel.stats.kills > 0);
+  var csPts = localLevel.cs ? Math.floor(Number(localLevel.cs.points) || 1000) : 1000;
   if (!account.token || !account.profile ||
       !(localLevel.xp > 0 || localLevel.gold > 0 || hasStats ||
         (localLevel.matchHistory && localLevel.matchHistory.length) ||
-        (localLevel.rankedPoints || 1000) > 1000))
+        (localLevel.rankedPoints || 1000) > 1000 || csPts > 1000))
     return Promise.resolve();
   var amount = localLevel.xp, goldAmount = localLevel.gold || 0;
+  var csReports = localLevel.cs ? (localLevel.cs.reports || []) : [];
   return apiPost("/api/loja/xp-import", { token:account.token, xp:amount,
     gold:goldAmount, stats:localLevel.stats,
     matchHistory:(localLevel.matchHistory || []).slice(-30),
-    rankedPoints:localLevel.rankedPoints || 1000 })
+    rankedPoints:localLevel.rankedPoints || 1000,
+    csPoints:csPts })
     .then(function(j){
       if (j && j.ok){
         if (j.profile) account.profile = j.profile;
         localLevel = { xp:0, gold:0, reported:localLevel.reported,
           rankedPoints:1000, rankedReports:localLevel.rankedReports || [],
           rankedHistory:[], matchHistory:[],
+          cs:{ points:1000, reports:csReports, history:[], matches:0,
+               wins:0, losses:0, draws:0, kills:0, deaths:0, quits:0,
+               streak:0, bestStreak:0 },
           stats:{ matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 } };
         saveLocalLevel();
         updateCoinHud(); renderShop();
@@ -25620,8 +27515,9 @@ tapButton("btnQuitStay", function(){
 tapButton("btnQuitConfirm", function(){
   $("quitOverlay").style.display = "none";
   online.quitConfirmed = true;
+  var wasCs = csActive() && csMode.online;
   endToMenu();
-  setTimeout(function(){
+  if (!wasCs) setTimeout(function(){
     openRanked();
     feed("🚪 Tu quitou da ranqueada e perdeu ponto. Tá no histórico aí embaixo.");
   }, 900);
@@ -25752,22 +27648,34 @@ function rankedSeasonInfo(){
 }
 var gameMode = "classico";
 try{
-  if (localStorage.getItem("zf3d-mode") === "ranqueada") gameMode = "ranqueada";
+  var savedMode = localStorage.getItem("zf3d-mode");
+  if (savedMode === "ranqueada" || savedMode === "contra")
+    gameMode = savedMode;
 }catch(e){}
 function setGameMode(mode){
-  gameMode = mode === "ranqueada" ? "ranqueada" : "classico";
+  gameMode = mode === "ranqueada" || mode === "contra" ? mode : "classico";
   try{ localStorage.setItem("zf3d-mode", gameMode); }catch(e){}
-  var bc = $("modeClassic"), br = $("modeRanked"), bp = $("btnPlay");
+  var bc = $("modeClassic"), br = $("modeRanked"),
+      bcs = $("modeContra"), bp = $("btnPlay");
   if (bc) bc.classList.toggle("on", gameMode === "classico");
   if (br) br.classList.toggle("on", gameMode === "ranqueada");
+  if (bcs) bcs.classList.toggle("on", gameMode === "contra");
   if (bp) bp.innerHTML = gameMode === "ranqueada"
-    ? "🏆&nbsp; JOGAR RANQUEADA" : "▶&nbsp; JOGAR";
+    ? "🏆&nbsp; JOGAR RANQUEADA"
+    : gameMode === "contra" ? "🔵🔴&nbsp; CONTRA SQUAD"
+    : "▶&nbsp; JOGAR";
   updateRankedUi();
 }
 function updateRankedUi(){
   var info = myRankedInfo();
   var chip = $("rankChip");
-  if (chip){
+  if (chip && gameMode === "contra" && typeof myCsInfo === "function"){
+    var csInfo = myCsInfo();
+    chip.className = "on";
+    chip.innerHTML = rankIconSvg(csInfo) + "<span>CS " +
+      escHtml(csInfo.label) + " · " +
+      csInfo.points.toLocaleString("pt-BR") + " pts</span>";
+  } else if (chip){
     chip.className = gameMode === "ranqueada" ? "on" : "";
     chip.innerHTML = rankIconSvg(info) + "<span>" + escHtml(info.label) +
       " · " + info.points.toLocaleString("pt-BR") + " pts</span>" +
@@ -25792,6 +27700,17 @@ function updateRankedUi(){
   if (typeof renderProfileHistory === "function") renderProfileHistory();
   var band = $("pfMasterBand");
   if (band) band.innerHTML = masterBandHtml(info);
+  var csBand = $("pfCsBand");
+  if (csBand && typeof myCsInfo === "function"){
+    var ci = myCsInfo();
+    csBand.innerHTML = '<div class="pfCsRow">' + rankIconSvg(ci) +
+      '<span><b>🔵🔴 CONTRA SQUAD</b><br>' +
+      '<span style="color:' + ci.color + '">' + escHtml(ci.label) +
+      "</span> · " + ci.points.toLocaleString("pt-BR") + " pontos CS<br>" +
+      "<small>Partidas " + (ci.matches || 0) + " · Vitórias " +
+      (ci.wins || 0) + " · Eliminações " + (ci.kills || 0) +
+      " · Taxa " + (ci.winRate || 0) + "%</small></span></div>";
+  }
 }
 function rkMsg(t){ var el = $("rkMsg"); if (el) el.textContent = t || ""; }
 /* Conquista do Mestre: Camisa + Calca (foto aprovada de cada peca).
@@ -26095,6 +28014,7 @@ function myTeamId(){
 }
 function isTeammate(p){
   if (!p) return false;
+  if (csActive()) return csIsAlly(p) && p.id !== online.id;
   var mine = myTeamId();
   var theirs = p.team || (p.remote ? p.teamId : null);
   return !!(mine && theirs && mine === theirs && p.id !== online.id);
@@ -30874,7 +32794,8 @@ function setLoadStep(msg, pct){
 function beginPlay(onlineMode){
   if (playLoading) return;
   playLoading = true;
-  var matchMapId = onlineMode
+  var matchMapId = csActive() ? nextSoloMapId
+    : onlineMode
     ? (MAP_DEFS[online.mapId] ? online.mapId : nextSoloMapId)
     : consumeSoloMap();   /* solo: revezando, nunca o mesmo seguido */
   setLoadMap(matchMapId);
@@ -30896,7 +32817,8 @@ function beginPlay(onlineMode){
     return yieldPaint();
   }).then(function(){
     if (!ensureThree()) throw new Error("sem 3D");
-    setLoadStep("⏳ Montando " + mapDefOf(matchMapId).name + "…", 55);
+    setLoadStep(csActive() ? "⏳ Montando a arena do Contra Squad…"
+      : "⏳ Montando " + mapDefOf(matchMapId).name + "…", 55);
     return yieldPaint();
   }).then(function(){
     if (!initThree(matchMapId)) throw new Error("sem 3D");
@@ -30939,7 +32861,72 @@ function beginPlay(onlineMode){
 }
 $("modeClassic").addEventListener("click", function(){ setGameMode("classico"); });
 $("modeRanked").addEventListener("click", function(){ openRanked(); });
-$("rankChip").addEventListener("click", function(){ openRanked(); });
+$("modeContra").addEventListener("click", function(){ openCs(); });
+$("rankChip").addEventListener("click", function(){
+  if (gameMode === "contra") openCs(); else openRanked();
+});
+$("btnCsBack").addEventListener("click", function(){
+  $("csOverlay").style.display = "none";
+});
+$("btnCsSolo").addEventListener("click", function(){ startCsSolo(); });
+$("btnCsOnline").addEventListener("click", function(){
+  csOnlineRequest("/api/cs/queue", null, "Entrando na fila…");
+});
+$("btnCsCreate").addEventListener("click", function(){
+  csOnlineRequest("/api/cs/create", null, "Criando a sala…");
+});
+$("btnCsJoin").addEventListener("click", function(){
+  var code = cleanRoomCode($("csFriendCode").value);
+  $("csFriendCode").value = code;
+  if (code.length !== 4){
+    csMsg("✏️ Digita o código de 4 letras/números da sala do amigo.");
+    return;
+  }
+  csOnlineRequest("/api/cs/join", { code:code },
+    "Entrando na sala " + code + "…");
+});
+$("csFriendCode").addEventListener("input", function(){
+  this.value = cleanRoomCode(this.value);
+});
+$("csFriendCode").addEventListener("keydown", function(e){
+  if (e.key === "Enter") $("btnCsJoin").click();
+});
+$("btnCsStartRoom").addEventListener("click", function(){
+  if (!online.active || !online.cs) return;
+  audio();
+  var btn = $("btnCsStartRoom"); btn.disabled = true;
+  apiPost("/api/cs/start", { code:online.code, id:online.id,
+    token:online.token }).then(function(j){
+    btn.disabled = false;
+    if (!j.ok){
+      csMsg(j.error === "so_lider_inicia"
+        ? "👑 Só o líder inicia a partida."
+        : "❌ Não consegui iniciar. Tenta de novo.");
+      return;
+    }
+    if (j.cs) onCsStart(j.cs);
+  }).catch(function(){
+    btn.disabled = false;
+    csMsg("❌ Sem conexão. Tenta de novo.");
+  });
+});
+$("btnCsCopyCode").addEventListener("click", function(){
+  var code = online.code || "";
+  function done(){ csMsg("📋 Código " + code + " copiado! Manda pros amigos entrarem."); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(code).then(done)
+      .catch(function(){ csMsg("Código da sala: " + code); });
+  else csMsg("Código da sala: " + code);
+});
+$("btnCsCancel").addEventListener("click", function(){
+  leaveOnline();
+  csCleanup();
+  renderCsScreen();
+  csMsg("Você saiu da fila/sala.");
+});
+tapButton("btnCsShop", function(){ csOpenShop(); });
+$("btnCsReady").addEventListener("click", function(){ csReady(); });
+$("btnCsShopClose").addEventListener("click", function(){ csCloseShop(); });
 $("btnRankedBack").addEventListener("click", function(){
   $("rankedOverlay").style.display = "none";
 });
@@ -31061,6 +33048,7 @@ $("btnPlay").addEventListener("click", function(){
     if (rkTeamMode === "equipe" || teamParty){ openRanked(); return; }
     queueRanked(); return;
   }
+  if (gameMode === "contra"){ openCs(); return; }
   beginPlay(false);
 });
 $("btnOnline").addEventListener("click", function(){
@@ -31068,6 +33056,14 @@ $("btnOnline").addEventListener("click", function(){
 });
 $("btnAgain").addEventListener("click", function(){
   stopSpectate();
+  if (gameMode === "contra" || csActive()){
+    $("endOverlay").style.display = "none";
+    if (online.active) leaveOnline();
+    csCleanup();
+    endToMenu();
+    openCs();
+    return;
+  }
   if (online.ranked){
     var wasTeam = online.ranked.mode === "equipe" && teamParty;
     $("endOverlay").style.display = "none";

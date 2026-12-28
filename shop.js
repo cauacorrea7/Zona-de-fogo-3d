@@ -380,8 +380,9 @@ function xpForMatch(st) {
   const capas = clampInt(st.capas, 0, kills);
   const seconds = clampInt(st.seconds, 0, 3600);
   const online = st.mode === "online";
+  const contra = st.mode === "contra";
   const place = online ? 0 : clampInt(st.place, 0, 14);
-  const won = !online && !!st.won && place === 1;
+  const won = contra ? !!st.won : (!online && !!st.won && place === 1);
   let xp = kills * 25 + capas * 15;
   if (seconds >= 30) xp += Math.min(60, Math.floor(seconds / 5));
   if (seconds >= 45) xp += 20;
@@ -415,8 +416,9 @@ function goldForMatch(st, rewardsCfg) {
   const capas = clampInt(st.capas, 0, kills);
   const seconds = clampInt(st.seconds, 0, 3600);
   const online = st.mode === "online";
+  const contra = st.mode === "contra";
   const place = online ? 0 : clampInt(st.place, 0, 14);
-  const won = !online && !!st.won && place === 1;
+  const won = contra ? !!st.won : (!online && !!st.won && place === 1);
   let gold = kills * r.kill + capas * r.capa;
   if (seconds >= 30) gold += Math.min(r.survive, Math.floor(seconds / 5));
   if (seconds >= 45) gold += r.participation;
@@ -573,10 +575,63 @@ function rankedPublic(p) {
     heroSeasons:p.ranked.heroSeasons || 0,
     history:(p.ranked.history || []).slice(-10) });
 }
+/* ================= CONTRA SQUAD 4x4 =================
+   Patente PROPRIA (nao mistura com a ranqueada battle royale):
+   mesma escala Bronze 1000 -> Mestre 3600, pontos/historico/
+   estatisticas separados. Vitoria +25 (+2 por eliminacao, teto
+   +20), derrota -15 (+1 por eliminacao, teto +10), empate +5,
+   quitar -30. Piso 1000. Online quem manda e o servidor da sala;
+   solo com bots reporta com tetos e idempotencia por matchId. */
+function ensureCsPlayer(p) {
+  let changed = false;
+  if (!p.counterSquad || typeof p.counterSquad !== "object") {
+    p.counterSquad = {}; changed = true;
+  }
+  const c = p.counterSquad;
+  const pts = Math.floor(Number(c.points));
+  if (!Number.isFinite(pts) || pts < RANK_START_POINTS) {
+    c.points = RANK_START_POINTS; changed = true;
+  } else if (c.points !== pts) { c.points = pts; changed = true; }
+  for (const k of ["matches", "wins", "losses", "draws", "kills",
+                   "deaths", "quits", "bestStreak", "streak"]) {
+    const v = Math.max(0, Math.floor(Number(c[k]) || 0));
+    if (c[k] !== v) { c[k] = v; changed = true; }
+  }
+  if (!Array.isArray(c.reports)) { c.reports = []; changed = true; }
+  if (!Array.isArray(c.history)) { c.history = []; changed = true; }
+  return changed;
+}
+function csDelta(points, st) {
+  st = st || {};
+  const ci = (v, a, b) => { const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : a; };
+  const kills = ci(st.kills, 0, 28);
+  const pts = Math.max(RANK_START_POINTS,
+    Math.floor(Number(points) || RANK_START_POINTS));
+  let delta;
+  if (st.quit) delta = -30;
+  else if (st.draw) delta = 5 + Math.min(10, kills);
+  else if (st.won) delta = 25 + Math.min(20, kills * 2);
+  else delta = -15 + Math.min(10, kills);
+  if (delta > 0 && pts >= 3600) delta = Math.round(delta * 0.75);
+  else if (delta > 0 && pts >= 3200) delta = Math.round(delta * 0.85);
+  if (delta < 0 && !st.quit && pts >= 3200) delta = Math.round(delta * 1.4);
+  return { delta, kills };
+}
+function csPublic(p) {
+  ensureCsPlayer(p);
+  const c = p.counterSquad;
+  const info = rankFromPoints(c.points);
+  return Object.assign(info, { matches:c.matches, wins:c.wins,
+    losses:c.losses, draws:c.draws, kills:c.kills, deaths:c.deaths,
+    quits:c.quits, streak:c.streak, bestStreak:c.bestStreak,
+    winRate:c.matches ? Math.round(c.wins * 100 / c.matches) : 0,
+    history:(c.history || []).slice(-10) });
+}
 /* HISTORICO DE PARTIDAS estilo FF: ultimas 30, todos os modos
    (solo/classico/ranqueada/equipe), salvo na conta. Entrada limpa
    com tetos; dedupe por matchId+modo (report repetido nao duplica). */
-const MATCH_MODES = ["solo", "classico", "ranqueada", "equipe"];
+const MATCH_MODES = ["solo", "classico", "ranqueada", "equipe", "contra"];
 function cleanMatchEntry(raw) {
   const r = (raw && typeof raw === "object") ? raw : {};
   const ci = (v, a, b) => { const n = Math.floor(Number(v));
@@ -584,6 +639,7 @@ function cleanMatchEntry(raw) {
   let mode = String(r.mode || "solo").toLowerCase();
   if (mode === "online") mode = "classico";
   if (mode === "ranked") mode = r.team ? "equipe" : "ranqueada";
+  if (mode === "contra-squad" || mode === "cs") mode = "contra";
   if (!MATCH_MODES.includes(mode)) mode = "solo";
   if (r.team && mode === "ranqueada") mode = "equipe";
   const place = ci(r.place, 0, 14);
@@ -594,14 +650,23 @@ function cleanMatchEntry(raw) {
       ? String(r.matchId) : null,
     mode, place, total: ci(r.total, 0, 14),
     teamPlace: ci(r.teamPlace, 0, 14), teamCount: ci(r.teamCount, 0, 14),
-    kills: ci(r.kills, 0, 20), capas: ci(r.capas, 0, 20),
+    kills: ci(r.kills, 0, mode === "contra" ? 28 : 20),
+    capas: ci(r.capas, 0, mode === "contra" ? 28 : 20),
+    deaths: ci(r.deaths, 0, 28),
+    scoreBlue: ci(r.scoreBlue, 0, 4), scoreRed: ci(r.scoreRed, 0, 4),
+    rounds: ci(r.rounds, 0, 7),
+    team: r.team === "red" || r.team === "blue" ? r.team : null,
     dmg: ci(r.dmg, 0, 99999), seconds: ci(r.seconds, 0, 3600),
-    delta: (mode === "ranqueada" || mode === "equipe") && r.delta != null
+    delta: (mode === "ranqueada" || mode === "equipe" ||
+            mode === "contra") && r.delta != null
       ? ci(r.delta, -200, 200) : null,
-    rankPts: (mode === "ranqueada" || mode === "equipe") && r.rankPts != null
+    rankPts: (mode === "ranqueada" || mode === "equipe" ||
+              mode === "contra") && r.rankPts != null
       ? ci(r.rankPts, 1000, 99999) : null,
     quit: !!r.quit, penalty: ci(r.penalty, 0, 200),
-    won: place === 1 && !r.quit,
+    won: mode === "contra" ? (!!r.won && !r.quit)
+                            : (place === 1 && !r.quit),
+    draw: mode === "contra" ? !!r.draw : false,
     at: atRaw > 0 ? Math.min(atRaw, now + 86400000) : now
   };
 }
@@ -1064,16 +1129,13 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v17:12",
-    novidades:"renderizacao do Ultra ajeitada: imagem mais nitida " +
-      "e bonita (resolucao, textura, sombra e luz), sem borrar " +
-      "pra segurar o FPS; na barra de arma agora aparece o nome " +
-      "da arma equipada no lugar do atributo (o bonus continua " +
-      "valendo); fisica das casas ajeitada (parede, porta, janela " +
-      "e telhado sem atravessar nem prender, tiro/granada " +
-      "bloqueados); continua cofre de volta igual era antes, lobby " +
-      "sem capacete/colete, CORRER correndo sozinho e lava do lobby " +
-      "animada" };
+  const MAIL_UPDATE = { version:"v18:40",
+    novidades:"CONTRA SQUAD 4x4 chegou: azul x vermelho, ate 7 " +
+      "rodadas (primeiro a 4), loja antes de cada rodada com moedas " +
+      "por eliminacao/vitoria, arenas com bases e barreira, HUD das " +
+      "equipes, patente propria com historico, telar companheiros " +
+      "vivos, solo com bots e online com fila/sala. Inclui tudo da " +
+      "v17:12." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
@@ -1321,6 +1383,89 @@ function createShop(env) {
              demoted:after.tier < before.tier ||
                      (after.tier === before.tier && after.div < before.div) };
   }
+  /* Resultado do CONTRA SQUAD na conta: patente propria, 1x por
+     matchId, XP/ouro da partida junto (sem duplicar com /api/loja/xp).
+     st: won/draw/quit, scoreBlue/scoreRed, rounds, team, kills,
+     deaths, capas, dmg, seconds. */
+  function applyCsResult(player, st, state) {
+    ensureCsPlayer(player);
+    st = st || {};
+    const ci = (v, a, b) => { const n = Math.floor(Number(v));
+      return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : a; };
+    const matchId = String(st.matchId || "");
+    const before = rankFromPoints(player.counterSquad.points);
+    if (matchId && player.counterSquad.reports.includes(matchId))
+      return { already:true, delta:0, xpGained:0, goldGained:0,
+               pointsBefore:before.points, pointsAfter:before.points,
+               rankBefore:before, rankAfter:before,
+               promoted:false, demoted:false };
+    const clean = {
+      matchId: matchId || null, mode:"contra",
+      won: !!st.won && !st.quit, draw: !!st.draw && !st.quit,
+      quit: !!st.quit,
+      scoreBlue: ci(st.scoreBlue, 0, 4), scoreRed: ci(st.scoreRed, 0, 4),
+      rounds: ci(st.rounds, 0, 7),
+      team: st.team === "red" ? "red" : "blue",
+      kills: ci(st.kills, 0, 28), deaths: ci(st.deaths, 0, 28),
+      capas: ci(st.capas, 0, 28), dmg: ci(st.dmg, 0, 99999),
+      seconds: ci(st.seconds, 0, 3600), total: 8, place: 0
+    };
+    clean.capas = Math.min(clean.capas, clean.kills);
+    const r = csDelta(player.counterSquad.points, clean);
+    const c = player.counterSquad;
+    c.points = Math.max(RANK_START_POINTS, c.points + r.delta);
+    c.matches += 1; c.kills += clean.kills; c.deaths += clean.deaths;
+    if (clean.quit) { c.quits += 1; c.losses += 1; c.streak = 0; }
+    else if (clean.draw) { c.draws += 1; }
+    else if (clean.won) {
+      c.wins += 1; c.streak += 1;
+      if (c.streak > c.bestStreak) c.bestStreak = c.streak;
+    } else { c.losses += 1; c.streak = 0; }
+    c.history.push(Object.assign({}, clean, { delta:r.delta,
+      rankPts:c.points, at:Date.now() }));
+    if (c.history.length > 20) c.history = c.history.slice(-20);
+    pushMatchHistory(player, Object.assign({}, clean,
+      { delta:r.delta, rankPts:c.points, at:Date.now() }));
+    if (matchId) {
+      c.reports.push(matchId);
+      if (c.reports.length > 80) c.reports = c.reports.slice(-80);
+    }
+    /* XP/ouro + estatisticas gerais 1x (mesmo matchId no matchReports) */
+    let xpRes = { xpGained:0, bonusGold:0, bonusCoins:0,
+                  level:levelFromXp(player.xp || 0).level,
+                  leveledUp:false };
+    let goldGained = 0;
+    if (!matchId || !player.matchReports.includes(matchId)) {
+      if (!player.stats || typeof player.stats !== "object")
+        player.stats = { matches:0, kills:0, capas:0, booyahs:0, bestPlace:0 };
+      player.stats.matches += 1;
+      player.stats.kills += clean.kills;
+      player.stats.capas += clean.capas;
+      goldGained = clean.quit ? 0
+        : goldForMatch(clean, state && state.config.goldRewards);
+      player.gold = (player.gold || 0) + goldGained;
+      xpRes = grantXp(player, clean.quit ? 0 : xpForMatch(clean),
+                      state && state.config.levelRewards);
+      if (matchId) {
+        player.matchReports.push(matchId);
+        if (player.matchReports.length > 60)
+          player.matchReports = player.matchReports.slice(-60);
+      }
+    }
+    const after = rankFromPoints(c.points);
+    return Object.assign({ already:false, delta:r.delta,
+      quit:clean.quit, won:clean.won, draw:clean.draw,
+      scoreBlue:clean.scoreBlue, scoreRed:clean.scoreRed,
+      rounds:clean.rounds, team:clean.team, kills:clean.kills,
+      deaths:clean.deaths, goldGained,
+      pointsBefore:before.points, pointsAfter:after.points,
+      rankBefore:before, rankAfter:after,
+      promoted:after.tier > before.tier ||
+               (after.tier === before.tier && after.div > before.div),
+      demoted:after.tier < before.tier ||
+              (after.tier === before.tier && after.div < before.div) },
+      xpRes);
+  }
   /* ID unico e permanente por conta: contas antigas (sem id) recebem o
      proximo numero na primeira leitura/login; o contador fica salvo no
      banco e a gravacao atomica (CAS) impede repetir ID em criacao
@@ -1400,6 +1545,7 @@ function createShop(env) {
       if (!Array.isArray(p.friendInvites)) { p.friendInvites = []; changed = true; }
       if (!Number.isFinite(Number(p.lastSeen))) { p.lastSeen = 0; changed = true; }
       if (ensureRankedPlayer(p)) changed = true;
+      if (ensureCsPlayer(p)) changed = true;
       /* BOOYAHs de ranqueada feitos ANTES da correcao so estavam no
          contador da temporada: entram 1 unica vez no perfil. */
       if (p.rankedBooyahsMigrated == null) {
@@ -1635,7 +1781,7 @@ function createShop(env) {
     return {
       id: p.id || null, name: p.name, nameColor: p.nameColor || null,
       influencer: !!p.influencer, level: levelFromXp(p.xp || 0).level,
-      ranked: rankedPublic(p),
+      ranked: rankedPublic(p), counterSquad: csPublic(p),
       character: cleanCharacter(p.character),
       skin: (p.equipped && p.equipped.skin) || null,
       pants: (p.equipped && p.equipped.pants) || null,
@@ -1672,7 +1818,8 @@ function createShop(env) {
       levelMax: LEVEL_MAX, maxed: lv.maxed,
       character: cleanCharacter(p.character),
       characters: ownedCharacters(p),
-      ranked: rankedPublic(p), likes: likesOf(p),
+      ranked: rankedPublic(p), counterSquad: csPublic(p),
+      likes: likesOf(p),
       mailUnread: mailUnread(p),
       matchHistory: matchHistoryPublic(p),
       stats: Object.assign({ matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
@@ -1716,7 +1863,7 @@ function createShop(env) {
     };
   }
   function cosmeticsOf(p) {
-    if (!p) return { character: "corredor", skin: null, pants: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
+    if (!p) return { character: "corredor", skin: null, pants: null, gun: null, guns: {}, gunDefs: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null, counterSquad: null };
     grantMasterItems(p);
     normalizeEquipped(p);
     const gunDefs = {};
@@ -1739,7 +1886,7 @@ function createShop(env) {
       influencer: !!p.influencer,
       nameColor: p.nameColor || null,
       level: levelFromXp(p.xp || 0).level, likes: likesOf(p),
-      ranked: rankedPublic(p)
+      ranked: rankedPublic(p), counterSquad: csPublic(p)
     };
   }
 
@@ -1783,6 +1930,7 @@ function createShop(env) {
           equipped: { skin: null, pants: null, gun: null, guns: {}, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           ranked: { points: RANK_START_POINTS, matches: 0, booyahs: 0, bestPlace: 0, reports: [] }, localRankedImported: false,
+          counterSquad: { points: RANK_START_POINTS, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, quits: 0, streak: 0, bestStreak: 0, reports: [], history: [] }, localCsImported: false,
           likes: 0, likeDays: {}, likeMatches: {},
           matchHistory: [], localHistoryImported: false,
           stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
@@ -2130,7 +2278,7 @@ function createShop(env) {
         const { player } = authPlayer(state, body.token);
         if (player.localXpImported && player.localGoldImported &&
             player.localStatsImported && player.localRankedImported &&
-            player.localHistoryImported)
+            player.localHistoryImported && player.localCsImported)
           return { __noSave: true, value: { ok: true, already: true,
                                             profile: publicProfile(player) } };
         const amount = player.localXpImported ? 0 : Math.max(0, Math.min(XP_IMPORT_CAP,
@@ -2161,6 +2309,16 @@ function createShop(env) {
             Math.floor(Number(body.rankedPoints) || RANK_START_POINTS)));
           if (localPts > player.ranked.points) player.ranked.points = localPts;
         }
+        /* patente do Contra Squad jogada sem conta entra 1x, com teto */
+        ensureCsPlayer(player);
+        if (!player.localCsImported) {
+          player.localCsImported = true;
+          const localCs = Math.max(RANK_START_POINTS,
+            Math.min(RANK_IMPORT_CAP,
+              Math.floor(Number(body.csPoints) || RANK_START_POINTS)));
+          if (localCs > player.counterSquad.points)
+            player.counterSquad.points = localCs;
+        }
         /* historico jogado sem conta entra na conta 1x (dedupe) */
         if (!player.localHistoryImported) {
           player.localHistoryImported = true;
@@ -2190,6 +2348,58 @@ function createShop(env) {
                         (a.id || 0) - (b.id || 0))
         .slice(0, 50);
       return { ok:true, season:rankedSeasonPublic(state), ranking:list };
+    }),
+
+    /* Resultado do CONTRA SQUAD solo (com bots): conta logada manda
+       o placar com tetos de plausibilidade; servidor calcula pontos
+       da patente CS + XP/ouro, 1x por matchId. Online quem manda e
+       o servidor da sala (applyCsOnline), nao esta rota. */
+    "/api/loja/cs-result": async (body, ip) => {
+      if (maintenance()) fail(503, "🛠️ Loja em manutenção. Volta daqui a pouco!");
+      rateLimit(ip, "cs-result", 40, 10 * 60 * 1000);
+      const matchId = String(body.matchId || "").trim();
+      if (!/^[A-Za-z0-9_-]{8,64}$/.test(matchId))
+        fail(400, "Partida inválida.");
+      const ci = (v, a, b) => { const n = Math.floor(Number(v));
+        return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : a; };
+      const sb = ci(body.scoreBlue, 0, 4), sr = ci(body.scoreRed, 0, 4);
+      const rounds = ci(body.rounds, 0, 7);
+      const seconds = ci(body.seconds, 0, 3600);
+      const team = body.team === "red" ? "red" : "blue";
+      const myScore = team === "blue" ? sb : sr;
+      const foeScore = team === "blue" ? sr : sb;
+      /* plausibilidade: primeiro a 4 ou ate 7 rodadas, placar fecha
+         com as rodadas e a partida durou o minimo de verdade */
+      if (rounds < 1 || sb + sr > rounds || seconds < 20)
+        fail(400, "Resultado inválido.");
+      if (myScore < 4 && foeScore < 4 && rounds < 7 && !body.draw)
+        fail(400, "Resultado inválido.");
+      const won = myScore > foeScore;
+      const draw = myScore === foeScore;
+      return mutate((state) => {
+        const { player } = authPlayer(state, body.token);
+        const r = applyCsResult(player, {
+          matchId, won, draw, quit:false, scoreBlue:sb, scoreRed:sr,
+          rounds, team, kills:body.kills, deaths:body.deaths,
+          capas:body.capas, dmg:body.dmg, seconds }, state);
+        return Object.assign({ ok:true }, r,
+          { profile:publicProfile(player) });
+      });
+    },
+
+    /* Ranking publico do Contra Squad: top por pontos da patente CS */
+    "/api/loja/cs-ranking": async (body) => read((state) => {
+      const list = Object.values(state.players || {})
+        .map((p) => ({ id:p.id || null, name:p.name,
+                       nameColor:p.nameColor || null,
+                       influencer:!!p.influencer,
+                       level:levelFromXp(p.xp || 0).level,
+                       counterSquad:csPublic(p) }))
+        .sort((a, b) => b.counterSquad.points - a.counterSquad.points ||
+                        b.counterSquad.wins - a.counterSquad.wins ||
+                        (a.id || 0) - (b.id || 0))
+        .slice(0, 50);
+      return { ok:true, ranking:list };
     }),
 
     /* ----- painel do dono ----- */
@@ -2230,7 +2440,7 @@ function createShop(env) {
                             character: cleanCharacter(p.character),
                             characters: ownedCharacters(p),
                             likes: likesOf(p),
-                            level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0), ranked: rankedPublic(p),
+                            level: levelFromXp(p.xp || 0).level, xp: Math.floor(Number(p.xp) || 0), ranked: rankedPublic(p), counterSquad: csPublic(p),
                             createdAt: p.createdAt }; }),
           levelChanges: (state.levelChanges || []).slice(-30).reverse()
             .map((d) => ({ playerId: d.playerId, playerName: d.playerName,
@@ -3010,6 +3220,19 @@ function createShop(env) {
         });
       } catch (e) { return null; }
     },
+    /* Resultado da sala CONTRA SQUAD online (servidor decide):
+       credita patente CS + XP/ouro na conta, 1x por partida. */
+    async applyCsOnline(sessionToken, result) {
+      if (!adapter || !sessionToken) return null;
+      try {
+        return await mutate((state) => {
+          const { player } = authPlayer(state, sessionToken);
+          const r = applyCsResult(player, result || {}, state);
+          return Object.assign({ ok:true }, r,
+            { profile:publicProfile(player) });
+        });
+      } catch (e) { return null; }
+    },
     /* LIKE telando/resultado: 1 por partida por jogador, salvo na
        conta de quem recebe. Quem da precisa de conta; alvo sem conta
        (bot/guest) volta null e o servidor conta so na sala. */
@@ -3035,8 +3258,8 @@ function createShop(env) {
         });
       } catch (e) { return null; }
     },
-    _internals: { cleanMatchEntry, pushMatchHistory, matchHistoryPublic, pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, rankFromPoints, rankedDelta, rankedQuitPenalty }
+    _internals: { cleanMatchEntry, pushMatchHistory, matchHistoryPublic, pixCode, crc16, ITEMS, ITEM_GOLD_PRICE, defaultState, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, rankFromPoints, rankedDelta, rankedQuitPenalty, csDelta, ensureCsPlayer, csPublic }
   };
 }
 
-module.exports = { createShop, CHARACTERS, cleanCharacter, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, RANK_START_POINTS, rankFromPoints, rankedDelta, rankedQuitPenalty };
+module.exports = { createShop, CHARACTERS, cleanCharacter, pixCode, crc16, ITEMS, GUN_THEMES, GUN_WEAPON_NAMES, LEGACY_GUN_IDS, ITEM_GOLD_PRICE, LEVEL_MAX, xpForNext, xpThreshold, levelFromXp, levelBonus, xpForMatch, goldForMatch, GOLD_REWARDS_DEFAULT, RANK_TIERS, RANK_START_POINTS, rankFromPoints, rankedDelta, rankedQuitPenalty, csDelta };

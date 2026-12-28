@@ -21,6 +21,79 @@ const RANKED_QUEUE_MS = parseInt(process.env.RANKED_QUEUE_MS || "10000", 10);
 const RANKED_RECONNECT_MS = parseInt(process.env.RANKED_RECONNECT_MS || "60000", 10);
 const RANKED_BOT_NAMES = ["Rex","Luna","Fox","Nina","Bolt","Maya","Zed","Ivy",
   "Thor","Lia","Kai","Bia","Leo","Mel","Rui","Ana","Davi","Lara"];
+/* CONTRA SQUAD 4x4: azul x vermelho, ate 7 rodadas (primeiro a 4),
+   loja antes de cada rodada, arena propria com barreira no meio
+   durante compra/contagem. Tempos por env so pra teste automatizado. */
+const CS_TOTAL = 8;
+const CS_QUEUE_MS = parseInt(process.env.CS_QUEUE_MS || "10000", 10);
+const CS_BUY_MS = parseInt(process.env.CS_BUY_MS || "12000", 10);
+const CS_COUNT_MS = parseInt(process.env.CS_COUNT_MS || "3000", 10);
+const CS_FIGHT_MS = parseInt(process.env.CS_FIGHT_MS || "100000", 10);
+const CS_ROUND_END_MS = parseInt(process.env.CS_ROUND_END_MS || "4000", 10);
+const CS_RECONNECT_MS = parseInt(process.env.CS_RECONNECT_MS || "60000", 10);
+const CS_START_COINS = 500, CS_KILL_COINS = 200;
+const CS_WIN_COINS = 500, CS_LOSS_COINS = 150, CS_DRAW_COINS = 250;
+const CS_BOUNDS = { x: 38, z: 26 };
+const CS_ITEMS = {
+  ump:{ price:400, weapon:"ump", ammo:{ smg:64 } },
+  escopeta:{ price:500, weapon:"escopeta", ammo:{ sg:18 } },
+  mp40:{ price:600, weapon:"mp40", ammo:{ smg:64 } },
+  rifle:{ price:700, weapon:"rifle", ammo:{ ar:60 } },
+  scar:{ price:900, weapon:"scar", ammo:{ ar:60 } },
+  awm:{ price:1500, weapon:"awm", ammo:{ sr:10 } },
+  municao:{ price:100, ammo:{ ar:60, smg:64, sg:18, sr:10, hg:36 } },
+  gelo:{ price:150 }, granada:{ price:150 }, kit:{ price:200 },
+  colete:{ price:400 }, capacete:{ price:300 }
+};
+/* Arenas espelhadas em x (lados equilibrados): [x,z,meiaLarg,meiaProf,altura]
+   com x>=0; o outro lado e o espelho. MESMA tabela no cliente. */
+const CS_ARENA_HALF = [
+  [[0,0,3,1.2,1.6],[0,-14,1.2,4,2.2],[0,14,1.2,4,2.2],
+   [10,-8,4,1,1.2],[10,8,4,1,1.2],[18,0,1.2,5,2.4],
+   [24,-14,3,3,1.1],[24,14,3,3,1.1],[14,-19,5,1,1.4],[14,19,5,1,1.4]],
+  [[0,-8,5,1.2,2.4],[0,8,5,1.2,2.4],[12,0,1.2,6,2.4],
+   [20,-12,4,1,1.2],[20,12,4,1,1.2],[26,0,3,3,1.1],
+   [8,-18,3,3,1.4],[8,18,3,3,1.4],[28,-19,4,1,1.4],[28,19,4,1,1.4]],
+  [[0,0,1.2,7,2.2],[10,-14,6,1,1.4],[10,14,6,1,1.4],
+   [18,0,4,4,1.1],[26,-10,1.2,5,2.2],[26,10,1.2,5,2.2],
+   [14,-20,3,1,1.1],[14,20,3,1,1.1],[30,0,1,4,1.6]]
+];
+function csArenaBlockers(arena) {
+  const half = CS_ARENA_HALF[arena % CS_ARENA_HALF.length] || CS_ARENA_HALF[0];
+  const out = [];
+  for (const o of half) {
+    out.push({ x:o[0], z:o[1], hw:o[2], hd:o[3], h:o[4], y0:0 });
+    if (o[0] !== 0) out.push({ x:-o[0], z:o[1], hw:o[2], hd:o[3], h:o[4], y0:0 });
+  }
+  out.push({ x:-CS_BOUNDS.x - 0.6, z:0, hw:0.6, hd:CS_BOUNDS.z + 1, h:3.2, y0:0 });
+  out.push({ x:CS_BOUNDS.x + 0.6, z:0, hw:0.6, hd:CS_BOUNDS.z + 1, h:3.2, y0:0 });
+  out.push({ x:0, z:-CS_BOUNDS.z - 0.6, hw:CS_BOUNDS.x + 1, hd:0.6, h:3.2, y0:0 });
+  out.push({ x:0, z:CS_BOUNDS.z + 0.6, hw:CS_BOUNDS.x + 1, hd:0.6, h:3.2, y0:0 });
+  return out;
+}
+function csSpawn(team, idx) {
+  const zs = [-9, -3, 3, 9];
+  return [team === "blue" ? -32 : 32, zs[idx % 4]];
+}
+function csDefaultEquip() {
+  return { bar:[null, null], reserve:{ ar:0, hg:36, sg:0, smg:0, sr:0 },
+           kits:0, grenades:0, ice:1, vest:0, helm:0 };
+}
+function csSyncInv(p) {
+  const e = p.csEquip || csDefaultEquip();
+  p.inv = cleanInv({ kits:e.kits, grenades:e.grenades, ice:e.ice,
+    ammo:Math.max(e.reserve.ar, e.reserve.smg, e.reserve.sg,
+                  e.reserve.sr, e.reserve.hg),
+    ammoType:"ar", weapons:e.bar.slice(), hasBat:false });
+  p.aiBar = e.bar.slice();
+  p.aiKits = e.kits; p.aiGrenades = e.grenades; p.aiIce = e.ice;
+}
+function csEquipPublic(p) {
+  const e = p.csEquip || csDefaultEquip();
+  return { bar:e.bar.slice(), reserve:Object.assign({}, e.reserve),
+           kits:e.kits, grenades:e.grenades, ice:e.ice,
+           vest:e.vest, helm:e.helm };
+}
 const MAX_ROOMS = 300;
 /* Carencias: quem cria a sala troca pro WhatsApp pra mandar o codigo e o
    navegador do celular suspende a pagina. No lobby/espera o jogador so cai
@@ -395,13 +468,16 @@ function newPlayer(room, name, color) {
     weapon: "pistola", speed: 0, grounded: true, firing: false, pose: 0, drop: 0,
     vest: 0, helm: 0, vestDur: 0, helmDur: 0, backpack: 0, armorResetUntil: 0, inv: cleanInv(null),
     character: "corredor",
-    cosmetics: { skin: null, pants: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null, character: "corredor" },
+    cosmetics: { skin: null, pants: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null, counterSquad: null, character: "corredor" },
     scope: 0,
     kills: 0, deaths: 0, respawnAt: 0, spawnCount: 0,
     bot: false, sessionToken: null, capas: 0, place: 0, rankedAwarded: false,
     likes: 0, likedTargets: {}, lastLikeAt: 0, dmgDealt: 0,
     quit: false, disconnectedAt: 0,
     teamId: null, teamPlace: 0, downed: false, bleedHp: 0, downedUntil: 0,
+    csTeam: null, csCoins: null, csKills: 0, csDeaths: 0, csDmg: 0,
+    csCapas: 0, csReady: false, csAwarded: false, csEquip: null,
+    csEquipVersion: 0, csDiedRound: false, csDiedPrev: false,
     reviveBy: null, reviveUntil: 0, reviveStartAt: 0, reviveDur: 0, downedBy: null,
     emote: null, emoteUntil: 0, lastEmoteAt: 0,
     lastSeen: Date.now(), lastStateAt: 0, lastShotAt: 0, lastBoomAt: 0, lastHealAt: 0, lastIceAt: 0, lastMushroomAt: 0,
@@ -427,7 +503,10 @@ function publicCosmetics(p) {
     character: cos.character || "corredor",
     likes: cos.likes || 0,
     ranked: rk ? { label: rk.label, key: rk.key, div: rk.div,
-                   points: rk.points } : null
+                   points: rk.points } : null,
+    counterSquad: cos.counterSquad ? {
+      label: cos.counterSquad.label, key: cos.counterSquad.key,
+      div: cos.counterSquad.div, points: cos.counterSquad.points } : null
   };
   if (cos.gunDefs && Object.keys(cos.gunDefs).length)
     pub.gunDefs = cos.gunDefs;
@@ -461,20 +540,27 @@ function publicPlayer(p, now) {
     sc: p.scope || 0,
     accountId: p.cosmetics && p.cosmetics.accountId ? p.cosmetics.accountId : null,
     likes: Math.max(0, Math.floor(Number(
-      (p.cosmetics && p.cosmetics.likes != null ? p.cosmetics.likes : p.likes)) || 0))
+      (p.cosmetics && p.cosmetics.likes != null ? p.cosmetics.likes : p.likes)) || 0)),
+    cs: p.csTeam ? { team:p.csTeam, coins:p.csCoins || 0,
+      kills:p.csKills || 0, deaths:p.csDeaths || 0,
+      ready:!!p.csReady, equipVersion:p.csEquipVersion || 0,
+      equip:csEquipPublic(p) } : null
   };
 }
 function snapshot(room, now) {
+  const isCs = !!room.cs;
   return {
     type: "snap", t: now, code: room.code,
-    zone: zoneAt(room, now),
-    plane: publicPlane(room),
+    zone: isCs ? null : zoneAt(room, now),
+    plane: isCs ? null : publicPlane(room),
     players: [...room.players.values()].map((p) => publicPlayer(p, now)),
     walls: [...(room.walls || new Map()).values()].map((w) => publicWall(w, now)),
-    loot: [...(room.lootBoxes || new Map()).values()].map((b) => publicLootBox(b, now)),
-    seed: room.seed, map: room.mapId || "ilha", air: publicAir(room, now),
-    ranked: publicRanked(room, now),
-    marks: [...(room.marks || new Map()).values()]
+    loot: isCs ? [] : [...(room.lootBoxes || new Map()).values()].map((b) => publicLootBox(b, now)),
+    seed: room.seed, map: room.mapId || "ilha",
+    air: isCs ? null : publicAir(room, now),
+    ranked: isCs ? null : publicRanked(room, now),
+    cs: isCs ? publicCs(room, now) : null,
+    marks: isCs ? [] : [...(room.marks || new Map()).values()]
   };
 }
 function sseSend(p, obj) {
@@ -777,7 +863,9 @@ function serverLOS(room,x1,z1,x2,z2,y1,y2,opts) {
   const eps=Math.min(0.45,0.18/Math.max(0.001,dist));
   const minX=Math.min(x1,x2),maxX=Math.max(x1,x2);
   const minZ=Math.min(z1,z2),maxZ=Math.max(z1,z2);
-  for (const o of mapGeo(room && room.mapId).blockers) {
+  const blockers = room && room.cs ? csArenaBlockers(room.cs.arena)
+                                   : mapGeo(room && room.mapId).blockers;
+  for (const o of blockers) {
     if(o.x+o.hw<minX||o.x-o.hw>maxX||o.z+o.hd<minZ||o.z-o.hd>maxZ)continue;
     const t=segBoxT(x1,ay,z1,x2,by,z2,o);
     if(t>eps&&t<1-eps)return false;
@@ -862,6 +950,28 @@ function pickFieldSpots(count,route,avoid,mapId) {
    o perimetro da casa era checado: bot atravessava gelo/muro/caixa. */
 function botBlockedAt(room, bot, tx, tz) {
   const R = 0.5;
+  if (room && room.cs) {
+    if (Math.abs(tx) > CS_BOUNDS.x - 0.4 || Math.abs(tz) > CS_BOUNDS.z - 0.4)
+      return true;
+    /* barreira do meio durante compra/contagem */
+    if (room.cs.phase !== "fight") {
+      if (bot.csTeam === "blue" && tx > -1.2) return true;
+      if (bot.csTeam === "red" && tx < 1.2) return true;
+    }
+    for (const o of csArenaBlockers(room.cs.arena)) {
+      if (o.h < 0.62) continue;
+      if (Math.abs(tx - o.x) >= o.hw + R || Math.abs(tz - o.z) >= o.hd + R)
+        continue;
+      if (Math.abs(bot.x - o.x) < o.hw + R &&
+          Math.abs(bot.z - o.z) < o.hd + R) continue;
+      return true;
+    }
+    if (room.walls) for (const w of room.walls.values()) {
+      if (Math.hypot(tx - w.x, tz - w.z) > 3.2) continue;
+      if (segmentHitsWall(bot.x, bot.z, tx, tz, w)) return true;
+    }
+    return false;
+  }
   const geo = mapGeo(room && room.mapId);
   for (const h of geo.houses) {
     if (Math.abs(tx - h.x) > 9 && Math.abs(bot.x - h.x) > 9) continue;
@@ -1296,6 +1406,581 @@ function rankedOnDeath(room, victim, now) {
     broadcastEvent(room, { kind:"ranked_end", winnerId:null,
                            winnerName:null, ranked:publicRanked(room, now) });
   }
+}
+
+
+/* ===== CONTRA SQUAD 4x4 online (servidor manda) =====
+   Fila publica ou sala com codigo (lider inicia), completa com bots
+   ate 8 equilibrando azul/vermelho. Fases: compra -> contagem ->
+   luta -> fim da rodada. Moedas/compras/placar validados aqui;
+   sem aviao, sem gas, sem caixa de loot, sem caido/levantar. */
+function publicCs(room, now) {
+  const c = room.cs;
+  if (!c) return null;
+  const alive = (team) => [...room.players.values()]
+    .filter((p) => p.csTeam === team && p.alive).length;
+  return { state:c.state, phase:c.phase || null, round:c.round || 0,
+    scoreBlue:c.scoreBlue || 0, scoreRed:c.scoreRed || 0,
+    arena:c.arena || 0, matchId:c.matchId,
+    queueEndsAt:c.queueEndsAt || 0, phaseEndsAt:c.phaseEndsAt || 0,
+    startedAt:c.startedAt || 0, serverNow:now || Date.now(),
+    real:[...room.players.values()].filter((p) => !p.bot).length,
+    bots:[...room.players.values()].filter((p) => p.bot).length,
+    total:CS_TOTAL, leaderId:c.leaderId || null,
+    privateRoom:!!c.privateRoom, lastWinner:c.lastWinner || null,
+    aliveBlue:alive("blue"), aliveRed:alive("red"),
+    deaths:(c.deaths || []).slice(-12) };
+}
+function csTeamCounts(room) {
+  const out = { blue:0, red:0 };
+  for (const p of room.players.values())
+    if (p.csTeam) out[p.csTeam]++;
+  return out;
+}
+function csAssignTeam(room, p) {
+  const counts = csTeamCounts(room);
+  p.csTeam = counts.blue <= counts.red ? "blue" : "red";
+  p.teamId = "cs-" + p.csTeam;
+  return p.csTeam;
+}
+function csInitPlayer(p) {
+  p.csCoins = CS_START_COINS;
+  p.csKills = 0; p.csDeaths = 0; p.csDmg = 0; p.csCapas = 0;
+  p.csReady = false; p.csAwarded = false;
+  p.csDiedRound = false; p.csDiedPrev = false;
+  p.csEquip = csDefaultEquip();
+  p.csEquipVersion = 1;
+  csSyncInv(p);
+}
+function csBuyApply(room, p, itemId) {
+  const c = room.cs;
+  const item = CS_ITEMS[itemId];
+  if (!c || c.state !== "playing" || c.phase !== "buy")
+    return { ok:false, error:"fora_da_compra" };
+  if (!item) return { ok:false, error:"item_invalido" };
+  if (!p.alive) return { ok:false, error:"morto" };
+  if ((p.csCoins || 0) < item.price)
+    return { ok:false, error:"sem_moedas", coins:p.csCoins || 0 };
+  const e = p.csEquip || (p.csEquip = csDefaultEquip());
+  if (itemId === "gelo" && e.ice >= 9) return { ok:false, error:"cheio" };
+  if (itemId === "granada" && e.grenades >= 9) return { ok:false, error:"cheio" };
+  if (itemId === "kit" && e.kits >= 9) return { ok:false, error:"cheio" };
+  p.csCoins -= item.price;
+  if (item.weapon) {
+    if (!e.bar.includes(item.weapon)) {
+      const empty = e.bar.indexOf(null);
+      if (empty >= 0) e.bar[empty] = item.weapon;
+      else {
+        const cur = e.bar.indexOf(p.weapon);
+        e.bar[cur >= 0 ? cur : 0] = item.weapon;
+      }
+    }
+    p.weapon = item.weapon;
+  }
+  if (item.ammo) for (const k of Object.keys(item.ammo))
+    e.reserve[k] = Math.min(400, (e.reserve[k] || 0) + item.ammo[k]);
+  if (itemId === "gelo") e.ice++;
+  if (itemId === "granada") e.grenades++;
+  if (itemId === "kit") e.kits++;
+  if (itemId === "colete") {
+    e.vest = Math.max(e.vest, 2);
+    p.vest = e.vest; p.vestDur = armorMaxDur("vest", e.vest);
+    p.armorResetUntil = Date.now() + 1500;
+  }
+  if (itemId === "capacete") {
+    e.helm = Math.max(e.helm, 2);
+    p.helm = e.helm; p.helmDur = armorMaxDur("helm", e.helm);
+    p.armorResetUntil = Date.now() + 1500;
+  }
+  p.csEquipVersion = (p.csEquipVersion || 0) + 1;
+  csSyncInv(p);
+  return { ok:true, item:itemId, coins:p.csCoins,
+           equip:csEquipPublic(p), equipVersion:p.csEquipVersion,
+           weapon:p.weapon, vest:p.vest, helm:p.helm };
+}
+function csBotBuy(room, bot) {
+  const e = bot.csEquip;
+  const tryBuy = (id) => csBuyApply(room, bot, id).ok;
+  const longs = e.bar.filter(Boolean);
+  if (!longs.length) {
+    if (bot.csCoins >= 1500 && Math.random() < 0.35) tryBuy("awm");
+    else if (bot.csCoins >= 900 && Math.random() < 0.6) tryBuy("scar");
+    else if (bot.csCoins >= 700) tryBuy("rifle");
+    else if (bot.csCoins >= 600 && Math.random() < 0.5) tryBuy("mp40");
+    else if (bot.csCoins >= 500 && Math.random() < 0.5) tryBuy("escopeta");
+    else if (bot.csCoins >= 400) tryBuy("ump");
+  } else if (longs.length === 1 && bot.csCoins >= 900 &&
+             Math.random() < 0.45) {
+    tryBuy(longs[0] === "ump" || longs[0] === "mp40" ||
+           longs[0] === "escopeta" ? "rifle" : "ump");
+  }
+  if (e.vest < 2) tryBuy("colete");
+  if (e.helm < 2 && Math.random() < 0.8) tryBuy("capacete");
+  if (e.kits < 1) tryBuy("kit");
+  if (e.ice < 2) tryBuy("gelo");
+  if (e.grenades < 1 && Math.random() < 0.7) tryBuy("granada");
+  if (bot.csCoins >= 300) tryBuy("municao");
+  if (e.kits < 2 && Math.random() < 0.6) tryBuy("kit");
+}
+function csResetRound(room, now) {
+  const c = room.cs;
+  c.phase = "buy";
+  c.phaseEndsAt = now + CS_BUY_MS;
+  c.lastWinner = c.round > 1 ? c.lastWinner : null;
+  if (room.walls) room.walls.clear();
+  if (room.lootBoxes) room.lootBoxes.clear();
+  if (room.marks) room.marks.clear();
+  const slotIdx = { blue:0, red:0 };
+  for (const p of room.players.values()) {
+    if (!p.csTeam) csAssignTeam(room, p);
+    const idx = slotIdx[p.csTeam]++;
+    const spawn = csSpawn(p.csTeam, idx);
+    p.x = spawn[0]; p.z = spawn[1]; p.y = 0;
+    p.ry = p.csTeam === "blue" ? Math.PI / 2 : -Math.PI / 2;
+    p.hp = MAX_HP; p.ep = 0; p.alive = true; p.started = true;
+    p.drop = 0; p.pose = 0; p.speed = 0; p.firing = false;
+    p.downed = false; p.bleedHp = 0; p.downedUntil = 0;
+    p.reviveBy = null; p.reviveUntil = 0;
+    p.respawnAt = 0; p.emote = null; p.emoteUntil = 0;
+    p.csReady = false; p.csDiedRound = false;
+    p.abilityReadyAt = 0; p.abilityUntil = 0;
+    p.backpack = 0; p.scope = 0;
+    const e = p.csEquip || (p.csEquip = csDefaultEquip());
+    if (p.csDiedPrev) {
+      /* morreu na rodada passada: perde armas longas e protecao;
+         pistola, consumiveis e municao ficam */
+      e.bar = [null, null]; e.vest = 0; e.helm = 0;
+    }
+    p.csDiedPrev = false;
+    p.vest = e.vest; p.helm = e.helm;
+    p.vestDur = e.vest ? Math.max(p.vestDur || 0, 1) : 0;
+    if (e.vest && (!p.vestDur || p.vestDur > armorMaxDur("vest", e.vest)))
+      p.vestDur = armorMaxDur("vest", e.vest);
+    p.helmDur = e.helm ? Math.max(p.helmDur || 0, 1) : 0;
+    if (e.helm && (!p.helmDur || p.helmDur > armorMaxDur("helm", e.helm)))
+      p.helmDur = armorMaxDur("helm", e.helm);
+    p.armorResetUntil = now + 1500;
+    const longs = e.bar.filter(Boolean);
+    if (!longs.includes(p.weapon)) p.weapon = longs[0] || "pistola";
+    p.csEquipVersion = (p.csEquipVersion || 0) + 1;
+    csSyncInv(p);
+    if (p.bot) {
+      p.aiThinkAt = now + Math.random() * 500;
+      p.aiShotAt = now + 1500 + Math.random() * 1500;
+      p.aiFlank = Math.random() < 0.5 ? -1 : 1;
+      p.aiPath = [];
+    }
+  }
+  for (const p of room.players.values()) if (p.bot) csBotBuy(room, p);
+  broadcastEvent(room, { kind:"cs_phase", cs:publicCs(room, now) });
+  broadcast(room, snapshot(room, now));
+}
+function csDifficulty(room) {
+  const pts = [...room.players.values()].filter((p) => !p.bot)
+    .map((p) => p.cosmetics && p.cosmetics.counterSquad
+      ? p.cosmetics.counterSquad.points : 1000);
+  const avg = pts.length ? pts.reduce((a, b) => a + b, 0) / pts.length : 1000;
+  const k = Math.max(0, Math.min(1, (avg - 1000) / 2600));
+  return { aim:0.24 + k * 0.34, dmg:0.72 + k * 0.62 };
+}
+function csMakeBot(room, team, bi) {
+  const bot = newPlayer(room,
+    RANKED_BOT_NAMES[(bi + ((Math.random() * 7) | 0)) % RANKED_BOT_NAMES.length],
+    team === "blue" ? 0x2e9bff : 0xff4757);
+  bot.bot = true;
+  bot.started = true;
+  bot.csTeam = team;
+  bot.teamId = "cs-" + team;
+  bot.character = CHARACTERS[(Math.random() * CHARACTERS.length) | 0];
+  bot.cosmetics = { skin:null, pants:null, gun:null, guns:{}, title:null,
+    character:bot.character, level:20 + ((Math.random() * 60) | 0),
+    influencer:false, nameColor:null,
+    ranked:rankFromPoints(1000 + ((Math.random() * 1600) | 0)),
+    counterSquad:rankFromPoints(1000 + ((Math.random() * 1600) | 0)) };
+  csInitPlayer(bot);
+  return bot;
+}
+function startCs(room, now) {
+  const c = room.cs;
+  if (!c || c.state === "playing") return;
+  const humans = [...room.players.values()].filter((p) => !p.bot);
+  if (!humans.length) return;
+  /* equilibra humanos: ninguem fica 4x0 de gente real */
+  humans.forEach((p) => { p.csTeam = null; });
+  humans.forEach((p) => csAssignTeam(room, p));
+  let bi = 0;
+  for (const team of ["blue", "red"]) {
+    while (csTeamCounts(room)[team] < 4) {
+      const bot = csMakeBot(room, team, bi++);
+      room.players.set(bot.id, bot);
+    }
+  }
+  for (const p of room.players.values()) {
+    if (p.csCoins == null || c.state !== "playing") csInitPlayer(p);
+    p.kills = 0; p.deaths = 0; p.capas = 0; p.dmgDealt = 0;
+    p.likedTargets = {}; p.quit = false; p.place = 0;
+  }
+  const diff = csDifficulty(room);
+  c.botAim = diff.aim; c.botDmg = diff.dmg;
+  c.state = "playing";
+  c.round = 1; c.scoreBlue = 0; c.scoreRed = 0;
+  c.deaths = []; c.lastWinner = null;
+  c.startedAt = now;
+  room.plane = null; room.air = null;
+  broadcastEvent(room, { kind:"cs_start", cs:publicCs(room, now) });
+  csResetRound(room, now);
+}
+function csAward(room, p, opts) {
+  const c = room.cs;
+  if (!c || p.bot || p.csAwarded) return;
+  p.csAwarded = true;
+  const now = Date.now();
+  const seconds = Math.max(0, Math.floor((now - (c.startedAt || now)) / 1000));
+  const base = { kind:"cs_result", matchId:c.matchId,
+    won:!!opts.won, draw:!!opts.draw, quit:!!opts.quit,
+    scoreBlue:c.scoreBlue, scoreRed:c.scoreRed,
+    rounds:c.round, team:p.csTeam, kills:p.csKills || 0,
+    deaths:p.csDeaths || 0, capas:p.csCapas || 0,
+    dmg:Math.round(p.csDmg || 0), seconds };
+  shop.applyCsOnline(p.sessionToken, Object.assign({}, base))
+    .then((res) => sseSend(p, { type:"event",
+      ev:Object.assign(base, { result:res || null, guest:!res }) }))
+    .catch(() => sseSend(p, { type:"event",
+      ev:Object.assign(base, { result:null, guest:true }) }));
+}
+function csFinish(room, now) {
+  const c = room.cs;
+  if (!c || c.state !== "playing") return;
+  let winner = null;
+  if (c.scoreBlue > c.scoreRed) winner = "blue";
+  else if (c.scoreRed > c.scoreBlue) winner = "red";
+  else {
+    const sum = (team, k) => [...room.players.values()]
+      .filter((p) => p.csTeam === team)
+      .reduce((a, p) => a + (p[k] || 0), 0);
+    const kb = sum("blue", "csKills"), kr = sum("red", "csKills");
+    if (kb > kr) winner = "blue";
+    else if (kr > kb) winner = "red";
+    else {
+      const db = sum("blue", "csDmg"), dr = sum("red", "csDmg");
+      if (db > dr) winner = "blue";
+      else if (dr > db) winner = "red";
+    }
+  }
+  c.state = "finished";
+  c.phase = "finished";
+  c.phaseEndsAt = 0;
+  c.winner = winner;
+  for (const p of room.players.values())
+    if (!p.bot) csAward(room, p,
+      { won:winner && p.csTeam === winner, draw:!winner });
+  broadcastEvent(room, { kind:"cs_end", winner,
+    cs:publicCs(room, now) });
+  broadcast(room, snapshot(room, now));
+}
+function csEndRound(room, winner, reason, now) {
+  const c = room.cs;
+  if (!c || c.state !== "playing" || c.phase !== "fight") return;
+  if (winner === "blue") c.scoreBlue++;
+  else if (winner === "red") c.scoreRed++;
+  c.lastWinner = winner || "draw";
+  for (const p of room.players.values()) {
+    p.csDiedPrev = !!p.csDiedRound;
+    p.csCoins = (p.csCoins || 0) + (!winner ? CS_DRAW_COINS
+      : p.csTeam === winner ? CS_WIN_COINS : CS_LOSS_COINS);
+    p.firing = false;
+  }
+  c.phase = "roundEnd";
+  c.phaseEndsAt = now + CS_ROUND_END_MS;
+  broadcastEvent(room, { kind:"cs_round_end", winner:winner || null,
+    reason:reason || "eliminacao", cs:publicCs(room, now) });
+  broadcast(room, snapshot(room, now));
+}
+function csCheckRoundEnd(room, now) {
+  const c = room.cs;
+  if (!c || c.state !== "playing" || c.phase !== "fight") return;
+  const alive = (team) => [...room.players.values()]
+    .filter((p) => p.csTeam === team && p.alive).length;
+  const ab = alive("blue"), ar = alive("red");
+  if (ab === 0 && ar === 0) csEndRound(room, null, "empate", now);
+  else if (ab === 0) csEndRound(room, "red", "eliminacao", now);
+  else if (ar === 0) csEndRound(room, "blue", "eliminacao", now);
+}
+function csOnDeath(room, victim, killer, now) {
+  const c = room.cs;
+  if (!c) return;
+  victim.csDeaths = (victim.csDeaths || 0) + 1;
+  victim.csDiedRound = true;
+  if (killer && killer.id !== victim.id &&
+      killer.csTeam && killer.csTeam !== victim.csTeam) {
+    killer.csKills = (killer.csKills || 0) + 1;
+    killer.csCoins = (killer.csCoins || 0) + CS_KILL_COINS;
+  }
+  if (!c.deaths) c.deaths = [];
+  c.deaths.push({ victimId:victim.id, victimName:victim.name,
+    victimTeam:victim.csTeam,
+    killerId:killer ? killer.id : null,
+    killerName:killer ? killer.name : null,
+    round:c.round, at:now });
+  if (c.deaths.length > 40) c.deaths = c.deaths.slice(-40);
+  csCheckRoundEnd(room, now);
+}
+function csQuit(room, p, now, reason) {
+  const c = room.cs;
+  if (!c || p.bot) return null;
+  if (c.state !== "playing") return null;
+  csAward(room, p, { won:false, draw:false, quit:true });
+  broadcastEvent(room, { kind:"cs_quit", id:p.id, name:p.name,
+                         team:p.csTeam, reason:reason || "saiu" });
+  /* bot entra no lugar pra manter o 4x4 ate o fim */
+  const bot = csMakeBot(room, p.csTeam || "blue",
+                        (Math.random() * 18) | 0);
+  bot.name = "Bot " + p.name;
+  bot.x = p.x; bot.z = p.z; bot.y = 0; bot.ry = p.ry;
+  bot.hp = Math.max(1, p.hp); bot.alive = !!p.alive;
+  bot.csCoins = p.csCoins || 0;
+  bot.csKills = p.csKills || 0; bot.csDeaths = p.csDeaths || 0;
+  bot.csDmg = p.csDmg || 0; bot.csCapas = p.csCapas || 0;
+  bot.csDiedRound = !!p.csDiedRound; bot.csDiedPrev = !!p.csDiedPrev;
+  bot.csEquip = JSON.parse(JSON.stringify(p.csEquip || csDefaultEquip()));
+  bot.weapon = p.weapon; bot.vest = p.vest; bot.helm = p.helm;
+  bot.vestDur = p.vestDur; bot.helmDur = p.helmDur;
+  bot.character = p.character;
+  csSyncInv(bot);
+  room.players.set(bot.id, bot);
+  return { quit:true };
+}
+function csSetPhase(room, phase, now, dur) {
+  const c = room.cs;
+  c.phase = phase;
+  c.phaseEndsAt = now + dur;
+  broadcastEvent(room, { kind:"cs_phase", cs:publicCs(room, now) });
+  broadcast(room, snapshot(room, now));
+}
+function tickCs(room, now) {
+  const c = room.cs;
+  if (!c) return;
+  const humans = [...room.players.values()].filter((p) => !p.bot);
+  if (c.state === "queue") {
+    if (humans.length >= CS_TOTAL || now >= c.queueEndsAt)
+      startCs(room, now);
+    return;
+  }
+  if (c.state !== "playing") return;
+  if (!humans.length) { rooms.delete(room.code); return; }
+  if (c.phase === "buy") {
+    const allReady = humans.length > 0 &&
+      humans.every((p) => p.csReady || !p.alive);
+    if (allReady || now >= c.phaseEndsAt)
+      csSetPhase(room, "count", now, CS_COUNT_MS);
+  } else if (c.phase === "count") {
+    if (now >= c.phaseEndsAt) {
+      for (const p of room.players.values())
+        if (p.bot) p.aiShotAt = Math.max(p.aiShotAt || 0,
+                                         now + 700 + Math.random() * 900);
+      csSetPhase(room, "fight", now, CS_FIGHT_MS);
+    }
+  } else if (c.phase === "fight") {
+    tickCsBots(room, now);
+    if (c.phase === "fight" && now >= c.phaseEndsAt) {
+      const alive = (team) => [...room.players.values()]
+        .filter((p) => p.csTeam === team && p.alive);
+      const ab = alive("blue"), ar = alive("red");
+      let winner = null;
+      if (ab.length > ar.length) winner = "blue";
+      else if (ar.length > ab.length) winner = "red";
+      else {
+        const hp = (list) => list.reduce((a, p) => a + Math.max(0, p.hp), 0);
+        if (hp(ab) > hp(ar)) winner = "blue";
+        else if (hp(ar) > hp(ab)) winner = "red";
+      }
+      csEndRound(room, winner, "tempo", now);
+    }
+  } else if (c.phase === "roundEnd") {
+    if (now >= c.phaseEndsAt) {
+      if (c.scoreBlue >= 4 || c.scoreRed >= 4 || c.round >= 7)
+        csFinish(room, now);
+      else {
+        c.round++;
+        c.arena = (c.arena + 1) % CS_ARENA_HALF.length;
+        csResetRound(room, now);
+      }
+    }
+  }
+}
+function tickCsBots(room, now) {
+  const c = room.cs;
+  if (!c || c.phase !== "fight") return;
+  for (const bot of room.players.values()) {
+    if (!bot.bot || !bot.alive) continue;
+    bot.lastSeen = now;
+    const wpn = BOT_WPN[bot.weapon] || BOT_WPN.pistola;
+    /* alvo: inimigo visivel mais perto */
+    let target = null, best = 1e9, hidden = null, hiddenD = 1e9;
+    for (const other of room.players.values()) {
+      if (other.id === bot.id || !other.alive || !other.started) continue;
+      if (other.csTeam === bot.csTeam) continue;
+      const d = Math.hypot(other.x - bot.x, other.z - bot.z);
+      if (d < hiddenD) { hiddenD = d; hidden = other; }
+      if (d <= wpn.range + 18 &&
+          serverLOS(room, bot.x, bot.z, other.x, other.z,
+                    poseEyeY(bot), poseTargetY(other)) && d < best) {
+        best = d; target = other;
+      }
+    }
+    /* kit / gelo / habilidade */
+    const e = bot.csEquip || csDefaultEquip();
+    if (bot.hp < 95 && e.kits > 0 && now >= (bot.aiHealAt || 0)) {
+      bot.aiHealAt = now + 5000;
+      e.kits--; csSyncInv(bot);
+      bot.hp = Math.min(MAX_HP, bot.hp +
+        (charOf(bot) === "medico" ? 130 : 100));
+      broadcastEvent(room, { kind:"heal", id:bot.id });
+      broadcastEvent(room, { kind:"hp", id:bot.id,
+        hp:Math.ceil(bot.hp), alive:true, downed:false });
+    }
+    if (bot.hp < 75 && target && e.ice > 0 &&
+        now >= (bot.aiIceAt || 0) && Math.random() < 0.5) {
+      bot.aiIceAt = now + 6000;
+      e.ice--; csSyncInv(bot);
+      if (!room.walls) room.walls = new Map();
+      const dx = target.x - bot.x, dz = target.z - bot.z;
+      const d = Math.hypot(dx, dz) || 1;
+      const wall = { id:crypto.randomBytes(6).toString("hex"),
+        ownerId:bot.id,
+        x:clamp(bot.x + dx / d * 1.6, -CS_BOUNDS.x + 1, CS_BOUNDS.x - 1),
+        z:clamp(bot.z + dz / d * 1.6, -CS_BOUNDS.z + 1, CS_BOUNDS.z - 1),
+        ry:Math.atan2(dx, dz),
+        hp:charOf(bot) === "gelador" ? 450 : ICE_HP,
+        expiresAt:now + ICE_TTL_MS };
+      room.walls.set(wall.id, wall);
+      broadcastEvent(room, { kind:"icewall", wall:publicWall(wall, now) });
+    }
+    if (now >= (bot.abilityReadyAt || 0) && target && best < 34 &&
+        Math.random() < 0.25) {
+      const ch = charOf(bot);
+      bot.abilityReadyAt = now + (ABILITY_CD[ch] || 30000);
+      bot.abilityUntil = now + ABILITY_DUR_MS;
+      if (ch === "medico") bot.hp = Math.min(MAX_HP, bot.hp + 60);
+      if (ch === "cogumelo") bot.ep = Math.min(MAX_EP, (bot.ep || 0) + 100);
+      broadcastEvent(room, { kind:"ability", id:bot.id, character:ch });
+    }
+    /* movimento: ideal da arma com strafe; sem alvo, avanca pra base
+       inimiga pela sua faixa (z do spawn), contornando obstaculo */
+    const dt = 0.1;
+    let mx = 0, mz = 0, wantSpeed = 0;
+    const foeBaseX = bot.csTeam === "blue" ? 30 : -30;
+    if (target) {
+      const dx = target.x - bot.x, dz = target.z - bot.z;
+      const d = Math.hypot(dx, dz) || 1;
+      bot.ry = Math.atan2(dx, dz);
+      const ideal = wpn.ideal;
+      if (d > ideal[1]) { mx = dx / d; mz = dz / d; wantSpeed = 7.4; }
+      else if (d < ideal[0]) { mx = -dx / d; mz = -dz / d; wantSpeed = 6.2; }
+      else {
+        const side = Math.sin(now / 900 + (bot.aiFlank || 1) * 2) > 0 ? 1 : -1;
+        mx = -dz / d * side; mz = dx / d * side; wantSpeed = 4.6;
+      }
+      bot.pose = d > 26 && Math.random() < 0.2 ? 1 : 0;
+    } else if (hidden) {
+      const laneZ = clamp(hidden.z, -20, 20);
+      const tx = Math.abs(bot.x) < 6 ? foeBaseX : foeBaseX;
+      const dx = tx - bot.x, dz = laneZ - bot.z;
+      const d = Math.hypot(dx, dz) || 1;
+      mx = dx / d; mz = dz / d; wantSpeed = 8.2;
+      bot.ry = Math.atan2(mx, mz);
+      bot.pose = 0;
+      /* granada em quem se esconde perto */
+      if (hiddenD < 20 && hiddenD > 6 && e.grenades > 0 &&
+          now >= (bot.aiBoomAt || 0) && Math.random() < 0.3) {
+        bot.aiBoomAt = now + 7000;
+        e.grenades--; csSyncInv(bot);
+        broadcastEvent(room, { kind:"boom", id:bot.id,
+          x:r2(hidden.x), y:0.4, z:r2(hidden.z) });
+        for (const other of room.players.values()) {
+          if (!other.alive || other.csTeam === bot.csTeam) continue;
+          const dist = Math.hypot(other.x - hidden.x, other.z - hidden.z);
+          if (dist <= 8 && serverLOS(room, hidden.x, hidden.z,
+              other.x, other.z, 0.8, poseTargetY(other),
+              { strictIce:true }))
+            damage(room, other, 25 + 145 * (1 - dist / 8),
+                   bot, "granada", now, { from:[hidden.x, hidden.z] });
+        }
+      }
+    }
+    if (charOf(bot) === "corredor") wantSpeed *= 1.12;
+    if ((bot.abilityUntil || 0) > now && charOf(bot) === "corredor")
+      wantSpeed *= 1.45;
+    if (wantSpeed > 0) {
+      const nx = clamp(bot.x + mx * wantSpeed * dt,
+                       -CS_BOUNDS.x + 0.6, CS_BOUNDS.x - 0.6);
+      const nz = clamp(bot.z + mz * wantSpeed * dt,
+                       -CS_BOUNDS.z + 0.6, CS_BOUNDS.z - 0.6);
+      const moved = botMove(room, bot, nx, nz);
+      if (!moved) {
+        /* preso: desvia de lado */
+        botMove(room, bot,
+          clamp(bot.x - mz * wantSpeed * dt * (bot.aiFlank || 1),
+                -CS_BOUNDS.x + 0.6, CS_BOUNDS.x - 0.6),
+          clamp(bot.z + mx * wantSpeed * dt * (bot.aiFlank || 1),
+                -CS_BOUNDS.z + 0.6, CS_BOUNDS.z - 0.6));
+      }
+      bot.speed = wantSpeed;
+    } else bot.speed = 0;
+    bot.grounded = true;
+    /* tiro */
+    bot.firing = false;
+    if (target && best <= wpn.range && now >= (bot.aiShotAt || 0)) {
+      bot.aiShotAt = now + wpn.rate * (0.85 + Math.random() * 0.5);
+      bot.firing = true;
+      broadcastEvent(room, { kind:"shot", id:bot.id, weapon:bot.weapon,
+        gun:gunSkinFor(bot, bot.weapon),
+        from:[r2(bot.x), 1.5, r2(bot.z)],
+        to:[[r2(target.x), 1.3, r2(target.z)]] });
+      let hitChance = (c.botAim || 0.3) *
+        (best < 14 ? 1.15 : best > 38 ? 0.55 : 0.9) *
+        (target.speed > 3 ? 0.74 : 1) *
+        (target.pose === 2 ? 0.55 : target.pose === 1 ? 0.78 : 1);
+      if (charOf(bot) === "atirador")
+        hitChance *= ((bot.abilityUntil || 0) > now ? 1.8 : 1.3);
+      if (Math.random() < hitChance) {
+        const head = Math.random() < 0.12;
+        damage(room, target,
+          wpn.dmg * (c.botDmg || 1) * (0.85 + Math.random() * 0.35),
+          bot, head ? "cabeca" : "tiro", now, { head });
+      }
+    }
+  }
+}
+function newCsRoom(t, privateRoom) {
+  const code = randCode();
+  const room = { code, createdAt:t, seed:crypto.randomInt(1e9),
+    mapId:pickNextMap(null), players:new Map(), walls:new Map(),
+    marks:new Map(), lootBoxes:new Map(), plane:null, emptySince:0,
+    cs:{ state:privateRoom ? "lobby" : "queue", phase:null,
+      privateRoom:!!privateRoom, leaderId:null,
+      matchId:"cs-" + Date.now().toString(36) + "-" +
+        crypto.randomBytes(4).toString("hex"),
+      queueEndsAt:t + CS_QUEUE_MS, phaseEndsAt:0, startedAt:0,
+      round:0, scoreBlue:0, scoreRed:0,
+      arena:crypto.randomInt(CS_ARENA_HALF.length),
+      deaths:[], lastWinner:null, winner:null } };
+  rooms.set(code, room);
+  return room;
+}
+async function csAddHuman(room, body) {
+  const p = newPlayer(room, body.name, body.color);
+  p.sessionToken = body.sessionToken || null;
+  const cos = await shop.cosmeticsForSession(body.sessionToken);
+  if (cos) p.cosmetics = cos;
+  applyCharacter(p, cos, body.character);
+  csAssignTeam(room, p);
+  csInitPlayer(p);
+  room.players.set(p.id, p);
+  if (!room.cs.leaderId) room.cs.leaderId = p.id;
+  broadcastEvent(room, { kind:"join", id:p.id, name:p.name,
+                         cs:publicCs(room, Date.now()) }, p.id);
+  return p;
 }
 
 /* ===== BOTS INTELIGENTES da ranqueada (servidor) =====
@@ -1863,26 +2548,32 @@ function killPlayer(room, victim, killer, cause, now, head) {
   victim.reviveStartAt = 0; victim.reviveDur = 0;
   victim.drop = 0;
   victim.deaths++;
-  victim.respawnAt = room.ranked ? 0 : now + 4000; // ranqueada: sem respawn
+  victim.respawnAt = room.ranked || room.cs ? 0 : now + 4000; // sem respawn
   if (killer && killer.id !== victim.id &&
       teamKeyOf(killer) !== teamKeyOf(victim)) {
     killer.kills++;
     if (head) killer.capas = (killer.capas || 0) + 1;
   }
-  spawnLootBox(room, victim, now);
+  if (!room.cs) spawnLootBox(room, victim, now); // CS: sem caixa de loot
   broadcastEvent(room, {
     kind: "death",
     victimId: victim.id, victimName: victim.name,
     killerId: killer ? killer.id : null,
     killerName: killer ? killer.name : null,
     cause: cause || "tiro",
-    head: !!head, team: victim.teamId || null
+    head: !!head, team: victim.teamId || null,
+    cs: room.cs ? { victimTeam:victim.csTeam,
+      killerTeam:killer ? killer.csTeam : null,
+      round:room.cs.round } : null
   });
   broadcastEvent(room, { kind:"hp", id:victim.id, hp:0, alive:false, downed:false });
-  rankedOnDeath(room, victim, now);
+  if (room.cs) csOnDeath(room, victim, killer, now);
+  else rankedOnDeath(room, victim, now);
 }
 function damage(room, victim, amount, killer, cause, now, opts) {
   if (!victim.alive || !victim.started) return 0;
+  /* Contra Squad: dano so na fase de luta */
+  if (room.cs && room.cs.phase !== "fight") return 0;
   /* SEM FOGO AMIGO: companheiro de equipe nao toma dano (tiro, bastao,
      granada, bot). Dano em si mesmo (granada) e zona continuam valendo. */
   if (killer && killer.id !== victim.id && cause !== "zona" &&
@@ -1893,8 +2584,14 @@ function damage(room, victim, amount, killer, cause, now, opts) {
     const ap = applyArmor(victim, amount, !!(opts && opts.head), now);
     amount = ap.dmg; broken = ap.broken;
   }
-  if (amount > 0 && killer && killer.id !== victim.id)
+  if (amount > 0 && killer && killer.id !== victim.id) {
     killer.dmgDealt = (killer.dmgDealt || 0) + amount;
+    if (room.cs && killer.csTeam !== victim.csTeam) {
+      killer.csDmg = (killer.csDmg || 0) + amount;
+      if (opts && opts.head && victim.hp - amount <= 0)
+        killer.csCapas = (killer.csCapas || 0) + 1;
+    }
+  }
   if (amount > 0) clearEmote(room, victim, true);
   /* apanhou levantando alguem: o levantamento cancela (estilo FF) */
   if (amount > 0) cancelRevivesBy(room, victim.id, "dano");
@@ -1921,7 +2618,7 @@ function damage(room, victim, amount, killer, cause, now, opts) {
   if (victim.hp <= 0) {
     /* CAIDO estilo FF: na equipe, com companheiro em pe, cai e pode
        ser levantado (30s sangrando). Sem companheiro em pe = morte. */
-    const mateStanding = room.ranked && room.ranked.mode === "equipe" &&
+    const mateStanding = !room.cs && room.ranked && room.ranked.mode === "equipe" &&
       [...room.players.values()].some((p) => p.id !== victim.id && p.alive &&
         !p.downed && teamKeyOf(p) === teamKeyOf(victim));
     if (mateStanding && cause !== "saiu" && cause !== "quitou") {
@@ -1976,11 +2673,14 @@ setInterval(() => {
     for (const p of [...room.players.values()]) {
       const rankedLive = room.ranked && room.ranked.state === "playing" &&
                          p.alive && !p.bot;
+      const csLive = room.cs && room.cs.state === "playing" && !p.bot;
       const limit = rankedLive ? RANKED_RECONNECT_MS
+                    : csLive ? CS_RECONNECT_MS
                     : p.started ? PLAYER_TIMEOUT_MS : LOBBY_TIMEOUT_MS;
       if (now - p.lastSeen > limit) {
         if (rankedLive)
           rankedQuit(room, p, now, "desconectou"); // nao voltou em 60s = quitou
+        if (csLive) csQuit(room, p, now, "desconectou");
         if (p.sse) { try { p.sse.end(); } catch (e) {} }
         room.players.delete(p.id);
         if (room.marks) room.marks.delete(p.id);
@@ -2004,10 +2704,11 @@ setInterval(() => {
     if (room.ranked && room.ranked.state === "queue" &&
         now >= room.ranked.queueEndsAt)
       startRanked(room, now);
-    tickRankedBots(room, now);
+    if (room.cs) tickCs(room, now);
+    else tickRankedBots(room, now);
     // respawn (ranqueada nao tem)
     for (const p of room.players.values()) {
-      if (!room.ranked && !p.alive && p.respawnAt && now >= p.respawnAt) {
+      if (!room.ranked && !room.cs && !p.alive && p.respawnAt && now >= p.respawnAt) {
         p.spawnCount++;
         const roomSpawns = mapDefOf(room.mapId).spawns || SPAWNS;
         const spawn = roomSpawns[(p.slot + p.spawnCount * 3) % roomSpawns.length];
@@ -2022,7 +2723,7 @@ setInterval(() => {
       }
     }
     // dano da zona (igual pra todos, decidido no servidor)
-    if (zoneTick) {
+    if (zoneTick && !room.cs) {
       const zone = zoneAt(room, now);
       const dmg = 1.8 + zone.stage * 2.2;
       for (const p of room.players.values()) {
@@ -2037,17 +2738,19 @@ setInterval(() => {
     for (const p of room.players.values()) {
       if (!p.alive || !p.started || p.downed || p.drop || (p.y || 0) > 6)
         continue;
+      if (room.cs && room.cs.phase !== "fight") continue;
       if (p.hp > 0 && p.hp < MAX_HP && (p.ep || 0) > 0) {
         const amt = Math.min(epHealRate(p) * 0.1, p.ep, MAX_HP - p.hp);
         p.ep -= amt; p.hp += amt;
       }
     }
-    tickAirdrop(room, now);
+    if (!room.cs) tickAirdrop(room, now);
     /* lobby/fila ninguem se move: snapshot 2x/s basta (join/leave e
        comeco da partida vao na hora); em partida continua 10x/s */
     room._snapTick = (room._snapTick || 0) + 1;
     const rankedState = room.ranked ? room.ranked.state : "";
     const someonePlaying = rankedState === "playing" ||
+      (room.cs && room.cs.state === "playing") ||
       [...room.players.values()].some((pl) => pl.started);
     if (someonePlaying || room._snapTick % 5 === 0 ||
         rankedState !== room._lastRankedState) {
@@ -2089,13 +2792,15 @@ function authPlayer(room, body) {
 function joinResponse(room, p, extra) {
   return {
     ok: true, code: room.code, id: p.id, token: p.token, ...(extra || {}),
-    spawn: [p.x, p.z], maxPlayers: MAX_PLAYERS,
+    spawn: [p.x, p.z], maxPlayers: room.cs ? CS_TOTAL : MAX_PLAYERS,
     self: { ds: p.drop || 0, started: !!p.started, alive: !!p.alive },
-    zone: zoneAt(room, Date.now()),
-    plane: publicPlane(room), serverNow: Date.now(), seed: room.seed,
+    zone: room.cs ? null : zoneAt(room, Date.now()),
+    plane: room.cs ? null : publicPlane(room),
+    serverNow: Date.now(), seed: room.seed,
     map: room.mapId || "ilha", mapName: mapDefOf(room.mapId).name,
     players: [...room.players.values()].map((p) => publicPlayer(p, Date.now())),
-    ranked: publicRanked(room, Date.now())
+    ranked: room.cs ? null : publicRanked(room, Date.now()),
+    cs: room.cs ? publicCs(room, Date.now()) : null
   };
 }
 
@@ -2206,6 +2911,7 @@ const server = http.createServer((req, res) => {
   if (req.method === "GET" && url.pathname === "/health") {
     return sendJson(res, 200, { ok: true, rooms: rooms.size,
       rankedQueue: [...rooms.values()].filter((r) => r.ranked && r.ranked.state === "queue").length,
+      csQueue: [...rooms.values()].filter((r) => r.cs && r.cs.state === "queue").length,
       loja: shop.configured && !shop.maintenance ? "ativa" : "manutencao" });
   }
 
@@ -2232,7 +2938,8 @@ const server = http.createServer((req, res) => {
         p.sse = null;
         /* caiu a conexao: comeca a contar os 60s pra reconectar
            sem punicao (o lastSeen para de atualizar sem estado) */
-        if (room.ranked && room.ranked.state === "playing" && p.alive && !p.bot)
+        if ((room.ranked && room.ranked.state === "playing" && p.alive && !p.bot) ||
+            (room.cs && room.cs.state === "playing" && !p.bot))
           p.disconnectedAt = Date.now();
       }
     });
@@ -2304,6 +3011,68 @@ const server = http.createServer((req, res) => {
       return sendJson(res, 200, joinResponse(room, p));
     }
 
+    if (url.pathname === "/api/cs/queue" ||
+        url.pathname === "/api/cs/create" ||
+        url.pathname === "/api/cs/join") {
+      /* CONTRA SQUAD: fila publica (com codigo entra na fila do
+         amigo), criar sala privada (lider inicia) ou entrar por
+         codigo. Completa com bots equilibrando azul/vermelho. */
+      let room = null;
+      const wantCode = cleanCode(body.code);
+      if (url.pathname === "/api/cs/create") {
+        if (rooms.size >= MAX_ROOMS)
+          return sendJson(res, 503, { ok:false, error:"servidor_cheio" });
+        room = newCsRoom(t, true);
+      } else if (wantCode || url.pathname === "/api/cs/join") {
+        room = rooms.get(wantCode);
+        if (!room || !room.cs)
+          return sendJson(res, 404, { ok:false, error:"sala_nao_encontrada" });
+        if (room.cs.state === "playing" || room.cs.state === "finished")
+          return sendJson(res, 409, { ok:false, error:"partida_comecou" });
+        if ([...room.players.values()].filter((x) => !x.bot).length >= CS_TOTAL)
+          return sendJson(res, 409, { ok:false, error:"sala_cheia" });
+      } else {
+        for (const r of rooms.values()) {
+          if (!r.cs || r.cs.state !== "queue" || r.cs.privateRoom) continue;
+          const humans = [...r.players.values()].filter((x) => !x.bot).length;
+          if (humans >= CS_TOTAL) continue;
+          if (!room || humans >
+              [...room.players.values()].filter((x) => !x.bot).length)
+            room = r;
+        }
+        if (!room) {
+          if (rooms.size >= MAX_ROOMS)
+            return sendJson(res, 503, { ok:false, error:"servidor_cheio" });
+          room = newCsRoom(t, false);
+        }
+      }
+      const p = await csAddHuman(room, body);
+      const humansNow = [...room.players.values()]
+        .filter((x) => !x.bot).length;
+      if (room.cs.state === "queue") {
+        if (humansNow >= CS_TOTAL) startCs(room, t);
+        else if (humansNow >= 6)
+          room.cs.queueEndsAt = Math.min(room.cs.queueEndsAt, t + 3000);
+        else if (humansNow >= 4)
+          room.cs.queueEndsAt = Math.min(room.cs.queueEndsAt, t + 5000);
+      }
+      return sendJson(res, 200, joinResponse(room, p));
+    }
+
+    if (url.pathname === "/api/cs/start") {
+      const room = rooms.get(cleanCode(body.code));
+      const p = authPlayer(room, body);
+      if (!room || !room.cs || !p)
+        return sendJson(res, 404, { ok:false, error:"sala_ou_jogador_nao_encontrado" });
+      if (room.cs.leaderId !== p.id)
+        return sendJson(res, 403, { ok:false, error:"so_lider_inicia" });
+      if (room.cs.state === "playing")
+        return sendJson(res, 409, { ok:false, error:"partida_comecou" });
+      p.lastSeen = t;
+      startCs(room, t);
+      return sendJson(res, 200, joinResponse(room, p));
+    }
+
     if (url.pathname === "/api/create") {
       if (rooms.size >= MAX_ROOMS) {
         // cheio de salas vazias esperando? libera a vazia mais antiga
@@ -2331,6 +3100,7 @@ const server = http.createServer((req, res) => {
       const code = cleanCode(body.code);
       const room = rooms.get(code);
       if (!room) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
+      if (room.cs) return sendJson(res, 409, { ok: false, error: "sala_contra_squad" });
       if (room.ranked && room.ranked.state !== "queue")
         return sendJson(res, 409, { ok: false, error: "partida_comecou" });
       if (room.players.size >= MAX_PLAYERS) return sendJson(res, 409, { ok: false, error: "sala_cheia" });
@@ -2358,11 +3128,22 @@ const server = http.createServer((req, res) => {
         room.emptySince = 0;
         return sendJson(res, 200, joinResponse(room, existing, { reconnected: true }));
       }
+      if (room.cs && (room.cs.state === "playing" ||
+                      room.cs.state === "finished"))
+        return sendJson(res, 409, { ok: false, error: "partida_comecou" });
+      if (room.cs &&
+          [...room.players.values()].filter((x) => !x.bot).length >= CS_TOTAL)
+        return sendJson(res, 409, { ok: false, error: "sala_cheia" });
       if (room.ranked && room.ranked.state !== "queue")
         return sendJson(res, 409, { ok: false, error: "partida_comecou" });
       if (room.players.size >= MAX_PLAYERS)
         return sendJson(res, 409, { ok: false, error: "sala_cheia" });
-      if (room.players.size === 0 && !room.ranked) resetRoomFresh(room, t);
+      if (room.players.size === 0 && !room.ranked && !room.cs) resetRoomFresh(room, t);
+      if (room.cs) {
+        const p = await csAddHuman(room, body);
+        return sendJson(res, 200, joinResponse(room, p,
+          { reconnected:true, rejoined:true }));
+      }
       const p = newPlayer(room, body.name, body.color);
       p.sessionToken = body.sessionToken || null;
       const cos = await shop.cosmeticsForSession(body.sessionToken);
@@ -2526,7 +3307,7 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/room-cosmetics") {
       const cos = await shop.cosmeticsForSession(body.sessionToken);
-      p.cosmetics = cos || { skin: null, pants: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null };
+      p.cosmetics = cos || { skin: null, pants: null, gun: null, guns: {}, title: null, level: 1, influencer: false, nameColor: null, ranked: null, counterSquad: null };
       applyCharacter(p, cos, body.character);
       if (body.sessionToken) p.sessionToken = body.sessionToken;
       // troca de nome no perfil reflete na sala na hora (snapshot leva o nome)
@@ -2536,6 +3317,9 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === "/api/plane-start") {
+      if (room.cs) return sendJson(res, 200, { ok:true, plane:null,
+        serverNow:t, ds:0, started:room.cs.state === "playing",
+        cs:publicCs(room, t) });
       // plane-start = comeco de partida de quem chamou (JOGAR / JOGAR
       // OUTRA): TODA partida comeca no aviao. Rota vencida ou acabando
       // (ultimos 6s) vira rota NOVA com relogio novo — era isso que
@@ -2573,6 +3357,36 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, { ok: true, stale: true });
       if (seq) p.lastSeq = seq;
       p.lastStateAt = t;
+      if (room.cs) {
+        /* Contra Squad: servidor prende na arena/barreira e ignora
+           equipamento/moedas vindos do cliente (compra e dele). */
+        p.drop = 0;
+        if (p.alive && room.cs.state === "playing") {
+          p.x = clamp(s.x, -CS_BOUNDS.x + 0.6, CS_BOUNDS.x - 0.6);
+          p.z = clamp(s.z, -CS_BOUNDS.z + 0.6, CS_BOUNDS.z - 0.6);
+          if (room.cs.phase !== "fight") {
+            if (p.csTeam === "blue") p.x = Math.min(p.x, -1.2);
+            if (p.csTeam === "red") p.x = Math.max(p.x, 1.2);
+          }
+          p.y = clamp(s.y, 0, 3);
+          p.ry = clamp(s.ry, -Math.PI * 2, Math.PI * 2);
+        }
+        const owned = [...(((p.csEquip || {}).bar) || []),
+                       "pistola", "maos"];
+        if (WEAPONS.includes(s.w) && owned.includes(s.w)) p.weapon = s.w;
+        p.scope = 0; p.backpack = 0;
+        p.speed = clamp(s.sp, 0,
+          charOf(p) === "corredor"
+            ? ((p.abilityUntil || 0) > Date.now() ? 17.5 : 12.2) : 11);
+        p.pose = p.alive ? cleanPose(s.ps) : 0;
+        p.grounded = !!s.g;
+        p.firing = !!s.f && room.cs.phase === "fight";
+        if (p.emote && (p.speed > 1.2 || p.firing || p.pose !== 0 ||
+                        !p.grounded))
+          clearEmote(room, p, true);
+        p.started = room.cs.state === "playing";
+        return sendJson(res, 200, { ok:true });
+      }
       p.drop = p.alive ? cleanDrop(s.ds) : 0;
       if (p.drop === 1) {
         const rt = room.plane;
@@ -2641,6 +3455,8 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname === "/api/leave") {
       let quitInfo = null;
+      if (room.cs && room.cs.state === "playing" && !p.bot)
+        quitInfo = csQuit(room, p, t, "saiu"); // quitou = -30 na patente CS
       if (room.ranked && room.ranked.state === "playing" && p.alive && !p.bot)
         quitInfo = rankedQuit(room, p, t, "saiu"); // quitou vivo = perde ponto
       if (p.sse) { try { p.sse.end(); } catch (e) {} }
@@ -2658,6 +3474,8 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/api/event") {
       const ev = body.ev || {};
 
+      if (room.cs && ev.kind === "mark")
+        return sendJson(res, 200, { ok:true, ignored:true });
       if (ev.kind === "mark") {
         // marcacao no mapa: 1 pino por jogador, compartilhado com a sala.
         // Pode marcar do aviao/caindo; coordenadas presas no mapa e
@@ -2711,7 +3529,8 @@ const server = http.createServer((req, res) => {
           return sendJson(res, 200, { ok: true, throttled: true });
         p.lastLikeAt = t;
         if (!p.likedTargets) p.likedTargets = {};
-        const matchKey = room.ranked && room.ranked.matchId
+        const matchKey = room.cs && room.cs.matchId ? room.cs.matchId
+          : room.ranked && room.ranked.matchId
           ? room.ranked.matchId : ("sala-" + room.code + "-" + room.createdAt);
         if (p.likedTargets[target.id])
           return sendJson(res, 200, { ok: true, already: true,
@@ -2736,7 +3555,25 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, { ok: true, already, likes });
       }
 
+      if (ev.kind === "cs_buy") {
+        if (!room.cs) return sendJson(res, 200, { ok:false, error:"sem_cs" });
+        const r = csBuyApply(room, p, String(ev.item || ""));
+        if (r.ok) broadcast(room, snapshot(room, t));
+        return sendJson(res, 200, r);
+      }
+      if (ev.kind === "cs_ready") {
+        if (!room.cs || room.cs.phase !== "buy")
+          return sendJson(res, 200, { ok:true, ignored:true });
+        p.csReady = true;
+        broadcast(room, snapshot(room, t));
+        return sendJson(res, 200, { ok:true, ready:true });
+      }
+
       if (!p.alive || !p.started) return sendJson(res, 200, { ok: true, ignored: true });
+      /* Contra Squad: combate/item so na luta; sem revive/loot/cogumelo */
+      if (room.cs && (room.cs.phase !== "fight" ||
+          ["revive","loot_take","mushroom"].includes(ev.kind)))
+        return sendJson(res, 200, { ok:true, ignored:true, csPhase:room.cs.phase });
 
       if (ev.kind === "revive") {
         const target = room.players.get(String(ev.target || ""));
@@ -2866,8 +3703,10 @@ const server = http.createServer((req, res) => {
 
       if (ev.kind === "iceplace") {
         // gelo instantaneo: sem trava de tempo, so o teto de paredes
-        const wx = clamp(ev.x, -MAP_HALF + 2, MAP_HALF - 2);
-        const wz = clamp(ev.z, -MAP_HALF + 2, MAP_HALF - 2);
+        const wx = room.cs ? clamp(ev.x, -CS_BOUNDS.x + 1, CS_BOUNDS.x - 1)
+                           : clamp(ev.x, -MAP_HALF + 2, MAP_HALF - 2);
+        const wz = room.cs ? clamp(ev.z, -CS_BOUNDS.z + 1, CS_BOUNDS.z - 1)
+                           : clamp(ev.z, -MAP_HALF + 2, MAP_HALF - 2);
         if (Math.hypot(wx - p.x, wz - p.z) > 4.5)
           return sendJson(res, 200, { ok: false, error: "gelo_longe" });
         if (!room.walls) room.walls = new Map();
@@ -2875,6 +3714,14 @@ const server = http.createServer((req, res) => {
         const mine = [...room.walls.values()].filter((w) => w.ownerId === p.id).length;
         if (mine >= (gelador ? 8 : ICE_MAX_PER_PLAYER) || room.walls.size >= ICE_MAX_ROOM)
           return sendJson(res, 200, { ok: false, error: "gelo_limite" });
+        if (room.cs) {
+          const freeIce = gelador && (p.abilityUntil || 0) > t;
+          if (!freeIce) {
+            if (!p.csEquip || p.csEquip.ice <= 0)
+              return sendJson(res, 200, { ok:false, error:"sem_gelo" });
+            p.csEquip.ice--; csSyncInv(p);
+          }
+        }
         p.lastIceAt = t;
         const wall = { id: crypto.randomBytes(6).toString("hex"), ownerId: p.id,
           x: wx, z: wz, ry: clamp(ev.ry, -Math.PI * 2, Math.PI * 2),
@@ -2902,8 +3749,15 @@ const server = http.createServer((req, res) => {
 
       if (ev.kind === "boom") {
         if (t - p.lastBoomAt < 600) return sendJson(res, 200, { ok: true, throttled: true });
+        if (room.cs) {
+          if (!p.csEquip || p.csEquip.grenades <= 0)
+            return sendJson(res, 200, { ok:false, error:"sem_granada" });
+          p.csEquip.grenades--; csSyncInv(p);
+        }
         p.lastBoomAt = t;
-        const bx = clamp(ev.x, -MAP_HALF, MAP_HALF), by = clamp(ev.y, 0, 30), bz = clamp(ev.z, -MAP_HALF, MAP_HALF);
+        const bx = room.cs ? clamp(ev.x, -CS_BOUNDS.x, CS_BOUNDS.x) : clamp(ev.x, -MAP_HALF, MAP_HALF),
+              by = clamp(ev.y, 0, 30),
+              bz = room.cs ? clamp(ev.z, -CS_BOUNDS.z, CS_BOUNDS.z) : clamp(ev.z, -MAP_HALF, MAP_HALF);
         broadcastEvent(room, { kind: "boom", id: p.id, x: bx, y: by, z: bz }, p.id);
         // explosao danifica paredes de gelo perto (protecao usa as de antes)
         const wallsBefore = room.walls ? [...room.walls.values()] : [];
@@ -2944,8 +3798,11 @@ const server = http.createServer((req, res) => {
         if (ch === "gelador") {
           if (!room.walls) room.walls = new Map();
           wall = { id:crypto.randomBytes(6).toString("hex"), ownerId:p.id,
-            x:clamp(+ev.x || p.x, -MAP_HALF+2, MAP_HALF-2),
-            z:clamp(+ev.z || p.z, -MAP_HALF+2, MAP_HALF-2), ry:+ev.ry || 0,
+            x:room.cs ? clamp(+ev.x || p.x, -CS_BOUNDS.x+1, CS_BOUNDS.x-1)
+                      : clamp(+ev.x || p.x, -MAP_HALF+2, MAP_HALF-2),
+            z:room.cs ? clamp(+ev.z || p.z, -CS_BOUNDS.z+1, CS_BOUNDS.z-1)
+                      : clamp(+ev.z || p.z, -MAP_HALF+2, MAP_HALF-2),
+            ry:+ev.ry || 0,
             hp:450, expiresAt:t + 40000 };
           room.walls.set(wall.id, wall);
           wall = publicWall(wall, t);
@@ -2968,6 +3825,11 @@ const server = http.createServer((req, res) => {
 
       if (ev.kind === "heal") {
         if (t - p.lastHealAt < 1000) return sendJson(res, 200, { ok: true, throttled: true });
+        if (room.cs) {
+          if (!p.csEquip || p.csEquip.kits <= 0)
+            return sendJson(res, 200, { ok:false, error:"sem_kit" });
+          p.csEquip.kits--; csSyncInv(p);
+        }
         p.lastHealAt = t;
         p.hp = Math.min(MAX_HP, p.hp + (charOf(p) === "medico" ? 130 : 100));
         broadcastEvent(room, { kind: "heal", id: p.id }, p.id);
