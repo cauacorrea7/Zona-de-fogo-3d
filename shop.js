@@ -1064,9 +1064,10 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v20:09",
-    novidades:"correio ajeitado (mensagem apagada nao volta mais) e " +
-      "aviso de atualizacao aqui no correio a cada versao nova" };
+  const MAIL_UPDATE = { version:"v22:23",
+    novidades:"resultado da partida com o boneco 3D do lobby " +
+      "(sem desenho 2D) e colete refeito encaixado no corpo, " +
+      "com cor e pecas por nivel, e copa da arvore encostada no tronco" };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }

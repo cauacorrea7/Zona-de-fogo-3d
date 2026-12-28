@@ -2684,8 +2684,12 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   .endChar:before{content:"";position:absolute;left:50%;bottom:4%;width:82%;height:18%;
     transform:translateX(-50%);border-radius:50%;
     background:radial-gradient(ellipse,rgba(255,196,0,.75),rgba(255,122,26,0) 68%);}
-  #endCharArt{position:relative;line-height:0;filter:drop-shadow(0 16px 20px rgba(0,0,0,.65));}
-  #endCharArt svg,#endCharArt img.skinPhotoBig{height:min(42dvh,340px);width:auto;max-width:34vw;}
+  /* v22:23 (Vice): resultado com o MESMO boneco 3D do lobby
+     (canvas do lobby entra aqui), sem desenho 2D/chapau/cruz */
+  #endCharArt{position:relative;line-height:0;width:min(34vw,270px);
+    height:min(42dvh,340px);touch-action:none;cursor:grab;
+    filter:drop-shadow(0 16px 20px rgba(0,0,0,.65));}
+  #endCharArt canvas{display:block;margin:0 auto;opacity:1!important;}
   .endMain{flex:1;min-width:0;text-align:center;}
   #endPlaceBig{font-size:clamp(64px,17vw,132px);line-height:.9;font-weight:900;font-style:italic;
     color:#fff;text-shadow:0 5px 0 #8a3a08,0 12px 34px rgba(0,0,0,.8);}
@@ -2707,14 +2711,14 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   #btnEndLike.liked{filter:grayscale(.35) brightness(.8);}
   @media (orientation:portrait){
     .endHero{flex-direction:column;gap:0;}
-    #endCharArt svg,#endCharArt img.skinPhotoBig{height:min(24dvh,220px);max-width:52vw;}
+    #endCharArt{height:min(24dvh,220px);width:min(52vw,240px);}
     #endPlaceBig{font-size:clamp(58px,20vw,96px);}
     .endStats{grid-template-columns:repeat(2,1fr);}
     #endOverlay .panelBtns{flex-wrap:wrap;}
     #btnAgain{flex:1 1 100% !important;order:-1;}
   }
   @media (orientation:landscape) and (max-height:560px){
-    #endCharArt svg,#endCharArt img.skinPhotoBig{height:min(58dvh,250px);}
+    #endCharArt{height:min(58dvh,250px);}
     #endPlaceBig{font-size:clamp(52px,15dvh,86px);}
     #endTitle{font-size:24px;} #endSub{margin-bottom:6px;font-size:14px;}
     .endStats div{padding:6px 2px;} .endStats b{font-size:21px;}
@@ -3293,7 +3297,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v20:09</div>
+  <div id="buildTag">v22:23</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -11655,21 +11659,43 @@ function makeCharacter(shirt, pants, skin){
       backpackAccent = mat(0xd8b84a, 0.5);
   var backpackTiers = [null, null, null, null];
 
-  /* ----- colete pegavel (aparece quando equipa; cor = nivel) ----- */
+  /* ----- colete pegavel (cor = nivel) -----
+     v22:23 (Vice: "aparencia do colete bugado"): modelo encaixado
+     no tronco (frente segmentada rente ao peito/barriga, laterais
+     abraçando, alcas por cima do ombro ligando frente e costas).
+     Sem placa retangular nas costas (Vice v19:43): atras so as
+     alças/faixas escuras e um fecho pequeno na cor do nivel.
+     Sem ombreira-bola atravessando o braco e sem caixa no pescoco.
+     Nivel maior ganha pecas: Nv.2 bolsos laterais, Nv.3 placa
+     extra no peito, Nv.4 ombreira achatada + acabamento dourado. */
   var armorVest = new THREE.Group(); armorVest.visible = false; body.add(armorVest);
-  cBox(armorVest, 0.54, 0.56, 0.13, armorMat, 0, 1.16, 0.2);          /* placa da frente */
-  /* sem placa retangular nas costas (Vice v19:43): colete continua
-     na frente/laterais e a protecao vale igual */
-  cBox(armorVest, 0.1, 0.44, 0.34, armorMat, -0.3, 1.14, 0);          /* laterais */
-  cBox(armorVest, 0.1, 0.44, 0.34, armorMat, 0.3, 1.14, 0);
-  cBox(armorVest, 0.4, 0.12, 0.05, armorTrimMat, 0, 1.38, 0.27);       /* faixa do peito */
-  cBox(armorVest, 0.14, 0.14, 0.04, armorTrimMat, 0, 1.24, 0.28);      /* brasao */
-  [-0.17, 0, 0.17].forEach(function(px){                               /* bolsinhos */
-    cBox(armorVest, 0.14, 0.2, 0.09, armorTrimMat, px, 0.97, 0.27);
+  function vestCore(m){ m.userData.core = true; return m; }
+  vestCore(cBox(armorVest, 0.5, 0.34, 0.07, armorMat, 0, 1.31, 0.2));   /* peito */
+  vestCore(cBox(armorVest, 0.46, 0.28, 0.06, armorMat, 0, 1.02, 0.185));/* barriga */
+  [-1, 1].forEach(function(sd){
+    vestCore(cBox(armorVest, 0.07, 0.42, 0.3, armorMat, 0.29 * sd, 1.16, 0)); /* lateral */
+    vestCore(cBox(armorVest, 0.11, 0.045, 0.42, armorMat, 0.17 * sd, 1.5, 0)); /* alca do ombro */
+    vestCore(cBox(armorVest, 0.09, 0.5, 0.03, armorTrimMat, 0.16 * sd, 1.18, -0.19)); /* alca das costas */
   });
-  cSph(armorVest, 0.14, armorMat, -0.38, 1.47, 0, 1, 0.8, 1);          /* ombreiras */
-  cSph(armorVest, 0.14, armorMat, 0.38, 1.47, 0, 1, 0.8, 1);
-  cBox(armorVest, 0.34, 0.1, 0.3, armorMat, 0, 1.48, 0.02);            /* protecao do pescoco */
+  vestCore(cBox(armorVest, 0.42, 0.07, 0.03, armorTrimMat, 0, 1.4, -0.19));  /* faixa costas cima */
+  vestCore(cBox(armorVest, 0.42, 0.07, 0.03, armorTrimMat, 0, 0.96, -0.185));/* faixa costas baixo */
+  vestCore(cBox(armorVest, 0.16, 0.1, 0.035, armorMat, 0, 1.18, -0.2));      /* fecho pequeno */
+  vestCore(cBox(armorVest, 0.4, 0.09, 0.03, armorTrimMat, 0, 1.42, 0.24));   /* faixa do peito */
+  vestCore(cBox(armorVest, 0.12, 0.12, 0.03, armorTrimMat, 0, 1.27, 0.245)); /* brasao */
+  [-0.16, 0, 0.16].forEach(function(px){                                     /* bolsinhos */
+    vestCore(cBox(armorVest, 0.13, 0.18, 0.07, armorTrimMat, px, 0.99, 0.23));
+  });
+  var vestLv2 = new THREE.Group(); vestLv2.visible = false; armorVest.add(vestLv2);
+  [-1, 1].forEach(function(sd){
+    vestCore(cBox(vestLv2, 0.06, 0.2, 0.18, armorTrimMat, 0.335 * sd, 1.02, 0.02));
+  });
+  var vestLv3 = new THREE.Group(); vestLv3.visible = false; armorVest.add(vestLv3);
+  vestCore(cBox(vestLv3, 0.34, 0.2, 0.035, armorMat, 0, 1.31, 0.245));
+  vestCore(cBox(vestLv3, 0.34, 0.045, 0.04, armorTrimMat, 0, 1.2, 0.25));
+  var vestLv4 = new THREE.Group(); vestLv4.visible = false; armorVest.add(vestLv4);
+  [-1, 1].forEach(function(sd){
+    vestCore(cSph(vestLv4, 0.11, armorMat, 0.31 * sd, 1.5, 0, 1.15, 0.45, 1.3));
+  });
 
   /* ----- cabeca: rosto, oculos, headset, cabelo, bone / capacete ----- */
   var head = new THREE.Group(); head.position.y = 1.78; body.add(head);
@@ -12617,6 +12643,9 @@ function makeCharacter(shirt, pants, skin){
     vest = armorLevel(vest); helm = armorLevel(helm);
     parts.vestLevel = vest; parts.helmLevel = helm;
     armorVest.visible = vest > 0;
+    vestLv2.visible = vest >= 2;
+    vestLv3.visible = vest >= 3;
+    vestLv4.visible = vest >= 4;
     updateHeadGear();
     if (vest > 0) armorMat.color.setHex(ARMOR_COLORS[vest]);
     if (helm > 0) helmMat.color.setHex(ARMOR_COLORS[helm]);
@@ -12633,6 +12662,7 @@ function makeCharacter(shirt, pants, skin){
     torsoMeshes.forEach(function(m){
       m.scale.x = m.userData.baseW * (f ? 0.86 : 1);
     });
+    armorVest.scale.x = f ? 0.88 : 1;   /* colete acompanha a cintura */
     beltMesh.scale.x = 0.58 * (f ? 0.92 : 1);
     armLParts.shoulder.position.x = f ? -0.34 : -0.38;
     armRParts.shoulder.position.x = f ? 0.34 : 0.38;
@@ -14481,10 +14511,15 @@ function buildWorld(mapId){
         var frond = new THREE.Mesh(new THREE.ConeGeometry(0.55,3.4,7),
           leafMats[pi % leafMats.length]);
         frond.scale.z = 0.32;                 /* folha achatada */
-        frond.position.set(1.45, 0.35, 0);
+        /* v22:23 base da folha ENCOSTADA no topo do tronco (antes o
+           centro alto deixava a copa flutuando separada do tronco) */
+        frond.position.set(1.55, -0.45, 0);
         frond.rotation.z = -1.85;             /* ponta pra fora e caindo */
         leafG.add(frond); g.add(leafG);
       }
+      var crownHub = new THREE.Mesh(new THREE.SphereGeometry(0.36,10,8),
+        leafMats[0]);
+      crownHub.position.y = 5.38; crownHub.scale.y = 0.8; g.add(crownHub);
       [[0.28,5.15,0.1],[-0.24,5.1,0.2],[0.05,5.08,-0.28]].forEach(function(cn){
         var coco = new THREE.Mesh(new THREE.SphereGeometry(0.24,9,8), barkMat);
         coco.position.set(cn[0], cn[1], cn[2]); g.add(coco);
@@ -14494,13 +14529,16 @@ function buildWorld(mapId){
     }
     /* v18:35 arvore normal: tronco reto com raiz, galhos curtos e
        copa redonda centrada (antes tinha bola baixa torta no tronco) */
-    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.46,3.1,9), barkMat);
-    trunk.position.y = 1.55; g.add(trunk);
+    /* v22:23 tronco sobe ATE DENTRO da copa (antes parava em 3.1 e a
+       parte de cima parecia flutuar separada, ainda mais com o LOD
+       escondendo as bolas laterais) */
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.46,4.3,9), barkMat);
+    trunk.position.y = 2.15; g.add(trunk);
     var tbase = new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.68,0.55,9), barkMat);
     tbase.position.y = 0.27; g.add(tbase);
     [[0.7,0.5],[-0.7,0.45],[0.15,-0.75]].forEach(function(br){
       var branch = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.16,1.5,7), barkMat);
-      branch.position.set(br[0]*0.55, 3.35, br[1]*0.55);
+      branch.position.set(br[0]*0.55, 3.6, br[1]*0.55);
       branch.rotation.z = -br[0]*0.8; branch.rotation.x = br[1]*0.8;
       g.add(branch);
     });
@@ -14513,7 +14551,8 @@ function buildWorld(mapId){
       blobs.push(blob);
     });
     addObstacle(g, t[0], t[1], 0.52, 0.52, 3.1); /* colisao so no tronco */
-    cullables[cullables.length-1].details = [blobs[1], blobs[2]];
+    /* copa inteira sempre junta: LOD nao esconde bola lateral
+       (era isso que separava a parte de cima do tronco de longe) */
   });
 
   scatter(def.scatter[2], 16, def.seeds[2]).forEach(function(r){
@@ -14968,7 +15007,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v20:09";
+var BUILD_TAG = "v22:23";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -15117,6 +15156,8 @@ function onResize(){
     camera.aspect = innerWidth/innerHeight;
     camera.updateProjectionMatrix();
   }
+  if (typeof end3dOpen === "function" && end3dOpen() &&
+      typeof end3dSync === "function"){ end3dSync(); return; }
   if (!inGame && typeof pf3dOpen === "function" && pf3dOpen() &&
       typeof pf3dSync === "function"){ pf3dSync(); return; }
   if (!inGame && typeof char3dOpen === "function" && char3dOpen() &&
@@ -16511,14 +16552,14 @@ function giveMatchLike(target, btn){
     done(target.likes, false);
   }
 }
-function fillEndChar(){
-  var el = $("endCharArt"); if (!el) return;
-  var eq = equippedCosmetics();
-  /* personagem INTEIRO vestindo o equipado — nunca foto da peca solta */
-  el.innerHTML = shopCharSvg(eq.skin, eq.gun, myCharacter(), eq.pants);
+function fillEndChar(won){
+  /* v22:23 (Vice): resultado com o boneco DO LOBBY (3D de verdade,
+     skin/roupa/personagem/arma/colete equipados, girando; no
+     BOOYAH comemora) — sem desenho 2D de chapeu/cruz */
+  if (typeof end3dShow === "function") end3dShow(!!won);
 }
 function fillResultCommon(place, won, kills, dmg, secs, gold){
-  fillEndChar();
+  fillEndChar(won);
   var big = $("endPlaceBig");
   big.textContent = won ? "BOOYAH!" : "#" + place;
   big.className = won ? "booyah" : "";
@@ -22688,7 +22729,22 @@ function loop(){
       _overlayCheckAt = _frameNowMs;
       _overlayOpen = !!document.querySelector('.overlay[style*="flex"]');
     }
-    if (!inGame && typeof lobby !== "undefined" && lobby.ready && !lobby.killed &&
+    if (typeof end3dOpen === "function" && end3dOpen() &&
+        typeof lobby !== "undefined" && lobby.ready && renderer &&
+        !document.hidden){
+      /* resultado aberto: canvas pequeno no painel, boneco do lobby
+         girando/comemorando; a partida continua simulando atras */
+      end3dSync();
+      lobby.frameSkip = settings.fpsCap >= 60 ? !lobby.frameSkip : true;
+      if (lobby.frameSkip || lobby.dragId !== null){
+        updateLobby(dt * 2);
+        renderer.render(lobby.scene, lobby.cam);
+      }
+    } else if (typeof end3dAttached === "function" && end3dAttached() &&
+               !(typeof end3dOpen === "function" && end3dOpen())){
+      end3dDetach();   /* fechou o resultado: canvas volta pra partida/lobby */
+      if (inGame && scene && camera) renderer.render(scene, camera);
+    } else if (!inGame && typeof lobby !== "undefined" && lobby.ready && !lobby.killed &&
         !document.hidden && _menuEl && _menuEl.style.display !== "none" &&
         (!_overlayOpen ||
          (typeof char3dOpen === "function" && char3dOpen()) ||
@@ -26503,6 +26559,115 @@ function pf3dDetach(){
   }
   applyLobbyCosmetics();
 }
+/* ===== RESULTADO COM O BONECO DO LOBBY (v22:23) =====
+   Derrota e BOOYAH mostram o MESMO boneco 3D do lobby (skin/roupa/
+   calca/personagem/arma/colete equipados, acessorio do personagem,
+   girando sozinho e no arrastar; BOOYAH comemora). Reaproveita o
+   renderer/canvas: entra no painel do resultado e volta pra
+   partida ao telar/jogar outra, ou pro lobby ao sair pro menu.
+   Stats e botoes do resultado nao mudam. */
+var end3d = { won:false, dragId:null, lastX:0 };
+function end3dOpen(){
+  var ov = $("endOverlay");
+  return !!(ov && ov.style.display === "flex");
+}
+function end3dAttached(){
+  var art = $("endCharArt");
+  return !!(art && renderer && renderer.domElement &&
+            renderer.domElement.parentNode === art);
+}
+function end3dShow(won){
+  end3d.won = !!won;
+  var art = $("endCharArt"); if (!art) return;
+  art.innerHTML = "";   /* sem desenho 2D: so o canvas 3D entra aqui */
+  if (typeof THREE === "undefined" || !renderer) return;
+  if (!lobby.ready && typeof buildLobby === "function"){
+    try{ buildLobby(); }catch(e){}
+  }
+  if (!lobby.ready || !lobby.parts) return;
+  lobby.killed = false;
+  applyLobbyCosmetics();   /* skin/roupa/arma/colete/personagem atuais */
+  if (typeof char3dBuildProps === "function") char3dBuildProps();
+  if (typeof char3d !== "undefined" && char3d.props){
+    var cid = myCharacter();
+    Object.keys(char3d.props).forEach(function(k){
+      char3d.props[k].visible = k.indexOf(cid) === 0;
+    });
+  }
+  lobby.yaw = 0.45; lobby.yawVel = 0; lobby.idleT = 0;
+  if (lobby.parts){
+    if (won && typeof startEmoteOn === "function")
+      startEmoteOn(lobby.parts, "comemorar");
+    else if (typeof stopEmoteOn === "function") stopEmoteOn(lobby.parts);
+  }
+  end3dSync();
+}
+function end3dSync(){
+  if (!end3dOpen()) return;
+  var art = $("endCharArt"); if (!art) return;
+  if (!lobby.ready || !renderer){
+    if (typeof end3dShow === "function" && typeof THREE !== "undefined" &&
+        renderer) end3dShow(end3d.won);
+    return;
+  }
+  var cv = renderer.domElement;
+  if (cv.parentNode !== art) art.appendChild(cv);
+  cv.classList.add("on");
+  var w = Math.max(150, art.clientWidth || 240);
+  var h = Math.max(170, art.clientHeight || 300);
+  if (Math.abs((parseFloat(cv.style.width) || 0) - w) > 2 ||
+      Math.abs((parseFloat(cv.style.height) || 0) - h) > 2){
+    renderer.setPixelRatio(1);
+    renderer.setSize(Math.round(w), Math.round(h), false);
+    cv.style.width = Math.round(w) + "px";
+    cv.style.height = Math.round(h) + "px";
+    if (lobby.cam){
+      lobby.cam.aspect = w / h;
+      lobby.cam.position.set(0, 1.62, 4.35);
+      lobby.cam.lookAt(0, 1.02, 0);
+      lobby.cam.updateProjectionMatrix();
+    }
+  }
+}
+function end3dDetach(){
+  if (!end3dAttached()) return;
+  if (lobby.parts && typeof stopEmoteOn === "function")
+    stopEmoteOn(lobby.parts);
+  if (typeof char3d !== "undefined" && char3d.props)
+    Object.keys(char3d.props).forEach(function(k){
+      char3d.props[k].visible = false;
+    });
+  if (lobby.cam){
+    lobby.cam.position.set(0, 1.7, 4.95);
+    lobby.cam.lookAt(0, 1.04, 0);
+  }
+  if (inGame){
+    $("game").appendChild(renderer.domElement);   /* telar/jogar outra */
+    onResize();
+  } else if ($("lobbyStage")){
+    $("lobbyStage").appendChild(renderer.domElement);
+    onResize();
+    applyLobbyCosmetics();
+  }
+}
+/* arrastar no boneco do resultado gira ele na mao */
+(function(){
+  var art = $("endCharArt"); if (!art) return;
+  art.addEventListener("pointerdown", function(e){
+    if (!end3dOpen()) return;
+    end3d.dragId = e.pointerId; end3d.lastX = e.clientX;
+    lobby.yawVel = 0; lobby.idleT = 0;
+    try{ art.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  art.addEventListener("pointermove", function(e){
+    if (e.pointerId !== end3d.dragId) return;
+    lobby.yaw += (e.clientX - end3d.lastX) * 0.014;
+    end3d.lastX = e.clientX; lobby.idleT = 0;
+  });
+  function endDrag(e){ if (e.pointerId === end3d.dragId) end3d.dragId = null; }
+  art.addEventListener("pointerup", endDrag);
+  art.addEventListener("pointercancel", endDrag);
+})();
 /* arrastar no meio gira o personagem 3D na mao */
 (function(){
   var art = char3dArt(); if (!art) return;
@@ -30050,6 +30215,11 @@ function applyLobbyCosmetics(){
   /* mochila nao aparece nas costas no lobby (Vice v19:43) */
   if (lobby.parts.setBackpack)
     lobby.parts.setBackpack(state ? state.backpack || 0 : 0);
+  /* colete/capacete equipados na partida aparecem no boneco do
+     lobby/resultado (modelo novo encaixado, cor por nivel) */
+  if (lobby.parts.setArmor)
+    lobby.parts.setArmor(state ? state.vest || 0 : 0,
+                         state ? state.helm || 0 : 0);
 }
 function updateLobby(dt){
   if (!lobby.ready) return;
@@ -30061,8 +30231,9 @@ function updateLobby(dt){
   if (lobby.dragId === null){
     lobby.idleT += dt;
     if ((typeof char3dOpen === "function" && char3dOpen()) ||
-        (typeof pf3dOpen === "function" && pf3dOpen()))
-      lobby.yaw += dt * 0.9;   /* escolher/perfil: gira sozinho */
+        (typeof pf3dOpen === "function" && pf3dOpen()) ||
+        (typeof end3dOpen === "function" && end3dOpen()))
+      lobby.yaw += dt * 0.9;   /* escolher/perfil/resultado: gira sozinho */
     if (lobby.yawVel !== 0){
       lobby.yaw += lobby.yawVel * dt;
       lobby.yawVel = inertiaStep(lobby.yawVel, dt);
@@ -30165,7 +30336,8 @@ function updateLobby(dt){
   if (lobby.ringGlow)
     lobby.ringGlow.material.color.setHSL(0.09, 1, 0.55 + Math.sin(t * 2.4) * 0.1);
   if (lobby.cam && !(typeof pf3dOpen === "function" && pf3dOpen()) &&
-      !(typeof char3dOpen === "function" && char3dOpen())){
+      !(typeof char3dOpen === "function" && char3dOpen()) &&
+      !(typeof end3dOpen === "function" && end3dOpen())){
     var ls2 = lobbyCanvasSize(), asp = ls2.w/ls2.h;
     var cv = renderer && renderer.domElement;
     var shownW = cv ? parseFloat(cv.style.width) || 0 : 0;
@@ -30566,6 +30738,7 @@ $("btnAgain").addEventListener("click", function(){
 });
 $("btnSpectate").addEventListener("click", function(){
   $("endOverlay").style.display = "none";
+  if (typeof end3dDetach === "function") end3dDetach();
   if (!spectate.on) startSpectate(spectate.killerId);
   else renderSpectateHud();
 });
