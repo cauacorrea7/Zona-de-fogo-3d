@@ -593,7 +593,8 @@ function ensureCsPlayer(p) {
     c.points = RANK_START_POINTS; changed = true;
   } else if (c.points !== pts) { c.points = pts; changed = true; }
   for (const k of ["matches", "wins", "losses", "draws", "kills",
-                   "deaths", "quits", "bestStreak", "streak"]) {
+                   "deaths", "quits", "bestStreak", "streak",
+                   "masterSeasons", "masterSeason"]) {
     const v = Math.max(0, Math.floor(Number(c[k]) || 0));
     if (c[k] !== v) { c[k] = v; changed = true; }
   }
@@ -618,6 +619,20 @@ function csDelta(points, st) {
   if (delta < 0 && !st.quit && pts >= 3200) delta = Math.round(delta * 1.4);
   return { delta, kills };
 }
+/* Contador de Mestre do CONTRA SQUAD (Vice): temporadas pegando
+   Mestre no CS (3600+), 1x por temporada, igual ao da ranqueada.
+   O xN da medalha no perfil so aparece depois de pegar Mestre. */
+function noteCsPeak(p, season) {
+  ensureCsPlayer(p);
+  const s = Math.max(1, Math.floor(Number(season) || 1));
+  if (p.counterSquad.points >= 3600 &&
+      p.counterSquad.masterSeason !== s) {
+    p.counterSquad.masterSeason = s;
+    p.counterSquad.masterSeasons += 1;
+    return true;
+  }
+  return false;
+}
 function csPublic(p) {
   ensureCsPlayer(p);
   const c = p.counterSquad;
@@ -625,6 +640,7 @@ function csPublic(p) {
   return Object.assign(info, { matches:c.matches, wins:c.wins,
     losses:c.losses, draws:c.draws, kills:c.kills, deaths:c.deaths,
     quits:c.quits, streak:c.streak, bestStreak:c.bestStreak,
+    masterSeasons:c.masterSeasons || 0,
     winRate:c.matches ? Math.round(c.wins * 100 / c.matches) : 0,
     history:(c.history || []).slice(-10) });
 }
@@ -1129,13 +1145,13 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v20:28",
-    novidades:"a caixa da TEMPORADA saiu da tela do CONTRA " +
-      "SQUAD (la voltou a patente simples, com JOGAR ONLINE, " +
-      "SOLO COM BOTS e a lista de patentes) e foi pro PERFIL, " +
-      "embaixo da caixa da ranqueada e igual a ela: faixa " +
-      "TEMPORADA, patente do Contra Squad, medalha com as " +
-      "vitorias e estatisticas. Inclui tudo da v20:18." };
+  const MAIL_UPDATE = { version:"v20:38",
+    novidades:"a caixa do CONTRA SQUAD no PERFIL diminuiu e " +
+      "ficou do mesmo tamanho da caixa da ranqueada de cima. " +
+      "Saiu o contador de vitorias da medalha: agora o xN e " +
+      "de temporadas pegando Mestre no Contra Squad e so " +
+      "aparece quando tu pegar Mestre no CS. Inclui tudo " +
+      "da v20:28." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
@@ -1284,6 +1300,7 @@ function createShop(env) {
     for (const p of Object.values(state.players || {})) {
       ensureRankedPlayer(p);
       noteRankPeak(p, c.season); // fecha o contador da temporada que acaba
+      noteCsPeak(p, c.season); // idem contador de Mestre do CS
       const info = rankFromPoints(p.ranked.points);
       const gold = rewards[info.key] || 0;
       if (gold > 0 && p.ranked.matches > 0) {
@@ -1317,8 +1334,10 @@ function createShop(env) {
     if (rolloverRankedSeason(state, Date.now(), false)) changed = true;
     /* quem ja esta Heroico/Mestre nesta temporada (conta antiga ou
        pontos dados pelo dono) entra no contador 1x */
-    for (const p of Object.values(state.players || {}))
+    for (const p of Object.values(state.players || {})) {
       if (noteRankPeak(p, state.config.ranked.season)) changed = true;
+      if (noteCsPeak(p, state.config.ranked.season)) changed = true;
+    }
     return changed;
   }
   function rankedSeasonPublic(state) {
@@ -1414,6 +1433,8 @@ function createShop(env) {
     const r = csDelta(player.counterSquad.points, clean);
     const c = player.counterSquad;
     c.points = Math.max(RANK_START_POINTS, c.points + r.delta);
+    noteCsPeak(player, state && state.config && state.config.ranked
+      ? state.config.ranked.season : 1);
     c.matches += 1; c.kills += clean.kills; c.deaths += clean.deaths;
     if (clean.quit) { c.quits += 1; c.losses += 1; c.streak = 0; }
     else if (clean.draw) { c.draws += 1; }
@@ -1930,7 +1951,7 @@ function createShop(env) {
           equipped: { skin: null, pants: null, gun: null, guns: {}, title: null, emote: null },
           xp: 0, levelBonusPaidUpTo: 1, matchReports: [], localXpImported: false,
           ranked: { points: RANK_START_POINTS, matches: 0, booyahs: 0, bestPlace: 0, reports: [] }, localRankedImported: false,
-          counterSquad: { points: RANK_START_POINTS, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, quits: 0, streak: 0, bestStreak: 0, reports: [], history: [] }, localCsImported: false,
+          counterSquad: { points: RANK_START_POINTS, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, quits: 0, streak: 0, bestStreak: 0, masterSeasons: 0, masterSeason: 0, reports: [], history: [] }, localCsImported: false,
           likes: 0, likeDays: {}, likeMatches: {},
           matchHistory: [], localHistoryImported: false,
           stats: { matches: 0, kills: 0, capas: 0, booyahs: 0, bestPlace: 0 },
@@ -2318,6 +2339,7 @@ function createShop(env) {
               Math.floor(Number(body.csPoints) || RANK_START_POINTS)));
           if (localCs > player.counterSquad.points)
             player.counterSquad.points = localCs;
+          noteCsPeak(player, state.config.ranked.season);
         }
         /* historico jogado sem conta entra na conta 1x (dedupe) */
         if (!player.localHistoryImported) {

@@ -15363,7 +15363,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v20:28";
+var BUILD_TAG = "v20:38";
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -16757,21 +16757,34 @@ function csLocal(){
   if (!localLevel.cs || typeof localLevel.cs !== "object")
     localLevel.cs = { points:1000, reports:[], history:[], matches:0,
       wins:0, losses:0, draws:0, kills:0, deaths:0, quits:0,
-      streak:0, bestStreak:0 };
+      streak:0, bestStreak:0, masterSeasons:0, masterSeason:0 };
   var c = localLevel.cs;
   c.points = Math.max(1000, Math.floor(Number(c.points) || 1000));
   if (!Array.isArray(c.reports)) c.reports = [];
   if (!Array.isArray(c.history)) c.history = [];
   ["matches","wins","losses","draws","kills","deaths","quits",
-   "streak","bestStreak"].forEach(function(k){
+   "streak","bestStreak","masterSeasons","masterSeason"].forEach(function(k){
      c[k] = Math.max(0, Math.floor(Number(c[k]) || 0)); });
   return c;
+}
+/* Contador de Mestre do CS (Vice): quantas temporadas pegou
+   Mestre no Contra Squad (3600+), 1x por temporada. O xN da
+   medalha so aparece depois de pegar Mestre. */
+function csNoteLocalPeak(c){
+  var season = rankedSeasonInfo();
+  var seasonN = season && season.season ? season.season : 1;
+  if (c.points >= 3600 && c.masterSeason !== seasonN){
+    c.masterSeason = seasonN; c.masterSeasons += 1;
+    saveLocalLevel();
+  }
 }
 function myCsInfo(){
   if (account.profile && account.profile.counterSquad)
     return account.profile.counterSquad;
   var c = csLocal();
+  csNoteLocalPeak(c);
   var info = rankFromPointsClient(c.points);
+  info.masterSeasons = c.masterSeasons;
   info.matches = c.matches; info.wins = c.wins; info.losses = c.losses;
   info.draws = c.draws; info.kills = c.kills; info.deaths = c.deaths;
   info.quits = c.quits; info.streak = c.streak;
@@ -16820,6 +16833,7 @@ function csApplyLocalResult(ev){
     c.reports.push(ev.matchId);
     if (c.reports.length > 80) c.reports = c.reports.slice(-80);
   }
+  csNoteLocalPeak(c);
   saveLocalLevel();
   var after = rankFromPointsClient(c.points);
   return { already:false, delta:delta, rankBefore:before, rankAfter:after,
@@ -27685,43 +27699,40 @@ function masterBandHtml(info){
     '<div aria-hidden="true"></div>' +
     '</div></div>';
 }
-/* Caixa do Contra Squad no PERFIL, igual a da ranqueada (Vice):
-   faixa TEMPORADA, patente CS a esquerda, medalha CS a direita,
-   barrinha e estatisticas. Na tela do CS fica so patente simples. */
+/* Caixa do Contra Squad no PERFIL, igual a da ranqueada e do
+   MESMO tamanho (Vice): faixa TEMPORADA, patente CS a esquerda,
+   medalha CS a direita. Sem barrinha/estatisticas (ficava maior
+   que a de cima). O contador xN NAO e de vitorias: e de
+   temporadas pegando Mestre no CS e so aparece quando pegar
+   Mestre (antes a medalha fica cinza e sem contador). */
 function csBandHtml(info){
   if (!info) return "";
-  var wins = Math.max(0, Math.floor(Number(info.wins) || 0));
+  var m = Math.max(0, Math.floor(Number(info.masterSeasons) || 0));
   var season = rankedSeasonInfo();
   var seasonN = season && season.season ? season.season : 1;
   var pts = Math.max(0, Math.floor(Number(info.points) || 0));
   var sub = info.nextAt
-    ? "Faltam " + Math.max(0, info.nextAt - pts).toLocaleString("pt-BR") +
-      " pra próxima divisão"
-    : "Patente máxima do Contra Squad 👑";
-  var pct = info.nextAt
-    ? Math.max(0, Math.min(100, info.into / info.span * 100)) : 100;
+    ? "faltam " + Math.max(0, info.nextAt - pts).toLocaleString("pt-BR") +
+      " pra subir"
+    : "patente máxima";
   return '<div class="pfMasterBand" style="margin-top:10px">' +
     '<div class="pfSeasonBig">TEMPORADA <b>' + seasonN + '</b></div>' +
     '<div class="pfMasterTop">' +
     '<div class="pfBandRank"><span class="ico">' + rankIconSvg(info) + '</span>' +
-      '<span class="txt"><span class="t">🔵🔴 CONTRA SQUAD</span><br>' +
+      '<span class="txt"><span class="t" style="white-space:nowrap">' +
+      '🔵🔴 CONTRA SQUAD</span><br>' +
       '<span class="n" style="color:' + escHtml(info.color || "#fff") + '">' +
         escHtml(info.label || "") + '</span><br>' +
       '<span class="p">' + pts.toLocaleString("pt-BR") + ' pontos CS</span><br>' +
       '<span class="s">' + sub + '</span></span></div>' +
-    '<div class="pfMedalWrap"><div class="pfMasterMedal' + (wins > 0 ? "" : " off") + '">' +
+    '<div class="pfMedalWrap"><div class="pfMasterMedal' + (m > 0 ? "" : " off") + '">' +
       masterMedalSvg() + '</div>' +
       '<div class="pfMedalCountWrap"><div class="pfMasterTitle">MEDALHA<br>DO CONTRA SQUAD</div>' +
-      '<span class="masterChip pfMedalCount' + (wins > 0 ? "" : " off") + '">🏆 ×' + wins + '</span></div></div>' +
+      (m > 0
+        ? '<span class="masterChip pfMedalCount">👑 ×' + m + '</span>'
+        : '') +
+      '</div></div>' +
     '<div aria-hidden="true"></div>' +
-    '</div>' +
-    '<div class="rkBar" style="margin-top:8px"><i style="width:' + pct + '%"></i></div>' +
-    '<div class="rkNext" style="text-align:center;margin-top:5px">Partidas ' +
-      (info.matches || 0) + ' · Vitórias ' + wins + ' · Derrotas ' +
-      (info.losses || 0) + ' · Empates ' + (info.draws || 0) +
-      ' · Eliminações ' + (info.kills || 0) + ' · Taxa ' +
-      (info.winRate || 0) + '%' +
-      ((info.streak || 0) > 1 ? ' · 🔥 ' + info.streak + ' vitórias seguidas' : '') +
     '</div></div>';
 }
 function myRankedInfo(){
