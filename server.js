@@ -2874,7 +2874,8 @@ function newRankedRoom(t, mode) {
 
 /* ---------- SEO / Google (Vice) ----------
    Titulo/descricao/OG ficam no <head> do index.html. Aqui o
-   servidor entrega robots.txt, sitemap.xml e a foto OG, sem
+   servidor entrega robots.txt, sitemap.xml, a foto OG e o
+   arquivo de verificacao do Search Console, sem
    precisar de arquivo novo no GitHub. Painel e API fora do Google. */
 const SITE_URL = "https://zona-de-fogo-3d.onrender.com";
 const OG_IMAGE_PNG = Buffer.from(
@@ -2931,6 +2932,14 @@ const server = http.createServer((req, res) => {
       "X-Robots-Tag": "noindex"
     });
     return res.end(gz ? painelGz : painelHtml);
+  }
+  if ((req.method === "GET" || req.method === "HEAD") &&
+      url.pathname === "/googledb25c7a26e28d34a.html") {
+    const body = "google-site-verification: googledb25c7a26e28d34a.html";
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8",
+      "Content-Length": Buffer.byteLength(body),
+      "Cache-Control": "public, max-age=86400" });
+    return res.end(req.method === "HEAD" ? undefined : body);
   }
   if (req.method === "GET" && url.pathname === "/robots.txt") {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8",

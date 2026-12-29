@@ -1145,13 +1145,11 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v00:45",
-    novidades:"o jogo agora esta pronto pra aparecer no " +
-      "Google como Zona de Fogo 3D, com titulo, descricao e " +
-      "foto de compartilhamento. Tambem entraram sitemap e " +
-      "robots pro Google achar o link certo. Inclui tudo " +
-      "da v20:38, com o contador do Contra Squad sendo de " +
-      "Mestre igual ao da ranqueada." };
+  const MAIL_UPDATE = { version:"v00:56",
+    novidades:"entrou o arquivo de verificacao do Google " +
+      "Search Console no servidor, pra confirmar que o jogo " +
+      "e do dono e pedir a indexacao no Google. Inclui tudo " +
+      "da v00:45, com titulo, descricao, sitemap e robots." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
