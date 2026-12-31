@@ -748,7 +748,12 @@ function defaultState() {
     sessions: {},  // sha256(token) -> { player, exp }
     orders: {},    // codigo -> pedido
     mailBroadcasts: [], // avisos pra todos (entregues 1x por conta)
-    mailSent: []   // historico do dono: correios enviados
+    mailSent: [],  // historico do dono: correios enviados
+    /* PAINEL ADMINISTRATIVO (v22:20): banimentos, denuncias,
+       alertas anti-hack (so alerta, NUNCA ban automatico), log de
+       acoes de admin e historico de alteracoes de conta. */
+    bans: [], reports: [], adminLog: [], antihackAlerts: [],
+    accountChanges: []
   };
 }
 
@@ -1145,11 +1150,13 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v00:56",
-    novidades:"entrou o arquivo de verificacao do Google " +
-      "Search Console no servidor, pra confirmar que o jogo " +
-      "e do dono e pedir a indexacao no Google. Inclui tudo " +
-      "da v00:45, com titulo, descricao, sitemap e robots." };
+  const MAIL_UPDATE = { version:"v22:20",
+    novidades:"o bot nao fica mais andando reto contra " +
+      "a parede: se travar num bloco/parede ele contorna " +
+      "pelo lado livre e continua o caminho, no Contra " +
+      "Squad e no mapa grande. Inclui o painel " +
+      "administrativo fora do jogo e a barra de cima do " +
+      "Contra Squad um pouco menor." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
@@ -1346,7 +1353,7 @@ function createShop(env) {
   }
   /* Aplica o resultado REAL da sala ranqueada (colocacao/kills do
      servidor) na conta: 1x por partida (matchId), pontos com teto. */
-  function applyRankedResult(player, st, season) {
+  function applyRankedResult(player, st, season, state) {
     ensureRankedPlayer(player);
     const matchId = String(st.matchId || "");
     const before = rankFromPoints(player.ranked.points);
@@ -1390,6 +1397,9 @@ function createShop(env) {
         player.ranked.reports = player.ranked.reports.slice(-80);
     }
     noteRankPeak(player, season);
+    if (state) analyzeMatchAntihack(state, player,
+      Object.assign({}, st, { mode:st.team ? "equipe" : "ranqueada",
+        kills:r.kills, capas:r.capas }));
     const after = rankFromPoints(player.ranked.points);
     return { already:false, delta:r.delta, quit:!!r.quit,
              penalty:r.penalty || 0, place:r.place, kills:r.kills,
@@ -1433,6 +1443,8 @@ function createShop(env) {
     c.points = Math.max(RANK_START_POINTS, c.points + r.delta);
     noteCsPeak(player, state && state.config && state.config.ranked
       ? state.config.ranked.season : 1);
+    if (state) analyzeMatchAntihack(state, player,
+      Object.assign({}, clean, { mode:"contra" }));
     c.matches += 1; c.kills += clean.kills; c.deaths += clean.deaths;
     if (clean.quit) { c.quits += 1; c.losses += 1; c.streak = 0; }
     else if (clean.draw) { c.draws += 1; }
@@ -1583,7 +1595,8 @@ function createShop(env) {
     const b = ensurePlayerIds(state);
     const c = ensurePlayerLevels(state);
     const d = ensureMail(state);
-    return a || b || c || d;
+    const e = ensureAdmin(state);
+    return a || b || c || d || e;
   }
   /* Estatisticas do perfil: somam junto do report da partida (1x pelo
      matchId, tetos iguais aos do XP). So exibicao, sem vantagem. */
@@ -1684,6 +1697,16 @@ function createShop(env) {
     for (const k of ["donations", "balanceChanges", "levelChanges"])
       if (Array.isArray(state[k]) && state[k].length > 200)
         state[k] = state[k].slice(-200); // historico nao infla o documento
+    for (const k of ["adminLog", "accountChanges"])
+      if (Array.isArray(state[k]) && state[k].length > 400)
+        state[k] = state[k].slice(-400);
+    if (Array.isArray(state.antihackAlerts) &&
+        state.antihackAlerts.length > 300)
+      state.antihackAlerts = state.antihackAlerts.slice(-300);
+    if (Array.isArray(state.reports) && state.reports.length > 300)
+      state.reports = state.reports.slice(-300);
+    if (Array.isArray(state.bans) && state.bans.length > 300)
+      state.bans = state.bans.slice(-300);
     const orders = Object.values(state.orders);
     if (orders.length > 600) {
       orders.sort((a, b) => a.createdAt - b.createdAt);
@@ -1733,6 +1756,8 @@ function createShop(env) {
     if (!s || s.exp < Date.now()) fail(401, "Sessão vencida. Entra de novo.");
     const p = state.players[s.player];
     if (!p) fail(401, "Conta não encontrada. Entra de novo.");
+    const ban = activeBanOf(state, p);
+    if (ban) fail(403, banMessage(ban));
     return { key: s.player, player: p };
   }
   function cleanNameColor(v) {
@@ -1909,10 +1934,269 @@ function createShop(env) {
     };
   }
 
-  /* ----- dono ----- */
+  /* ----- dono / painel administrativo (v22:20) -----
+     Niveis: DONO pode tudo. MODERADOR (senha propria, definida
+     pelo dono no painel) pode ver jogadores/estatisticas/
+     historico, banir TEMPORARIO (max 30 dias), desbanir
+     temporario, ver/resolver denuncias, punir pela denuncia
+     com ban temporario e revisar alertas anti-hack. Moderador
+     NAO bane permanente, NAO mexe em contas (login/e-mail/PIN),
+     saldo, precos, config, correio, skins nem pedidos.
+     Toda acao de admin cai no state.adminLog. Anti-hack so
+     gera ALERTA com evidencia pro admin decidir: NUNCA bane
+     sozinho, pra nao punir inocente. */
   function authOwner(token) {
-    const exp = ownerSessions.get(String(token || ""));
-    if (!exp || exp < Date.now()) fail(401, "Senha do dono vencida. Entra de novo.");
+    const sess = ownerSessions.get(String(token || ""));
+    if (!sess || sess.exp < Date.now())
+      fail(401, "Senha do dono vencida. Entra de novo.");
+    return sess; // { exp, level:"dono"|"moderador", name }
+  }
+  function authAdminLevel(token, level) {
+    const sess = authOwner(token);
+    if (level === "dono" && sess.level !== "dono")
+      fail(403, "Só o dono pode fazer isso. Moderador não tem essa permissão.");
+    return sess;
+  }
+  function ensureAdmin(state) {
+    let changed = false;
+    for (const k of ["bans", "reports", "adminLog",
+                     "antihackAlerts", "accountChanges"])
+      if (!Array.isArray(state[k])) { state[k] = []; changed = true; }
+    return changed;
+  }
+  function adminId(prefix) {
+    return prefix + Date.now().toString(36) +
+      crypto.randomBytes(4).toString("hex");
+  }
+  function logAdmin(state, sess, action, target, detail) {
+    ensureAdmin(state);
+    state.adminLog.push({ id:adminId("log"), at:Date.now(),
+      by:(sess && sess.name) || "dono",
+      level:(sess && sess.level) || "dono", action,
+      targetId:target && target.id != null ? target.id : null,
+      targetName:target ? target.name : null,
+      detail:String(detail || "").slice(0, 300) });
+  }
+  function activeBanOf(state, player) {
+    if (!player) return null;
+    ensureAdmin(state);
+    const now = Date.now();
+    return state.bans.find((b) => b.active &&
+      b.playerId === player.id &&
+      (b.kind === "permanente" || !b.until || b.until > now)) || null;
+  }
+  function banMessage(ban) {
+    const ate = ban.kind === "permanente" ? "permanente"
+      : "até " + new Date(ban.until).toLocaleString("pt-BR");
+    return "🔨 Conta banida (" + ate + "). Motivo: " + ban.reason;
+  }
+  function cleanAdminText(v, max) {
+    return String(v == null ? "" : v)
+      .replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[<>]/g, "")
+      .trim().slice(0, max || 300);
+  }
+  /* Cria o banimento (motivo OBRIGATORIO). Moderador: so
+     temporario ate 30 dias. Conta do dono nunca e banida
+     (senao ele se tranca fora do proprio jogo). */
+  function applyBan(state, sess, target, body) {
+    const reason = cleanAdminText(body.reason, 300);
+    if (!reason) fail(400, "Motivo do banimento é obrigatório.");
+    if (isOwnerProfile(target))
+      fail(400, "A conta do dono não pode ser banida.");
+    const kind = body.kind === "permanente" ? "permanente" : "temporario";
+    if (kind === "permanente" && sess.level !== "dono")
+      fail(403, "Moderador só pode banir temporário. Permanente é só o dono.");
+    let days = Math.floor(Number(body.days) || 0);
+    if (kind === "temporario") {
+      if (!(days >= 1)) fail(400, "Ban temporário precisa dos dias (1 ou mais).");
+      if (sess.level !== "dono" && days > 30)
+        fail(403, "Moderador bane no máximo 30 dias.");
+      days = Math.min(days, 3650);
+    }
+    ensureAdmin(state);
+    const now = Date.now();
+    /* ban novo substitui o ativo anterior (historico fica) */
+    for (const b of state.bans)
+      if (b.active && b.playerId === target.id) {
+        b.active = false; b.endedAt = now; b.endedBy = sess.name;
+        b.endReason = "substituído por novo banimento";
+      }
+    const ban = { id:adminId("ban"), playerId:target.id,
+      playerName:target.name, kind, reason,
+      by:sess.name, byLevel:sess.level, at:now,
+      until:kind === "permanente" ? null : now + days * 86400000,
+      days:kind === "permanente" ? null : days,
+      active:true, reportId:body.reportId || null,
+      unbannedAt:null, unbannedBy:null, unbanReason:null };
+    state.bans.push(ban);
+    /* sessao fica mas nao vale nada: authPlayer e o login
+       barram banido com o motivo, e o servidor da sala usa a
+       sessao pra reconhecer e barrar a entrada em partida */
+    logAdmin(state, sess, kind === "permanente" ? "ban-permanente"
+      : "ban-temporario", target,
+      reason + (kind === "temporario" ? " (" + days + " dias)" : ""));
+    return ban;
+  }
+  function banPublic(b) {
+    return { id:b.id, playerId:b.playerId, playerName:b.playerName,
+      kind:b.kind, reason:b.reason, by:b.by, byLevel:b.byLevel,
+      at:b.at, until:b.until, days:b.days || null,
+      active:!!b.active && (b.kind === "permanente" ||
+        !b.until || b.until > Date.now()),
+      reportId:b.reportId || null,
+      unbannedAt:b.unbannedAt || null, unbannedBy:b.unbannedBy || null,
+      unbanReason:b.unbanReason || null,
+      endedAt:b.endedAt || null, endReason:b.endReason || null };
+  }
+  function reportPublic(r) {
+    return { id:r.id, targetId:r.targetId, targetName:r.targetName,
+      fromId:r.fromId, fromName:r.fromName, reason:r.reason,
+      proof:r.proof || "", status:r.status, at:r.at,
+      resolvedAt:r.resolvedAt || null, resolvedBy:r.resolvedBy || null,
+      resolution:r.resolution || null, banId:r.banId || null };
+  }
+  function alertPublic(a) {
+    return { id:a.id, at:a.at, playerId:a.playerId,
+      playerName:a.playerName, kind:a.kind, severity:a.severity,
+      evidence:a.evidence, matchId:a.matchId || null,
+      status:a.status, reviewedBy:a.reviewedBy || null,
+      reviewedAt:a.reviewedAt || null };
+  }
+  /* ANTI-HACK: heuristica gera ALERTA com evidencia; nunca
+     pune sozinho. Dedupe por partida+tipo pra nao floodar. */
+  function addAntihackAlert(state, player, kind, severity, evidence, matchId) {
+    if (!player || isOwnerProfile(player)) return null;
+    ensureAdmin(state);
+    const mid = matchId ? String(matchId).slice(0, 64) : null;
+    if (mid && state.antihackAlerts.some((a) =>
+        a.playerId === player.id && a.kind === kind && a.matchId === mid))
+      return null;
+    const alert = { id:adminId("ah"), at:Date.now(),
+      playerId:player.id, playerName:player.name, kind,
+      severity:severity || "media",
+      evidence:cleanAdminText(evidence, 400), matchId:mid,
+      status:"pendente", reviewedBy:null, reviewedAt:null };
+    state.antihackAlerts.push(alert);
+    return alert;
+  }
+  /* Sinais de uma partida reportada (solo/CS/ranqueada):
+     capa demais = mira anormal/aimbot; eliminacao demais ou
+     rapido demais = partida suspeita; numero fora do teto do
+     jogo = modificacao. So alerta, sem punicao. */
+  function analyzeMatchAntihack(state, player, st) {
+    if (!player || !st) return;
+    const kills = Math.floor(Number(st.kills) || 0);
+    const capas = Math.floor(Number(st.capas) || 0);
+    const seconds = Math.floor(Number(st.seconds) || 0);
+    const dmg = Math.floor(Number(st.dmg) || 0);
+    const mode = String(st.mode || "");
+    const mid = st.matchId || null;
+    if (kills >= 6 && capas >= kills)
+      addAntihackAlert(state, player, "aimbot", "alta",
+        "100% de capa: " + capas + " capas em " + kills +
+        " eliminações numa partida só (" + (mode || "partida") + ").", mid);
+    else if (kills >= 8 && capas / kills >= 0.85)
+      addAntihackAlert(state, player, "mira-anormal", "media",
+        Math.round(capas / kills * 100) + "% de capa: " + capas +
+        " capas em " + kills + " eliminações (" +
+        (mode || "partida") + ").", mid);
+    const killCap = mode === "contra" ? 20 : 12;
+    if (kills >= killCap)
+      addAntihackAlert(state, player, "partida-suspeita", "alta",
+        kills + " eliminações numa partida (" + (mode || "partida") +
+        "), perto do máximo possível.", mid);
+    if (kills >= 8 && seconds > 0 && seconds < 180)
+      addAntihackAlert(state, player, "partida-suspeita", "media",
+        kills + " eliminações em só " + seconds +
+        " segundos de partida.", mid);
+    if (kills >= 3 && dmg > kills * 450)
+      addAntihackAlert(state, player, "dano-anormal", "media",
+        dmg + " de dano pra " + kills + " eliminações (média " +
+        Math.round(dmg / kills) + " por eliminação).", mid);
+  }
+  function analyzeRawAntihack(state, player, body) {
+    /* numero cru acima do teto do jogo = cliente modificado */
+    const kills = Number(body && body.kills);
+    const capas = Number(body && body.capas);
+    if ((Number.isFinite(kills) && kills > 28) ||
+        (Number.isFinite(capas) && Number.isFinite(kills) && capas > kills))
+      addAntihackAlert(state, player, "modificacao", "alta",
+        "Reportou números impossíveis: " + body.kills +
+        " eliminações e " + body.capas + " capas.",
+        body && body.matchId);
+  }
+  function adminStats(state) {
+    ensureAdmin(state);
+    const now = Date.now();
+    const players = Object.values(state.players);
+    return {
+      players:players.length,
+      onlineNow:players.filter((p) => p.lastSeen &&
+        now - p.lastSeen < 2 * 60 * 1000).length,
+      bansActive:state.bans.filter((b) => banPublic(b).active).length,
+      bansTotal:state.bans.length,
+      reportsPending:state.reports.filter((r) => r.status === "pendente").length,
+      reportsTotal:state.reports.length,
+      alertsPending:state.antihackAlerts.filter((a) => a.status === "pendente").length,
+      alertsTotal:state.antihackAlerts.length,
+      matches:players.reduce((s, p) =>
+        s + ((p.stats && p.stats.matches) || 0), 0),
+      kills:players.reduce((s, p) =>
+        s + ((p.stats && p.stats.kills) || 0), 0),
+      capas:players.reduce((s, p) =>
+        s + ((p.stats && p.stats.capas) || 0), 0),
+      booyahs:players.reduce((s, p) =>
+        s + ((p.stats && p.stats.booyahs) || 0), 0)
+    };
+  }
+  function adminDataPublic(state, sess) {
+    ensureAdmin(state);
+    const isOwner = sess.level === "dono";
+    return {
+      level:sess.level, name:sess.name,
+      moderatorSet:!!(state.config.moderator &&
+        state.config.moderator.hash),
+      stats:adminStats(state),
+      bans:state.bans.slice(-100).reverse().map(banPublic),
+      reports:state.reports.slice(-100).reverse().map(reportPublic),
+      alerts:state.antihackAlerts.slice(-100).reverse().map(alertPublic),
+      adminLog:state.adminLog.slice(-100).reverse(),
+      /* historico de conta (e-mail/login) so o dono ve */
+      accountChanges:isOwner
+        ? state.accountChanges.slice(-100).reverse() : []
+    };
+  }
+  /* Historico completo do jogador pro painel (sem PIN; e-mail
+     so pro dono). */
+  function playerHistoryPublic(state, p, sess) {
+    ensureAdmin(state);
+    const hist = matchHistoryPublic(p);
+    const deaths = hist.reduce((s, h) => s + (h.deaths || 0), 0) +
+      ((p.counterSquad && p.counterSquad.deaths) || 0);
+    return {
+      id:p.id, name:p.name,
+      email:sess.level === "dono" ? (p.email || "") : null,
+      createdAt:p.createdAt || null, lastSeen:p.lastSeen || 0,
+      level:levelFromXp(p.xp || 0).level, likes:likesOf(p),
+      coins:p.coins, gold:p.gold || 0,
+      stats:Object.assign({ matches:0, kills:0, capas:0, booyahs:0,
+        bestPlace:0 }, p.stats || {}, { deaths }),
+      ranked:rankedPublic(p), counterSquad:csPublic(p),
+      matchHistory:hist.slice().reverse(),
+      reportsAgainst:state.reports.filter((r) => r.targetId === p.id)
+        .slice(-30).reverse().map(reportPublic),
+      reportsMade:state.reports.filter((r) => r.fromId === p.id)
+        .slice(-30).reverse().map(reportPublic),
+      bans:state.bans.filter((b) => b.playerId === p.id)
+        .slice(-30).reverse().map(banPublic),
+      alerts:state.antihackAlerts.filter((a) => a.playerId === p.id)
+        .slice(-30).reverse().map(alertPublic),
+      accountChanges:sess.level === "dono"
+        ? state.accountChanges.filter((c) => c.playerId === p.id)
+            .slice(-30).reverse() : [],
+      activeBan:(() => { const b = activeBanOf(state, p);
+        return b ? banPublic(b) : null; })()
+    };
   }
   function orderPublic(o) {
     return {
@@ -1942,7 +2226,8 @@ function createShop(env) {
         const key = name.toLowerCase();
         if (state.players[key]) fail(409, "Esse nome já tem conta. Toca em ENTRAR.");
         const p = {
-          id: state.nextPlayerId++, name, salt, pinHash, coins: 0, gold: 0, items: [],
+          id: state.nextPlayerId++, name, salt, pinHash, email: "",
+          coins: 0, gold: 0, items: [],
           influencer: false, nameColor: null, character: "corredor", characters: ["corredor"],
           friends: [], friendReqIn: [], friendReqOut: [], friendInvites: [],
           lastSeen: Date.now(),
@@ -1983,6 +2268,8 @@ function createShop(env) {
           // grava a tentativa errada mesmo respondendo erro:
           return { __noSave: false, __errorAfterSave: new ShopError(401, "Nome ou PIN errado.") };
         }
+        const ban = activeBanOf(state, p);
+        if (ban) fail(403, banMessage(ban));
         p.failCount = 0; p.lockUntil = 0; p.lastSeen = Date.now();
         const token = newSession(state, key);
         return { ok: true, token, profile: publicProfile(p), catalog: catalog(state) };
@@ -2263,6 +2550,8 @@ function createShop(env) {
             maxed: lv.maxed, bonusCoins: 0, bonusGold: 0, goldGained: 0,
             profile: publicProfile(player) } };
         }
+        analyzeRawAntihack(state, player, body);
+        analyzeMatchAntihack(state, player, body);
         const gained = xpForMatch(body);
         applyMatchStats(player, body);
         /* HISTORICO sem fantasma: trecho online (mode "online") e so XP;
@@ -2426,16 +2715,34 @@ function createShop(env) {
     "/api/dono/login": async (body, ip) => {
       rateLimit(ip, "dono", 10, 10 * 60 * 1000);
       if (!ownerPassword) fail(503, "Painel não configurado (falta OWNER_PASSWORD no Render).");
-      const got = Buffer.from(crypto.createHash("sha256").update(String(body.password || "")).digest("hex"));
+      const pw = String(body.password || "");
+      const got = Buffer.from(crypto.createHash("sha256").update(pw).digest("hex"));
       const want = Buffer.from(crypto.createHash("sha256").update(ownerPassword).digest("hex"));
-      if (!crypto.timingSafeEqual(got, want)) fail(401, "Senha do dono errada.");
+      let level = null;
+      if (crypto.timingSafeEqual(got, want)) level = "dono";
+      else {
+        /* moderador: senha propria guardada com hash no banco,
+           definida pelo dono na aba Config do painel */
+        const mod = await read((state) =>
+          (state.config && state.config.moderator) || null)
+          .catch(() => null);
+        if (mod && mod.hash && mod.salt) {
+          const mg = Buffer.from(hashPin(pw, mod.salt), "hex");
+          const mw = Buffer.from(mod.hash, "hex");
+          if (mg.length === mw.length && crypto.timingSafeEqual(mg, mw))
+            level = "moderador";
+        }
+      }
+      if (!level) fail(401, "Senha errada.");
       const token = crypto.randomBytes(32).toString("hex");
-      ownerSessions.set(token, Date.now() + OWNER_SESSION_TTL_MS);
-      return { ok: true, ownerToken: token };
+      const name = level === "dono" ? "dono" : "moderador";
+      ownerSessions.set(token, { exp:Date.now() + OWNER_SESSION_TTL_MS,
+        level, name });
+      return { ok: true, ownerToken: token, level, name };
     },
 
     "/api/dono/painel": async (body) => {
-      authOwner(body.ownerToken);
+      const sess = authOwner(body.ownerToken);
       return mutate((state) => {
         const changed = expireOrders(state, Date.now());
         const all = Object.values(state.orders).sort((a, b) => b.createdAt - a.createdAt);
@@ -2445,7 +2752,10 @@ function createShop(env) {
           config: (() => { const c = JSON.parse(JSON.stringify(state.config));
             if (Array.isArray(c.customGunSkins))
               c.customGunSkins = c.customGunSkins.map(publicCustomSkin);
+            delete c.moderator; /* hash da senha nunca sai daqui */
+            if (sess.level !== "dono") c.pixKey = ""; /* moderador nao ve a chave */
             return c; })(),
+          admin: adminDataPublic(state, sess),
           pending: all.filter((o) => o.status === "aguardando").map(orderPublic),
           history: all.slice(0, 60).map(orderPublic),
           players: Object.values(state.players)
@@ -2455,6 +2765,11 @@ function createShop(env) {
                             equipped: { skin: p.equipped.skin || null, pants: p.equipped.pants || null, gun: p.equipped.gun || null,
                                         title: p.equipped.title || null, emote: p.equipped.emote || null },
                             nameColor: p.nameColor || null, coins: p.coins,
+                            email: sess.level === "dono" ? (p.email || "") : null,
+                            banned: !!activeBanOf(state, p),
+                            stats: Object.assign({ matches:0, kills:0, capas:0,
+                              booyahs:0, bestPlace:0 }, p.stats || {}),
+                            lastSeen: p.lastSeen || 0,
                             diamonds: p.coins, gold: p.gold || 0, items: p.items.length,
                             itemsList: (p.items || []).slice(),
                             character: cleanCharacter(p.character),
@@ -2505,7 +2820,7 @@ function createShop(env) {
     },
 
     "/api/dono/confirmar": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         expireOrders(state, Date.now());
         const o = state.orders[String(body.code || "").toUpperCase()];
@@ -2529,7 +2844,7 @@ function createShop(env) {
     },
 
     "/api/dono/recusar": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         const o = state.orders[String(body.code || "").toUpperCase()];
         if (!o) fail(404, "Pedido não encontrado.");
@@ -2550,7 +2865,7 @@ function createShop(env) {
     },
 
     "/api/dono/config": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         const cfg = state.config;
         const pixKey = String(body.pixKey == null ? cfg.pixKey : body.pixKey).trim();
@@ -2668,7 +2983,7 @@ function createShop(env) {
 
 
     "/api/dono/skin-arma": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         if (!Array.isArray(state.config.customGunSkins))
           state.config.customGunSkins = [];
@@ -2714,7 +3029,7 @@ function createShop(env) {
     },
 
     "/api/dono/saldo": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         const raw = String(body.query != null ? body.query : (body.name || "")).trim();
         const digits = raw.replace(/[^0-9]/g, "");
@@ -2752,7 +3067,7 @@ function createShop(env) {
     /* doar diamantes/ouro pra um jogador (busca por ID ou nome), credita 1 vez
        na mesma gravacao atomica e fica registrado no historico */
     "/api/dono/doar": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         const amount = Math.round(Number(body.amount != null ? body.amount : body.coins));
         if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000)
@@ -2790,7 +3105,7 @@ function createShop(env) {
     /* dono ajusta o level de um jogador (1..100): XP vai pro inicio do
        level escolhido, sem pagar bonus dos levels pulados */
     "/api/dono/level": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         const raw = String(body.query != null ? body.query
           : (body.playerId != null ? body.playerId : (body.name || ""))).trim();
@@ -2821,7 +3136,7 @@ function createShop(env) {
     /* simbolo de influenciador: SO o dono coloca/tira (nao vende na loja,
        jogador nao consegue sozinho). Busca por ID ou nome. */
     "/api/dono/influenciador": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         const raw = String(body.query != null ? body.query
           : (body.playerId != null ? body.playerId : (body.name || ""))).trim();
@@ -2847,7 +3162,7 @@ function createShop(env) {
     /* cor do nome: SO o dono troca pelo painel (secao do influenciador),
        funciona com ou sem o simbolo. Busca por ID ou nome. */
     "/api/dono/cor-nome": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       const color = cleanNameColor(body.color);
       return mutate((state) => {
         const p = findPlayerByQuery(state, body);
@@ -2866,7 +3181,7 @@ function createShop(env) {
 
     /* Ranqueada no painel: definir pontos de um jogador */
     "/api/dono/ranked-pontos": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         const p = findPlayerByQuery(state, body);
         if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome.");
@@ -2904,7 +3219,7 @@ function createShop(env) {
     /* Ranqueada no painel: reiniciar temporada (paga recompensa da
        patente em ouro, zera pontos pra 1000 e comeca a proxima) */
     "/api/dono/ranked-temporada": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         cleanRankedConfig(state);
         const out = rolloverRankedSeason(state, Date.now(), true);
@@ -2999,7 +3314,7 @@ function createShop(env) {
     /* dono envia correio: todos (broadcast, conta nova tambem recebe)
        ou um jogador por ID/nome, com recompensa opcional */
     "/api/dono/correio": async (body) => {
-      authOwner(body.ownerToken);
+      authAdminLevel(body.ownerToken, "dono");
       return mutate((state) => {
         const title = cleanMailText(body.title, 80);
         const text = cleanMailText(body.body, 600);
@@ -3214,7 +3529,230 @@ function createShop(env) {
         .filter((i) => !(i.fromId === Number(body.fromId) &&
           (!body.kind || (i.kind === "equipe" ? "equipe" : "sala") === body.kind)));
       return { ok: true, profile: publicProfile(me) };
-    })
+    }),
+
+    /* ===== PAINEL ADMINISTRATIVO (v22:20) =====
+       Denuncia: jogador logado denuncia outro (motivo
+       obrigatorio, prova opcional texto/link). Admin ve na
+       aba Denuncias e pode resolver ou punir dali. */
+    "/api/denuncia/criar": async (body, ip) => {
+      rateLimit(ip, "denuncia", 10, 10 * 60 * 1000);
+      return mutate((state) => {
+        const { player: me } = authPlayer(state, body.token);
+        const target = findPlayerByQuery(state, body);
+        if (!target) fail(404, "Jogador não encontrado. Confere o ID ou o nome exato.");
+        if (target.id === me.id)
+          fail(400, "Não dá pra denunciar você mesmo 😄");
+        const reason = cleanAdminText(body.reason, 300);
+        if (!reason) fail(400, "Escreve o motivo da denúncia.");
+        ensureAdmin(state);
+        /* anti-spam: mesma pessoa denunciando o mesmo jogador
+           com denuncia pendente nao duplica */
+        const dup = state.reports.find((r) => r.status === "pendente" &&
+          r.fromId === me.id && r.targetId === target.id);
+        if (dup) return { __noSave:true, value:{ ok:true, already:true,
+          report:reportPublic(dup) } };
+        const report = { id:adminId("rep"), targetId:target.id,
+          targetName:target.name, fromId:me.id, fromName:me.name,
+          reason, proof:cleanAdminText(body.proof, 500),
+          status:"pendente", at:Date.now(), resolvedAt:null,
+          resolvedBy:null, resolution:null, banId:null };
+        state.reports.push(report);
+        return { ok:true, report:reportPublic(report) };
+      });
+    },
+
+    /* Banir: dono qualquer; moderador so temporario <=30d.
+       Motivo obrigatorio (validado em applyBan). */
+    "/api/dono/banir": async (body) => {
+      const sess = authOwner(body.ownerToken);
+      return mutate((state) => {
+        const target = findPlayerByQuery(state, body);
+        if (!target) fail(404, "Jogador não encontrado. Confere o ID ou o nome exato.");
+        const ban = applyBan(state, sess, target, body);
+        return { ok:true, ban:banPublic(ban) };
+      });
+    },
+
+    "/api/dono/desbanir": async (body) => {
+      const sess = authOwner(body.ownerToken);
+      return mutate((state) => {
+        ensureAdmin(state);
+        let ban = body.banId
+          ? state.bans.find((b) => b.id === String(body.banId)) : null;
+        if (!ban) {
+          const target = findPlayerByQuery(state, body);
+          if (target) ban = activeBanOf(state, target);
+        }
+        if (!ban || !banPublic(ban).active)
+          fail(404, "Banimento ativo não encontrado.");
+        if (ban.kind === "permanente" && sess.level !== "dono")
+          fail(403, "Só o dono desfaz ban permanente.");
+        ban.active = false;
+        ban.unbannedAt = Date.now();
+        ban.unbannedBy = sess.name;
+        ban.unbanReason = cleanAdminText(body.reason, 300) || null;
+        const target = playerById(state, ban.playerId);
+        logAdmin(state, sess, "desbanir",
+          target || { id:ban.playerId, name:ban.playerName },
+          ban.unbanReason || "sem motivo informado");
+        return { ok:true, ban:banPublic(ban) };
+      });
+    },
+
+    /* Denuncia: resolver sem punir ou punir (bane o denunciado
+       e resolve junto). Moderador punindo = temporario. */
+    "/api/dono/denuncia-resolver": async (body) => {
+      const sess = authOwner(body.ownerToken);
+      return mutate((state) => {
+        ensureAdmin(state);
+        const report = state.reports.find((r) =>
+          r.id === String(body.reportId || ""));
+        if (!report) fail(404, "Denúncia não encontrada.");
+        if (report.status !== "pendente")
+          fail(409, "Essa denúncia já foi resolvida.");
+        let ban = null;
+        if (body.action === "punir") {
+          const target = playerById(state, report.targetId);
+          if (!target) fail(404, "Jogador denunciado não existe mais.");
+          ban = applyBan(state, sess, target,
+            { kind:body.kind, days:body.days,
+              reason:cleanAdminText(body.reason, 300) ||
+                ("Denúncia: " + report.reason),
+              reportId:report.id });
+          report.banId = ban.id;
+          report.resolution = "punido: " + ban.kind +
+            (ban.days ? " " + ban.days + " dias" : "");
+        } else {
+          report.resolution = cleanAdminText(body.reason, 300) ||
+            "resolvida sem punição";
+        }
+        report.status = "resolvida";
+        report.resolvedAt = Date.now();
+        report.resolvedBy = sess.name;
+        logAdmin(state, sess,
+          body.action === "punir" ? "denuncia-punir" : "denuncia-resolver",
+          { id:report.targetId, name:report.targetName },
+          report.resolution);
+        return { ok:true, report:reportPublic(report),
+                 ban:ban ? banPublic(ban) : null };
+      });
+    },
+
+    /* Anti-hack: admin revisa o alerta (nunca pune sozinho;
+       punir e pelo banir, com motivo, depois de ver a prova) */
+    "/api/dono/antihack-revisar": async (body) => {
+      const sess = authOwner(body.ownerToken);
+      return mutate((state) => {
+        ensureAdmin(state);
+        const alert = state.antihackAlerts.find((a) =>
+          a.id === String(body.alertId || ""));
+        if (!alert) fail(404, "Alerta não encontrado.");
+        alert.status = "revisado";
+        alert.reviewedBy = sess.name;
+        alert.reviewedAt = Date.now();
+        logAdmin(state, sess, "antihack-revisar",
+          { id:alert.playerId, name:alert.playerName },
+          alert.kind + ": " + alert.evidence);
+        return { ok:true, alert:alertPublic(alert) };
+      });
+    },
+
+    /* Historico completo de um jogador (dono e moderador;
+       e-mail/conta so dono, dentro de playerHistoryPublic) */
+    "/api/dono/jogador": async (body) => {
+      const sess = authOwner(body.ownerToken);
+      return read((state) => {
+        const p = findPlayerByQuery(state, body);
+        if (!p) fail(404, "Jogador não encontrado. Confere o ID ou o nome exato.");
+        return { ok:true, player:playerHistoryPublic(state, p, sess) };
+      });
+    },
+
+    /* Contas (SO dono): trocar login, e-mail ou redefinir PIN.
+       Tudo registrado em accountChanges + adminLog. */
+    "/api/dono/conta-alterar": async (body) => {
+      const sess = authAdminLevel(body.ownerToken, "dono");
+      return mutate((state) => {
+        const p = findPlayerByQuery(state, body);
+        if (!p) fail(404, "Conta não encontrada. Confere o ID ou o nome exato.");
+        ensureAdmin(state);
+        const field = String(body.field || "");
+        let from = "", to = "";
+        if (field === "login") {
+          const name = cleanRenameName(body.value);
+          const oldKey = Object.keys(state.players)
+            .find((k) => state.players[k] === p);
+          const newKey = name.toLowerCase();
+          if (name === p.name) fail(400, "Esse já é o login dele.");
+          if (newKey !== oldKey && state.players[newKey])
+            fail(409, "Esse nome já está sendo usado por outro jogador.");
+          from = p.name; to = name;
+          p.name = name;
+          if (newKey !== oldKey) {
+            state.players[newKey] = p;
+            delete state.players[oldKey];
+            for (const s2 of Object.values(state.sessions))
+              if (s2.player === oldKey) s2.player = newKey;
+            for (const o of Object.values(state.orders))
+              if (o.player === oldKey) { o.player = newKey; o.playerName = name; }
+          }
+          for (const b of state.bans)
+            if (b.playerId === p.id) b.playerName = name;
+          for (const r of state.reports) {
+            if (r.targetId === p.id) r.targetName = name;
+            if (r.fromId === p.id) r.fromName = name;
+          }
+        } else if (field === "email") {
+          const email = String(body.value || "").trim().toLowerCase().slice(0, 120);
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+            fail(400, "E-mail inválido.");
+          from = p.email || ""; to = email;
+          if (from === to) fail(400, "Esse já é o e-mail dele.");
+          p.email = email;
+        } else if (field === "pin") {
+          const pin = checkPin(body.value);
+          from = "••••"; to = "•••• (novo)";
+          p.salt = crypto.randomBytes(16).toString("hex");
+          p.pinHash = hashPin(pin, p.salt);
+          p.failCount = 0; p.lockUntil = 0;
+          /* PIN novo derruba as sessoes antigas da conta */
+          for (const [h, s2] of Object.entries(state.sessions))
+            if (s2 && state.players[s2.player] &&
+                state.players[s2.player].id === p.id)
+              delete state.sessions[h];
+        } else fail(400, "Campo inválido (login, email ou pin).");
+        state.accountChanges.push({ id:adminId("acc"), at:Date.now(),
+          by:sess.name, level:sess.level, playerId:p.id,
+          playerName:p.name, field, from, to });
+        logAdmin(state, sess, "conta-" + field, p,
+          field === "pin" ? "PIN redefinido" : (from + " → " + to));
+        return { ok:true, player:playerHistoryPublic(state, p, sess) };
+      });
+    },
+
+    /* Senha do moderador (SO dono define; vazio remove) */
+    "/api/dono/moderador-senha": async (body) => {
+      const sess = authAdminLevel(body.ownerToken, "dono");
+      return mutate((state) => {
+        const pw = String(body.password || "");
+        if (!pw) {
+          delete state.config.moderator;
+          logAdmin(state, sess, "moderador-senha", null,
+            "senha do moderador removida");
+          return { ok:true, moderatorSet:false };
+        }
+        if (pw.length < 6)
+          fail(400, "Senha do moderador precisa de pelo menos 6 caracteres.");
+        if (pw === ownerPassword)
+          fail(400, "Senha do moderador tem que ser diferente da do dono.");
+        const salt = crypto.randomBytes(16).toString("hex");
+        state.config.moderator = { salt, hash:hashPin(pw, salt) };
+        logAdmin(state, sess, "moderador-senha", null,
+          "senha do moderador definida/alterada");
+        return { ok:true, moderatorSet:true };
+      });
+    }
   };
 
   return {
@@ -3233,7 +3771,8 @@ function createShop(env) {
       try {
         return await mutate((state) => {
           const { player } = authPlayer(state, sessionToken);
-          const r = applyRankedResult(player, result || {}, state.config.ranked.season);
+          const r = applyRankedResult(player, result || {},
+            state.config.ranked.season, state);
           return Object.assign({ ok:true }, r,
             { profile:publicProfile(player),
               season:rankedSeasonPublic(state) });
@@ -3266,6 +3805,47 @@ function createShop(env) {
           const r = giveLike(me, target, "partida", matchKey);
           return { ok: true, already: r.already, likes: r.likes,
                    profile: publicProfile(me) };
+        });
+      } catch (e) { return null; }
+    },
+    /* Banimento ativo da conta da sessao (servidor barra a
+       entrada em fila/sala online). null = pode jogar. */
+    async banForSession(token) {
+      if (!adapter || !token) return null;
+      try {
+        return await read((state) => {
+          const h = crypto.createHash("sha256")
+            .update(String(token)).digest("hex");
+          const s2 = state.sessions[h];
+          if (!s2 || s2.exp < Date.now()) return null;
+          const p = state.players[s2.player];
+          const ban = p && activeBanOf(state, p);
+          return ban ? { banned:true, kind:ban.kind,
+            reason:ban.reason, until:ban.until,
+            message:banMessage(ban) } : null;
+        });
+      } catch (e) { return null; }
+    },
+    /* Sinal anti-hack vindo do servidor da sala (velocidade,
+       tiro atraves de parede, dano impossivel...): vira
+       ALERTA pro admin revisar. NUNCA bane sozinho. */
+    async reportAntihack(sessionToken, signal) {
+      if (!adapter || !sessionToken || !signal) return null;
+      try {
+        return await mutate((state) => {
+          const h = crypto.createHash("sha256")
+            .update(String(sessionToken)).digest("hex");
+          const s2 = state.sessions[h];
+          if (!s2 || s2.exp < Date.now())
+            return { __noSave:true, value:null };
+          const p = state.players[s2.player];
+          if (!p) return { __noSave:true, value:null };
+          const alert = addAntihackAlert(state, p,
+            cleanAdminText(signal.kind, 40) || "suspeito",
+            signal.severity === "alta" ? "alta" : "media",
+            signal.evidence, signal.matchId);
+          return alert ? { ok:true, alert:alertPublic(alert) }
+            : { __noSave:true, value:null };
         });
       } catch (e) { return null; }
     },

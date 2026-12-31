@@ -54,9 +54,11 @@
   .row .btn{width:auto}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
     background:rgba(10,14,30,.96);border-top:2px solid #33407a;
-    padding-bottom:env(safe-area-inset-bottom)}
-  nav.tabs button{flex:1;background:none;border:0;color:#aab6e8;font-size:12px;font-weight:800;
-    padding:8px 2px 10px;min-height:60px;cursor:pointer;position:relative}
+    padding-bottom:env(safe-area-inset-bottom);
+    overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 auto;min-width:78px;background:none;border:0;color:#aab6e8;font-size:12px;font-weight:800;
+    padding:8px 6px 10px;min-height:60px;cursor:pointer;position:relative}
   nav.tabs button .ic{display:block;font-size:22px;line-height:1.15}
   nav.tabs button.on{color:#ffd23e}
   nav.tabs button.on::before{content:"";position:absolute;top:0;left:18%;right:18%;height:3px;
@@ -112,7 +114,7 @@
   <div class="logo">👑</div>
   <div>
     <h1>PAINEL DO DONO</h1>
-    <div class="ver">Zona de Fogo 3D · Painel v16:18</div>
+    <div class="ver">Zona de Fogo 3D · Painel v22:20</div>
   </div>
   <div class="sp"></div>
   <button class="hbtn hidden" id="btnRefresh" title="Atualizar">🔄</button>
@@ -123,8 +125,8 @@
   <div class="card">
     <div class="big">🔒</div>
     <h2>Só o dono entra aqui</h2>
-    <p class="muted">Digita a mesma senha do dono que tu usa no painel dentro do jogo. Mudou aqui, vale no jogo na hora — é o mesmo servidor e o mesmo banco.</p>
-    <label for="pw" style="text-align:left">Senha do dono</label>
+    <p class="muted">Digita a senha do dono (pode tudo) ou a senha do moderador (limitado: ban temporário, denúncias e anti-hack). Mudou aqui, vale no jogo na hora — é o mesmo servidor e o mesmo banco.</p>
+    <label for="pw" style="text-align:left">Senha do dono ou do moderador</label>
     <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
     <button class="btn" id="btnLogin">ENTRAR NO PAINEL</button>
     <p class="muted" id="loginMsg"></p>
@@ -141,6 +143,12 @@
   <section id="tab-resumo" class="tab hidden"></section>
   <section id="tab-pedidos" class="tab hidden"></section>
   <section id="tab-jogadores" class="tab hidden"></section>
+  <section id="tab-banimentos" class="tab hidden"></section>
+  <section id="tab-denuncias" class="tab hidden"></section>
+  <section id="tab-antihack" class="tab hidden"></section>
+  <section id="tab-contas" class="tab hidden"></section>
+  <section id="tab-estatisticas" class="tab hidden"></section>
+  <section id="tab-historico" class="tab hidden"></section>
   <section id="tab-precos" class="tab hidden"></section>
   <section id="tab-skins" class="tab hidden"></section>
   <section id="tab-correio" class="tab hidden"></section>
@@ -151,6 +159,12 @@
   <button data-tab="resumo"><span class="ic">📊</span>Resumo</button>
   <button data-tab="pedidos"><span class="ic">🧾</span>Pedidos<span class="badge hidden" id="badgePedidos"></span></button>
   <button data-tab="jogadores"><span class="ic">👥</span>Jogadores</button>
+  <button data-tab="banimentos"><span class="ic">🔨</span>Banimentos</button>
+  <button data-tab="denuncias"><span class="ic">📩</span>Denúncias<span class="badge hidden" id="badgeDenuncias"></span></button>
+  <button data-tab="antihack"><span class="ic">🛡️</span>Anti-Hack<span class="badge hidden" id="badgeAntihack"></span></button>
+  <button data-tab="contas"><span class="ic">🔑</span>Contas</button>
+  <button data-tab="estatisticas"><span class="ic">📊</span>Estatísticas</button>
+  <button data-tab="historico"><span class="ic">📋</span>Histórico</button>
   <button data-tab="precos"><span class="ic">💎</span>Preços</button>
   <button data-tab="skins"><span class="ic">🎨</span>Skins</button>
   <button data-tab="correio"><span class="ic">📬</span>Correio</button>
@@ -334,12 +348,28 @@ function askConfirm(title, text, btnLabel, danger, cb){
 function closeSheet(){ $("veil").classList.remove("open"); confirmCb = null; }
 $("veil").addEventListener("click", function(e){ if (e.target === $("veil")) closeSheet(); });
 
+function adminLevel(){ return (DATA && DATA.admin && DATA.admin.level) || "dono"; }
+function isOwnerAdmin(){ return adminLevel() === "dono"; }
 function renderAll(){
   var pend = (DATA.pending || []).length;
   var badge = $("badgePedidos");
   badge.textContent = pend;
   badge.classList.toggle("hidden", !pend);
+  var adm = DATA.admin || {};
+  var bd = $("badgeDenuncias"), ba = $("badgeAntihack");
+  var dp = (adm.stats && adm.stats.reportsPending) || 0;
+  var ap = (adm.stats && adm.stats.alertsPending) || 0;
+  if (bd){ bd.textContent = dp; bd.classList.toggle("hidden", !dp); }
+  if (ba){ ba.textContent = ap; ba.classList.toggle("hidden", !ap); }
+  var ownerTabs = ["pedidos","precos","skins","correio","config","contas"];
+  document.querySelectorAll("#tabBar button").forEach(function(b){
+    b.classList.toggle("hidden",
+      !isOwnerAdmin() && ownerTabs.indexOf(b.dataset.tab) >= 0);
+  });
+  if (!isOwnerAdmin() && ownerTabs.indexOf(curTab) >= 0) curTab = "resumo";
   renderResumo(); renderPedidos(); renderJogadores();
+  renderBanimentos(); renderDenuncias(); renderAntihack();
+  renderContas(); renderEstatisticas(); renderHistorico();
   renderPrecos(); renderSkins(); renderCorreio(); renderConfig();
 }
 
@@ -475,7 +505,9 @@ function renderJogadores(){
       "<span class='pill gold'>🪙 " + fmt(p.gold) + "</span>" +
       "<span class='pill'>⭐ Lv." + fmt(p.level) + "</span>" +
       "<span class='pill'>🏆 " + esc(rk.label || "Bronze 1") + " · " + fmt(rk.points) + " pts</span>" +
-      "<span class='pill'>❤️ " + fmt(p.likes) + "</span></div></div>";
+      "<span class='pill'>❤️ " + fmt(p.likes) + "</span>" +
+      (p.banned ? "<span class='pill bad'>🔨 BANIDO</span>" : "") +
+      "</div></div>";
   });
   h += "</div><div id='playerDetail'></div>";
   $("tab-jogadores").innerHTML = h;
@@ -496,6 +528,7 @@ function itemName(id){
   return (it ? (it.icon + " " + it.name) : id) + (w && WEAPONS[w] ? " (" + WEAPONS[w] + ")" : "");
 }
 function renderPlayerDetail(){
+  var isOwner = isOwnerAdmin();
   var p = playerById(selPlayerId);
   var box = $("playerDetail");
   if (!p || !box){ if (box) box.innerHTML = ""; return; }
@@ -522,7 +555,7 @@ function renderPlayerDetail(){
     "<h3>👤 Personagens dele</h3><div>" + chars + "</div>" +
     "<h3>🎒 Itens dele (" + (p.itemsList || []).length + ")</h3><div>" + items + "</div>" +
 
-    "<h3>💎🪙 Saldo — doar / retirar / definir</h3>" +
+    (isOwner ? "<h3>💎🪙 Saldo — doar / retirar / definir</h3>" +
     "<div class='row'><select id='pdCurrency'>" +
       "<option value='diamonds'>💎 Diamantes</option><option value='gold'>🪙 Ouro</option></select>" +
     "<select id='pdMode'><option value='doar'>🎁 Doar (somar)</option>" +
@@ -533,20 +566,20 @@ function renderPlayerDetail(){
       "<button class='btn small ghost' onclick='pdQuick(100)'>+100</button>" +
       "<button class='btn small ghost' onclick='pdQuick(500)'>+500</button>" +
       "<button class='btn small ghost' onclick='pdQuick(1000)'>+1.000</button></div>" +
-    "<button class='btn green' onclick='pdSaldo()'>APLICAR NO SALDO</button>" +
+    "<button class='btn green' onclick='pdSaldo()'>APLICAR NO SALDO</button>" : "") +
 
-    "<h3>⭐ Level</h3>" +
+    (isOwner ? "<h3>⭐ Level</h3>" +
     "<div class='row'><input id='pdLevel' type='number' inputmode='numeric' min='1' max='100' value='" +
       fmt(p.level) + "'>" +
     "<button class='btn blue fix' style='margin:0' onclick='pdLevel()'>MODIFICAR</button></div>" +
-    "<p class='muted'>Ajuste pelo painel não paga recompensa de level up.</p>" +
+    "<p class='muted'>Ajuste pelo painel não paga recompensa de level up.</p>" : "") +
 
-    "<h3>⭐ Símbolo de influenciador</h3>" +
+    (isOwner ? "<h3>⭐ Símbolo de influenciador</h3>" +
     "<button class='btn " + (p.influencer ? "red" : "green") + "' onclick='pdInfluencer()'>" +
       (p.influencer ? "⭐ TIRAR O SÍMBOLO" : "⭐ COLOCAR O SÍMBOLO") + "</button>" +
-    "<p class='muted'>Só tu, pelo painel, coloca e tira — não vende na loja.</p>" +
+    "<p class='muted'>Só tu, pelo painel, coloca e tira — não vende na loja.</p>" : "") +
 
-    "<h3>🎨 Cor do nome</h3><div class='swatches'>" +
+    (isOwner ? "<h3>🎨 Cor do nome</h3><div class='swatches'>" +
       NAME_COLORS.map(function(c){
         return "<button class='sw" + (p.nameColor === c[0] ? " on" : "") + "' title='" + c[1] +
           "' style='background:" + c[0] + "' onclick=\"pdColor('" + c[0] + "')\"></button>";
@@ -554,9 +587,9 @@ function renderPlayerDetail(){
       "<button class='chip' onclick=\"pdColor(null)\">COR NORMAL</button></div>" +
     "<div class='row'><input id='pdColorCustom' type='color' value='" +
       esc(p.nameColor || "#ffd23e") + "'>" +
-    "<button class='btn blue fix' style='margin:0' onclick='pdColorCustom()'>OUTRA COR</button></div>" +
+    "<button class='btn blue fix' style='margin:0' onclick='pdColorCustom()'>OUTRA COR</button></div>" : "") +
 
-    "<h3>🏆 Ranqueada</h3>" +
+    (isOwner ? "<h3>🏆 Ranqueada</h3>" +
     "<label>Pontos (1000 = Bronze 1 · 3600 = Mestre)</label>" +
     "<input id='pdPoints' type='number' inputmode='numeric' min='1000' max='99999' value='" +
       fmt(rk.points) + "'>" +
@@ -566,7 +599,14 @@ function renderPlayerDetail(){
     "<div><label>🔥 Temporadas de Heroico</label>" +
       "<input id='pdHero' type='number' inputmode='numeric' min='0' max='999' value='" +
       fmt(rk.heroSeasons) + "'></div></div>" +
-    "<button class='btn blue' onclick='pdRanked()'>🏆 DEFINIR PONTOS</button>" +
+    "<button class='btn blue' onclick='pdRanked()'>🏆 DEFINIR PONTOS</button>" : "") +
+    "<h3>🔨 Banimento</h3>" +
+    (p.banned
+      ? "<p class='muted'>🔨 Esse jogador está <b>banido</b> agora. Desbane na aba 🔨 Banimentos.</p>"
+      : banFormHtml("pd", p.id)) +
+    "<h3>📋 Histórico do jogador</h3>" +
+    "<button class='btn blue' onclick='pdHistory(" + p.id + ")'>VER HISTÓRICO COMPLETO</button>" +
+    "<div id='pdHistoryBox'></div>" +
   "</div>";
 }
 function pdQuick(n){
@@ -1096,6 +1136,17 @@ function renderConfig(){
     "e começa a próxima temporada.</p>" +
     "<button class='btn red' onclick='resetSeason()'>🔄 REINICIAR TEMPORADA</button></div>" +
 
+    "<div class='card'><h2>🛡️ Moderador</h2>" +
+    "<p class='muted'>Senha própria do moderador: ele entra neste painel limitado — " +
+    "pode banir <b>temporário</b> (até 30 dias), resolver denúncias e revisar o anti-hack. " +
+    "Não bane permanente, não mexe em contas, saldo, preços nem Pix. " +
+    "Status: <b>" + ((DATA.admin && DATA.admin.moderatorSet)
+      ? "senha definida ✅" : "sem senha (moderador desligado)") + "</b></p>" +
+    "<label>Nova senha do moderador (mín. 6 caracteres)</label>" +
+    "<input id='cfgModPw' type='password' autocomplete='new-password' placeholder='••••••••'>" +
+    "<button class='btn green' onclick='saveModeratorPw()'>💾 DEFINIR SENHA DO MODERADOR</button>" +
+    "<button class='btn red' onclick='removeModeratorPw()'>🚫 TIRAR O MODERADOR</button></div>" +
+
     "<div class='card'><h2>🎮 Jogo</h2>" +
     "<p class='muted'>Tudo que tu muda aqui cai no mesmo banco que o jogo lê — " +
     "mudou no painel, vale no jogo. O painel dentro do jogo continua igual.</p>" +
@@ -1127,6 +1178,495 @@ function resetSeason(){
         refresh();
       });
     });
+}
+
+
+/* ---------- PAINEL ADMINISTRATIVO (v22:20) ----------
+   Banimentos, denúncias, anti-hack (só alerta, nunca bane
+   sozinho), contas, estatísticas e histórico. Ação importante
+   pede confirm() e ban pede motivo obrigatório. */
+function adm(){ return DATA.admin || { bans:[], reports:[], alerts:[],
+  adminLog:[], accountChanges:[], stats:{} }; }
+function banFormHtml(prefix, playerId){
+  var perm = isOwnerAdmin()
+    ? "<option value='permanente'>♾️ Permanente (só dono)</option>" : "";
+  return "<label>Tipo de banimento</label>" +
+    "<select id='" + prefix + "BanKind'>" +
+    "<option value='temporario'>⏳ Temporário</option>" + perm + "</select>" +
+    "<label>Dias (se temporário" + (isOwnerAdmin() ? "" : ", máx. 30") + ")</label>" +
+    "<input id='" + prefix + "BanDays' type='number' inputmode='numeric' min='1' value='7'>" +
+    "<label>Motivo (obrigatório — o jogador vê)</label>" +
+    "<input id='" + prefix + "BanReason' maxlength='300' placeholder='Ex.: uso de hack na ranqueada'>" +
+    "<button class='btn red' onclick=\"doBan('" + prefix + "'," +
+      (playerId || "null") + ")\">🔨 BANIR</button>";
+}
+function doBan(prefix, playerId){
+  var kind = $(prefix + "BanKind").value;
+  var days = Math.floor(Number($(prefix + "BanDays").value));
+  var reason = $(prefix + "BanReason").value.trim();
+  var query = playerId ? String(playerId)
+    : ($(prefix + "BanQuery") ? $(prefix + "BanQuery").value.trim() : "");
+  if (!query){ toast("❌ Coloca o ID ou nome exato do jogador.", true); return; }
+  if (!reason){ toast("❌ Motivo do banimento é obrigatório.", true); return; }
+  if (kind === "temporario" && !(days >= 1)){
+    toast("❌ Ban temporário precisa dos dias.", true); return; }
+  var label = kind === "permanente" ? "PERMANENTE" : days + " dias";
+  if (!confirm("🔨 Banir " + query + " (" + label + ")?\nMotivo: " + reason +
+      "\nEle sai da conta e não entra em partida."))
+    return;
+  api("/api/dono/banir", { query:query, kind:kind, days:days, reason:reason })
+    .then(function(j){
+      if (!checkAuth(j)) return;
+      if (!j.ok){ toast(failMsg(j), true); return; }
+      toast("🔨 " + j.ban.playerName + " banido (" + label + ").");
+      refresh();
+    });
+}
+function doUnban(banId, name){
+  if (!confirm("✅ Desbanir " + name + "? Ele volta a poder entrar e jogar."))
+    return;
+  var reason = prompt("Motivo de desbanir (opcional):") || "";
+  api("/api/dono/desbanir", { banId:banId, reason:reason }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast("✅ " + name + " desbanido.");
+    refresh();
+  });
+}
+function banRow(b){
+  var ate = b.kind === "permanente" ? "♾️ permanente"
+    : "⏳ até " + when(b.until) + " (" + fmt(b.days) + " dias)";
+  var estado = b.active ? "<span class='pill bad'>🔨 ATIVO</span>"
+    : "<span class='pill ok'>encerrado</span>";
+  var fim = b.unbannedAt
+    ? "<div class='muted'>Desbanido por " + esc(b.unbannedBy || "") +
+      " em " + when(b.unbannedAt) +
+      (b.unbanReason ? " — " + esc(b.unbanReason) : "") + "</div>"
+    : (b.endReason ? "<div class='muted'>" + esc(b.endReason) + "</div>" : "");
+  return "<div class='item'><div class='t'>" + esc(b.playerName) +
+    " <span class='muted'>ID " + b.playerId + "</span> " + estado + "</div>" +
+    "<div style='margin-top:6px'><span class='pill'>" + ate + "</span>" +
+    "<span class='pill'>por " + esc(b.by) + " (" + esc(b.byLevel) + ")</span>" +
+    "<span class='pill'>" + when(b.at) + "</span></div>" +
+    "<div style='margin-top:6px'>Motivo: <b>" + esc(b.reason) + "</b></div>" +
+    fim +
+    (b.active ? "<button class='btn small green' onclick=\"doUnban('" +
+      b.id + "','" + esc(b.playerName).replace(/'/g, "") +
+      "')\">✅ DESBANIR</button>" : "") +
+    "</div>";
+}
+function renderBanimentos(){
+  var bans = adm().bans || [];
+  var ativos = bans.filter(function(b){ return b.active; });
+  var hist = bans.filter(function(b){ return !b.active; });
+  $("tab-banimentos").innerHTML =
+    "<div class='card'><h2>🔨 Banir jogador</h2>" +
+    "<p class='muted'>Banido sai da conta, não entra de novo nem em partida " +
+    "online enquanto durar. Motivo é obrigatório e ele vê o motivo. " +
+    (isOwnerAdmin() ? "Tu pode banir temporário ou permanente."
+      : "Moderador: só temporário, até 30 dias.") + "</p>" +
+    "<label>ID ou nome exato do jogador</label>" +
+    "<input id='bnBanQuery' placeholder='Ex.: 100002 ou nome'>" +
+    banFormHtml("bn", null) + "</div>" +
+    "<div class='card'><h2>🔨 Banidos agora (" + ativos.length + ")</h2>" +
+    (ativos.length ? ativos.map(banRow).join("")
+      : "<p class='muted'>Ninguém banido agora. 🎉</p>") + "</div>" +
+    "<div class='card'><h2>📋 Histórico de banimentos</h2>" +
+    (hist.length ? hist.map(banRow).join("")
+      : "<p class='muted'>Nenhum banimento antigo.</p>") + "</div>";
+}
+
+/* ---------- DENÚNCIAS ---------- */
+function proofHtml(proof){
+  if (!proof) return "<span class='muted'>sem prova anexada</span>";
+  if (/^https?:\/\//i.test(proof))
+    return "<a href='" + esc(proof) + "' target='_blank' rel='noopener'>" +
+      "🎬 Abrir prova (vídeo/print)</a>";
+  return esc(proof);
+}
+function reportRow(r){
+  var pend = r.status === "pendente";
+  return "<div class='item'><div class='t'>🚩 " + esc(r.targetName) +
+    " <span class='muted'>ID " + r.targetId + "</span> " +
+    (pend ? "<span class='pill bad'>⏳ pendente</span>"
+          : "<span class='pill ok'>✅ resolvida</span>") + "</div>" +
+    "<div class='muted' style='margin-top:4px'>Denunciado por " +
+    esc(r.fromName) + " (ID " + r.fromId + ") · " + when(r.at) + "</div>" +
+    "<div style='margin-top:6px'>Motivo: <b>" + esc(r.reason) + "</b></div>" +
+    "<div style='margin-top:4px'>Prova: " + proofHtml(r.proof) + "</div>" +
+    (pend
+      ? "<button class='btn small red' onclick=\"punishReport('" + r.id +
+        "','" + esc(r.targetName).replace(/'/g, "") +
+        "')\">🔨 PUNIR (BANIR)</button>" +
+        "<button class='btn small green' onclick=\"resolveReport('" +
+        r.id + "')\">✅ RESOLVER SEM PUNIR</button>"
+      : "<div class='muted' style='margin-top:6px'>Resolvida por " +
+        esc(r.resolvedBy || "") + " em " + when(r.resolvedAt) +
+        (r.resolution ? " — " + esc(r.resolution) : "") + "</div>") +
+    "</div>";
+}
+function renderDenuncias(){
+  var reports = adm().reports || [];
+  var pend = reports.filter(function(r){ return r.status === "pendente"; });
+  var done = reports.filter(function(r){ return r.status !== "pendente"; });
+  $("tab-denuncias").innerHTML =
+    "<div class='card'><h2>📩 Denúncias pendentes (" + pend.length + ")</h2>" +
+    "<p class='muted'>Jogador denuncia pelo jogo em 👥 Amigos → buscar → " +
+    "🚩 DENUNCIAR. Confere a prova antes de punir.</p>" +
+    (pend.length ? pend.map(reportRow).join("")
+      : "<p class='muted'>Nenhuma denúncia pendente. 🎉</p>") + "</div>" +
+    "<div class='card'><h2>✅ Resolvidas</h2>" +
+    (done.length ? done.map(reportRow).join("")
+      : "<p class='muted'>Nenhuma ainda.</p>") + "</div>";
+}
+function resolveReport(id){
+  if (!confirm("✅ Resolver essa denúncia SEM punir?")) return;
+  var reason = prompt("Como resolveu? (opcional)") || "";
+  api("/api/dono/denuncia-resolver", { reportId:id, action:"resolver",
+    reason:reason }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast("✅ Denúncia resolvida.");
+    refresh();
+  });
+}
+function punishReport(id, name){
+  var daysTxt = prompt("🔨 Banir " + name + " por quantos dias?\n" +
+    (isOwnerAdmin() ? "0 = permanente." : "Moderador: 1 a 30 dias."), "7");
+  if (daysTxt === null) return;
+  var days = Math.floor(Number(daysTxt));
+  var kind = days === 0 ? "permanente" : "temporario";
+  if (kind === "temporario" && !(days >= 1)){
+    toast("❌ Dias inválidos.", true); return; }
+  var reason = prompt("Motivo do banimento (obrigatório — ele vê):",
+    "Denúncia confirmada pela administração");
+  if (!reason || !reason.trim()){
+    toast("❌ Motivo do banimento é obrigatório.", true); return; }
+  if (!confirm("🔨 Banir " + name + " (" +
+      (kind === "permanente" ? "PERMANENTE" : days + " dias") +
+      ") e resolver a denúncia?\nMotivo: " + reason.trim()))
+    return;
+  api("/api/dono/denuncia-resolver", { reportId:id, action:"punir",
+    kind:kind, days:days, reason:reason.trim() }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast("🔨 " + name + " punido e denúncia resolvida.");
+    refresh();
+  });
+}
+
+/* ---------- ANTI-HACK ---------- */
+var AH_KINDS = { "aimbot":"🎯 Aimbot suspeito",
+  "mira-anormal":"🎯 Mira anormal (capa demais)",
+  "wallhack":"🧱 Wallhack suspeito (tiro sem visão)",
+  "velocidade":"🏃 Velocidade impossível",
+  "dano-impossivel":"💥 Dano impossível",
+  "alcance-impossivel":"🔭 Tiro fora do alcance",
+  "cadencia":"🔫 Cadência impossível",
+  "modificacao":"🛠️ Modificação do jogo",
+  "partida-suspeita":"⚠️ Partida suspeita" };
+function alertRow(a){
+  var pend = a.status === "pendente";
+  return "<div class='item'><div class='t'>" +
+    esc(AH_KINDS[a.kind] || a.kind) + " — " + esc(a.playerName) +
+    " <span class='muted'>ID " + a.playerId + "</span> " +
+    (pend ? "<span class='pill bad'>⏳ revisar</span>"
+          : "<span class='pill ok'>✅ revisado</span>") +
+    "<span class='pill " + (a.severity === "alta" ? "bad" : "gold") +
+    "'>" + esc(a.severity) + "</span></div>" +
+    "<div style='margin-top:6px'>Evidência: <b>" + esc(a.evidence) +
+    "</b></div>" +
+    "<div class='muted'>" + when(a.at) +
+    (a.matchId ? " · partida " + esc(a.matchId) : "") + "</div>" +
+    (pend
+      ? "<button class='btn small green' onclick=\"reviewAlert('" + a.id +
+        "')\">✅ JÁ REVISEI</button>" +
+        "<button class='btn small red' onclick=\"banFromAlert(" +
+        a.playerId + ",'" + esc(a.playerName).replace(/'/g, "") +
+        "')\">🔨 BANIR ESSE JOGADOR</button>"
+      : "<div class='muted'>Revisado por " + esc(a.reviewedBy || "") +
+        " em " + when(a.reviewedAt) + "</div>") +
+    "</div>";
+}
+function renderAntihack(){
+  var alerts = adm().alerts || [];
+  var pend = alerts.filter(function(a){ return a.status === "pendente"; });
+  var done = alerts.filter(function(a){ return a.status !== "pendente"; });
+  $("tab-antihack").innerHTML =
+    "<div class='card'><h2>🛡️ Anti-Hack — alertas pra revisar (" +
+    pend.length + ")</h2>" +
+    "<p class='muted'>O jogo detecta sinais de aimbot, wallhack, " +
+    "velocidade, dano/cadência impossível e modificação — e só gera " +
+    "<b>alerta com evidência</b>. <b>Ninguém é banido sozinho</b>: " +
+    "tu confere e decide, pra não punir inocente.</p>" +
+    (pend.length ? pend.map(alertRow).join("")
+      : "<p class='muted'>Nenhum alerta pendente. 🎉</p>") + "</div>" +
+    "<div class='card'><h2>✅ Revisados</h2>" +
+    (done.length ? done.map(alertRow).join("")
+      : "<p class='muted'>Nenhum ainda.</p>") + "</div>";
+}
+function reviewAlert(id){
+  api("/api/dono/antihack-revisar", { alertId:id }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast("✅ Alerta marcado como revisado.");
+    refresh();
+  });
+}
+function banFromAlert(playerId, name){
+  var daysTxt = prompt("🔨 Banir " + name + " por quantos dias?\n" +
+    (isOwnerAdmin() ? "0 = permanente." : "Moderador: 1 a 30 dias."), "30");
+  if (daysTxt === null) return;
+  var days = Math.floor(Number(daysTxt));
+  var kind = days === 0 ? "permanente" : "temporario";
+  if (kind === "temporario" && !(days >= 1)){
+    toast("❌ Dias inválidos.", true); return; }
+  var reason = prompt("Motivo do banimento (obrigatório — ele vê):",
+    "Uso de hack detectado pelo anti-hack");
+  if (!reason || !reason.trim()){
+    toast("❌ Motivo do banimento é obrigatório.", true); return; }
+  if (!confirm("🔨 Banir " + name + " (" +
+      (kind === "permanente" ? "PERMANENTE" : days + " dias") +
+      ")?\nMotivo: " + reason.trim() +
+      "\nConfere a evidência antes — alerta não é prova sozinho."))
+    return;
+  api("/api/dono/banir", { query:String(playerId), kind:kind, days:days,
+    reason:reason.trim() }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast("🔨 " + name + " banido.");
+    refresh();
+  });
+}
+
+/* ---------- HISTÓRICO DO JOGADOR ---------- */
+function matchRow(h){
+  var modes = { solo:"Solo", classico:"Clássico", ranqueada:"Ranqueada",
+    equipe:"Equipe", contra:"Contra Squad" };
+  var res = h.mode === "contra"
+    ? (h.won ? "🏆 vitória " : h.draw ? "🤝 empate " : "derrota ") +
+      fmt(h.scoreBlue) + "x" + fmt(h.scoreRed)
+    : (h.place ? "#" + h.place : "—") + (h.won ? " 🏆 BOOYAH" : "");
+  return "<div class='hist'>" + when(h.at) + " · " +
+    esc(modes[h.mode] || h.mode) + " · " + res +
+    " · 💀 " + fmt(h.kills) + " elim. · 🎯 " + fmt(h.capas) + " capas" +
+    " · ☠️ " + fmt(h.deaths) + " mortes · 💥 " + fmt(h.dmg) + " dano" +
+    (h.delta != null ? " · " + (h.delta >= 0 ? "+" : "") + h.delta + " pts" : "") +
+    "</div>";
+}
+function playerHistoryHtml(p){
+  var st = p.stats || {}, rk = p.ranked || {}, cs = p.counterSquad || {};
+  var h = "<div style='margin-top:8px'>" +
+    "<span class='pill'>🎮 " + fmt(st.matches) + " partidas</span>" +
+    "<span class='pill'>💀 " + fmt(st.kills) + " eliminações</span>" +
+    "<span class='pill'>☠️ " + fmt(st.deaths) + " mortes</span>" +
+    "<span class='pill'>🎯 " + fmt(st.capas) + " capas</span>" +
+    "<span class='pill'>🏆 " + fmt(st.booyahs) + " BOOYAHs</span>" +
+    "<span class='pill'>⭐ Lv." + fmt(p.level) + "</span></div>" +
+    "<div style='margin-top:6px'>" +
+    "<span class='pill'>🏆 Ranqueada: " + esc(rk.label || "") + " · " +
+      fmt(rk.points) + " pts · " + fmt(rk.matches) + " partidas</span>" +
+    "<span class='pill'>⚔️ Contra Squad: " + esc(cs.label || "") + " · " +
+      fmt(cs.points) + " pts · " + fmt(cs.wins) + "V/" + fmt(cs.losses) +
+      "D</span></div>" +
+    (p.activeBan ? "<p class='muted'>🔨 <b>Banido agora</b> (" +
+      esc(p.activeBan.kind) + "): " + esc(p.activeBan.reason) + "</p>" : "") +
+    "<h3>🎮 Últimas partidas</h3>" +
+    ((p.matchHistory || []).length
+      ? p.matchHistory.map(matchRow).join("")
+      : "<p class='muted'>Nenhuma partida registrada ainda.</p>") +
+    "<h3>📩 Denúncias contra ele (" + (p.reportsAgainst || []).length + ")</h3>" +
+    ((p.reportsAgainst || []).length
+      ? p.reportsAgainst.map(reportRow).join("")
+      : "<p class='muted'>Nenhuma.</p>") +
+    "<h3>🔨 Punições (" + (p.bans || []).length + ")</h3>" +
+    ((p.bans || []).length ? p.bans.map(banRow).join("")
+      : "<p class='muted'>Nunca foi punido.</p>") +
+    "<h3>🛡️ Atividade suspeita (" + (p.alerts || []).length + ")</h3>" +
+    ((p.alerts || []).length ? p.alerts.map(alertRow).join("")
+      : "<p class='muted'>Nenhum alerta.</p>");
+  return h;
+}
+function pdHistory(id){
+  var box = $("pdHistoryBox");
+  if (box) box.innerHTML = "<p class='muted'>⏳ Carregando histórico…</p>";
+  api("/api/dono/jogador", { query:String(id) }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!box) return;
+    if (!j.ok){ box.innerHTML = "<p class='muted'>" + failMsg(j) + "</p>"; return; }
+    box.innerHTML = playerHistoryHtml(j.player);
+  });
+}
+
+/* ---------- CONTAS (só dono) ---------- */
+var contaPlayer = null;
+function renderContas(){
+  var changes = adm().accountChanges || [];
+  $("tab-contas").innerHTML =
+    "<div class='card'><h2>🔑 Contas</h2>" +
+    "<p class='muted'>Consulta a conta e troca login, e-mail ou redefine " +
+    "o PIN (acesso). Tudo fica registrado no histórico. Só o dono mexe aqui.</p>" +
+    "<label>ID ou nome exato do jogador</label>" +
+    "<div class='row'><input id='ctQuery' placeholder='Ex.: 100002 ou nome'>" +
+    "<button class='btn blue fix' style='margin:0' onclick='loadConta()'>CONSULTAR</button></div>" +
+    "<div id='contaBox'>" +
+    (contaPlayer ? contaHtml(contaPlayer) : "") + "</div></div>" +
+    "<div class='card'><h2>📋 Alterações de conta recentes</h2>" +
+    (changes.length ? changes.map(function(c){
+      return "<div class='hist'>" + when(c.at) + " · <b>" +
+        esc(c.playerName) + "</b> (ID " + c.playerId + ") · " +
+        esc(c.field) + ": " + esc(c.from || "—") + " → " + esc(c.to || "—") +
+        " · por " + esc(c.by) + "</div>";
+    }).join("") : "<p class='muted'>Nenhuma alteração ainda.</p>") + "</div>";
+}
+function contaHtml(p){
+  return "<h3>" + esc(p.name) + " <span class='muted'>ID " + p.id + "</span></h3>" +
+    "<div><span class='pill'>⭐ Lv." + fmt(p.level) + "</span>" +
+    "<span class='pill dia'>💎 " + fmt(p.coins) + "</span>" +
+    "<span class='pill gold'>🪙 " + fmt(p.gold) + "</span>" +
+    "<span class='pill'>📧 " + esc(p.email || "sem e-mail") + "</span>" +
+    (p.activeBan ? "<span class='pill bad'>🔨 BANIDO</span>" : "") + "</div>" +
+    "<p class='muted'>Conta criada em " + when(p.createdAt) +
+    " · último acesso " + (p.lastSeen ? when(p.lastSeen) : "—") + "</p>" +
+    "<label>Trocar login (nome de entrada)</label>" +
+    "<div class='row'><input id='ctLogin' maxlength='16' value='" + esc(p.name) + "'>" +
+    "<button class='btn blue fix' style='margin:0' onclick=\"alterConta('login')\">TROCAR</button></div>" +
+    "<label>Alterar e-mail</label>" +
+    "<div class='row'><input id='ctEmail' type='email' maxlength='120' value='" +
+      esc(p.email || "") + "' placeholder='jogador@email.com'>" +
+    "<button class='btn blue fix' style='margin:0' onclick=\"alterConta('email')\">SALVAR</button></div>" +
+    "<label>Redefinir acesso (PIN novo, 4 a 12)</label>" +
+    "<div class='row'><input id='ctPin' maxlength='12' placeholder='PIN novo'>" +
+    "<button class='btn red fix' style='margin:0' onclick=\"alterConta('pin')\">REDEFINIR</button></div>" +
+    "<p class='muted'>PIN novo derruba o login antigo dele na hora. " +
+    "Passa o PIN novo pra ele fora do jogo.</p>" +
+    "<h3>📋 Histórico de alterações dessa conta</h3>" +
+    ((p.accountChanges || []).length ? p.accountChanges.map(function(c){
+      return "<div class='hist'>" + when(c.at) + " · " + esc(c.field) +
+        ": " + esc(c.from || "—") + " → " + esc(c.to || "—") +
+        " · por " + esc(c.by) + "</div>";
+    }).join("") : "<p class='muted'>Nenhuma alteração ainda.</p>") +
+    playerHistoryHtml(p);
+}
+function loadConta(){
+  var q = $("ctQuery").value.trim();
+  if (!q){ toast("❌ Coloca o ID ou nome exato.", true); return; }
+  api("/api/dono/jogador", { query:q }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    contaPlayer = j.player;
+    $("contaBox").innerHTML = contaHtml(contaPlayer);
+  });
+}
+function alterConta(field){
+  if (!contaPlayer) return;
+  var value = field === "login" ? $("ctLogin").value.trim()
+    : field === "email" ? $("ctEmail").value.trim()
+    : $("ctPin").value.trim();
+  var label = field === "login" ? "login" : field === "email" ? "e-mail" : "PIN";
+  if (!confirm("🔑 Alterar o " + label + " de " + contaPlayer.name +
+      (field === "pin" ? "?\nO login antigo dele cai na hora."
+        : " pra \"" + value + "\"?")))
+    return;
+  api("/api/dono/conta-alterar", { query:String(contaPlayer.id),
+    field:field, value:value }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    contaPlayer = j.player;
+    toast("✅ " + label + " de " + contaPlayer.name + " alterado e registrado.");
+    refresh().then(function(){
+      showTab("contas");
+      var box = $("contaBox");
+      if (box && contaPlayer) box.innerHTML = contaHtml(contaPlayer);
+    });
+  });
+}
+
+/* ---------- ESTATÍSTICAS ---------- */
+function renderEstatisticas(){
+  var st = adm().stats || {}, t = DATA.totals || {};
+  function cell(n, l){
+    return "<div class='stat'><div class='n'>" + fmt(n) +
+      "</div><div class='l'>" + l + "</div></div>";
+  }
+  $("tab-estatisticas").innerHTML =
+    "<div class='card'><h2>📊 Estatísticas do jogo</h2><div class='grid2'>" +
+    cell(st.players, "👥 Jogadores") +
+    cell(st.onlineNow, "🟢 Online agora") +
+    cell(st.matches, "🎮 Partidas jogadas") +
+    cell(st.kills, "💀 Eliminações") +
+    cell(st.capas, "🎯 Capas") +
+    cell(st.booyahs, "🏆 BOOYAHs") +
+    cell(t.sales, "💰 Vendas pagas") +
+    cell(t.diamondsSold, "💎 Diamantes vendidos") +
+    "</div></div>" +
+    "<div class='card'><h2>🛡️ Moderação</h2><div class='grid2'>" +
+    cell(st.bansActive, "🔨 Banidos agora") +
+    cell(st.bansTotal, "🔨 Banimentos (total)") +
+    cell(st.reportsPending, "📩 Denúncias pendentes") +
+    cell(st.reportsTotal, "📩 Denúncias (total)") +
+    cell(st.alertsPending, "🛡️ Alertas anti-hack pendentes") +
+    cell(st.alertsTotal, "🛡️ Alertas (total)") +
+    "</div>" +
+    "<p class='muted'>Recebido no Pix: <b>" + brl(t.revenueCents) +
+    "</b> · Pedidos esperando: <b>" + fmt((DATA.pending || []).length) +
+    "</b></p></div>";
+}
+
+/* ---------- HISTÓRICO (log de admin) ---------- */
+function renderHistorico(){
+  var log = adm().adminLog || [];
+  var changes = adm().accountChanges || [];
+  $("tab-historico").innerHTML =
+    "<div class='card'><h2>📋 Histórico de ações (admin)</h2>" +
+    "<p class='muted'>Tudo que dono/moderador fez no painel fica aqui: " +
+    "ban, desban, denúncia, anti-hack, conta e senha do moderador.</p>" +
+    (log.length ? log.map(function(x){
+      return "<div class='hist'>" + when(x.at) + " · <b>" + esc(x.by) +
+        "</b> (" + esc(x.level) + ") · " + esc(x.action) +
+        (x.targetName ? " · " + esc(x.targetName) +
+          (x.targetId ? " (ID " + x.targetId + ")" : "") : "") +
+        (x.detail ? "<br><span class='muted'>" + esc(x.detail) +
+          "</span>" : "") + "</div>";
+    }).join("") : "<p class='muted'>Nenhuma ação ainda.</p>") + "</div>" +
+    (isOwnerAdmin()
+      ? "<div class='card'><h2>🔑 Alterações de conta</h2>" +
+        (changes.length ? changes.map(function(c){
+          return "<div class='hist'>" + when(c.at) + " · <b>" +
+            esc(c.playerName) + "</b> (ID " + c.playerId + ") · " +
+            esc(c.field) + ": " + esc(c.from || "—") + " → " +
+            esc(c.to || "—") + " · por " + esc(c.by) + "</div>";
+        }).join("") : "<p class='muted'>Nenhuma ainda.</p>") + "</div>"
+      : "");
+}
+
+/* ---------- senha do moderador (aba Config, só dono) ---------- */
+function saveModeratorPw(){
+  var pw = $("cfgModPw").value;
+  if (!pw || pw.length < 6){
+    toast("❌ Senha do moderador precisa de pelo menos 6 caracteres.", true);
+    return;
+  }
+  if (!confirm("🛡️ Definir essa senha pro moderador?\n" +
+      "Quem tiver ela entra no painel limitado (ban temporário, " +
+      "denúncias e anti-hack)."))
+    return;
+  api("/api/dono/moderador-senha", { password:pw }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast("🛡️ Senha do moderador definida!");
+    refresh();
+  });
+}
+function removeModeratorPw(){
+  if (!confirm("🚫 Tirar o moderador? A senha dele para de funcionar."))
+    return;
+  api("/api/dono/moderador-senha", { password:"" }).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast("🚫 Moderador removido.");
+    refresh();
+  });
 }
 
 /* ---------- início ---------- */

@@ -10,6 +10,35 @@ const crypto = require("crypto");
 const { createShop, rankedDelta, rankFromPoints, rankedQuitPenalty } = require("./shop");
 const shop = createShop(process.env);
 
+/* PAINEL ADMINISTRATIVO (v22:20): conta banida nao entra em
+   fila/sala online. Devolve o ban ou null (sem conta = guest,
+   ban e por conta). */
+async function banBlock(body) {
+  if (!body || !body.sessionToken) return null;
+  return shop.banForSession(body.sessionToken);
+}
+/* ANTI-HACK do servidor: sinais das validacoes que ja existem
+   (tiro sem linha de visao, dano acima do teto da arma, tiro
+   fora do alcance, cadencia impossivel, salto de posicao).
+   Passou do limite na partida = ALERTA pro admin revisar no
+   painel, com a evidencia. NUNCA bane sozinho. */
+function ahSignal(room, p, kind, evidence) {
+  if (!p || p.bot || !p.sessionToken) return;
+  if (!p._ah) p._ah = {};
+  const c = p._ah[kind] = (p._ah[kind] || 0) + 1;
+  const limits = { wallhack:8, "dano-impossivel":3,
+    "alcance-impossivel":5, cadencia:30, velocidade:3 };
+  if (c !== (limits[kind] || 5)) return; // 1 alerta por tipo/partida
+  const matchId = room.cs && room.cs.matchId ? room.cs.matchId
+    : room.ranked && room.ranked.matchId ? room.ranked.matchId
+    : "sala-" + room.code + "-" + room.createdAt;
+  shop.reportAntihack(p.sessionToken, { kind,
+    severity: kind === "wallhack" || kind === "dano-impossivel"
+      ? "alta" : "media",
+    evidence: evidence + " (" + c + "x na mesma partida)",
+    matchId }).catch(() => {});
+}
+
 const PORT = process.env.PORT || 3000;
 const MAX_PLAYERS = 14; // sala online ate 14 (igual ao solo: maximo 14 no mapa)
 /* RANQUEADA online: fila publica junta players reais ate 14; se
@@ -1019,9 +1048,33 @@ function botMove(room, bot, nx, nz) {
     if (!botBlockedAt(room, bot, tx, tz)) { bot.x = tx; bot.z = tz; moved = true; }
     else if (!botBlockedAt(room, bot, tx, bot.z)) { bot.x = tx; moved = true; }
     else if (!botBlockedAt(room, bot, bot.x, tz)) { bot.z = tz; moved = true; }
-    else break; /* preso de verdade: quem chama desvia (aiFlank/path) */
+    else break; /* preso de verdade: quem chama faz a manobra de saida */
   }
   return moved;
+}
+/* BOT PRESO NA PAREDE (Vice v22:20) no servidor: mesmo desvio do
+   cliente — testa os lados com a colisao real e contorna pelo livre,
+   sem banir/atravessar nada. */
+function botStartUnstuck(room, bot, wantX, wantZ, now) {
+  const cands = [[-wantZ, wantX], [wantZ, -wantX],
+    [-wantZ - wantX * 0.7, wantX - wantZ * 0.7],
+    [wantZ - wantX * 0.7, -wantX - wantZ * 0.7], [-wantX, -wantZ]];
+  let best = cands[0], bestScore = -1;
+  cands.forEach((c, i) => {
+    const l = Math.hypot(c[0], c[1]) || 1, cx = c[0] / l, cz = c[1] / l;
+    let free = 0;
+    for (const d of [0.8, 1.6, 2.4])
+      if (!botBlockedAt(room, bot, bot.x + cx * d, bot.z + cz * d)) free = d;
+    let score = free / 2.4 - (i === 4 ? 0.35 : i * 0.02);
+    if (bot.aiUnstuckDir &&
+        cx * bot.aiUnstuckDir[0] + cz * bot.aiUnstuckDir[1] > 0.5)
+      score += 0.25; /* mesmo lado: sem vai-e-volta */
+    if (score > bestScore) { bestScore = score; best = [cx, cz]; }
+  });
+  bot.aiUnstuckDir = best;
+  bot.aiUnstuckWant = [wantX, wantZ];
+  bot.aiUnstuckUntil = now + 2200; /* ate a frente liberar */
+  bot.aiStuckMs = 0;
 }
 function dropLootItems(rnd) {
   const items = [];
@@ -2474,6 +2527,16 @@ function tickRankedBots(room, now) {
         bot.ry = Math.atan2(mx, mz);
       }
     }
+    if (bot.aiUnstuckUntil && now < bot.aiUnstuckUntil && bot.aiUnstuckDir &&
+        bot.aiUnstuckWant &&
+        !botBlockedAt(room, bot, bot.x + bot.aiUnstuckWant[0] * 2,
+                      bot.z + bot.aiUnstuckWant[1] * 2))
+      bot.aiUnstuckUntil = 0; /* frente livre: retoma o caminho */
+    if (bot.aiUnstuckUntil && now < bot.aiUnstuckUntil && bot.aiUnstuckDir) {
+      mx = bot.aiUnstuckDir[0]; mz = bot.aiUnstuckDir[1];
+      speed = Math.max(speed, 6.8);
+      if (!target) bot.ry = Math.atan2(mx, mz);
+    }
     if (charOf(bot) === "corredor") speed *= 1.12;
     if ((bot.abilityUntil || 0) > now && charOf(bot) === "corredor") speed *= 1.45;
     if (bot.alive && !bot.downed && now >= (bot.abilityReadyAt || 0) && target) {
@@ -2498,13 +2561,25 @@ function tickRankedBots(room, now) {
     const mLen = Math.hypot(mx, mz);
     if (mLen > 0.01 && speed > 0) {
       const step = speed * 0.1 * (bot._stepMult || 1); /* tick 100ms (x3 se dormindo longe) */
+      const bx0 = bot.x, bz0 = bot.z;
       const moved = botMove(room, bot,
         clamp(bot.x + mx / mLen * step, -MAP_HALF + 4, MAP_HALF - 4),
         clamp(bot.z + mz / mLen * step, -MAP_HALF + 4, MAP_HALF - 4));
       bot.speed = moved ? speed : 0;
-      if (!moved && Math.random() < 0.25) { /* preso: desvia */
-        bot.aiFlank *= -1; bot.aiPath = []; bot.aiThinkAt = now + 120;
-      }
+      const walked = Math.hypot(bot.x - bx0, bot.z - bz0);
+      if (bot.aiUnstuckUntil && now < bot.aiUnstuckUntil) {
+        if (walked < step * 0.3) { /* manobra travou no canto: outro lado */
+          bot.aiUnstuckBlockMs = (bot.aiUnstuckBlockMs || 0) + 100 * (bot._stepMult || 1);
+          if (bot.aiUnstuckBlockMs > 350 && bot.aiUnstuckDir) {
+            bot.aiUnstuckBlockMs = 0;
+            botStartUnstuck(room, bot, -bot.aiUnstuckDir[1], bot.aiUnstuckDir[0], now);
+          }
+        } else bot.aiUnstuckBlockMs = 0;
+      } else if (walked < step * 0.38) {
+        bot.aiStuckMs = (bot.aiStuckMs || 0) + 100 * (bot._stepMult || 1);
+        if (bot.aiStuckMs >= 500)
+          botStartUnstuck(room, bot, mx / mLen, mz / mLen, now);
+      } else bot.aiStuckMs = Math.max(0, (bot.aiStuckMs || 0) - 200);
     } else bot.speed = 0;
     /* agacha na cobertura/curando/mira longa; senao em pe */
     bot.pose = (healingNow || (bot.aiCoverUntil && now < bot.aiCoverUntil) ||
@@ -3015,6 +3090,9 @@ const server = http.createServer((req, res) => {
 
 
     if (url.pathname === "/api/ranked/queue") {
+      const banQ = await banBlock(body);
+      if (banQ) return sendJson(res, 403,
+        { ok:false, error:"banido", message:banQ.message });
       /* Fila publica da ranqueada: junta quem esta procurando partida
          (ate 14 reais); com codigo, entra na fila do amigo. Deu o
          tempo da fila, comeca completando com bots do servidor. */
@@ -3063,6 +3141,9 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/api/cs/queue" ||
         url.pathname === "/api/cs/create" ||
         url.pathname === "/api/cs/join") {
+      const banCs = await banBlock(body);
+      if (banCs) return sendJson(res, 403,
+        { ok:false, error:"banido", message:banCs.message });
       /* CONTRA SQUAD: fila publica (com codigo entra na fila do
          amigo), criar sala privada (lider inicia) ou entrar por
          codigo. Completa com bots equilibrando azul/vermelho. */
@@ -3123,6 +3204,9 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === "/api/create") {
+      const banCr = await banBlock(body);
+      if (banCr) return sendJson(res, 403,
+        { ok:false, error:"banido", message:banCr.message });
       if (rooms.size >= MAX_ROOMS) {
         // cheio de salas vazias esperando? libera a vazia mais antiga
         let oldest = null;
@@ -3146,6 +3230,9 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === "/api/join") {
+      const banJn = await banBlock(body);
+      if (banJn) return sendJson(res, 403,
+        { ok:false, error:"banido", message:banJn.message });
       const code = cleanCode(body.code);
       const room = rooms.get(code);
       if (!room) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
@@ -3171,6 +3258,11 @@ const server = http.createServer((req, res) => {
       const room = rooms.get(cleanCode(body.code));
       if (!room) return sendJson(res, 404, { ok: false, error: "sala_nao_encontrada" });
       const existing = authPlayer(room, body);
+      if (!existing) {
+        const banRc = await banBlock(body);
+        if (banRc) return sendJson(res, 403,
+          { ok:false, error:"banido", message:banRc.message });
+      }
       if (existing) {
         existing.lastSeen = t;
         existing.disconnectedAt = 0; // voltou a tempo: sem punicao
@@ -3205,6 +3297,9 @@ const server = http.createServer((req, res) => {
 
     if (url.pathname.startsWith("/api/team/")) {
       if (url.pathname === "/api/team/create") {
+        const banTc = await banBlock(body);
+        if (banTc) return sendJson(res, 403,
+          { ok:false, error:"banido", message:banTc.message });
         if (parties.size >= MAX_ROOMS)
           return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
         const member = await makePartyMember(body);
@@ -3219,6 +3314,9 @@ const server = http.createServer((req, res) => {
       if (!party) return sendJson(res, 404, { ok: false, error: "equipe_nao_encontrada" });
       party.lastSeen = t;
       if (url.pathname === "/api/team/join") {
+        const banTj = await banBlock(body);
+        if (banTj) return sendJson(res, 403,
+          { ok:false, error:"banido", message:banTj.message });
         if (party.state !== "lobby")
           return sendJson(res, 409, { ok: false, error: "equipe_na_fila" });
         const member = await makePartyMember(body);
@@ -3490,6 +3588,18 @@ const server = http.createServer((req, res) => {
         p.backpack = cleanArmorLevel(s.bp);
         if (p.backpack > 3) p.backpack = 3;
       }
+      /* anti-hack velocidade: salto de posicao impossivel a pe
+         (limite folgado pra nao pegar lag; so alerta) */
+      if (p.alive && !p.drop && p.started && p._ahPos) {
+        const dtS = Math.max(0.05, (t - p._ahPos.at) / 1000);
+        const jump = Math.hypot(p.x - p._ahPos.x, p.z - p._ahPos.z);
+        if (jump > 30 && jump > 12 + dtS * 24)
+          ahSignal(room, p, "velocidade",
+            "Saltou " + Math.round(jump) + "m em " +
+            dtS.toFixed(1) + "s a pe");
+      }
+      if (p.alive && !p.drop) p._ahPos = { x:p.x, z:p.z, at:t };
+      else p._ahPos = null;
       p.speed = p.downed ? Math.min(1.6, clamp(s.sp, 0, 40))
         : clamp(s.sp, 0, charOf(p) === "corredor" ? ((p.abilityUntil || 0) > Date.now() ? 17.5 : 12.2) : 11); /* v13:21 sprint 10,4; corredor +12%; habilidade x1,45 */
       p.pose = p.downed ? 2 : (p.alive ? cleanPose(s.ps) : 0);
@@ -3702,8 +3812,11 @@ const server = http.createServer((req, res) => {
             [...((p.inv && p.inv.weapons) || []), "pistola"].includes(ev.weapon))
           p.weapon = ev.weapon;
         const shotWeapon = p.weapon;
-        if (t - p.lastShotAt < shotMinIntervalMs(p, shotWeapon))
+        if (t - p.lastShotAt < shotMinIntervalMs(p, shotWeapon)) {
+          ahSignal(room, p, "cadencia",
+            "Tentou atirar mais rapido que a cadencia da arma");
           return sendJson(res, 200, { ok: true, throttled: true });
+        }
         p.lastShotAt = t;
         const pts = Array.isArray(ev.to) ? ev.to.slice(0, 6) : [];
         broadcastEvent(room, {
@@ -3728,19 +3841,32 @@ const server = http.createServer((req, res) => {
         if (!target || target.id === p.id || !target.alive || !target.started || target.drop)
           return sendJson(res, 200, { ok: true, ignored: true });
         const dist = Math.hypot(target.x - p.x, target.z - p.z);
-        if (dist > (WEAPON_MAX_RANGE[p.weapon] || 245))
+        if (dist > (WEAPON_MAX_RANGE[p.weapon] || 245)) {
+          ahSignal(room, p, "alcance-impossivel",
+            "Acertou tiro a " + Math.round(dist) + "m com " +
+            p.weapon + " (alcance maximo " +
+            (WEAPON_MAX_RANGE[p.weapon] || 245) + "m)");
           return sendJson(res, 200, { ok: true, ignored: true });
+        }
         /* parede/telhado/muro/caixa/gelo bloqueiam: sem LOS, sem dano */
         if (!serverLOS(room, p.x, p.z, target.x, target.z, poseEyeY(p),
-                       ev.head ? (target.y || 0) + 1.62 : poseTargetY(target)))
+                       ev.head ? (target.y || 0) + 1.62 : poseTargetY(target))) {
+          ahSignal(room, p, "wallhack",
+            "Tiro acertando atraves de parede/telhado/gelo " +
+            "(sem linha de visao no servidor)");
           return sendJson(res, 200, { ok: true, dmg: 0, blocked: true,
             targetHp: Math.max(0, Math.ceil(target.downed ? target.bleedHp : target.hp)) });
+        }
         p.hitWindow = p.hitWindow.filter((ts) => t - ts < 1000);
         if (p.hitWindow.length >= 30) // Uzi/MP40 rajada + bagos da escopeta
           return sendJson(res, 200, { ok: true, throttled: true });
         p.hitWindow.push(t);
         const maxDmg = (WEAPON_MAX_DMG[p.weapon] || 88) *
           (1 + 0.05 * (gunAttrsFor(p, p.weapon).dano || 0));
+        if (Number(ev.dmg) > maxDmg * 1.2)
+          ahSignal(room, p, "dano-impossivel",
+            "Mandou dano " + Math.round(Number(ev.dmg)) + " com " +
+            p.weapon + " (teto da arma " + Math.round(maxDmg) + ")");
         const dmg = clamp(ev.dmg, 1, maxDmg);
         const applied = damage(room, target, dmg, p, ev.head ? "cabeca" : "tiro", t,
                                { head: !!ev.head });

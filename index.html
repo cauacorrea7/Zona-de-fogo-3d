@@ -1627,7 +1627,7 @@
   #modePick button#modeContra.on{background:linear-gradient(90deg,#1c7ed6 0 49%,#e03131 51% 100%);
     color:#fff;border-color:#fff;text-shadow:0 1px 3px #000;}
   #csHud{display:none;position:absolute;top:calc(6px + env(safe-area-inset-top,0px));
-    left:50%;transform:translateX(-50%);z-index:16;width:min(440px,95vw);
+    left:50%;transform:translateX(-50%);z-index:16;width:min(360px,78vw);
     pointer-events:none;font-variant-numeric:tabular-nums;}
   #csHud.on{display:block;}
   #csScore{display:flex;align-items:stretch;justify-content:center;gap:0;
@@ -1642,24 +1642,24 @@
   .csSide.winner{border-color:#ffd23e;box-shadow:inset 0 0 0 2px #ffd23e,
     0 0 18px rgba(255,210,62,.85);animation:csWinPulse .7s ease-in-out infinite alternate;}
   @keyframes csWinPulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
-  .csSideName{font-size:13px;font-weight:900;letter-spacing:.04em;white-space:nowrap;
+  .csSideName{font-size:11px;font-weight:900;letter-spacing:.04em;white-space:nowrap;
     text-shadow:0 1px 3px #000;}
-  .csSideAlive{font-size:10.5px;font-weight:900;color:#ffe9b8;white-space:nowrap;}
+  .csSideAlive{font-size:9.5px;font-weight:900;color:#ffe9b8;white-space:nowrap;}
   .csPips{display:flex;gap:4px;}
-  .csPips i{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.85);
+  .csPips i{width:8px;height:8px;border-radius:50%;border:2px solid rgba(255,255,255,.85);
     background:rgba(0,0,0,.35);}
   .csPips i.on{background:#ffd23e;border-color:#fff3bf;box-shadow:0 0 7px rgba(255,210,62,.9);}
-  #csScoreMid{flex:0 0 auto;min-width:112px;text-align:center;color:#fff;
+  #csScoreMid{flex:0 0 auto;min-width:88px;text-align:center;color:#fff;
     background:rgba(5,10,20,.92);border:2px solid rgba(255,255,255,.75);
     padding:1px 8px 3px;}
-  #csScoreNum{font-size:30px;font-weight:900;line-height:1;text-shadow:0 2px 4px #000;}
+  #csScoreNum{font-size:24px;font-weight:900;line-height:1;text-shadow:0 2px 4px #000;}
   #csScoreBlue{color:#74c0fc;} #csScoreRed{color:#ff8787;}
-  #csScoreNum .csX{font-size:20px;color:#fff;margin:0 5px;}
-  #csTimer{font-size:22px;font-weight:900;line-height:1.05;color:#ffd23e;
+  #csScoreNum .csX{font-size:16px;color:#fff;margin:0 5px;}
+  #csTimer{font-size:18px;font-weight:900;line-height:1.05;color:#ffd23e;
     text-shadow:0 2px 4px #000;letter-spacing:.06em;}
   #csTimer.low{color:#ff4757;animation:csTimerPulse .5s ease-in-out infinite alternate;}
   @keyframes csTimerPulse{from{transform:scale(1)}to{transform:scale(1.14)}}
-  #csPhaseLine{font-size:10.5px;font-weight:900;color:#ffe9b8;white-space:nowrap;}
+  #csPhaseLine{font-size:9px;font-weight:900;color:#ffe9b8;white-space:nowrap;}
   /* parceiros: lateral esquerda, compacto, sem roubar toque */
   #csPartners{display:none;position:absolute;z-index:16;pointer-events:none;
     left:calc(8px + env(safe-area-inset-left,0px));
@@ -1752,8 +1752,8 @@
   body.csMode #ffCounter,body.csMode #miniMap,body.csMode #btnMap,
   body.csMode #zoneMsg{display:none !important;}
   @media (orientation:portrait){
-    #csScoreMid{min-width:96px;padding:1px 4px 2px;}
-    #csScoreNum{font-size:25px;} #csTimer{font-size:19px;}
+    #csScoreMid{min-width:80px;padding:1px 4px 2px;}
+    #csScoreNum{font-size:21px;} #csTimer{font-size:16px;}
     #csPhaseLine{font-size:9.5px;} .csSideName{font-size:11.5px;}
     #csPartners{top:calc(100px + env(safe-area-inset-top,0px));width:128px;}
     .csMate{padding:2px 6px 4px;margin-bottom:4px;}
@@ -1764,7 +1764,7 @@
   }
   @media (orientation:landscape) and (max-height:560px){
     #csHud{top:calc(3px + env(safe-area-inset-top,0px));}
-    #csScoreNum{font-size:24px;} #csTimer{font-size:18px;}
+    #csScoreNum{font-size:21px;} #csTimer{font-size:16px;}
     #csPartners{top:calc(84px + env(safe-area-inset-top,0px));width:140px;}
     .csMate{padding:2px 6px 4px;margin-bottom:4px;}
     .csMateTop{font-size:10.5px;} .csMateBar{height:6px;}
@@ -3542,7 +3542,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v19:00</div>
+  <div id="buildTag">v22:20</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3604,12 +3604,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v19:00.", false);
+      "Confere se no canto do lobby aparece v22:20.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v19:00.", true);
+      "e confere se no canto do lobby aparece v22:20.", true);
   }
 }, 7000);
 </script>
@@ -15389,7 +15389,8 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v00:56";
+var BUILD_TAG = "v22:20";
+try{ document.getElementById("buildTag").textContent = BUILD_TAG; }catch(e){}
 var threeLoaded = false;
 function ensureThree(){
   if (typeof THREE !== "undefined") { threeLoaded = true; return true; }
@@ -23585,6 +23586,42 @@ function botThrowGrenade(bot, tx, tz){
     feed("💣 " + bot.name + " jogou uma granada!");
 }
 var BOT_CLOSE_W = ["mp40", "escopeta", "uzi", "ump"];
+/* BOT PRESO NA PAREDE (Vice v22:20): testa com a colisao de verdade
+   quanto anda pra cada lado e escolhe a saida livre (contornar pela
+   esquerda/direita, diagonal pra tras ou recuar). A manobra dura
+   ~0,9s e NAO e apagada pelo alvo refeito todo frame no Contra
+   Squad (era esse o bug: o desvio antigo morria no frame seguinte
+   e o bot seguia andando reto contra a parede). */
+function botProbeFree(pos, dirX, dirZ, dist){
+  var probe = { x:pos.x, y:pos.y, z:pos.z };
+  moveActor(probe, dirX * dist, dirZ * dist, 0.55);
+  return Math.hypot(probe.x - pos.x, probe.z - pos.z) / dist;
+}
+function botStartUnstuck(bot, pos, wantX, wantZ){
+  var cands = [
+    [-wantZ, wantX], [wantZ, -wantX],              /* lados */
+    [-wantZ - wantX * 0.7, wantX - wantZ * 0.7],   /* diagonal tras+lado */
+    [wantZ - wantX * 0.7, -wantX - wantZ * 0.7],
+    [-wantX, -wantZ]                               /* recuar */
+  ];
+  var best = null, bestScore = -1;
+  for (var i = 0; i < cands.length; i++){
+    var cx = cands[i][0], cz = cands[i][1];
+    var cl = Math.hypot(cx, cz) || 1; cx /= cl; cz /= cl;
+    /* lado livre vale mais; recuar so se nao tiver lado; repetir o
+       mesmo lado da manobra anterior evita vai-e-volta na parede */
+    var score = botProbeFree(pos, cx, cz, 2.4) - (i === 4 ? 0.35 : i * 0.02);
+    if (bot.unstuckDirX != null &&
+        cx * bot.unstuckDirX + cz * bot.unstuckDirZ > 0.5) score += 0.25;
+    if (score > bestScore){ bestScore = score; best = [cx, cz]; }
+  }
+  bot.unstuckDirX = best[0]; bot.unstuckDirZ = best[1];
+  bot.unstuckWantX = wantX; bot.unstuckWantZ = wantZ;
+  /* dura ate a frente liberar (checagem barata a cada 0,15s),
+     no maximo 2,2s pra nao sair andando pra longe */
+  bot.unstuckT = 2.2; bot.unstuckCheckT = 0.3; bot.unstuckBlockT = 0;
+  bot.stuckT = 0;
+}
 function updateBot(bot, dt){
   if (!bot || !bot.parts || !bot.parts.group) return;
   if (!bot.vel) bot.vel = new THREE.Vector3();
@@ -24003,6 +24040,26 @@ function updateBot(bot, dt){
     }
   }
 
+  /* manobra de saida da parede: contorna pelo lado livre e so depois
+     retoma o caminho pro alvo (vale em combate e andando) */
+  bot.unstuckCd = Math.max(0, (bot.unstuckCd || 0) - dt);
+  if (bot.unstuckT > 0){
+    bot.unstuckT -= dt;
+    bot.unstuckCheckT = (bot.unstuckCheckT || 0) - dt;
+    if (bot.unstuckCheckT <= 0){
+      bot.unstuckCheckT = 0.15;
+      if (botProbeFree(pos, bot.unstuckWantX || 0,
+                       bot.unstuckWantZ || 0, 2.0) > 0.85)
+        bot.unstuckT = 0;   /* frente livre: retoma o caminho */
+    }
+    move.set(bot.unstuckDirX || 0, 0, bot.unstuckDirZ || 0);
+    speed = Math.max(speed, 6.8);
+    if (!combat)
+      bot.parts.group.rotation.y = angleLerp(bot.parts.group.rotation.y,
+        Math.atan2(move.x, move.z), dampK(8, dt));
+    if (bot.unstuckT <= 0) bot.unstuckCd = 0.8;
+  }
+
   /* velocidade suave: acelera, freia e desliza na parede igual ao jogador */
   var wantVel = move.lengthSq() > 0.01
     ? tv.wantVel.copy(move).normalize().multiplyScalar(speed)
@@ -24011,20 +24068,26 @@ function updateBot(bot, dt){
   var beforeX = pos.x, beforeZ = pos.z;
   if (bot.vel.lengthSq() > 0.0004)
     moveActor(pos, bot.vel.x * dt, bot.vel.z * dt, 0.55);
-  if (!sees && wantVel.length() > 2){
+  if (wantVel.length() > 2){
     var moved = Math.hypot(pos.x-beforeX, pos.z-beforeZ);
-    if (moved < wantVel.length() * dt * 0.22) bot.stuckT += dt;
-    else bot.stuckT = Math.max(0, bot.stuckT - dt*2);
-    if (bot.stuckT > 0.9){          /* preso numa parede: desvia pra outro lado */
-      bot.stuckT = 0; bot.path = []; bot.retarget = 2.5;
-      var sideSign = Math.random() < 0.5 ? -1 : 1;
-      var wv = tv.wv.copy(wantVel).normalize();
-      var limX = csActive() ? CS_BOUNDS_CLIENT.x - 2 : MAP_HALF - 4;
-      var limZ = csActive() ? CS_BOUNDS_CLIENT.z - 2 : MAP_HALF - 4;
-      bot.target.set(
-        Math.max(-limX, Math.min(limX, pos.x - wv.z*11*sideSign)), 0,
-        Math.max(-limZ, Math.min(limZ, pos.z + wv.x*11*sideSign)));
-    }
+    var esperado = wantVel.length() * dt;
+    if (bot.unstuckT > 0){
+      /* manobra tambem travou (canto): troca de lado na hora */
+      if (moved < esperado * 0.3){
+        bot.unstuckBlockT = (bot.unstuckBlockT || 0) + dt;
+        if (bot.unstuckBlockT > 0.35){
+          var wvl = wantVel.length();
+          botStartUnstuck(bot, pos, -bot.unstuckDirZ, bot.unstuckDirX);
+        }
+      } else bot.unstuckBlockT = 0;
+    } else if (moved < esperado * 0.38){
+      /* querendo andar mas quase nao sai do lugar: parede na frente */
+      bot.stuckT = (bot.stuckT || 0) + dt;
+      if (bot.stuckT > 0.55 && bot.unstuckCd <= 0){
+        var wl = wantVel.length();
+        botStartUnstuck(bot, pos, wantVel.x / wl, wantVel.z / wl);
+      }
+    } else bot.stuckT = Math.max(0, (bot.stuckT || 0) - dt * 2);
   }
   bot.speed = bot.vel.length();
   bot.walkPhase += bot.speed * dt * 1.55;
@@ -26416,6 +26479,8 @@ function onlineName(){
   return name;
 }
 function roomError(j){
+  if (j && j.error === "banido")
+    return "🔨 " + (j.message || "Conta banida. Nao da pra entrar em partida.");
   if (j && j.error === "sala_nao_encontrada") return "❌ Sala não encontrada — confere o código ou pede pro amigo criar de novo e ficar na tela da sala.";
   if (j && j.error === "sala_cheia") return "❌ Essa sala já está cheia (14 jogadores).";
   return "❌ Não consegui conectar. Espera um pouquinho e tenta de novo.";
@@ -30608,6 +30673,8 @@ function frSearch(){
     else if (p.relation === "received")
       btns = frBtn("accept", p.id, "✅ ACEITAR PEDIDO", "ok");
     else btns = frBtn("add", p.id, "➕ ADICIONAR AMIGO", "ok");
+    if (p.relation !== "self")
+      btns += frBtn("report", p.id, "🚩 DENUNCIAR", "no");
     box.innerHTML = frRowHtml(p, btns);
   }).catch(function(){ frMsg("❌ Sem conexão. Tenta de novo."); });
 }
@@ -30661,6 +30728,25 @@ $("frMain").addEventListener("click", function(e){
       "🎮 Convite enviado! Ele vê ao abrir 👥 Amigos.");
   }
   else if (act === "callteam") callFriendToTeam(id, btn);
+  else if (act === "report"){
+    var motivo = prompt("🚩 Denunciar jogador ID " + id +
+      "\nQual o motivo? (ex.: hack, xingamento, trapaca)");
+    if (!motivo || !motivo.trim()) return;
+    var prova = prompt("Prova (opcional): cola o link do video/print " +
+      "ou escreve o que aconteceu. Pode deixar vazio.") || "";
+    btn.disabled = true;
+    apiPost("/api/denuncia/criar", { token:account.token, playerId:id,
+      reason:motivo.trim(), proof:prova.trim() }).then(function(j){
+      btn.disabled = false;
+      if (!j.ok){ frMsg(shopErr(j)); return; }
+      frMsg(j.already
+        ? "🚩 Tu ja denunciou esse jogador e ta pendente. O dono vai ver."
+        : "🚩 Denuncia enviada! O dono ve no painel e decide.");
+    }).catch(function(){
+      btn.disabled = false;
+      frMsg("❌ Sem conexão. Tenta de novo.");
+    });
+  }
   else if (act === "dismiss")
     frAction("/api/amigos/limpar-convite", { fromId:id }, btn, "Convite dispensado.");
   else if (act === "join"){
