@@ -1150,15 +1150,14 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v12:02",
-    novidades:"HUD de partida novo igual a foto que tu " +
-      "mandou: minimapa quadrado grande com a lista da " +
-      "equipe embaixo, moeda/vivos/eliminacoes no topo " +
-      "direito, barra de arma igual a foto, botoes " +
-      "redondos so com icone, joystick grande com setas " +
-      "e EP/HP embaixo no centro. Sem a barra do meio " +
-      "no Battle Royale; o placar do Contra Squad fica " +
-      "como estava." };
+  const MAIL_UPDATE = { version:"v14:13",
+    novidades:"Denuncia so depois de morrer: vivo na " +
+      "partida nao tem botao; telando o jogador aparece " +
+      "🚩 DENUNCIAR com o nome dele e troca sozinho ao " +
+      "trocar de observado. Motivos novos: hack, aimbot, " +
+      "wallhack, speed hack, mira suspeita, abuso de " +
+      "bugs, comportamento inadequado e outros. No " +
+      "resultado e em Amigos continua igual." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
@@ -2050,21 +2049,33 @@ function createShop(env) {
       unbanReason:b.unbanReason || null,
       endedAt:b.endedAt || null, endReason:b.endReason || null };
   }
-  /* DENUNCIAS (v22:44): motivos prontos estilo FF (referencia
+  /* DENUNCIAS (v14:13): motivos prontos estilo FF (referencia
      de funcionamento, sem logo/assets). Quantidade de denuncia
      NUNCA bane sozinho: so o admin, depois de ver a prova. */
   const REPORT_REASONS = {
-    hack:"Hack ou trapaça",
+    hack:"Hack",
     aimbot:"Aimbot (mira automática)",
-    wallhack:"Wallhack (enxergar através das paredes)",
-    speed:"Speed Hack (velocidade ilegal)",
+    wallhack:"Wallhack (ver pelas paredes)",
+    speed:"Speed hack (velocidade ilegal)",
+    mira:"Mira suspeita",
+    bug:"Abuso de bugs",
+    comportamento:"Comportamento inadequado",
+    outros:"Outros"
+  };
+  /* rotulos antigos: denuncia velha no painel continua legivel,
+     mas codigo antigo nao e mais aceito em denuncia nova */
+  const REPORT_REASONS_OLD = {
     toxico:"Comportamento tóxico",
     ofensas:"Ofensas e palavrões",
-    bug:"Abuso de bugs",
-    perfil:"Nome ou perfil impróprio",
-    outros:"Outros motivos"
+    perfil:"Nome ou perfil impróprio"
   };
-  const REPORT_HACK_REASONS = ["hack","aimbot","wallhack","speed"];
+  function reportReasonLabel(r) {
+    return (r && (r.reasonLabel || r.reason)) ||
+      REPORT_REASONS[r && r.reasonCode] ||
+      REPORT_REASONS_OLD[r && r.reasonCode] || "Outros";
+  }
+  const REPORT_HACK_REASONS =
+    ["hack","aimbot","wallhack","speed","mira"];
   const REPORT_DAY_LIMIT = 5;      /* denuncias por jogador/dia */
   const REPORT_COOLDOWN_MS = 30000;
   /* denunciante com muita denuncia rejeitada = possivel abuso;
@@ -2083,7 +2094,7 @@ function createShop(env) {
     return { id:r.id, targetId:r.targetId, targetName:r.targetName,
       fromId:r.fromId, fromName:r.fromName, reason:r.reason,
       reasonCode:r.reasonCode || "outros",
-      reasonLabel:r.reasonLabel || r.reason,
+      reasonLabel:reportReasonLabel(r),
       description:r.description || "",
       proof:r.proof || "", status:r.status, at:r.at,
       matchId:r.matchId || null, mode:r.mode || null,
@@ -3607,11 +3618,14 @@ function createShop(env) {
         let reasonCode = String(body.reasonCode || "");
         let description = cleanAdminText(body.description, 500);
         if (!REPORT_REASONS[reasonCode]) {
-          const free = cleanAdminText(body.reason, 300);
-          if (!free && !reasonCode)
-            fail(400, "Escolhe o motivo da denúncia.");
-          if (reasonCode && !free)
+          /* codigo fora da lista nova (inclui os antigos
+             toxico/ofensas/perfil) e recusado; texto livre
+             sem codigo continua virando "outros" (compat.) */
+          if (reasonCode)
             fail(400, "Motivo de denúncia inválido.");
+          const free = cleanAdminText(body.reason, 300);
+          if (!free)
+            fail(400, "Escolhe o motivo da denúncia.");
           reasonCode = "outros";
           if (!description) description = free;
         }
@@ -3672,7 +3686,7 @@ function createShop(env) {
         .filter((r) => r.fromId === me.id)
         .slice(-30).reverse().map((r) => ({
           id:r.id, targetId:r.targetId, targetName:r.targetName,
-          reasonLabel:r.reasonLabel || r.reason,
+          reasonLabel:reportReasonLabel(r),
           status:r.status, at:r.at,
           resolvedAt:r.resolvedAt || null,
           outcome:r.outcome || null })) };

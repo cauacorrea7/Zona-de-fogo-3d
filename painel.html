@@ -114,7 +114,7 @@
   <div class="logo">👑</div>
   <div>
     <h1>PAINEL DO DONO</h1>
-    <div class="ver">Zona de Fogo 3D · Painel v11:48</div>
+    <div class="ver">Zona de Fogo 3D · Painel v14:13</div>
   </div>
   <div class="sp"></div>
   <button class="hbtn hidden" id="btnRefresh" title="Atualizar">🔄</button>
@@ -1309,11 +1309,12 @@ function reportRow(r){
     (r.description ? "<div style='margin-top:4px'>Descrição: " +
       esc(r.description) + "</div>" : "") +
     "<div style='margin-top:4px'>Prova: " + proofHtml(r.proof) + "</div>" +
-    ((r.matchId || r.mode || r.source)
-      ? "<div class='muted' style='margin-top:4px'>Partida: " +
-        esc(r.matchId || "—") + (r.mode ? " · modo " + esc(r.mode) : "") +
-        (r.source ? " · de onde denunciou: " + esc(r.source) : "") +
-        "</div>" : "") +
+    "<div class='muted' style='margin-top:4px'>🔎 Analisar partida: " +
+    esc(r.matchId || "sem ID de partida") +
+    (r.mode ? " · modo " + esc(r.mode === "contra"
+      ? "Contra Squad" : r.mode) : "") +
+    (r.source ? " · de onde denunciou: " + esc(r.source) : "") +
+    " · horário " + when(r.at) + "</div>" +
     (open
       ? (r.status === "pendente"
           ? "<button class='btn small' onclick=\"analiseReport('" + r.id +
@@ -1325,7 +1326,7 @@ function reportRow(r){
         "','" + esc(r.targetName).replace(/'/g, "") +
         "')\">🔨 SUSPENDER / BANIR</button>" +
         "<button class='btn small green' onclick=\"resolveReport('" +
-        r.id + "')\">✅ RESOLVER SEM PUNIR</button>" +
+        r.id + "')\">✅ APROVAR SEM PUNIR</button>" +
         "<button class='btn small ghost' onclick=\"rejectReport('" +
         r.id + "')\">❌ REJEITAR</button>"
       : "<div class='muted' style='margin-top:6px'>Concluída por " +
@@ -1341,9 +1342,11 @@ function renderDenuncias(){
     return r.status === "resolvida" || r.status === "rejeitada"; });
   $("tab-denuncias").innerHTML =
     "<div class='card'><h2>📩 DENÚNCIAS pendentes (" + pend.length + ")</h2>" +
-    "<p class='muted'>Jogador denuncia na partida (telando/no resultado) " +
-    "ou em 👥 Amigos. <b>Quantidade de denúncia não bane ninguém</b>: " +
-    "confere a prova e decide — advertir, suspender, banir ou rejeitar. " +
+    "<p class='muted'>Jogador denuncia só depois de morrer " +
+    "(telando o observado), no resultado ou em 👥 Amigos. " +
+    "<b>Quantidade de denúncia não bane ninguém</b>: analisa a " +
+    "partida e a prova e decide — aprovar sem punir, advertir, " +
+    "suspender/banir com evidência ou rejeitar. " +
     "Quem denunciou recebe aviso no correio quando concluir.</p>" +
     (pend.length ? pend.map(reportRow).join("")
       : "<p class='muted'>Nenhuma denúncia pendente. 🎉</p>") + "</div>" +

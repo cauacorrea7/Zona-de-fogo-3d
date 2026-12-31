@@ -3017,12 +3017,9 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   #btnSpecExit{background:linear-gradient(180deg,#ffb02e,#ff8a1e);color:#241300;box-shadow:0 5px 0 #a85a00;}
   #btnSpecReport{background:rgba(255,71,87,.22);color:#ffb3ba;border:2px solid rgba(255,71,87,.75);}
   #btnEndReport{background:rgba(255,71,87,.2);color:#ffb3ba;border:2px solid rgba(255,71,87,.75);}
-  /* DENUNCIAR no Contra Squad (v11:45): botao na partida + lista dos 8 */
-  #btnCsReport{position:absolute;top:calc(104px + env(safe-area-inset-top,0px));right:10px;
-    z-index:17;display:none;min-height:42px;padding:6px 14px;border-radius:999px;cursor:pointer;
-    font:inherit;font-size:14px;font-weight:900;color:#ffb3ba;
-    background:rgba(60,8,16,.82);border:2px solid rgba(255,71,87,.8);}
-  #btnCsReport.on{display:block;}
+  /* DENUNCIAR (v14:13): so depois de morrer, telando/espectador
+     (btnSpecReport), no resultado (lista dos 8 do CS) ou em
+     Amigos. Vivo na partida NAO tem botao de denunciar. */
   #csReportOverlay{z-index:71;}
   .csRepRow{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;
     border-radius:12px;border:2px solid rgba(255,255,255,.25);margin-bottom:7px;
@@ -3429,7 +3426,6 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   </div>
   <div id="csPartners" aria-label="Vida dos parceiros"></div>
   <div id="csCoins">🪙 500</div>
-  <button id="btnCsReport" type="button">🚩 DENUNCIAR</button>
   <div id="csBanner"></div>
   <button id="btnCsShop" type="button">🛒 COMPRAS DA RODADA</button>
   <div id="csShop" aria-label="Loja da rodada do Contra Squad">
@@ -3825,7 +3821,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v12:02</div>
+  <div id="buildTag">v14:13</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3887,12 +3883,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v12:02.", false);
+      "Confere se no canto do lobby aparece v14:13.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v12:02.", true);
+      "e confere se no canto do lobby aparece v14:13.", true);
   }
 }, 7000);
 </script>
@@ -5055,8 +5051,8 @@ setTimeout(function(){
 <div class="overlay" id="csReportOverlay" style="display:none">
   <div class="panel" style="width:min(560px,96vw);max-height:94dvh;overflow-y:auto">
     <h2>🚩 DENUNCIAR — CONTRA SQUAD</h2>
-    <p class="note">Escolhe o jogador da partida (azul e vermelho).
-      Bot não se denuncia.</p>
+    <p class="note">Resultado da partida: escolhe o jogador
+      (azul e vermelho). Bot não se denuncia.</p>
     <div id="csRepList"></div>
     <div class="panelBtns">
       <button class="btnGhost" id="btnCsRepCancel" type="button">VOLTAR</button>
@@ -5073,7 +5069,8 @@ setTimeout(function(){
       placeholder="Descrição (opcional): conta o que aconteceu"></textarea>
     <input class="repField" id="repProof" maxlength="500"
       placeholder="Prova (opcional): link do vídeo/print">
-    <p class="note">A administração analisa a prova antes de punir.
+    <p class="note">Denunciado, partida e horário são registrados
+      sozinhos. A administração analisa a prova antes de punir.
       Ninguém é banido só pela quantidade de denúncias.</p>
     <div class="shopMsg" id="repMsg"></div>
     <div class="panelBtns">
@@ -15795,7 +15792,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v12:02";
+var BUILD_TAG = "v14:13";
 try{ document.getElementById("buildTag").textContent = BUILD_TAG; }catch(e){}
 var threeLoaded = false;
 function ensureThree(){
@@ -16820,7 +16817,7 @@ function csExitArena(){
     csMode.saved = null;
   }
   document.body.classList.remove("csMode");
-  ["csHud","csPartners","csCoins","csBanner","btnCsShop","csShop","btnCsReport"].forEach(function(id){
+  ["csHud","csPartners","csCoins","csBanner","btnCsShop","csShop"].forEach(function(id){
     var el = $(id); if (el) el.classList.remove("on");
   });
   csMode.shopOpen = false;
@@ -16991,12 +16988,12 @@ function csFmtClock(sec){
 function csRenderHud(force){
   if (!csActive()) return;
   /* HUD tem que APARECER: placar/cronometro/parceiros/moedas */
-  ["csHud","csPartners","csCoins","btnCsReport"].forEach(function(id){
+  ["csHud","csPartners","csCoins"].forEach(function(id){
     var el = $(id); if (el) el.classList.add("on");
   });
   var actors = csActors();
-  /* guarda os 8 da partida pra denunciar durante e no resultado,
-     mesmo depois que os remotos saem da tela */
+  /* guarda os 8 da partida pra denunciar no RESULTADO (vivo nao
+     denuncia), mesmo depois que os remotos saem da tela */
   if (actors.length > 1) csMode.reportRoster = actors;
   var left = csPhaseLeft();
   var sig = [csMode.scoreBlue, csMode.scoreRed, csMode.round, csMode.phase,
@@ -18669,6 +18666,10 @@ function renderSpectateHud(){
     $("specName").textContent = "🏆 PARTIDA ACABOU";
     $("specMeta").textContent = "Ninguém vivo pra telar";
     $("specHpFill").style.width = "0%";
+    var rb0 = $("btnSpecReport");
+    if (rb0) rb0.style.display = "none";
+    if (typeof syncReportToSpectated === "function")
+      syncReportToSpectated();
     return;
   }
   var hp = Math.max(0, Math.ceil(t.downed ? (t.serverHp || t.hp || 0) : (t.hp || 0)));
@@ -18716,7 +18717,15 @@ function renderSpectateHud(){
   });
   if (!canCycle) spectate.listOpen = false;
   var rb = $("btnSpecReport");
-  if (rb) rb.style.display = reportableBot(t) ? "" : "none";
+  if (rb){
+    /* denunciar o OBSERVADO: bot some; jogador real mostra o nome
+       e troca sozinho ao trocar de observado (setas/lista/cadeia) */
+    rb.style.display = reportableBot(t) ? "" : "none";
+    rb.textContent = "🚩 DENUNCIAR" +
+      (t.name ? " " + String(t.name).slice(0, 14) : "");
+  }
+  if (typeof syncReportToSpectated === "function")
+    syncReportToSpectated();
   var liked = !!spectate.liked[t.id || t.name];
   var lb = $("btnSpecLike");
   if (spectate._hudLiked !== liked){
@@ -31313,7 +31322,7 @@ function renderFriends(){
       var reps = j.reports || [];
       if (!reps.length){
         list.innerHTML = '<div class="frEmpty">🚩 Nenhuma denúncia ainda.<br>' +
-          'Na partida, telando ou no resultado, toca em <b>🚩 DENUNCIAR</b>.</div>';
+          'Depois de morrer, telando o jogador ou no resultado, toca em <b>🚩 DENUNCIAR</b>.</div>';
         return;
       }
       var stTxt = { "pendente":"⏳ Pendente",
@@ -34064,21 +34073,21 @@ $("btnSpectate").addEventListener("click", function(){
   if (!spectate.on) startSpectate(spectate.killerId);
   else renderSpectateHud();
 });
-/* ===== DENUNCIAR estilo FF (v11:45) =====
-   Botao dentro da partida (telando quem te matou/companheiro
-   no CS), no resultado e na busca de amigos. So jogador real
-   com conta (bot nao se denuncia). Motivos prontos, descricao
-   e prova opcionais; confirmacao na tela ao enviar. */
+/* ===== DENUNCIAR estilo FF (v14:13) =====
+   SO depois de morrer: botao na tela de espectador/telar
+   (quem te matou no BR, companheiro no CS), no resultado e
+   na busca de amigos. Vivo na partida nao mostra botao.
+   So jogador real com conta (bot nao se denuncia). Motivos
+   prontos, descricao e prova opcionais; confirmacao ao enviar. */
 var REPORT_REASONS_UI = [
-  ["hack","🚫 Hack ou trapaça"],
+  ["hack","🚫 Hack"],
   ["aimbot","🎯 Aimbot (mira automática)"],
   ["wallhack","🧱 Wallhack (ver pelas paredes)"],
-  ["speed","🏃 Speed Hack (velocidade ilegal)"],
-  ["toxico","☠️ Comportamento tóxico"],
-  ["ofensas","🤬 Ofensas e palavrões"],
+  ["speed","🏃 Speed hack (velocidade ilegal)"],
+  ["mira","🔭 Mira suspeita"],
   ["bug","🐛 Abuso de bugs"],
-  ["perfil","🪪 Nome ou perfil impróprio"],
-  ["outros","❓ Outros motivos"]
+  ["comportamento","⚠️ Comportamento inadequado"],
+  ["outros","❓ Outros"]
 ];
 var reportCtx = null, reportReason = null;
 function reportableBot(b){
@@ -34102,11 +34111,10 @@ function openReport(target, ctx){
                 matchId:ctx && ctx.matchId || null,
                 mode:ctx && ctx.mode || null,
                 source:ctx && ctx.source || null,
+                followSpectate:!!(ctx && ctx.followSpectate),
                 onDone:ctx && ctx.onDone || null };
   reportReason = null;
-  $("repWho").textContent = "Denunciar: " + reportCtx.name +
-    " · ID " + reportCtx.accountId +
-    (reportCtx.matchId ? " · partida " + reportCtx.matchId : "");
+  paintReportWho();
   $("repDesc").value = ""; $("repProof").value = "";
   $("repMsg").textContent = "";
   var box = $("repReasons"); box.innerHTML = "";
@@ -34124,6 +34132,34 @@ function openReport(target, ctx){
 }
 function closeReport(){
   $("reportOverlay").style.display = "none"; reportCtx = null;
+}
+function paintReportWho(){
+  if (!reportCtx) return;
+  $("repWho").textContent = "Denunciar: " + reportCtx.name +
+    " · ID " + reportCtx.accountId +
+    (reportCtx.matchId ? " · partida " + reportCtx.matchId : "") +
+    (reportCtx.mode ? " · modo " + reportCtx.mode : "");
+}
+/* modal aberto telando: se o observado trocar (setas/lista no CS,
+   cadeia do matador no BR), o denunciado troca sozinho pro novo
+   observado; se virar bot/ninguem, fecha sem denunciar bot. */
+function syncReportToSpectated(){
+  if (!reportCtx || !reportCtx.followSpectate) return;
+  if ($("reportOverlay").style.display === "none") return;
+  var t = (typeof spectate !== "undefined" && spectate.on)
+    ? specTarget() : null;
+  if (!reportableBot(t)){
+    closeReport();
+    feed("🚩 Bot não se denuncia.");
+    return;
+  }
+  if (reportCtx.accountId !== t.accountId){
+    reportCtx.accountId = t.accountId;
+    reportCtx.name = t.name || "";
+    var mc = reportMatchCtx("telar");
+    reportCtx.matchId = mc.matchId; reportCtx.mode = mc.mode;
+    paintReportWho();
+  }
 }
 $("btnRepCancel").addEventListener("click", closeReport);
 $("btnRepSend").addEventListener("click", function(){
@@ -34183,15 +34219,15 @@ function openCsReportList(source){
     box.innerHTML = "<p class='note'>Nenhum jogador real nesta partida.</p>";
   $("csReportOverlay").style.display = "flex";
 }
-$("btnCsReport").addEventListener("click", function(){
-  openCsReportList("contra-squad");
-});
 $("btnCsRepCancel").addEventListener("click", function(){
   $("csReportOverlay").style.display = "none";
 });
 $("btnSpecReport").addEventListener("click", function(){
   var t = specTarget();
-  if (reportableBot(t)) openReport(t, reportMatchCtx("telar"));
+  if (!reportableBot(t)) return;
+  var ctx = reportMatchCtx("telar");
+  ctx.followSpectate = true;   /* modal segue o observado */
+  openReport(t, ctx);
 });
 $("btnEndReport").addEventListener("click", function(){
   if (csMode.resultShown && csMode.reportRoster &&
