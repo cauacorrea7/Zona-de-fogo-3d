@@ -1836,14 +1836,16 @@
   .gunPick button.on{background:linear-gradient(180deg,#ffd23e,#ff8a1e);border-color:#ffd23e;color:#241300;}
   .gunPick button.on small{color:#5a3400;}
   /* luneta 2x/4x: reticulo proprio por cima da tela */
-  #scopeOverlay{position:fixed;inset:0;z-index:14;display:none;pointer-events:none;}
-  #scopeOverlay.on{display:block;}
+  #scopeOverlay{position:fixed;inset:0;z-index:14;pointer-events:none;
+    opacity:0;visibility:hidden;transition:opacity .12s ease,visibility .12s;}
+  #scopeOverlay.on{opacity:1;visibility:visible;}
   /* sem vinheta/borda preta: o .vig nao escurece nada */
   #scopeOverlay .vig{position:absolute;inset:0;background:none;pointer-events:none;}
   /* SO o reticulo e grande; o icone da etiqueta fica pequeno
      (antes #scopeOverlay svg pegava o icone e virava lupa gigante) */
   #scopeSvg svg{position:absolute;left:50%;top:50%;width:46vmin;height:46vmin;
-    transform:translate(-50%,-50%);}
+    transform:translate(-50%,-50%);shape-rendering:geometricPrecision;
+    filter:drop-shadow(0 0 1px rgba(255,255,255,.55));}
   #scopeTag .zfIco{width:1.08em;height:1.08em;max-width:20px;max-height:20px;}
   #scopeTag{position:absolute;left:50%;bottom:calc(15% + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translateX(-50%);background:rgba(8,16,28,.75);border:1.5px solid rgba(127,220,255,.7);
@@ -3821,7 +3823,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v14:13</div>
+  <div id="buildTag">v17:22</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3883,12 +3885,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v14:13.", false);
+      "Confere se no canto do lobby aparece v17:22.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v14:13.", true);
+      "e confere se no canto do lobby aparece v17:22.", true);
   }
 }, 7000);
 </script>
@@ -4898,6 +4900,20 @@ setTimeout(function(){
         <button data-v="controle">Controle Total</button>
       </div>
       <p class="note" id="aimModeNote">🧲 Padrão: a mira assiste e segue de leve o alvo ao atirar/mirar, desacelerando sobre ele.</p>
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>Força da assistência 🧲</span><output id="assistOut">100%</output></div>
+      <input type="range" id="assistRange" min="0" max="100" step="5" value="100">
+      <p class="note">Vale na mira Padrão: quanto a mira ajuda a acompanhar o inimigo. 0% = sem ajuda, 100% = ajuda máxima. Na Precisa a ajuda é sempre pouquinha e no Controle Total é zero. Salvo no celular.</p>
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>Sensibilidade Mira 2x 🔭</span><output id="scope2Out">0.62</output></div>
+      <input type="range" id="scope2Range" min="0.2" max="1.2" step="0.02" value="0.62">
+    </div>
+    <div class="setRow">
+      <div class="lab"><span>Sensibilidade Mira 4x 🔭</span><output id="scope4Out">0.38</output></div>
+      <input type="range" id="scope4Range" min="0.2" max="1.2" step="0.02" value="0.38">
+      <p class="note">Cada luneta tem a sua sensibilidade (a da AWM usa a da 4x). Menor = mira mais firme de longe. Salvo no celular.</p>
     </div>
     <div class="setRow">
       <div class="lab"><span>Mira dinâmica 🎯</span></div>
@@ -9938,7 +9954,8 @@ window.addEventListener("error", function(e){
 });
 
 /* ================= AJUSTES ================= */
-var settings = { sens:1.0, aimSens:0.6, fireSens:0.8, aimAssist:1, aimMode:"padrao", vibrate:true,
+var settings = { sens:1.0, aimSens:0.6, fireSens:0.8, aimAssist:1, aimMode:"padrao",
+                 assistStrength:1, scope2Sens:0.62, scope4Sens:0.38, vibrate:true,
                  camMode:"tpp", quality:"auto", diff:"normal", players:14,
                  color:0xff8a1e, sound:true, showFps:true, fpsCap:60, dynAim:true, fireDrag:true, autoRun:true, minimap:true };
 try{
@@ -9957,6 +9974,13 @@ try{
     settings.aimMode = savedAimMode;
   else if (savedAssist === 0) settings.aimMode = "precisa"; /* migracao: assistencia desligada */
   settings.aimAssist = settings.aimMode === "padrao" ? 1 : 0;
+  var savedStrength = parseFloat(localStorage.getItem("zf3d-assiststrength"));
+  if (savedStrength >= 0 && savedStrength <= 1)
+    settings.assistStrength = savedStrength;
+  var savedScope2 = parseFloat(localStorage.getItem("zf3d-scope2sens"));
+  if (savedScope2 >= 0.2 && savedScope2 <= 1.2) settings.scope2Sens = savedScope2;
+  var savedScope4 = parseFloat(localStorage.getItem("zf3d-scope4sens"));
+  if (savedScope4 >= 0.2 && savedScope4 <= 1.2) settings.scope4Sens = savedScope4;
   if (localStorage.getItem("zf3d-vibrate") === "off") settings.vibrate = false;
   var savedQ = localStorage.getItem("zf3d-quality");
   /* migracao: Desempenho->Suave, Equilibrado->Medio, Qualidade->Ultra;
@@ -9981,14 +10005,15 @@ function saveSetting(key, value){
   try{ localStorage.setItem(key, String(value)); }catch(e){}
 }
 /* ===== MIRAS estilo FF: Padrao / Precisa / Controle Total =====
-   Padrao: assistencia magnetica leve, segue o alvo ao atirar/mirar e
-   desacelera sobre ele. Precisa: SEM assistencia, tiro vai onde a mira
-   aponta e dispersa menos (mais precisa). Controle Total: SEM
+   Padrao: assistencia magnetica com FORCA AJUSTAVEL nos Ajustes
+   (0-100%), segue o alvo ao atirar/mirar e desacelera sobre ele.
+   Precisa: assistencia POUQUINHA e controlada (25%), tiro vai onde
+   a mira aponta e dispersa menos (mais precisa). Controle Total: SEM
    assistencia e SEM travar/marcar o alvo; sensibilidade livre e mais
    rapida ao atirar/arrastar, quem manda e o dedo. Salvo no celular. */
 var AIM_MODE_NOTES = {
-  padrao: "🧲 Padrão: a mira gruda e segue o inimigo (normal, 2x e 4x), retículo fica vermelho e fecha no alvo; puxada rápida pra cima sobe pra capa, sem puxar pro chão. Só a AWM não puxa: nela a mira é manual.",
-  precisa: "🎯 Precisa: sem assistência — o tiro vai onde a mira aponta, com bem menos dispersão e recuo (maior precisão e controle).",
+  padrao: "🧲 Padrão: a mira gruda e segue o inimigo (normal, 2x e 4x) com a força que tu ajustar abaixo, retículo fica vermelho e fecha no alvo; puxada rápida pra cima sobe pra capa, sem puxar pro chão. Só a AWM não puxa: nela a mira é manual.",
+  precisa: "🎯 Precisa: só um pouquinho de assistência, controlada — o tiro vai onde a mira aponta, com bem menos dispersão e recuo (maior precisão e controle).",
   controle: "🕹️ Controle Total: sem assistência e sem travar no alvo — tu controla tudo, sensibilidade livre e mais rápida ao atirar/arrastar."
 };
 function aimModeOf(){
@@ -10307,14 +10332,29 @@ function scopeZoomFov(wk){
 function scopeSensMul(){
   if (!input.aiming || !state) return 1;
   var sc = currentScope();
-  if (sc === 4) return 0.38;
-  if (sc === 2) return 0.62;
-  return state.weapon === "awm" ? 0.5 : 1;
+  var s2 = (typeof settings !== "undefined" && settings.scope2Sens) || 0.62;
+  var s4 = (typeof settings !== "undefined" && settings.scope4Sens) || 0.38;
+  if (sc === 4) return s4;
+  if (sc === 2) return s2;
+  return state.weapon === "awm" ? s4 : 1; /* luneta da AWM = sens da 4x */
+}
+/* Estabilidade da luneta: mirando de 2x/4x o recuo e a tremida caem
+   (mira firme de longe, igual FF); sem luneta nao muda nada. */
+function scopeStabilityMul(){
+  if (!state || !(state.aim > 0.03)) return 1;
+  var sc = currentScope();
+  if (sc === 4) return 0.72;
+  if (sc === 2) return 0.85;
+  return state.weapon === "awm" ? 0.8 : 1;
 }
 /* Quick scope: com luneta/AWM a mira abre e fecha bem mais rapido
    (abre, atira, fecha sem travar); sem luneta segue o ritmo normal. */
 function adsRate(){
-  return (currentScope() || (state && state.weapon === "awm")) ? 24 : 15;
+  if (currentScope() || (state && state.weapon === "awm")) return 24;
+  /* abrir/fechar mira por categoria: SMG/pistola rapidas, escopeta
+     mais pesada, fuzil no ritmo normal (perfil em weaponAimProfile) */
+  return (typeof weaponAimProfile === "function" && state)
+    ? weaponAimProfile(state.weapon).ads : 15;
 }
 function scopeSpreadMul(){
   var sc = currentScope();
@@ -10431,6 +10471,19 @@ function wireSens(rangeId, outId, key, storeKey){
   });
 }
 wireSens("sensRange", "sensOut", "sens", "zf3d-sens");
+wireSens("scope2Range", "scope2Out", "scope2Sens", "zf3d-scope2sens");
+wireSens("scope4Range", "scope4Out", "scope4Sens", "zf3d-scope4sens");
+(function(){
+  var r = $("assistRange");
+  if (!r) return;
+  r.value = Math.round(settings.assistStrength * 100);
+  $("assistOut").textContent = Math.round(settings.assistStrength * 100) + "%";
+  r.addEventListener("input", function(){
+    settings.assistStrength = Math.max(0, Math.min(1, parseFloat(this.value) / 100));
+    $("assistOut").textContent = Math.round(settings.assistStrength * 100) + "%";
+    saveSetting("zf3d-assiststrength", settings.assistStrength);
+  });
+})();
 wireSens("aimSensRange", "aimSensOut", "aimSens", "zf3d-aimsens");
 wireSens("fireSensRange", "fireSensOut", "fireSens", "zf3d-firesens");
 function segWire(id, fn){
@@ -15792,7 +15845,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v14:13";
+var BUILD_TAG = "v17:22";
 try{ document.getElementById("buildTag").textContent = BUILD_TAG; }catch(e){}
 var threeLoaded = false;
 function ensureThree(){
@@ -19606,6 +19659,40 @@ function endToMenu(){
    linha de visao. Vale solo e online igual; dano nao muda. */
 var aimAssistState = { slow:1, onTarget:false, losT:0, losOk:false, losBot:null,
   target:null, headBlend:0, dragUpT:0, losBadT:0, flickT:0, scopeSnapT:0 };
+/* Forca da assistencia por modo (v17:22): Padrao = o que o Vice
+   ajustar nos Ajustes (0..1, padrao 100%); Precisa = pouquinha e
+   controlada (25%, sem snap e sem capa automatica); Controle Total
+   = zero; AWM = zero em qualquer modo (mira manual nela). */
+function aimAssistStrengthOf(mode, weaponKey){
+  if (weaponKey === "awm" || mode === "controle") return 0;
+  if (mode === "precisa") return 0.25;
+  var v = (typeof settings !== "undefined") ? settings.assistStrength : 1;
+  if (!(v >= 0)) v = 1;
+  return Math.max(0, Math.min(1, v));
+}
+/* Perfil de mira por CATEGORIA de arma: velocidade de abrir a mira,
+   recuo, dispersao mirando, tremida (respiracao) e forca de
+   acompanhamento proprios de cada tipo, igual FF. */
+var WEAPON_AIM_PROFILES = {
+  fuzil:    { ads:15, recoil:0.92, adsSpread:0.80, sway:0.80, assist:1.00 },
+  smg:      { ads:18, recoil:0.80, adsSpread:0.90, sway:0.90, assist:1.05 },
+  escopeta: { ads:12, recoil:1.15, adsSpread:0.62, sway:1.10, assist:0.80 },
+  pistola:  { ads:19, recoil:0.85, adsSpread:0.85, sway:0.85, assist:0.95 },
+  awm:      { ads:24, recoil:1.00, adsSpread:0.35, sway:1.25, assist:0 },
+  melee:    { ads:15, recoil:1.00, adsSpread:1.00, sway:1.00, assist:0 }
+};
+function weaponCategory(wk){
+  if (wk === "rifle" || wk === "fuzil" || wk === "scar") return "fuzil";
+  if (wk === "mp40" || wk === "ump" || wk === "uzi") return "smg";
+  if (wk === "escopeta") return "escopeta";
+  if (wk === "pistola") return "pistola";
+  if (wk === "awm") return "awm";
+  if (wk === "bastao") return "melee";
+  return "fuzil"; /* arma desconhecida: comportamento normal */
+}
+function weaponAimProfile(wk){
+  return WEAPON_AIM_PROFILES[weaponCategory(wk)];
+}
 var _assistFrom = null, _assistTo = null, _assistDir = null;
 function wrapAngle(a){
   while (a > Math.PI) a -= Math.PI * 2;
@@ -19660,7 +19747,7 @@ function setAimOnTarget(on){
 function updateAimAssist(dt){
   var mode = aimModeOf();
   var weaponKey = currentWeaponKey();
-  var strength = aimFollowsTarget(mode, weaponKey) ? 1 : 0;
+  var strength = aimAssistStrengthOf(mode, weaponKey);
   var scopeLv = (typeof currentScope === "function") ? currentScope() : 0;
   aimAssistState.slow = 1;
   if (aimAssistState.dragUpT > 0) aimAssistState.dragUpT -= dt;
@@ -19692,7 +19779,8 @@ function updateAimAssist(dt){
      na Padrao (normal, 2x e 4x), so na Padrao */
   var scoped = aiming && scopeLv > 0;
   var cone = strength > 0
-    ? (scoped ? (scopeLv === 4 ? 0.075 : 0.095) : aiming ? 0.12 : 0.16)
+    ? (scoped ? (scopeLv === 4 ? 0.075 : 0.095) : aiming ? 0.12 : 0.16) *
+      (mode === "precisa" ? 0.65 : 1) /* Precisa: cone menor, controlada */
     : 0.07;
   var maxDist = scoped ? 125 : 78; /* luneta segue de mais longe */
   var best = null, bestAng = 9, bestYaw = 0, bestPitch = 0, bestDist = 0, bestVY = 0;
@@ -19717,7 +19805,7 @@ function updateAimAssist(dt){
     if (!bot.alive || bot.downed || bot.dropPhase === "plane") continue;
     if (bot.remote && typeof isTeammate === "function" && isTeammate(bot)) continue;
     if (csActive() && csIsAlly(bot)) continue;
-    var lead = strength > 0 ? (scoped ? 0.14 : 0.12) : 0;
+    var lead = strength > 0 ? (scoped ? 0.14 : 0.12) * (0.4 + 0.6 * strength) : 0;
     var tx = bp.x + (bot._aimVX || 0) * lead;
     var tz = bp.z + (bot._aimVZ || 0) * lead;
     var dx = tx - player.position.x, dz = tz - player.position.z;
@@ -19778,14 +19866,16 @@ function updateAimAssist(dt){
     }
     aimAssistState.losBadT = 0;
     aimAssistState.target = best;
-    /* Controle Total nem marca/travar no alvo; Precisa so marca
-       (informacao), sem puxar nem desacelerar. So a Padrao assiste. */
+    /* Controle Total nem marca/travar no alvo; Precisa marca e
+       acompanha so um pouquinho (forca 25%). Padrao assiste com a
+       forca ajustada nos Ajustes. */
     setAimOnTarget(mode !== "controle" && bestAng < 0.055 &&
                    bestDist < (scoped ? 115 : 60));
     if (strength > 0){
       var prox = 1 - Math.min(1, bestAng / cone);
-      /* desacelera o arrasto sobre o alvo (sensacao de grudar) */
-      aimAssistState.slow = 1 - 0.5 * prox;
+      /* desacelera o arrasto sobre o alvo (sensacao de grudar),
+         proporcional a forca: Precisa desacelera bem menos */
+      aimAssistState.slow = 1 - 0.5 * prox * strength;
       if (aiming || firing){
         /* Acompanhamento estilo FF: horizontal firme seguindo o alvo
            (quadril atirando puxa mais forte que ADS); vertical
@@ -19812,9 +19902,18 @@ function updateAimAssist(dt){
                     (scoped ? 0.45 : 0)) * dt;
         var capP = (bestPitch > 0 ? (flick ? 1.7 : 1.3) + (snap ? 0.6 : 0)
                     : bestVY < -2 ? 0.9 : (best.pose || 0) > 0 ? 0.55 : 0.3) * dt;
-        var stepYaw = Math.max(-capY, Math.min(capY, bestYaw * pullY));
+        /* passo proporcional a forca x categoria: acompanha suave,
+           sem travar no alvo nem passar dele (nunca oscila) */
+        var pullK = Math.min(1.15, strength *
+          weaponAimProfile(weaponKey).assist);
+        var stepYaw = Math.max(-capY, Math.min(capY, bestYaw * pullY)) * pullK;
         var stepPitch = Math.abs(bestPitch) < 0.01 ? 0
-          : Math.max(-capP, Math.min(capP, bestPitch * pullP));
+          : Math.max(-capP, Math.min(capP, bestPitch * pullP)) * pullK;
+        /* ANTI-CHAO: a assistencia NUNCA empurra a mira pra baixo de
+           onde o jogador deixou, salvo acompanhar alvo caindo/deitado
+           (ponto perseguido e peito/cabeca, nunca o chao) */
+        if (stepPitch < 0 && bestVY >= -2 && (best.pose || 0) === 0 &&
+            bestPitch > -0.03) stepPitch = 0;
         camYaw += stepYaw;
         camPitch = Math.max(-0.5, Math.min(0.65, camPitch + stepPitch));
       }
@@ -19862,9 +19961,11 @@ function updateAimPhysics(dt){
   state.bloom *= Math.exp(-(input.aiming ? 10 : 6.5) * dt);
   if (state.bloom < 0.00001) state.bloom = 0;
   /* abertura da mira perseguindo o alvo com mola */
+  var prof = weaponAimProfile(state.weapon);
   var target = aimSpreadTarget(w, state.speed || 0, !!state.running,
     state.grounded !== false, state.pose || 0, state.aim || 0, state.bloom) *
-    scopeSpreadMul() * (typeof gunPrecisionMult === "function" ? gunPrecisionMult() : 1);
+    scopeSpreadMul() * (1 - (1 - prof.adsSpread) * (state.aim || 0)) *
+    (typeof gunPrecisionMult === "function" ? gunPrecisionMult() : 1);
   aimSpringStep(state.aimSpread, state.aimSpreadVel, target, 160, 23, dt, _springOut);
   state.aimSpread = Math.max(0.0006, Math.min(0.09, _springOut[0]));
   state.aimSpreadVel = _springOut[1];
@@ -19873,7 +19974,8 @@ function updateAimPhysics(dt){
   state.breathT += dt * (state.aim > 0.03 ? 1 : 0.35);
   var swayAmp = settings.dynAim
     ? (state.aim || 0) * [0.0032, 0.002, 0.0012][state.pose || 0] *
-      (currentScope() === 4 ? 1.5 : currentScope() === 2 ? 1.2 : 1) : 0;
+      prof.sway *
+      (currentScope() === 4 ? 1.15 : currentScope() === 2 ? 1.05 : 1) : 0;
   state.swayX = Math.sin(state.breathT * 1.35) * swayAmp;
   state.swayY = Math.sin(state.breathT * 2.1 + 1.3) * swayAmp * 0.7;
   /* recuo com mola: camera/arma sobem no tiro e voltam suave;
@@ -20478,11 +20580,14 @@ function playerShoot(){
   /* recuo previsivel por arma: sobe sempre igual e volta suave;
      o desvio lateral segue um padrao fixo (sem sorteio escondido) */
   state.shotCount = (state.shotCount || 0) + 1;
+  var aimProf = weaponAimProfile(state.weapon);
+  var stab = scopeStabilityMul();
   state.recoilVel = Math.min(11, (state.recoilVel || 0) +
-    w.recoil * 9 * aimModeRecoilMul(aimModeOf(), state.weapon) *
+    w.recoil * 9 * aimProf.recoil * stab *
+    aimModeRecoilMul(aimModeOf(), state.weapon) *
     (myCharacter() === "atirador" ? (state.abilityUntil > performance.now() ? 0.25 : 0.75) : 1));
   state.kickVel = Math.min(1.6, (state.kickVel || 0) +
-    w.kick * 22 * (1 - 0.35 * (state.aim || 0)));
+    w.kick * 22 * aimProf.recoil * stab * (1 - 0.35 * (state.aim || 0)));
   state.kickYawVel = Math.max(-0.5, Math.min(0.5, (state.kickYawVel || 0) +
     w.kick * 1.5 * Math.sin(state.shotCount * 2.1)));
   state.bloom = Math.min(0.034, state.bloom + w.bloom * 1.8);
@@ -25013,7 +25118,7 @@ function updateCamera(dt){
     var fpZoom = scopeZoomFov(state.weapon);
     var wantFpFov = 62 + (fpZoom - 62) * aimK;
     if (Math.abs(camera.fov - wantFpFov) > 0.05){
-      camera.fov += (wantFpFov - camera.fov) * dampK(18, Math.min(dt, 0.05)); /* zoom FF: entra rapido */
+      camera.fov += (wantFpFov - camera.fov) * dampK(adsRate() + 6, Math.min(dt, 0.05)); /* zoom FF: entra junto com a mira */
       camera.updateProjectionMatrix();
     }
     if (sunLight){
@@ -25075,7 +25180,7 @@ function updateCamera(dt){
               : aimK > 0.02 ? 62 + (zoomFov - 62) * aimK
               : (state && state._fovRun) ? 67 : 62;
     if (Math.abs(camera.fov - wantFov) > 0.05){
-    camera.fov += (wantFov - camera.fov) * dampK(18, Math.min(dt, 0.05)); /* zoom FF: entra rapido */
+    camera.fov += (wantFov - camera.fov) * dampK(adsRate() + 6, Math.min(dt, 0.05)); /* zoom FF: entra junto com a mira */
     camera.updateProjectionMatrix();
   }
   if (sunLight){

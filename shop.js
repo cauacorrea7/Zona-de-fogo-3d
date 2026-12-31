@@ -1150,14 +1150,14 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v14:13",
-    novidades:"Denuncia so depois de morrer: vivo na " +
-      "partida nao tem botao; telando o jogador aparece " +
-      "🚩 DENUNCIAR com o nome dele e troca sozinho ao " +
-      "trocar de observado. Motivos novos: hack, aimbot, " +
-      "wallhack, speed hack, mira suspeita, abuso de " +
-      "bugs, comportamento inadequado e outros. No " +
-      "resultado e em Amigos continua igual." };
+  const MAIL_UPDATE = { version:"v17:22",
+    novidades:"Mira reformulada igual Free Fire: nao puxa " +
+      "pro chao, acompanha o inimigo suave sem travar, " +
+      "forca da assistencia ajustavel nos Ajustes, " +
+      "sensibilidade propria da Mira 2x e da 4x, mira " +
+      "por tipo de arma (fuzil, SMG, escopeta, pistola " +
+      "e AWM) e luneta mais firme e nitida. Confere nos " +
+      "Ajustes: Mira Padrao, Precisa e Controle Total." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
