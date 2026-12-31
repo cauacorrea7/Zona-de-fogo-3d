@@ -114,7 +114,7 @@
   <div class="logo">👑</div>
   <div>
     <h1>PAINEL DO DONO</h1>
-    <div class="ver">Zona de Fogo 3D · Painel v22:20</div>
+    <div class="ver">Zona de Fogo 3D · Painel v11:48</div>
   </div>
   <div class="sp"></div>
   <button class="hbtn hidden" id="btnRefresh" title="Atualizar">🔄</button>
@@ -1181,7 +1181,7 @@ function resetSeason(){
 }
 
 
-/* ---------- PAINEL ADMINISTRATIVO (v22:20) ----------
+/* ---------- PAINEL ADMINISTRATIVO (v22:42) ----------
    Banimentos, denúncias, anti-hack (só alerta, nunca bane
    sozinho), contas, estatísticas e histórico. Ação importante
    pede confirm() e ban pede motivo obrigatório. */
@@ -1284,23 +1284,51 @@ function proofHtml(proof){
       "🎬 Abrir prova (vídeo/print)</a>";
   return esc(proof);
 }
+function reportStatusPill(r){
+  if (r.status === "pendente") return "<span class='pill bad'>⏳ pendente</span>";
+  if (r.status === "em-analise") return "<span class='pill gold'>🔎 em análise</span>";
+  if (r.status === "rejeitada") return "<span class='pill'>❌ rejeitada</span>";
+  return "<span class='pill ok'>✅ resolvida</span>";
+}
 function reportRow(r){
-  var pend = r.status === "pendente";
+  var open = r.status === "pendente" || r.status === "em-analise";
+  var fs = r.fromStats || {};
   return "<div class='item'><div class='t'>🚩 " + esc(r.targetName) +
     " <span class='muted'>ID " + r.targetId + "</span> " +
-    (pend ? "<span class='pill bad'>⏳ pendente</span>"
-          : "<span class='pill ok'>✅ resolvida</span>") + "</div>" +
+    reportStatusPill(r) +
+    (r.alertId ? "<span class='pill gold'>🛡️ anti-hack ligado</span>" : "") +
+    "</div>" +
     "<div class='muted' style='margin-top:4px'>Denunciado por " +
-    esc(r.fromName) + " (ID " + r.fromId + ") · " + when(r.at) + "</div>" +
-    "<div style='margin-top:6px'>Motivo: <b>" + esc(r.reason) + "</b></div>" +
+    esc(r.fromName) + " (ID " + r.fromId + ") · " + when(r.at) +
+    (fs.made ? " · já fez " + fs.made + " denúncia(s), " +
+      (fs.rejected || 0) + " rejeitada(s)" : "") + "</div>" +
+    (fs.flagged ? "<div style='margin-top:4px'><span class='pill bad'>" +
+      "⚠️ denunciante com muitas rejeitadas — confere a prova</span></div>" : "") +
+    "<div style='margin-top:6px'>Motivo: <b>" +
+    esc(r.reasonLabel || r.reason) + "</b></div>" +
+    (r.description ? "<div style='margin-top:4px'>Descrição: " +
+      esc(r.description) + "</div>" : "") +
     "<div style='margin-top:4px'>Prova: " + proofHtml(r.proof) + "</div>" +
-    (pend
-      ? "<button class='btn small red' onclick=\"punishReport('" + r.id +
+    ((r.matchId || r.mode || r.source)
+      ? "<div class='muted' style='margin-top:4px'>Partida: " +
+        esc(r.matchId || "—") + (r.mode ? " · modo " + esc(r.mode) : "") +
+        (r.source ? " · de onde denunciou: " + esc(r.source) : "") +
+        "</div>" : "") +
+    (open
+      ? (r.status === "pendente"
+          ? "<button class='btn small' onclick=\"analiseReport('" + r.id +
+            "')\">🔎 EM ANÁLISE</button>" : "") +
+        "<button class='btn small' onclick=\"warnReport('" + r.id +
         "','" + esc(r.targetName).replace(/'/g, "") +
-        "')\">🔨 PUNIR (BANIR)</button>" +
+        "')\">⚠️ ADVERTIR</button>" +
+        "<button class='btn small red' onclick=\"punishReport('" + r.id +
+        "','" + esc(r.targetName).replace(/'/g, "") +
+        "')\">🔨 SUSPENDER / BANIR</button>" +
         "<button class='btn small green' onclick=\"resolveReport('" +
-        r.id + "')\">✅ RESOLVER SEM PUNIR</button>"
-      : "<div class='muted' style='margin-top:6px'>Resolvida por " +
+        r.id + "')\">✅ RESOLVER SEM PUNIR</button>" +
+        "<button class='btn small ghost' onclick=\"rejectReport('" +
+        r.id + "')\">❌ REJEITAR</button>"
+      : "<div class='muted' style='margin-top:6px'>Concluída por " +
         esc(r.resolvedBy || "") + " em " + when(r.resolvedAt) +
         (r.resolution ? " — " + esc(r.resolution) : "") + "</div>") +
     "</div>";
@@ -1308,51 +1336,77 @@ function reportRow(r){
 function renderDenuncias(){
   var reports = adm().reports || [];
   var pend = reports.filter(function(r){ return r.status === "pendente"; });
-  var done = reports.filter(function(r){ return r.status !== "pendente"; });
+  var anal = reports.filter(function(r){ return r.status === "em-analise"; });
+  var done = reports.filter(function(r){
+    return r.status === "resolvida" || r.status === "rejeitada"; });
   $("tab-denuncias").innerHTML =
-    "<div class='card'><h2>📩 Denúncias pendentes (" + pend.length + ")</h2>" +
-    "<p class='muted'>Jogador denuncia pelo jogo em 👥 Amigos → buscar → " +
-    "🚩 DENUNCIAR. Confere a prova antes de punir.</p>" +
+    "<div class='card'><h2>📩 DENÚNCIAS pendentes (" + pend.length + ")</h2>" +
+    "<p class='muted'>Jogador denuncia na partida (telando/no resultado) " +
+    "ou em 👥 Amigos. <b>Quantidade de denúncia não bane ninguém</b>: " +
+    "confere a prova e decide — advertir, suspender, banir ou rejeitar. " +
+    "Quem denunciou recebe aviso no correio quando concluir.</p>" +
     (pend.length ? pend.map(reportRow).join("")
       : "<p class='muted'>Nenhuma denúncia pendente. 🎉</p>") + "</div>" +
-    "<div class='card'><h2>✅ Resolvidas</h2>" +
+    "<div class='card'><h2>🔎 Em análise (" + anal.length + ")</h2>" +
+    (anal.length ? anal.map(reportRow).join("")
+      : "<p class='muted'>Nenhuma em análise.</p>") + "</div>" +
+    "<div class='card'><h2>✅ Concluídas (resolvidas/rejeitadas)</h2>" +
     (done.length ? done.map(reportRow).join("")
       : "<p class='muted'>Nenhuma ainda.</p>") + "</div>";
+}
+function reportAction(body, okMsg){
+  api("/api/dono/denuncia-resolver", body).then(function(j){
+    if (!checkAuth(j)) return;
+    if (!j.ok){ toast(failMsg(j), true); return; }
+    toast(okMsg);
+    refresh();
+  });
+}
+function analiseReport(id){
+  reportAction({ reportId:id, action:"analise" },
+    "🔎 Denúncia em análise.");
+}
+function warnReport(id, name){
+  var note = prompt("⚠️ Advertir " + name +
+    " (chega no correio dele).\nTexto da advertência (opcional):", "");
+  if (note === null) return;
+  if (!confirm("⚠️ Enviar advertência pra " + name +
+      " e concluir a denúncia?")) return;
+  reportAction({ reportId:id, action:"advertir", reason:note.trim() },
+    "⚠️ Advertência enviada pra " + name + ".");
 }
 function resolveReport(id){
   if (!confirm("✅ Resolver essa denúncia SEM punir?")) return;
   var reason = prompt("Como resolveu? (opcional)") || "";
-  api("/api/dono/denuncia-resolver", { reportId:id, action:"resolver",
-    reason:reason }).then(function(j){
-    if (!checkAuth(j)) return;
-    if (!j.ok){ toast(failMsg(j), true); return; }
-    toast("✅ Denúncia resolvida.");
-    refresh();
-  });
+  reportAction({ reportId:id, action:"resolver", reason:reason },
+    "✅ Denúncia resolvida.");
+}
+function rejectReport(id){
+  if (!confirm("❌ Rejeitar essa denúncia (não comprovada)?")) return;
+  var reason = prompt("Por que rejeitou? (opcional)") || "";
+  reportAction({ reportId:id, action:"rejeitar", reason:reason },
+    "❌ Denúncia rejeitada.");
 }
 function punishReport(id, name){
-  var daysTxt = prompt("🔨 Banir " + name + " por quantos dias?\n" +
-    (isOwnerAdmin() ? "0 = permanente." : "Moderador: 1 a 30 dias."), "7");
+  var daysTxt = prompt("🔨 Suspender/banir " + name + " por quantos dias?\n" +
+    (isOwnerAdmin() ? "0 = banimento permanente." :
+      "Moderador: suspensão de 1 a 30 dias."), "7");
   if (daysTxt === null) return;
   var days = Math.floor(Number(daysTxt));
   var kind = days === 0 ? "permanente" : "temporario";
   if (kind === "temporario" && !(days >= 1)){
     toast("❌ Dias inválidos.", true); return; }
-  var reason = prompt("Motivo do banimento (obrigatório — ele vê):",
+  var reason = prompt("Motivo da punição (obrigatório — ele vê):",
     "Denúncia confirmada pela administração");
   if (!reason || !reason.trim()){
-    toast("❌ Motivo do banimento é obrigatório.", true); return; }
-  if (!confirm("🔨 Banir " + name + " (" +
-      (kind === "permanente" ? "PERMANENTE" : days + " dias") +
-      ") e resolver a denúncia?\nMotivo: " + reason.trim()))
+    toast("❌ Motivo da punição é obrigatório.", true); return; }
+  if (!confirm("🔨 " + (kind === "permanente"
+      ? "Banir PERMANENTE " : "Suspender por " + days + " dias ") +
+      name + " e concluir a denúncia?\nMotivo: " + reason.trim()))
     return;
-  api("/api/dono/denuncia-resolver", { reportId:id, action:"punir",
-    kind:kind, days:days, reason:reason.trim() }).then(function(j){
-    if (!checkAuth(j)) return;
-    if (!j.ok){ toast(failMsg(j), true); return; }
-    toast("🔨 " + name + " punido e denúncia resolvida.");
-    refresh();
-  });
+  reportAction({ reportId:id, action:"punir",
+    kind:kind, days:days, reason:reason.trim() },
+    "🔨 " + name + " punido e denúncia concluída.");
 }
 
 /* ---------- ANTI-HACK ---------- */

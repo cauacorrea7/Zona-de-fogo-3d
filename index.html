@@ -2733,6 +2733,35 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   .teamSlot .tn{font-weight:900;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .teamSlot .tr{color:var(--dim);font-size:11.5px;font-weight:800;margin-top:3px;line-height:1.35;}
   .teamSlot .plus{font-size:30px;font-weight:900;color:#ffd23e;line-height:1.2;}
+  .teamSlot .tart{width:44px;height:44px;object-fit:cover;border-radius:50%;
+    border:2px solid #ffd23e;animation:teamBob 1.6s ease-in-out infinite;}
+  @keyframes teamBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .teamSlot.speaking{border-color:#37d67a;box-shadow:0 0 0 3px rgba(55,214,122,.7);}
+  .teamMiniBtns{display:flex;gap:4px;justify-content:center;margin-top:5px;flex-wrap:wrap;}
+  .teamMiniBtns button{min-height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.4);
+    background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:900;font-size:11px;padding:2px 7px;cursor:pointer;}
+  .teamModes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;}
+  .teamModes button{flex:1 1 30%;min-height:46px;border-radius:11px;border:2px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:900;font-size:12.5px;cursor:pointer;}
+  .teamModes button.on{background:linear-gradient(180deg,#ffd23e,#ff8a1e);color:#241300;border-color:#fff;}
+  .teamModes button:disabled{opacity:.55;}
+  #teamChatLog{max-height:130px;overflow-y:auto;background:rgba(0,0,0,.35);border-radius:11px;
+    padding:7px 9px;font-size:13px;font-weight:700;text-align:left;margin-top:8px;}
+  #teamChatLog .cm{margin:2px 0;word-break:break-word;}
+  #teamChatRow{display:flex;gap:6px;margin-top:6px;}
+  #teamChatInput{flex:1;min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.1);color:#fff;font:inherit;padding:0 10px;}
+  #btnTeamChatSend,#btnTeamMic{min-height:44px;border-radius:11px;border:0;font:inherit;font-weight:900;cursor:pointer;padding:0 13px;}
+  #btnTeamChatSend{background:#37d67a;color:#06280f;}
+  #btnTeamMic{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);}
+  #btnTeamMic.on{background:#e03131;color:#fff;}
+  #btnTeamHud{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));
+    bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:25;display:none;
+    min-height:46px;border-radius:999px;border:2px solid rgba(255,255,255,.6);
+    background:rgba(8,16,28,.8);color:#fff;font:inherit;font-weight:900;padding:0 14px;cursor:pointer;}
+  #teamHudPanel{position:absolute;left:8px;bottom:calc(204px + env(safe-area-inset-bottom,0px));
+    z-index:26;display:none;width:min(320px,86vw);background:rgba(8,16,28,.94);
+    border:2px solid rgba(255,210,62,.7);border-radius:15px;padding:10px;color:#fff;}
   #rkCallList{margin-top:10px;}
   #inviteBanner{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));
     transform:translateX(-50%);z-index:90;width:min(430px,94vw);display:none;
@@ -2988,7 +3017,21 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   #btnSpecExit{background:linear-gradient(180deg,#ffb02e,#ff8a1e);color:#241300;box-shadow:0 5px 0 #a85a00;}
   #btnSpecReport{background:rgba(255,71,87,.22);color:#ffb3ba;border:2px solid rgba(255,71,87,.75);}
   #btnEndReport{background:rgba(255,71,87,.2);color:#ffb3ba;border:2px solid rgba(255,71,87,.75);}
-  /* DENUNCIAR estilo FF (v22:44): motivos prontos, simples */
+  /* DENUNCIAR no Contra Squad (v11:45): botao na partida + lista dos 8 */
+  #btnCsReport{position:absolute;top:calc(104px + env(safe-area-inset-top,0px));right:10px;
+    z-index:17;display:none;min-height:42px;padding:6px 14px;border-radius:999px;cursor:pointer;
+    font:inherit;font-size:14px;font-weight:900;color:#ffb3ba;
+    background:rgba(60,8,16,.82);border:2px solid rgba(255,71,87,.8);}
+  #btnCsReport.on{display:block;}
+  #csReportOverlay{z-index:71;}
+  .csRepRow{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;
+    border-radius:12px;border:2px solid rgba(255,255,255,.25);margin-bottom:7px;
+    background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:900;
+    padding:8px 12px;text-align:left;cursor:pointer;}
+  .csRepRow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .csRepRow.blue{border-left:6px solid #4dabf7;} .csRepRow.red{border-left:6px solid #ff6b6b;}
+  .csRepRow:disabled{opacity:.45;cursor:default;}
+  /* DENUNCIAR estilo FF (v11:45): motivos prontos, simples */
   #reportOverlay{z-index:70;}
   .repReasons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0;}
   .repReasons button{min-height:48px;border-radius:12px;border:2px solid rgba(255,255,255,.3);
@@ -3133,6 +3176,18 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
 <div id="fsMsg" role="status" aria-live="polite"></div>
 
 <div id="hud">
+  <button id="btnTeamHud" type="button">👥 EQUIPE 💬</button>
+  <div id="teamHudPanel">
+    <div style="font-weight:900">👥 Chat e voz da equipe</div>
+    <div id="teamHudMembers" style="font-size:12.5px;font-weight:800;margin:6px 0"></div>
+    <div id="teamHudLog" style="max-height:110px;overflow-y:auto;font-size:13px;font-weight:700"></div>
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <input id="teamHudInput" maxlength="200" placeholder="Mensagem…" autocomplete="off"
+        style="flex:1;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:inherit;padding:0 9px">
+      <button id="btnTeamHudMic" type="button" style="min-height:42px;border-radius:10px;border:0;font:inherit;font-weight:900;padding:0 11px">🎤</button>
+      <button id="btnTeamHudSend" type="button" style="min-height:42px;border-radius:10px;border:0;background:#37d67a;color:#06280f;font:inherit;font-weight:900;padding:0 11px">ENVIAR</button>
+    </div>
+  </div>
   <div id="hpWrap" aria-label="Vida e EP">
     <div id="armorBars">
       <div class="armorRow empty" id="vestRow"><span class="aIco" id="vestIco"></span><span class="aLv" id="vestLv">SEM</span><div class="armorTrack"><div class="armorFill" id="vestFill"></div></div><span class="aDur" id="vestDur"></span></div>
@@ -3164,6 +3219,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   </div>
   <div id="csPartners" aria-label="Vida dos parceiros"></div>
   <div id="csCoins">🪙 500</div>
+  <button id="btnCsReport" type="button">🚩 DENUNCIAR</button>
   <div id="csBanner"></div>
   <button id="btnCsShop" type="button">🛒 COMPRAS DA RODADA</button>
   <div id="csShop" aria-label="Loja da rodada do Contra Squad">
@@ -3559,7 +3615,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v22:44</div>
+  <div id="buildTag">v11:48</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3621,12 +3677,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v22:44.", false);
+      "Confere se no canto do lobby aparece v11:48.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v22:44.", true);
+      "e confere se no canto do lobby aparece v11:48.", true);
   }
 }, 7000);
 </script>
@@ -3696,6 +3752,24 @@ setTimeout(function(){
       <div id="rkTeamBox">
         <div style="font-weight:900;font-size:16px;text-align:center">👥 TUA EQUIPE <span id="rkTeamCount">1/4</span></div>
         <div class="teamSlots" id="rkTeamSlots"></div>
+        <div style="font-weight:900;font-size:13px;text-align:center">🎮 MODO (líder escolhe)</div>
+        <div class="teamModes" id="teamModes">
+          <button type="button" data-tmode="ranqueada">🏆 Ranqueada</button>
+          <button type="button" data-tmode="classico">⚔️ Battle Royale</button>
+          <button type="button" data-tmode="cs">🔵🔴 Contra Squad</button>
+          <button type="button" data-tmode="personalizada">🛠️ Personalizada</button>
+          <button type="button" data-tmode="treinamento">🎯 Treinamento</button>
+        </div>
+        <div class="panelBtns">
+          <button class="btnGhost" id="btnTeamClosed" type="button">🔓 EQUIPE ABERTA</button>
+          <button class="btnGhost" id="btnTeamChar" type="button">👤🔄 TROCAR PERSONAGEM</button>
+        </div>
+        <div id="teamChatLog"><div class="cm">💬 Chat da equipe — fala com teu esquadrão aqui e na partida.</div></div>
+        <div id="teamChatRow">
+          <input id="teamChatInput" maxlength="200" placeholder="Mensagem pra equipe…" autocomplete="off">
+          <button id="btnTeamMic" type="button">🎤 MIC</button>
+          <button id="btnTeamChatSend" type="button">ENVIAR</button>
+        </div>
         <div class="panelBtns">
           <button class="btnMain" id="btnRkInvite" type="button">➕ CONVIDAR AMIGO</button>
         </div>
@@ -4764,6 +4838,18 @@ setTimeout(function(){
       <button id="btnHudSave" style="flex:1;min-height:48px;border-radius:12px;border:0;background:#25b85c;color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer">✅ SALVAR</button>
       <button id="btnHudCancel" style="flex:1;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-weight:900;font-size:15px;cursor:pointer">CANCELAR</button>
       <button id="btnHudReset" style="flex:1;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-weight:900;font-size:15px;cursor:pointer">↩ PADRÃO</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="csReportOverlay" style="display:none">
+  <div class="panel" style="width:min(560px,96vw);max-height:94dvh;overflow-y:auto">
+    <h2>🚩 DENUNCIAR — CONTRA SQUAD</h2>
+    <p class="note">Escolhe o jogador da partida (azul e vermelho).
+      Bot não se denuncia.</p>
+    <div id="csRepList"></div>
+    <div class="panelBtns">
+      <button class="btnGhost" id="btnCsRepCancel" type="button">VOLTAR</button>
     </div>
   </div>
 </div>
@@ -15427,7 +15513,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v22:44";
+var BUILD_TAG = "v11:48";
 try{ document.getElementById("buildTag").textContent = BUILD_TAG; }catch(e){}
 var threeLoaded = false;
 function ensureThree(){
@@ -16452,7 +16538,7 @@ function csExitArena(){
     csMode.saved = null;
   }
   document.body.classList.remove("csMode");
-  ["csHud","csPartners","csCoins","csBanner","btnCsShop","csShop"].forEach(function(id){
+  ["csHud","csPartners","csCoins","csBanner","btnCsShop","csShop","btnCsReport"].forEach(function(id){
     var el = $(id); if (el) el.classList.remove("on");
   });
   csMode.shopOpen = false;
@@ -16608,6 +16694,8 @@ function csActors(){
     out.push({ id:b.id || b.name, name:b.name, team:t,
                alive:!!b.alive, kills:b.csKills != null ? b.csKills : (b.kills || 0),
                me:false, hp:Math.max(0, b.hp || 0),
+               accountId:b.accountId || null, remote:!!b.remote,
+               botFlag:!!b.botFlag,
                maxHp:b.maxHp || MAX_HP,
                downed:!!(b.alive && b.downed) });
   });
@@ -16621,10 +16709,13 @@ function csFmtClock(sec){
 function csRenderHud(force){
   if (!csActive()) return;
   /* HUD tem que APARECER: placar/cronometro/parceiros/moedas */
-  ["csHud","csPartners","csCoins"].forEach(function(id){
+  ["csHud","csPartners","csCoins","btnCsReport"].forEach(function(id){
     var el = $(id); if (el) el.classList.add("on");
   });
   var actors = csActors();
+  /* guarda os 8 da partida pra denunciar durante e no resultado,
+     mesmo depois que os remotos saem da tela */
+  if (actors.length > 1) csMode.reportRoster = actors;
   var left = csPhaseLeft();
   var sig = [csMode.scoreBlue, csMode.scoreRed, csMode.round, csMode.phase,
              left, csMode.coins, csMode.lastWinner, csMode.team,
@@ -16963,6 +17054,9 @@ function csShowResult(ev, res, xpRes){
     : "⭐ Level e patente CS guardados só neste celular.";
   $("btnSpectate").style.display = "none";
   $("btnEndLike").style.display = "none";
+  $("btnEndReport").style.display =
+    (csMode.reportRoster || []).some(function(a){
+      return !a.me && a.remote && a.accountId && !a.botFlag; }) ? "" : "none";
   $("btnAgain").textContent = "🔵🔴 JOGAR OUTRA";
   $("respawnMsg").style.display = "none";
   stopSpectate();
@@ -18472,7 +18566,8 @@ function updateResultLikeBtn(){
   var btn = $("btnEndLike"); if (!btn) return;
   var t = resultLikeTarget();
   var erb = $("btnEndReport");
-  if (erb) erb.style.display = reportableBot(t) ? "" : "none";
+  if (erb && !(csMode.resultShown && csMode.reportRoster))
+    erb.style.display = reportableBot(t) ? "" : "none";
   if (!t){ btn.style.display = "none"; return; }
   btn.style.display = "";
   var liked = !!spectate.liked[t.id || t.name];
@@ -28318,6 +28413,7 @@ function createTeam(){
     if (!j.ok){ rkMsg("❌ Não consegui criar a equipe. Tenta de novo."); return; }
     teamParty = { code:j.party.code, memberKey:j.memberKey,
                   memberToken:j.memberToken, party:j.party };
+    saveTeamSession();
     rkMsg("👥 Equipe criada! Toca em ➕ CONVIDAR AMIGO e chama ele aqui dentro do jogo.");
     renderTeamBox(); startTeamPoll();
   }).catch(function(){ rkMsg("❌ Sem conexão pra criar a equipe."); });
@@ -28328,13 +28424,15 @@ function joinTeamByCode(code){
   return apiPost("/api/team/join", { code:code, name:name,
       color:settings.color, sessionToken:account.token, character:myCharacter() }).then(function(j){
     if (!j.ok){
-      rkMsg(j.error === "equipe_cheia" ? "❌ Essa equipe já está cheia (4)."
+      rkMsg(j.error === "equipe_fechada" ? "🔒 Essa equipe tá fechada pra novos jogadores."
+        : j.error === "equipe_cheia" ? "❌ Essa equipe já está cheia (4)."
         : j.error === "equipe_na_fila" ? "❌ Essa equipe já entrou na fila."
         : "❌ Equipe não encontrada — confere o código.");
       return false;
     }
     teamParty = { code:j.party.code, memberKey:j.memberKey,
                   memberToken:j.memberToken, party:j.party };
+    saveTeamSession();
     setRkTeamMode("equipe");
     rkMsg("👥 Você entrou na equipe! Espera o líder tocar em JOGAR.");
     renderTeamBox(); startTeamPoll();
@@ -28353,10 +28451,21 @@ function renderTeamBox(){
     var m = members[i];
     if (m){
       var rk = m.ranked ? m.ranked.label : "Bronze 1";
-      html += '<div class="teamSlot full"><div class="tn">' +
-        (m.leader ? "👑 " : "") + escHtml(m.name) + '</div>' +
-        '<div class="tr">🏆 ' + escHtml(rk) + '<br>Lv. ' + (m.level || 1) +
-        ' · ' + (m.online ? "🟢 online" : "⚪") + '</div></div>';
+      var cd = (typeof charDef === "function") ? charDef(m.character) : null;
+      var meLeader = party && party.leaderId === (teamParty && teamParty.memberKey);
+      html += '<div class="teamSlot full' + (m.speaking ? " speaking" : "") + '">' +
+        (cd && cd.art ? '<img class="tart" src="' + cd.art + '" alt="">' : "") +
+        '<div class="tn">' + (m.leader ? "👑 " : "") + escHtml(m.name) +
+        (m.mic ? " 🎤" : "") + '</div>' +
+        '<div class="tr">' + (cd ? cd.icon + " " + escHtml(cd.name) + "<br>" : "") +
+        (m.skin ? "👕 " + escHtml(String(m.skin)) + "<br>" : "") +
+        '🏆 ' + escHtml(rk) + '<br>Lv. ' + (m.level || 1) +
+        ' · ' + (m.online ? "🟢 online" : "⚪ offline") + '</div>' +
+        (meLeader && !m.leader
+          ? '<div class="teamMiniBtns">' +
+            '<button type="button" data-ttransfer="' + escHtml(m.key) + '">👑 LÍDER</button>' +
+            '<button type="button" data-tkick="' + escHtml(m.key) + '">🚪 EXPULSAR</button></div>'
+          : "") + '</div>';
     } else {
       html += '<div class="teamSlot"><div class="plus">➕</div>' +
         '<div class="tr">vaga livre<br>chama um amigo</div></div>';
@@ -28370,31 +28479,55 @@ function renderTeamBox(){
     : party.state !== "lobby" ? "⏳ NA FILA…"
     : isLeader ? "🏆 JOGAR EM EQUIPE (" + members.length + "/4)"
     : "⏳ ESPERANDO O LÍDER JOGAR";
+  var modeNames = { ranqueada:"🏆 Ranqueada", classico:"⚔️ Battle Royale",
+    cs:"🔵🔴 Contra Squad", personalizada:"🛠️ Personalizada",
+    treinamento:"🎯 Treinamento" };
+  var curMode = party ? (party.mode || "ranqueada") : "ranqueada";
+  document.querySelectorAll("#teamModes [data-tmode]").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-tmode") === curMode);
+    b.disabled = !isLeader || !party || party.state !== "lobby";
+  });
+  var closedBtn = $("btnTeamClosed");
+  if (closedBtn){
+    closedBtn.textContent = party && party.closed
+      ? "🔒 EQUIPE FECHADA" : "🔓 EQUIPE ABERTA";
+    closedBtn.disabled = !isLeader || !party;
+  }
+  startBtn.textContent = party && party.state === "lobby"
+    ? (isLeader ? "▶ JOGAR " + (modeNames[curMode] || "") +
+        " (" + members.length + "/4)"
+      : "⏳ ESPERANDO O LÍDER JOGAR")
+    : startBtn.textContent;
   $("rkTeamHint").textContent = isLeader
-    ? "Tu é o líder 👑: chama os amigos e toca em JOGAR — todo mundo cai na mesma partida. Bots completam a equipe e os adversários."
-    : "O líder toca em JOGAR e todo mundo cai na mesma partida. Sem fogo amigo; quem cair, o companheiro levanta 🆘";
+    ? "Tu é o líder 👑: escolhe o modo, chama os amigos e toca em JOGAR. Só inicia com todo mundo online. Sem fogo amigo; quem cair, o companheiro levanta 🆘"
+    : "O líder escolhe o modo e toca em JOGAR — todo mundo cai junto. Sem fogo amigo; quem cair, o companheiro levanta 🆘";
+  renderTeamChat();
+  updateTeamHudBtn();
 }
 function startTeamPoll(){
   if (teamPollTimer) clearInterval(teamPollTimer);
   teamPollTimer = setInterval(pollTeam, 1200);
 }
 function pollTeam(){
-  if (!teamParty || document.hidden) return;
+  if (!teamParty) return;
   apiPost("/api/team/state", teamAuthBody()).then(function(j){
-    if (!j.ok) return;
+    if (!j.ok){
+      if (j.error === "equipe_nao_encontrada" ||
+          j.error === "sem_acesso_equipe"){
+        teamParty = null; clearTeamSession(); renderTeamBox();
+      }
+      return;
+    }
     teamParty.party = j.party;
+    (j.signals || []).forEach(handleVoiceSignal);
+    renderTeamChat(); updateTeamHudBtn();
     if (j.party.state === "lobby") renderTeamBox();
     /* lider iniciou: entra na sala da fila junto com a equipe */
     if (j.join && (!online.active || online.code !== j.join.code ||
         online.id !== j.join.id)){
       var name = account.profile ? account.profile.name : onlineName();
       $("endOverlay").style.display = "none";
-      enterRoom(j.join, name, { ranked:true });
-      updateQueueUi();
-      if (rkQueueTimer) clearInterval(rkQueueTimer);
-      rkQueueTimer = setInterval(updateQueueUi, 500);
-      if (j.join.ranked && j.join.ranked.state === "playing")
-        onRankedStart(j.join.ranked);
+      enterTeamJoin(j.join, name);
     }
   }).catch(function(){});
 }
@@ -28437,8 +28570,13 @@ function callFriendToTeam(playerId, btn){
       if (btn){ btn.disabled = false; btn.textContent = "📣 CHAMAR"; }
       return;
     }
-    if (btn) btn.textContent = "✅ CHAMADO!";
-    rkMsg("📣 Convite enviado dentro do jogo! Ele aceita na tela dele e cai aqui na equipe 👥");
+    if (btn){
+      btn.textContent = "❌ CANCELAR CONVITE";
+      btn.disabled = false;
+      btn.setAttribute("data-cancel-call", playerId);
+      btn.removeAttribute("data-call");
+    }
+    rkMsg("📣 Convite entregue! Ele aceita na tela dele e cai aqui na equipe 👥 (vale 30 min)");
   }).catch(function(){
     rkMsg("❌ Sem conexão pra chamar.");
     if (btn){ btn.disabled = false; btn.textContent = "📣 CHAMAR"; }
@@ -28488,6 +28626,203 @@ function answerInvite(accept){
   openRanked();
   joinTeamByCode(inv.code);
 }
+
+/* ===== EQUIPE COMPLETA (v11:48): modos, chat, voz, reconexao ===== */
+function saveTeamSession(){
+  try{ if (teamParty) localStorage.setItem("zf3d-team", JSON.stringify({
+    code:teamParty.code, memberKey:teamParty.memberKey,
+    memberToken:teamParty.memberToken })); }catch(e){}
+}
+function clearTeamSession(){
+  try{ localStorage.removeItem("zf3d-team"); }catch(e){}
+}
+function restoreTeamSession(){
+  try{
+    var raw = localStorage.getItem("zf3d-team");
+    if (!raw || teamParty) return;
+    var saved = JSON.parse(raw);
+    if (!saved || !saved.code || !saved.memberToken) return;
+    teamParty = { code:saved.code, memberKey:saved.memberKey,
+                  memberToken:saved.memberToken, party:null };
+    startTeamPoll(); pollTeam();
+  }catch(e){}
+}
+setTimeout(restoreTeamSession, 1500);
+function enterTeamJoin(join, name){
+  var mode = join.partyMode || "ranqueada";
+  if (mode === "cs" || join.cs){
+    enterRoom(join, name, { cs:true });
+    return;
+  }
+  if (mode === "ranqueada"){
+    enterRoom(join, name, { ranked:true });
+    updateQueueUi();
+    if (rkQueueTimer) clearInterval(rkQueueTimer);
+    rkQueueTimer = setInterval(updateQueueUi, 500);
+    if (join.ranked && join.ranked.state === "playing")
+      onRankedStart(join.ranked);
+    return;
+  }
+  /* classico / personalizada / treinamento: sala junta, joga ja */
+  enterRoom(join, name, {});
+  $("onlineOverlay").style.display = "none";
+  $("rankedOverlay").style.display = "none";
+  if (join.training)
+    feed("🎯 TREINAMENTO em equipe: atira nos alvos parados. Sem patente, sem recompensa — sai quando quiser.");
+  else if (mode === "personalizada")
+    feed("🛠️ Partida personalizada da equipe! Código da sala: " + join.code);
+  startOnlinePlay();
+}
+function teamChatHtml(){
+  var chat = (teamParty && teamParty.party && teamParty.party.chat) || [];
+  if (!chat.length)
+    return '<div class="cm">💬 Chat da equipe — fala com teu esquadrão aqui e na partida.</div>';
+  return chat.map(function(c){
+    return '<div class="cm"><b>' + escHtml(c.from) + ':</b> ' +
+      escHtml(c.text) + '</div>';
+  }).join("");
+}
+function renderTeamChat(){
+  var html = teamChatHtml();
+  var log = $("teamChatLog"); if (log) log.innerHTML = html;
+  var hudLog = $("teamHudLog"); if (hudLog) hudLog.innerHTML = html;
+  var mem = $("teamHudMembers");
+  if (mem && teamParty && teamParty.party){
+    mem.innerHTML = teamParty.party.members.map(function(m){
+      var muted = voiceMuted[m.key];
+      return (m.leader ? "👑 " : "") + escHtml(m.name) +
+        (m.speaking ? " 🔊 falando" : m.mic ? " 🎤" : "") +
+        (m.key !== teamParty.memberKey
+          ? ' <button type="button" data-vmute="' + escHtml(m.key) +
+            '" style="min-height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:900;font-size:11px">' +
+            (muted ? "🔇 silenciado" : "🔊 silenciar") + "</button>"
+          : "");
+    }).join("<br>");
+  }
+}
+function sendTeamChat(inputId){
+  var input = $(inputId);
+  var text = input ? input.value.trim() : "";
+  if (!text || !teamParty) return;
+  input.value = "";
+  apiPost("/api/team/chat", teamAuthBody({ text:text })).then(function(j){
+    if (j.ok){ teamParty.party = j.party; renderTeamChat(); }
+  }).catch(function(){});
+}
+function updateTeamHudBtn(){
+  var btn = $("btnTeamHud");
+  if (btn) btn.style.display = teamParty ? "block" : "none";
+}
+/* voz WebRTC em malha (ate 4): sinalizacao pelo /api/team/state */
+var voiceStream = null, voicePeers = {}, voiceMuted = {}, voiceOn = false;
+function voiceSignal(toKey, data){
+  apiPost("/api/team/voice-signal",
+    teamAuthBody({ toKey:toKey, data:data })).catch(function(){});
+}
+function ensurePeer(key){
+  if (voicePeers[key]) return voicePeers[key];
+  var pc = new RTCPeerConnection({ iceServers:[
+    { urls:"stun:stun.l.google.com:19302" }] });
+  voicePeers[key] = pc;
+  if (voiceStream) voiceStream.getTracks().forEach(function(tr){
+    pc.addTrack(tr, voiceStream); });
+  pc.onicecandidate = function(e){
+    if (e.candidate) voiceSignal(key, { ice:e.candidate });
+  };
+  pc.ontrack = function(e){
+    var audio = document.getElementById("voice-" + key);
+    if (!audio){
+      audio = document.createElement("audio");
+      audio.id = "voice-" + key; audio.autoplay = true;
+      audio.playsInline = true; document.body.appendChild(audio);
+    }
+    audio.srcObject = e.streams[0];
+    audio.muted = !!voiceMuted[key];
+    audio.play().catch(function(){});
+  };
+  return pc;
+}
+function handleVoiceSignal(sig){
+  if (!voiceOn || !sig || !sig.data) return;
+  var pc = ensurePeer(sig.fromKey), d = sig.data;
+  if (d.sdp && d.sdp.type === "offer"){
+    pc.setRemoteDescription(new RTCSessionDescription(d.sdp))
+      .then(function(){ return pc.createAnswer(); })
+      .then(function(ans){
+        return pc.setLocalDescription(ans).then(function(){
+          voiceSignal(sig.fromKey, { sdp:pc.localDescription }); });
+      }).catch(function(){});
+  } else if (d.sdp && d.sdp.type === "answer"){
+    pc.setRemoteDescription(new RTCSessionDescription(d.sdp))
+      .catch(function(){});
+  } else if (d.ice){
+    pc.addIceCandidate(new RTCIceCandidate(d.ice)).catch(function(){});
+  }
+}
+function startVoice(){
+  if (!teamParty || !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia){
+    rkMsg("🎤 Voz não disponível neste navegador.");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+    voiceStream = stream; voiceOn = true;
+    updateMicButtons();
+    apiPost("/api/team/mic", teamAuthBody({ mic:true })).catch(function(){});
+    /* quem ja esta com mic ligado recebe oferta minha */
+    ((teamParty.party && teamParty.party.members) || []).forEach(function(m){
+      if (m.key === teamParty.memberKey || !m.mic) return;
+      var pc = ensurePeer(m.key);
+      pc.createOffer().then(function(offer){
+        return pc.setLocalDescription(offer).then(function(){
+          voiceSignal(m.key, { sdp:pc.localDescription }); });
+      }).catch(function(){});
+    });
+    /* nivel do mic -> "falando" pros outros */
+    try{
+      var ac = new (window.AudioContext || window.webkitAudioContext)();
+      var src = ac.createMediaStreamSource(stream);
+      var an = ac.createAnalyser(); an.fftSize = 512;
+      src.connect(an);
+      var buf = new Uint8Array(an.frequencyBinCount), lastSent = 0;
+      (function meter(){
+        if (!voiceOn) return;
+        an.getByteTimeDomainData(buf);
+        var peak = 0;
+        for (var i = 0; i < buf.length; i++)
+          peak = Math.max(peak, Math.abs(buf[i] - 128));
+        if (peak > 18 && Date.now() - lastSent > 1800){
+          lastSent = Date.now();
+          apiPost("/api/team/mic",
+            teamAuthBody({ mic:true, speaking:true })).catch(function(){});
+        }
+        setTimeout(meter, 250);
+      })();
+    }catch(e){}
+    rkMsg("🎤 Microfone ligado! Quem ligar o mic também, vocês se ouvem.");
+  }).catch(function(){
+    rkMsg("🎤 Sem permissão do microfone — libera no navegador pra usar a voz.");
+  });
+}
+function stopVoice(){
+  voiceOn = false;
+  if (voiceStream) voiceStream.getTracks().forEach(function(t){ t.stop(); });
+  voiceStream = null;
+  Object.keys(voicePeers).forEach(function(k){
+    try{ voicePeers[k].close(); }catch(e){} });
+  voicePeers = {};
+  if (teamParty)
+    apiPost("/api/team/mic", teamAuthBody({ mic:false })).catch(function(){});
+  updateMicButtons();
+}
+function updateMicButtons(){
+  ["btnTeamMic","btnTeamHudMic"].forEach(function(id){
+    var b = $(id); if (!b) return;
+    b.classList.toggle("on", voiceOn);
+    b.textContent = voiceOn ? "🎤 MIC LIGADO" : "🎤 MIC";
+  });
+}
+function toggleVoice(){ if (voiceOn) stopVoice(); else startVoice(); }
 
 var ownerToken = null;
 try{ ownerToken = sessionStorage.getItem("zf3d-owner") || null; }catch(e){}
@@ -33220,6 +33555,84 @@ $("btnRkJoinFriend").addEventListener("click", function(){
 });
 $("rkModeSolo").addEventListener("click", function(){ audio(); setRkTeamMode("solo"); });
 $("rkModeTeam").addEventListener("click", function(){ audio(); setRkTeamMode("equipe"); });
+$("teamModes").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-tmode]") : null;
+  if (!b || !teamParty || b.disabled) return;
+  audio();
+  apiPost("/api/team/mode",
+    teamAuthBody({ mode:b.getAttribute("data-tmode") }))
+  .then(function(j){
+    if (j.ok){ teamParty.party = j.party; renderTeamBox(); }
+    else rkMsg("👑 Só o líder escolhe o modo.");
+  }).catch(function(){});
+});
+$("btnTeamClosed").addEventListener("click", function(){
+  if (!teamParty) return;
+  audio();
+  var closed = !(teamParty.party && teamParty.party.closed);
+  apiPost("/api/team/closed", teamAuthBody({ closed:closed }))
+  .then(function(j){
+    if (j.ok){ teamParty.party = j.party; renderTeamBox();
+      rkMsg(closed ? "🔒 Equipe fechada: ninguém novo entra."
+                   : "🔓 Equipe aberta pra convites."); }
+  }).catch(function(){});
+});
+$("btnTeamChar").addEventListener("click", function(){
+  audio();
+  if (typeof openCharacter === "function") openCharacter();
+  else rkMsg("👤 Troca o personagem no lobby, em ESCOLHER PERSONAGEM.");
+  setTimeout(function(){
+    if (teamParty) apiPost("/api/team/character",
+      teamAuthBody({ character:myCharacter() })).then(function(j){
+        if (j.ok){ teamParty.party = j.party; renderTeamBox(); }
+      }).catch(function(){});
+  }, 4000);
+});
+$("rkTeamSlots").addEventListener("click", function(e){
+  if (!teamParty || !e.target.closest) return;
+  var tr = e.target.closest("[data-ttransfer]");
+  var kick = e.target.closest("[data-tkick]");
+  if (tr){
+    apiPost("/api/team/transfer",
+      teamAuthBody({ targetKey:tr.getAttribute("data-ttransfer") }))
+    .then(function(j){
+      if (j.ok){ teamParty.party = j.party; renderTeamBox();
+        rkMsg("👑 Liderança passada!"); }
+    }).catch(function(){});
+  } else if (kick){
+    if (!confirm("Expulsar esse jogador da equipe?")) return;
+    apiPost("/api/team/kick",
+      teamAuthBody({ targetKey:kick.getAttribute("data-tkick") }))
+    .then(function(j){
+      if (j.ok){ teamParty.party = j.party; renderTeamBox();
+        rkMsg("🚪 Jogador expulso da equipe."); }
+    }).catch(function(){});
+  }
+});
+$("btnTeamChatSend").addEventListener("click", function(){
+  sendTeamChat("teamChatInput"); });
+$("teamChatInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter") sendTeamChat("teamChatInput"); });
+$("btnTeamMic").addEventListener("click", function(){ audio(); toggleVoice(); });
+$("btnTeamHud").addEventListener("click", function(){
+  var panel = $("teamHudPanel");
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
+  renderTeamChat();
+});
+$("btnTeamHudSend").addEventListener("click", function(){
+  sendTeamChat("teamHudInput"); });
+$("teamHudInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter") sendTeamChat("teamHudInput"); });
+$("btnTeamHudMic").addEventListener("click", function(){ toggleVoice(); });
+$("teamHudMembers").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-vmute]") : null;
+  if (!b) return;
+  var key = b.getAttribute("data-vmute");
+  voiceMuted[key] = !voiceMuted[key];
+  var audioEl = document.getElementById("voice-" + key);
+  if (audioEl) audioEl.muted = !!voiceMuted[key];
+  renderTeamChat();
+});
 $("btnRkInvite").addEventListener("click", function(){
   audio();
   var list = $("rkCallList");
@@ -33227,6 +33640,16 @@ $("btnRkInvite").addEventListener("click", function(){
   loadCallList();
 });
 $("rkCallList").addEventListener("click", function(e){
+  var cbtn = e.target.closest ? e.target.closest("[data-cancel-call]") : null;
+  if (cbtn){
+    var pid = Number(cbtn.getAttribute("data-cancel-call"));
+    cbtn.disabled = true;
+    apiPost("/api/amigos/cancelar-convite",
+      { token:account.token, playerId:pid, kind:"equipe" })
+    .then(function(){ rkMsg("❌ Convite cancelado."); loadCallList(); })
+    .catch(function(){ cbtn.disabled = false; });
+    return;
+  }
   var btn = e.target.closest ? e.target.closest("[data-call]") : null;
   if (btn) callFriendToTeam(Number(btn.getAttribute("data-call")), btn);
 });
@@ -33237,20 +33660,17 @@ $("btnRkStartTeam").addEventListener("click", function(){
   apiPost("/api/team/start", teamAuthBody()).then(function(j){
     if (!j.ok){
       rkMsg(j.error === "so_lider_inicia"
-        ? "👑 Só o líder inicia a fila. Espera ele tocar em JOGAR!"
-        : "❌ Não consegui iniciar. Tenta de novo.");
+        ? "👑 Só o líder inicia. Espera ele tocar em JOGAR!"
+        : j.error === "membro_offline"
+          ? "⚪ " + (j.message || "Alguém tá offline.")
+          : "❌ Não consegui iniciar. Tenta de novo.");
       renderTeamBox(); return;
     }
     teamParty.party = j.party;
-    rkMsg("🏆 Fila em equipe! Todo mundo entra junto…");
+    rkMsg("👥 Todo mundo entra junto…");
     if (j.join){
       var name = account.profile ? account.profile.name : onlineName();
-      enterRoom(j.join, name, { ranked:true });
-      updateQueueUi();
-      if (rkQueueTimer) clearInterval(rkQueueTimer);
-      rkQueueTimer = setInterval(updateQueueUi, 500);
-      if (j.join.ranked && j.join.ranked.state === "playing")
-        onRankedStart(j.join.ranked);
+      enterTeamJoin(j.join, name);
     }
     renderTeamBox();
   }).catch(function(){ rkMsg("❌ Sem conexão."); renderTeamBox(); });
@@ -33258,7 +33678,7 @@ $("btnRkStartTeam").addEventListener("click", function(){
 $("btnRkLeaveTeam").addEventListener("click", function(){
   if (!teamParty){ setRkTeamMode("solo"); return; }
   apiPost("/api/team/leave", teamAuthBody()).catch(function(){});
-  teamParty = null;
+  teamParty = null; clearTeamSession(); stopVoice();
   if (teamPollTimer){ clearInterval(teamPollTimer); teamPollTimer = null; }
   $("rkCallList").style.display = "none";
   setRkTeamMode("solo");
@@ -33362,7 +33782,7 @@ $("btnSpectate").addEventListener("click", function(){
   if (!spectate.on) startSpectate(spectate.killerId);
   else renderSpectateHud();
 });
-/* ===== DENUNCIAR estilo FF (v22:44) =====
+/* ===== DENUNCIAR estilo FF (v11:45) =====
    Botao dentro da partida (telando quem te matou/companheiro
    no CS), no resultado e na busca de amigos. So jogador real
    com conta (bot nao se denuncia). Motivos prontos, descricao
@@ -33449,11 +33869,51 @@ $("btnRepSend").addEventListener("click", function(){
     $("repMsg").textContent = "❌ Sem conexão. Tenta de novo.";
   });
 });
+function csReportable(a){
+  return !!(a && !a.me && a.remote && a.accountId && !a.botFlag);
+}
+function openCsReportList(source){
+  var roster = (csMode.reportRoster && csMode.reportRoster.length)
+    ? csMode.reportRoster : csActors();
+  var box = $("csRepList"); box.innerHTML = "";
+  ["blue","red"].forEach(function(team){
+    roster.filter(function(a){ return a.team === team && !a.me; })
+      .forEach(function(a){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "csRepRow " + team;
+        var real = csReportable(a);
+        b.disabled = !real;
+        b.innerHTML = "<span>" + (team === "red" ? "🔴" : "🔵") +
+          "</span><span class='nm'>" + escHtml(a.name) +
+          (real ? " · ID " + a.accountId : "") + "</span><span>" +
+          (real ? "🚩 DENUNCIAR" : "🤖 bot") + "</span>";
+        if (real) b.addEventListener("click", function(){
+          $("csReportOverlay").style.display = "none";
+          openReport({ accountId:a.accountId, name:a.name },
+            { matchId:csMode.matchId || null, mode:"contra",
+              source:source || "contra-squad" });
+        });
+        box.appendChild(b);
+      });
+  });
+  if (!box.children.length)
+    box.innerHTML = "<p class='note'>Nenhum jogador real nesta partida.</p>";
+  $("csReportOverlay").style.display = "flex";
+}
+$("btnCsReport").addEventListener("click", function(){
+  openCsReportList("contra-squad");
+});
+$("btnCsRepCancel").addEventListener("click", function(){
+  $("csReportOverlay").style.display = "none";
+});
 $("btnSpecReport").addEventListener("click", function(){
   var t = specTarget();
   if (reportableBot(t)) openReport(t, reportMatchCtx("telar"));
 });
 $("btnEndReport").addEventListener("click", function(){
+  if (csMode.resultShown && csMode.reportRoster &&
+      csMode.reportRoster.length){ openCsReportList("contra-squad-resultado"); return; }
   var t = resultLikeTarget();
   if (reportableBot(t)) openReport(t, reportMatchCtx("resultado"));
 });

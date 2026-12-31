@@ -1150,15 +1150,14 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v22:44",
-    novidades:"sistema de denuncias completo estilo FF: " +
-      "botao DENUNCIAR na partida (telando e no resultado), " +
-      "motivos prontos (hack, aimbot, wallhack, speed, " +
-      "toxico e mais), descricao e prova, minhas denuncias " +
-      "com status e aviso no correio quando a analise " +
-      "terminar. Ninguem e banido so pela quantidade de " +
-      "denuncias: o dono analisa a prova antes. E o bot " +
-      "nao fica mais andando reto contra a parede nem o gelo." };
+  const MAIL_UPDATE = { version:"v11:48",
+    novidades:"equipe completa estilo Free Fire: lider " +
+      "escolhe o modo (ranqueada, classico, Contra Squad " +
+      "juntos no mesmo time, personalizada e treinamento " +
+      "com alvos), passar lideranca, expulsar, fechar a " +
+      "equipe, chat de equipe, voz com microfone, lobby " +
+      "com os 4 personagens e reconexao sem perder a " +
+      "equipe." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
@@ -3534,7 +3533,8 @@ function createShop(env) {
           now - (i.at || 0) < 30 * 60 * 1000);
       p.friendInvites.push({ fromId: me.id, code, at: now, kind });
       if (p.friendInvites.length > 20) p.friendInvites = p.friendInvites.slice(-20);
-      return { ok: true, player: friendCard(state, p, me) };
+      return { ok: true, delivered: true, expiresAt: now + 30 * 60 * 1000,
+               player: friendCard(state, p, me) };
     }),
 
     /* leitura leve (sem gravar no banco): o jogo pergunta de poucos em
@@ -3567,6 +3567,18 @@ function createShop(env) {
       const r = giveLike(me, p, "perfil");
       return { ok: true, already: r.already, likes: r.likes,
                player: friendCard(state, p, me), profile: publicProfile(me) };
+    }),
+
+    /* cancelar convite que EU enviei (antes do amigo aceitar) */
+    "/api/amigos/cancelar-convite": async (body) => mutate((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      const p = playerById(state, body.playerId);
+      if (!p) fail(404, "Jogador não encontrado.");
+      const before = (p.friendInvites || []).length;
+      p.friendInvites = (p.friendInvites || [])
+        .filter((i) => !(i.fromId === me.id &&
+          (!body.kind || (i.kind === "equipe" ? "equipe" : "sala") === body.kind)));
+      return { ok: true, cancelled: before !== p.friendInvites.length };
     }),
 
     "/api/amigos/limpar-convite": async (body) => mutate((state) => {

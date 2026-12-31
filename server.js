@@ -2933,6 +2933,8 @@ function publicParty(party) {
   const room = party.roomCode ? rooms.get(party.roomCode) : null;
   return {
     code: party.code, state: party.state,
+    mode: party.mode || "ranqueada", closed: !!party.closed,
+    chat: (party.chat || []).slice(-30),
     leaderId: party.leaderKey,
     roomCode: party.roomCode || null,
     ranked: room ? publicRanked(room, Date.now()) : null,
@@ -2942,6 +2944,9 @@ function publicParty(party) {
       leader: m.key === party.leaderKey,
       online: Date.now() - m.lastSeen < 20000,
       ranked: m.cosmetics && m.cosmetics.ranked ? m.cosmetics.ranked : null,
+      character: m.character || "corredor",
+      skin: m.cosmetics ? (m.cosmetics.skin || null) : null,
+      mic: !!m.mic, speaking: Date.now() < (m.speakingUntil || 0),
       level: m.cosmetics ? m.cosmetics.level : 1
     }))
   };
@@ -3342,6 +3347,7 @@ const server = http.createServer((req, res) => {
         const member = await makePartyMember(body);
         const party = { code: partyCode(), leaderKey: member.key,
           members: new Map([[member.key, member]]), state: "lobby",
+          mode: "ranqueada", closed: false, chat: [], signals: new Map(),
           roomCode: null, createdAt: t, lastSeen: t };
         parties.set(party.code, party);
         return sendJson(res, 200, { ok: true, party: publicParty(party),
@@ -3365,6 +3371,8 @@ const server = http.createServer((req, res) => {
           return sendJson(res, 200, { ok: true, party: publicParty(party),
             memberKey: existing.key, memberToken: existing.token });
         }
+        if (party.closed)
+          return sendJson(res, 409, { ok: false, error: "equipe_fechada" });
         if (party.members.size >= 4)
           return sendJson(res, 409, { ok: false, error: "equipe_cheia" });
         party.members.set(member.key, member);
@@ -3376,21 +3384,37 @@ const server = http.createServer((req, res) => {
       member.lastSeen = t;
       if (url.pathname === "/api/team/state") {
         const room = party.roomCode ? rooms.get(party.roomCode) : null;
-        if (room && room.ranked && room.ranked.state === "finished") {
+        if (!room && party.state !== "lobby") {
+          party.state = "lobby"; party.roomCode = null;
+          for (const m of party.members.values()) {
+            m.roomPlayerId = null; m.roomPlayerToken = null;
+          }
+        } else if (room && room.ranked && room.ranked.state === "finished") {
           /* partida acabou: equipe volta pro lobby pra jogar outra */
           party.state = "lobby"; party.roomCode = null;
           for (const m of party.members.values()) {
             m.roomPlayerId = null; m.roomPlayerToken = null;
           }
-        } else if (room && room.ranked && room.ranked.state === "playing")
+        } else if (room && room.cs && room.cs.state === "finished") {
+          party.state = "lobby"; party.roomCode = null;
+          for (const m of party.members.values()) {
+            m.roomPlayerId = null; m.roomPlayerToken = null;
+          }
+        } else if (room && room.cs && room.cs.state === "playing")
+          party.state = "playing";
+        else if (room && room.ranked && room.ranked.state === "playing")
           party.state = "playing";
         let join = null;
         if (room && member.roomPlayerId) {
           const rp = room.players.get(member.roomPlayerId);
-          if (rp) join = joinResponse(room, rp, { team: party.code });
+          if (rp) join = joinResponse(room, rp, { team: party.code,
+            partyMode: party.mode || "ranqueada",
+            training: !!room.training });
         }
+        const sigs = (party.signals && party.signals.get(member.key)) || [];
+        if (party.signals) party.signals.set(member.key, []);
         return sendJson(res, 200, { ok: true, party: publicParty(party),
-          memberKey: member.key, join });
+          memberKey: member.key, join, signals: sigs });
       }
       if (url.pathname === "/api/team/leave") {
         const room = party.roomCode ? rooms.get(party.roomCode) : null;
@@ -3430,11 +3454,127 @@ const server = http.createServer((req, res) => {
         if (targetKey && targetKey !== member.key) party.members.delete(targetKey);
         return sendJson(res, 200, { ok: true, party: publicParty(party) });
       }
+      if (url.pathname === "/api/team/mode") {
+        if (party.leaderKey !== member.key || party.state !== "lobby")
+          return sendJson(res, 403, { ok: false, error: "so_lider" });
+        const modes = ["ranqueada","classico","cs","personalizada","treinamento"];
+        if (!modes.includes(body.mode))
+          return sendJson(res, 400, { ok: false, error: "modo_invalido" });
+        party.mode = body.mode;
+        return sendJson(res, 200, { ok: true, party: publicParty(party) });
+      }
+      if (url.pathname === "/api/team/closed") {
+        if (party.leaderKey !== member.key)
+          return sendJson(res, 403, { ok: false, error: "so_lider" });
+        party.closed = !!body.closed;
+        return sendJson(res, 200, { ok: true, party: publicParty(party) });
+      }
+      if (url.pathname === "/api/team/transfer") {
+        if (party.leaderKey !== member.key)
+          return sendJson(res, 403, { ok: false, error: "so_lider" });
+        const target = party.members.get(String(body.targetKey || ""));
+        if (!target || target.key === member.key)
+          return sendJson(res, 404, { ok: false, error: "membro_nao_encontrado" });
+        party.leaderKey = target.key;
+        return sendJson(res, 200, { ok: true, party: publicParty(party) });
+      }
+      if (url.pathname === "/api/team/chat") {
+        const text = String(body.text || "").trim().slice(0, 200);
+        if (!text) return sendJson(res, 400, { ok: false, error: "vazio" });
+        party.chat = party.chat || [];
+        party.chat.push({ fromKey: member.key, from: member.name,
+          text, at: t });
+        if (party.chat.length > 60) party.chat = party.chat.slice(-60);
+        return sendJson(res, 200, { ok: true, party: publicParty(party) });
+      }
+      if (url.pathname === "/api/team/character") {
+        member.character = cleanCharacter(body.character);
+        return sendJson(res, 200, { ok: true, party: publicParty(party) });
+      }
+      if (url.pathname === "/api/team/mic") {
+        member.mic = !!body.mic;
+        if (body.speaking) member.speakingUntil = t + 2500;
+        return sendJson(res, 200, { ok: true, party: publicParty(party) });
+      }
+      if (url.pathname === "/api/team/voice-signal") {
+        /* sinalizacao WebRTC (oferta/resposta/ICE) entre membros;
+           entregue no proximo /api/team/state do destinatario */
+        const toKey = String(body.toKey || "");
+        if (!party.members.has(toKey) || toKey === member.key)
+          return sendJson(res, 404, { ok: false, error: "membro_nao_encontrado" });
+        party.signals = party.signals || new Map();
+        const box = party.signals.get(toKey) || [];
+        box.push({ fromKey: member.key, data: body.data || null, at: t });
+        party.signals.set(toKey, box.slice(-40));
+        return sendJson(res, 200, { ok: true });
+      }
       if (url.pathname === "/api/team/start") {
         if (party.leaderKey !== member.key)
           return sendJson(res, 403, { ok: false, error: "so_lider_inicia" });
         if (party.state !== "lobby")
           return sendJson(res, 409, { ok: false, error: "equipe_na_fila" });
+        const offline = [...party.members.values()]
+          .filter((m) => t - m.lastSeen > 30000);
+        if (offline.length)
+          return sendJson(res, 409, { ok: false, error: "membro_offline",
+            message: offline.map((m) => m.name).join(", ") +
+              " tá offline — espera voltar ou expulsa pra iniciar." });
+        const partyMode = party.mode || "ranqueada";
+        if (partyMode !== "ranqueada") {
+          if (rooms.size >= MAX_ROOMS)
+            return sendJson(res, 503, { ok: false, error: "servidor_cheio" });
+          let room;
+          if (partyMode === "cs") {
+            room = newCsRoom(t, false); /* fila publica, equipe junta */
+          } else {
+            const code = randCode();
+            room = { code, createdAt: t, seed: crypto.randomInt(1e9),
+              mapId: pickNextMap(null), players: new Map(),
+              walls: new Map(), marks: new Map(),
+              plane: makePlaneRoute(), emptySince: 0,
+              training: partyMode === "treinamento",
+              custom: partyMode === "personalizada" };
+            rooms.set(code, room);
+          }
+          for (const m of party.members.values()) {
+            const pl = newPlayer(room, m.name, m.color);
+            pl.sessionToken = m.sessionToken;
+            if (m.cosmetics) pl.cosmetics = m.cosmetics;
+            applyCharacter(pl, m.cosmetics, m.character);
+            pl.teamId = "party-" + party.code;
+            if (partyMode === "cs") {
+              pl.csTeam = "blue"; pl.teamId = "cs-blue";
+              csInitPlayer(pl);
+            }
+            room.players.set(pl.id, pl);
+            m.roomPlayerId = pl.id; m.roomPlayerToken = pl.token;
+          }
+          if (partyMode === "cs") {
+            room.cs.leaderId = member.roomPlayerId;
+            const humansNow = [...room.players.values()]
+              .filter((x) => !x.bot).length;
+            if (humansNow >= CS_TOTAL) startCs(room, t);
+            else if (humansNow >= 4)
+              room.cs.queueEndsAt = Math.min(room.cs.queueEndsAt, t + 5000);
+          }
+          if (partyMode === "treinamento") {
+            /* alvos parados pra treinar mira: sem patente/recompensa */
+            for (let i = 0; i < 6; i++) {
+              const alvo = newPlayer(room, "🎯 Alvo " + (i + 1), "#888888");
+              alvo.bot = true; alvo.hp = 100; alvo.alive = true;
+              alvo.x = (i - 2.5) * 8; alvo.z = -18 - (i % 3) * 10;
+              alvo.teamId = "alvos";
+              room.players.set(alvo.id, alvo);
+            }
+          }
+          party.state = partyMode === "cs" ? "queue" : "playing";
+          party.roomCode = room.code;
+          const meP = room.players.get(member.roomPlayerId);
+          return sendJson(res, 200, { ok: true, party: publicParty(party),
+            memberKey: member.key,
+            join: meP ? joinResponse(room, meP, { team: party.code,
+              partyMode, training: !!room.training }) : null });
+        }
         /* sala de equipe com espaco pra party inteira (sem separar) */
         let room = null;
         for (const r of rooms.values()) {
