@@ -1150,14 +1150,15 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v11:48",
-    novidades:"equipe completa estilo Free Fire: lider " +
-      "escolhe o modo (ranqueada, classico, Contra Squad " +
-      "juntos no mesmo time, personalizada e treinamento " +
-      "com alvos), passar lideranca, expulsar, fechar a " +
-      "equipe, chat de equipe, voz com microfone, lobby " +
-      "com os 4 personagens e reconexao sem perder a " +
-      "equipe." };
+  const MAIL_UPDATE = { version:"v12:02",
+    novidades:"HUD de partida novo igual a foto que tu " +
+      "mandou: minimapa quadrado grande com a lista da " +
+      "equipe embaixo, moeda/vivos/eliminacoes no topo " +
+      "direito, barra de arma igual a foto, botoes " +
+      "redondos so com icone, joystick grande com setas " +
+      "e EP/HP embaixo no centro. Sem a barra do meio " +
+      "no Battle Royale; o placar do Contra Squad fica " +
+      "como estava." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }

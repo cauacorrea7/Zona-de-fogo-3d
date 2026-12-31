@@ -3155,6 +3155,211 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   #btnVisitLike.liked{filter:grayscale(.4) brightness(.78);}
   #btnVisitClose{background:rgba(255,255,255,.13);color:#fff;border:2px solid rgba(255,255,255,.4);}
   #visitMsg{min-height:22px;text-align:center;font-weight:900;color:#ffe9b8;margin-top:9px;}
+
+  /* ===== HUD v12:02 igual a foto do Vice (sem barra central no BR) ===== */
+  .cbtn .lbl,#btnMap .lbl,#btnFullscreen .lbl,#btnPause .lbl{display:none !important;}
+  .cbtn{background:rgba(5,12,20,.62);border:1.5px solid rgba(255,255,255,.35);}
+  .cbtn svg{width:58%;height:58%;}
+  #miniMap{top:0;left:0;width:140px;height:140px;border-radius:0;border:0;
+    border-right:2px solid rgba(255,255,255,.5);border-bottom:2px solid rgba(255,255,255,.5);}
+  #teamList{position:absolute;top:144px;left:0;width:156px;z-index:12;pointer-events:none;}
+  body.csMode #teamList{display:none;}
+  .tlRow{display:flex;align-items:stretch;margin-bottom:3px;color:#fff;
+    font-size:12px;font-weight:800;text-shadow:0 1px 3px #000;}
+  .tlNum{flex:none;width:18px;display:flex;align-items:center;justify-content:center;
+    font-weight:900;color:#fff;}
+  .tlBody{flex:1;min-width:0;background:linear-gradient(90deg,rgba(10,45,86,.88),rgba(10,45,86,.25));
+    padding:2px 6px 3px;}
+  .tlName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;}
+  .tlBar{height:4px;background:rgba(255,255,255,.3);margin-top:2px;}
+  .tlBar i{display:block;height:100%;background:#fff;}
+  .tlRow.dead{opacity:.45;filter:grayscale(.8);}
+  #btnPause{top:6px;left:148px;right:auto;width:44px;height:44px;border-radius:50%;
+    background:rgba(5,12,20,.62);}
+  #btnSound{top:56px;left:148px;width:44px;height:44px;}
+  #btnMicHud{top:106px;left:148px;width:44px;height:44px;}
+  #btnEmote{top:156px;left:148px;right:auto;bottom:auto;width:44px;height:44px;}
+  #btnMap{top:206px;left:148px;right:auto;width:40px;height:40px;border-radius:50%;
+    background:rgba(5,12,20,.62);}
+  #btnFullscreen{top:4px;right:6px;width:38px;height:38px;border-radius:50%;
+    background:rgba(5,12,20,.62);}
+  #btnSound.off,#btnMicHud.off{opacity:.45;}
+  #btnMicHud.on{background:rgba(37,184,92,.8);border-color:#7dffb0;}
+  #topLeft{top:10px;left:200px;}
+  #fpsChip{background:none !important;color:#39e75f !important;font-size:17px !important;
+    padding:0 !important;text-shadow:0 2px 4px rgba(0,0,0,.8);}
+  #ffCounter{top:0;left:auto;right:48px;transform:none;gap:0;padding:0;border:0;
+    border-radius:0;background:none;box-shadow:none;overflow:hidden;}
+  .ffCount{padding:5px 12px;gap:7px;}
+  .ffCount.coin{background:rgba(10,45,86,.85);}
+  .ffCount.alive{background:rgba(16,90,160,.88);}
+  .ffCount.kill{background:rgba(190,25,35,.9);}
+  .ffCount b{font-size:19px;font-style:normal;}
+  .ffCount.kill b{color:#fff;}
+  .coinIco{width:22px;height:22px;border-radius:50%;background:#ffd23e;color:#7a5200;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;}
+  #weaponBar{top:44px;right:0;width:min(300px,42vw);gap:3px;}
+  .wbMain{background:rgba(6,32,58,.92);border:0;min-height:64px;padding:4px 10px 8px;}
+  .wbSlots{gap:3px;}
+  .wslot{background:rgba(6,32,58,.88);border:0;height:64px;min-height:64px;}
+  .wslot.empty{background:rgba(6,32,58,.75);opacity:1;}
+  .wslot.on{border:2px solid #fff;background:rgba(30,90,150,.9);}
+  #zoneMsg{top:52px;background:linear-gradient(90deg,transparent,rgba(6,32,58,.92) 12%,rgba(6,32,58,.92) 88%,transparent);
+    border:0;border-radius:0;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+    padding:7px 34px;font-size:15px;}
+  #killFeed{top:92px;}
+  #joyBase{width:150px;height:150px;left:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:radial-gradient(circle,rgba(255,255,255,.05) 0 55%,rgba(8,14,22,.30) 57% 100%);
+    border:2px solid rgba(255,255,255,.45);box-shadow:none;}
+  #joyKnob{width:62px;height:62px;background:radial-gradient(circle at 50% 40%,#fff,#c9d4de 75%);
+    border:2px solid rgba(255,255,255,.9);}
+  .joyArrow{position:absolute;color:rgba(255,255,255,.75);font-size:13px;pointer-events:none;
+    text-shadow:0 1px 3px #000;}
+  .jaU{top:7px;left:50%;transform:translateX(-50%);}
+  .jaD{bottom:7px;left:50%;transform:translateX(-50%);}
+  .jaL{left:9px;top:50%;transform:translateY(-50%);}
+  .jaR{right:9px;top:50%;transform:translateY(-50%);}
+  #btnBackpack{border:3px solid #ffd23e;}
+  #btnRun svg{stroke:#ffd23e;filter:drop-shadow(0 0 7px rgba(255,210,62,.95));}
+  #btnRun{border-color:rgba(255,210,62,.65);}
+  #btnFire{width:118px;height:118px;background:rgba(5,12,20,.66);
+    border:2px solid rgba(255,255,255,.45);
+    box-shadow:0 0 0 10px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.5);}
+  #btnFire svg{width:56%;height:56%;}
+  #btnFire.firing{background:rgba(120,45,10,.8);}
+  #btnAbility{border:3px solid #ffd23e;}
+  #hpWrap{background:none;border:0;box-shadow:none;width:min(360px,52vw);
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:grid;grid-template-columns:52px 1fr;grid-template-areas:"armor ep" "armor hp";
+    column-gap:8px;align-items:center;padding:0;}
+  #hpWrap.hurt{box-shadow:none;}
+  #armorBars{grid-area:armor;flex-direction:row;gap:4px;margin:0;align-items:center;}
+  .armorRow{background:none;border:0;padding:0;flex:none;}
+  .armorRow .aLv,.armorRow .aDur,.armorTrack{display:none;}
+  .armorRow .aIco{width:24px;height:22px;}
+  .armorRow .aIco svg{width:24px;height:22px;}
+  #epRow{grid-area:ep;margin:0;gap:7px;}
+  #hpRow{grid-area:hp;gap:7px;}
+  #hpHeart{display:none;}
+  #epRow .epLbl,#hpLabel{font-size:13px;font-weight:900;letter-spacing:0;color:#fff;
+    display:flex;gap:5px;align-items:baseline;white-space:nowrap;}
+  #epRow .epNum{order:2;font-size:13px;color:#ffd23e;min-width:0;text-align:left;}
+  #hpNum{display:inline;font-size:13px;font-style:normal;}
+  #epBar{order:3;height:7px;border:0;border-radius:0;background:rgba(0,0,0,.45);}
+  #epFill{background:#ffd23e;}
+  #epBar::after,#hpBar::after{display:none;}
+  #hpBar{height:9px;border:0;border-radius:0;background:rgba(0,0,0,.45);box-shadow:none;}
+  #hpFill{background:#fff;}
+  #hpFill.low{background:#ff4757;}
+  #hpGhost{background:rgba(255,120,120,.85);}
+  #hudDiamonds{position:absolute;right:-64px;top:-24px;display:flex;gap:10px;}
+  #hudDiamonds i{width:17px;height:17px;transform:rotate(45deg);
+    background:rgba(10,20,32,.75);border:2px solid rgba(255,255,255,.75);}
+  #hudDiamonds i.on{background:#ffd23e;border-color:#fff3bf;
+    box-shadow:0 0 9px rgba(255,210,62,.9);}
+  #crosshair{width:40px;height:40px;--gap:6px;}
+  #crosshair i:nth-child(1){left:19px;top:calc(20px - var(--gap) - 8px);height:8px;}
+  #crosshair i:nth-child(2){left:19px;top:calc(20px + var(--gap));height:8px;}
+  #crosshair i:nth-child(3){top:19px;left:calc(20px - var(--gap) - 8px);width:8px;}
+  #crosshair i:nth-child(4){top:19px;left:calc(20px + var(--gap));width:8px;}
+  #crosshair::after{left:19px;top:19px;}
+  /* posicoes paisagem igual foto */
+  @media (orientation:landscape) and (max-height:560px){
+    #miniMap{top:0;left:0;width:132px;height:132px;}
+    #teamList{top:136px;width:148px;}
+    #btnPause{left:140px;} #btnSound{left:140px;} #btnMicHud{left:140px;}
+    #btnEmote{left:140px;} #btnMap{left:140px;}
+    #topLeft{left:192px;top:8px;}
+    #weaponBar{top:42px;width:min(292px,40vw);}
+    .wbMain{min-height:58px;} .wslot{height:56px;min-height:56px;}
+    #btnBackpack{left:14px;bottom:calc(178px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+    #btnKit{left:86px;bottom:calc(178px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+    #btnIce{left:158px;right:auto;bottom:calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:62px;height:62px;}
+    #btnRun{left:232px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:72px;height:72px;}
+    #btnCrouch{left:188px;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:70px;height:70px;}
+    #btnProne{right:22px;left:auto;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:76px;height:76px;}
+    #btnFire{right:128px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:112px;height:112px;}
+    #btnJump{right:22px;bottom:calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:76px;height:76px;}
+    #btnAim{right:22px;bottom:calc(204px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:64px;height:64px;}
+    #btnAbility{right:196px;bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:70px;height:70px;}
+    #btnReload{right:116px;bottom:calc(208px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:54px;height:54px;}
+    #btnGrenade{right:178px;bottom:calc(208px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:54px;height:54px;}
+    #btnCamera{right:240px;top:auto;bottom:calc(208px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));width:54px;height:54px;}
+    #hpWrap{left:50%;width:min(350px,44vw);}
+    #zoneMsg{top:48px;}
+  }
+  #btnTeamHud{top:252px;bottom:auto;}
+  #teamHudPanel{top:306px;bottom:auto;}
+  @media (orientation:portrait){
+    #miniMap{width:118px;height:118px;}
+    #teamList{top:122px;width:140px;}
+    #btnPause{left:126px;} #btnSound{left:126px;} #btnMicHud{left:126px;}
+    #btnEmote{left:126px;} #btnMap{left:126px;}
+    #topLeft{left:178px;}
+    #weaponBar{top:44px;width:min(252px,62vw);}
+    #hpWrap{width:min(330px,86vw);bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    #hudDiamonds{right:0;top:-26px;}
+    #btnFire{width:104px;height:104px;}
+  }
+
+  /* HUD v12:02 IDENTICO a foto: posicoes/tamanhos em % da tela medidos
+     na foto (1632x918), so sem a barra central do topo. Paisagem. */
+  @media (orientation:landscape){
+    #miniMap{top:0;left:0;width:12.8vw;height:27.2vh;}
+    #teamList{top:27.8vh;left:0;width:12.8vw;}
+    .tlRow{margin-bottom:.35vh;font-size:1.85vh;}
+    .tlNum{width:1.35vw;}
+    .tlBody{padding:.25vh .45vw .4vh;}
+    .tlBar{height:.55vh;margin-top:.3vh;}
+    #btnPause,#btnSound,#btnMicHud,#btnEmote{left:13.7vw;width:8vh;height:8vh;}
+    #btnPause{top:1vh;} #btnSound{top:9.2vh;} #btnMicHud{top:17.4vh;}
+    #btnEmote{top:25.6vh;}
+    #btnMap{left:13.9vw;top:34.6vh;width:6.4vh;height:6.4vh;opacity:.75;}
+    #topLeft{left:20.2vw;top:2.4vh;}
+    #fpsChip{font-size:3.4vh !important;}
+    #ffCounter{right:4.6vw;height:6.6vh;}
+    .ffCount{padding:.6vh 1.1vw;}
+    .ffCount b{font-size:3.4vh;}
+    .ffCount svg{width:3.6vh;height:3.6vh;}
+    .coinIco{width:3.8vh;height:3.8vh;font-size:2.6vh;}
+    #btnFullscreen{top:.6vh;right:.5vw;width:6.4vh;height:6.4vh;}
+    #weaponBar{top:8.9vh;right:0;width:23.8vw;gap:.4vh;}
+    .wbMain{min-height:11.4vh;padding:.5vh .7vw .9vh;}
+    .wbMag{font-size:6.4vh;} .wbRes{font-size:3.4vh;} .wbSub{font-size:2.7vh;}
+    .wbIcon svg{height:6vh;} .wbTrack{height:.7vh;margin-top:.7vh;}
+    .wslot{height:13.6vh;min-height:13.6vh;}
+    .wslot .wic svg{height:8vh;} .wslot.fist .wic svg{width:8vh;height:8vh;}
+    .wslot.pistol .wic svg{width:9vh;height:7.5vh;}
+    .wslot .wam{font-size:2.8vh;}
+    #zoneMsg{top:11.1vh;font-size:2.9vh;padding:1vh 3.4vw;}
+    #killFeed{top:18vh;}
+    #joyBase{left:1.9vw;bottom:6.4vh;width:26.7vh;height:26.7vh;}
+    #joyKnob{width:11vh;height:11vh;}
+    #btnBackpack{left:.4vw;bottom:40.4vh;width:11.4vh;height:11.4vh;}
+    #btnKit{left:7.9vw;bottom:39.4vh;width:11.4vh;height:11.4vh;}
+    #btnIce{left:14.6vw;right:auto;bottom:24.4vh;width:11.4vh;height:11.4vh;}
+    #btnRun{left:15.7vw;bottom:50.4vh;width:13.6vh;height:13.6vh;}
+    #btnCrouch{left:16.6vw;bottom:6.6vh;width:13.6vh;height:13.6vh;}
+    #btnFire{right:13.7vw;bottom:22.2vh;width:22.3vh;height:22.3vh;}
+    #btnJump{right:2.1vw;bottom:25.4vh;width:15.8vh;height:15.8vh;}
+    #btnProne{right:2.4vw;bottom:6.1vh;width:15.8vh;height:15.8vh;}
+    #btnAim{right:1.6vw;bottom:47.7vh;width:11.4vh;height:11.4vh;}
+    #btnAbility{right:20.6vw;bottom:10.4vh;width:13.6vh;height:13.6vh;}
+    #btnAbility .abIco{font-size:6.4vh;}
+    #btnReload{right:15.4vw;bottom:47.7vh;width:8.6vh;height:8.6vh;opacity:.85;}
+    #btnGrenade{right:21.4vw;bottom:47.7vh;width:8.6vh;height:8.6vh;opacity:.85;}
+    #btnCamera{right:27.4vw;bottom:47.7vh;width:8.6vh;height:8.6vh;opacity:.85;}
+    #hpWrap{left:49.4vw;width:33.2vw;bottom:1.2vh;grid-template-columns:7.4vw 1fr;}
+    #epRow .epLbl,#hpLabel,#epRow .epNum,#hpNum{font-size:2.5vh;}
+    #epBar{height:1vh;} #hpBar{height:1.3vh;}
+    .armorRow .aIco{width:3.4vh;height:3.2vh;}
+    .armorRow .aIco svg{width:3.4vh;height:3.2vh;}
+    #hudDiamonds{right:-.4vw;top:-4.6vh;gap:2.2vw;}
+    #hudDiamonds i{width:2.6vh;height:2.6vh;}
+    #btnTeamHud{top:42.4vh;}
+    #teamHudPanel{top:49vh;}
+    .invbtn .cnt{min-width:3.6vh;height:3.6vh;font-size:2.4vh;line-height:3.3vh;}
+  }
 </style>
 </head>
 <body>
@@ -3193,6 +3398,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
       <div class="armorRow empty" id="vestRow"><span class="aIco" id="vestIco"></span><span class="aLv" id="vestLv">SEM</span><div class="armorTrack"><div class="armorFill" id="vestFill"></div></div><span class="aDur" id="vestDur"></span></div>
       <div class="armorRow empty" id="helmRow"><span class="aIco" id="helmIco"></span><span class="aLv" id="helmLv">SEM</span><div class="armorTrack"><div class="armorFill" id="helmFill"></div></div><span class="aDur" id="helmDur"></span></div>
     </div>
+    <div id="hudDiamonds" aria-hidden="true"><i></i><i></i><i></i></div>
     <div id="epRow"><span class="epLbl">EP</span><div id="epBar"><div id="epFill"></div></div><span class="epNum" id="epNum">0</span></div>
     <div id="hpRow">
       <span id="hpHeart"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3.5 15.6 3.5 9.9A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 8.5 3.5C20.5 15.6 12 21 12 21z" fill="#ff4d6d" stroke="#fff" stroke-width="1.4"/></svg></span>
@@ -3206,7 +3412,11 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     </div>
     <div id="fpsChip" style="margin-top:7px;width:max-content;background:rgba(10,18,28,.6);color:#b8ecff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;pointer-events:none;font-variant-numeric:tabular-nums">-- FPS</div>
   </div>
-  <div id="ffCounter" aria-label="Jogadores vivos e eliminações">
+  <div id="teamList" aria-label="Equipe"></div>
+  <button class="cbtn hudColBtn" id="btnSound" data-icon="sound" aria-label="Som ligado ou desligado"></button>
+  <button class="cbtn hudColBtn" id="btnMicHud" data-icon="mic" aria-label="Microfone da equipe"></button>
+  <div id="ffCounter" aria-label="Moeda, jogadores vivos e eliminações">
+    <span class="ffCount coin" title="Moeda"><span class="coinIco">$</span><b id="hudCoinNum">0</b></span>
     <span class="ffCount alive" title="Vivos"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/></svg><b id="aliveNum">14</b></span>
     <span class="ffCount kill" title="Eliminações"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#ffd23e" stroke="none"/><path d="M21 38v-5M27 38v-5"/></svg><b id="killNum">0</b></span>
   </div>
@@ -3285,7 +3495,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <button class="cbtn posebtn" id="btnCamera" data-icon="eye" aria-label="Trocar câmera 1ª ou 3ª pessoa"><span class="lbl" id="camModeLabel">CÂMERA 3ª</span></button>
   <button class="cbtn posebtn" id="btnBackpack" data-icon="backpack" aria-label="Abrir mochila"><span class="lbl">MOCHILA</span></button>
   <button class="cbtn posebtn" id="btnRun" data-icon="run" aria-label="Correr"><span class="lbl">CORRER</span></button>
-  <button class="cbtn posebtn" id="btnEmote" data-icon="dance" aria-label="Fazer animação"><span class="lbl">EMOTE</span></button>
+  <button class="cbtn posebtn" id="btnEmote" data-icon="smile" aria-label="Fazer animação"><span class="lbl">EMOTE</span></button>
   <button class="cbtn posebtn" id="btnHolster" data-icon="hand" aria-label="Guardar a arma e ficar de mãos vazias"><span class="lbl" id="holsterLbl">PUNHO</span></button>
   <div id="weaponBar" aria-label="Barra de armas"></div>
   <button id="btnPickup" data-icon="pickup"><span id="pickupTxt">PEGAR</span></button>
@@ -3293,8 +3503,8 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   <button id="btnJumpPlane" data-icon="chute"><span>PULAR</span></button>
   <button id="btnFollowJump" type="button">👥 SEGUIR O LÍDER</button>
   <div id="lookHint">Arraste na tela pra girar a câmera</div>
-  <div id="joyBase"><div id="joyKnob"></div></div>
-  <button class="cbtn" id="btnFire" data-icon="fire" aria-label="Atirar"><span class="lbl">ATIRAR</span></button>
+  <div id="joyBase"><span class="joyArrow jaU">▲</span><span class="joyArrow jaD">▼</span><span class="joyArrow jaL">◀</span><span class="joyArrow jaR">▶</span><div id="joyKnob"></div></div>
+  <button class="cbtn" id="btnFire" data-icon="bullet" aria-label="Atirar"><span class="lbl">ATIRAR</span></button>
   <button class="cbtn" id="btnJump" data-icon="jump" aria-label="Pular"><span class="lbl">PULAR</span></button>
   <button class="cbtn" id="btnReload" data-icon="reload" aria-label="Recarregar"><span class="lbl">RECARREGAR</span></button>
 </div>
@@ -3615,7 +3825,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v11:48</div>
+  <div id="buildTag">v12:02</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3677,12 +3887,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v11:48.", false);
+      "Confere se no canto do lobby aparece v12:02.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v11:48.", true);
+      "e confere se no canto do lobby aparece v12:02.", true);
   }
 }, 7000);
 </script>
@@ -9687,6 +9897,10 @@ var HUD_ICONS = {
   ammo:'<path d="M14 38V20l3-7 3 7v18Z M27 38V20l3-7 3 7v18Z" fill="#fff" stroke="none"/><path d="M9 42h30"/>',
   hand:'<path d="M15 26V13a3 3 0 0 1 6 0v-2a3 3 0 0 1 6 0v2a3 3 0 0 1 6 0v9a14 14 0 0 1-14 14h-1A13 13 0 0 1 8 25l-1.6-5A3.2 3.2 0 0 1 12 18l3 4Z"/><path d="M21 20v6M27 18v7M33 20v6"/>',
   person:'<circle cx="24" cy="15" r="8"/><path d="M7 43c2.5-10 9-15 17-15s14.5 5 17 15"/>',
+  bullet:'<path d="M30 4 L40 14 L24 34 L14 30 L18 20 Z" fill="#fff" stroke="none"/><path d="M14 30 L6 42 M20 34 L12 44 M26 36 L20 45" stroke-width="3.4"/>',
+  sound:'<path d="M8 19h7l11-9v28L15 29H8Z" fill="#fff" stroke="none"/><path d="M31 17a10 10 0 0 1 0 14M36 13a16 16 0 0 1 0 22"/>',
+  mic:'<rect x="19" y="5" width="10" height="22" rx="5" fill="#fff" stroke="none"/><path d="M13 22a11 11 0 0 0 22 0M24 33v8M16 43h16"/>',
+  smile:'<circle cx="24" cy="24" r="17"/><circle cx="17.5" cy="20" r="2.4" fill="#fff" stroke="none"/><circle cx="30.5" cy="20" r="2.4" fill="#fff" stroke="none"/><path d="M15 29a12 12 0 0 0 18 0"/>',
   skull:'<path d="M10 20a14 13 0 0 1 28 0c0 6-3 9-6 11v7H16v-7c-3-2-6-5-6-11Z"/><circle cx="18" cy="23" r="3.4" fill="#fff" stroke="none"/><circle cx="30" cy="23" r="3.4" fill="#fff" stroke="none"/><path d="M21 38v-5M27 38v-5"/>'
 };
 function hudIcon(name){
@@ -10539,7 +10753,7 @@ window.__zfFullscreen = { toggle:toggleFullscreen, isFullscreen:isFullscreen,
    o HUD fica exatamente como o padrao. */
 var HUD_ITEMS = [
   { id:"joyBase",  label:"Joystick",    icon:"joystick", w:118, h:118 },
-  { id:"btnFire",  label:"Atirar",      icon:"fire", w:98, h:98 },
+  { id:"btnFire",  label:"Atirar",      icon:"bullet", w:118, h:118 },
   { id:"btnJump",  label:"Pular",       icon:"jump", w:56,  h:56 },
   { id:"btnReload",label:"Recarregar",  icon:"reload", w:56,  h:56 },
   { id:"btnKit",   label:"Kit médico",  icon:"kit", w:56,  h:56 },
@@ -10553,14 +10767,17 @@ var HUD_ITEMS = [
   { id:"btnBackpack",label:"Mochila",   icon:"backpack", w:56,  h:56 },
   { id:"btnRun",     label:"Correr",     icon:"run", w:56,  h:56 },
   { id:"btnEmote",   label:"Emote",      icon:"dance", w:48,  h:48 },
-  { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:268, h:113 },
+  { id:"weaponBar",label:"Barra de armas", icon:"rifle", w:300, h:140 },
   { id:"btnPickup",label:"Pegar",       icon:"pickup", w:170, h:60 },
   { id:"btnMap",   label:"Mapa",        icon:"map", w:48,  h:48 },
-  { id:"miniMap",  label:"Minimapa",    icon:"map", w:104, h:104 },
+  { id:"miniMap",  label:"Minimapa",    icon:"map", w:140, h:140 },
+  { id:"teamList", label:"Lista da equipe", icon:"person", w:156, h:96 },
+  { id:"btnSound", label:"Som",         icon:"sound", w:44, h:44 },
+  { id:"btnMicHud",label:"Microfone",   icon:"mic", w:44, h:44 },
   { id:"btnFullscreen", label:"Tela cheia", icon:"fullscreen", w:48,  h:48 },
   { id:"btnPause", label:"Pausa",       icon:"gear", w:48,  h:48 },
-  { id:"ffCounter",label:"Vivos/Kills", icon:"person", w:150, h:42 },
-  { id:"hpWrap",   label:"Vida (HP)",   icon:"kit", w:228, h:52 }
+  { id:"ffCounter",label:"Moeda/Vivos/Kills", icon:"person", w:236, h:40 },
+  { id:"hpWrap",   label:"Vida (HP)",   icon:"kit", w:350, h:56 }
 ];
 /* Layout salvo POR ORIENTACAO: posicao editada em retrato nao joga botao
    pra cima de outro (ou pra fora) em paisagem, e vice-versa. */
@@ -10579,6 +10796,13 @@ try{
   }
 }catch(e){ hudLayouts = { portrait:{}, landscape:{} }; }
 try{
+  if (!localStorage.getItem("zf3d-hud-v1202")){
+    /* HUD novo igual a foto (v12:02): posicao salva do HUD antigo
+       nao vale, senao os botoes nao ficam onde a foto mostra */
+    hudLayouts = { portrait:{}, landscape:{} };
+    localStorage.setItem("zf3d-hud", JSON.stringify(hudLayouts));
+    localStorage.setItem("zf3d-hud-v1202", "1");
+  }
   if (!localStorage.getItem("zf3d-hud-v1010")){
     ["portrait","landscape"].forEach(function(o){
       if (hudLayouts[o]){ delete hudLayouts[o].hpWrap; }
@@ -10790,6 +11014,64 @@ $("hudOpacityRange").addEventListener("input", function(){
   hudDraftCfg(item).o = Number(this.value) / 100;
   $("hudOpacityOut").textContent = this.value + "%";
   renderHudProxy(item);
+});
+
+/* ===== HUD v12:02: lista da equipe, moeda e losangos ===== */
+var _teamListSig = "";
+function renderTeamList(){
+  var box = $("teamList"); if (!box) return;
+  var rows = [];
+  if (state){
+    rows.push({ name:(account.profile ? account.profile.name : onlineName()),
+      hp:Math.max(0, Math.ceil(state.hp || 0)), max:MAX_HP,
+      alive:state.hp > 0 });
+    (bots || []).forEach(function(b){
+      if (rows.length >= 4) return;
+      if (typeof isTeammate === "function" && isTeammate(b))
+        rows.push({ name:b.name || "Jogador",
+          hp:Math.max(0, Math.ceil(b.hp || 0)), max:b.maxHp || MAX_HP,
+          alive:!!b.alive });
+    });
+  }
+  var sig = rows.map(function(r){ return r.name + ":" + r.hp; }).join("|");
+  if (sig !== _teamListSig){
+    _teamListSig = sig;
+    var cols = ["#17b6d9","#f5a623","#e84393","#7c4dff"];
+    box.innerHTML = rows.map(function(r, i){
+      var pct = r.max > 0 ? Math.round(r.hp / r.max * 100) : 0;
+      return '<div class="tlRow' + (r.alive ? "" : " dead") + '">' +
+        '<span class="tlNum" style="background:' + cols[i] + '">' + (i + 1) + '</span>' +
+        '<span class="tlBody"><span class="tlName">' + escHtml(r.name) + '</span>' +
+        '<span class="tlBar"><i style="width:' + pct + '%"></i></span></span></div>';
+    }).join("");
+  }
+  var coin = $("hudCoinNum");
+  if (coin) coin.textContent = (typeof csActive === "function" && csActive()
+    ? (csMode.coins || 0) : myGold()).toLocaleString("pt-BR");
+  var dia = $("hudDiamonds");
+  if (dia && state){
+    var lit = Math.round(Math.max(0, Math.min(1, (state.ep || 0) / MAX_EP)) * 3);
+    for (var i = 0; i < dia.children.length; i++)
+      dia.children[i].className = i < lit ? "on" : "";
+  }
+}
+setInterval(function(){
+  var hud = $("hud");
+  if (hud && hud.style.display !== "none") renderTeamList();
+}, 500);
+function syncHudSoundBtn(){
+  var b = $("btnSound"); if (b) b.classList.toggle("off", !settings.sound);
+}
+$("btnSound").addEventListener("click", function(){
+  settings.sound = !settings.sound;
+  try{ localStorage.setItem("zf3d-settings", JSON.stringify(settings)); }catch(e){}
+  syncHudSoundBtn();
+  document.querySelectorAll("#soundSeg button").forEach(function(b){
+    b.classList.toggle("on", (b.dataset.v === "on") === settings.sound); });
+});
+syncHudSoundBtn();
+$("btnMicHud").addEventListener("click", function(){
+  if (typeof toggleVoice === "function") toggleVoice();
 });
 function tapButton(id, fn){
   var el = $(id);
@@ -15513,7 +15795,7 @@ function muzzleFlash(colorHex){
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v11:48";
+var BUILD_TAG = "v12:02";
 try{ document.getElementById("buildTag").textContent = BUILD_TAG; }catch(e){}
 var threeLoaded = false;
 function ensureThree(){
@@ -18693,7 +18975,7 @@ function updateHUD(){
   if (sig === _hudSig) return;
   _hudSig = sig;
   var hp = Math.max(0, Math.ceil(state.hp));
-  $("hpNum").innerHTML = hp + " <small>/ " + MAX_HP + "</small>";
+  $("hpNum").textContent = hp + "/" + MAX_HP;
   var fill = $("hpFill"), ghost = $("hpGhost"), hpWrap = $("hpWrap");
   var hpPct = hp / MAX_HP * 100;
   /* dano: vida cai NA HORA e a barrinha branca (fantasma) desce atras
@@ -18750,7 +19032,7 @@ function updateHUD(){
   /* EP azul de verdade: cogumelo enche, cura o HP devagar consumindo */
   var epNow = Math.max(0, Math.min(MAX_EP, state.ep || 0));
   $("epFill").style.width = (epNow / MAX_EP * 100) + "%";
-  $("epNum").textContent = Math.ceil(epNow);
+  $("epNum").textContent = Math.ceil(epNow) + "/" + MAX_EP;
   setFfCounter($("aliveNum"), aliveCount());
   setFfCounter($("killNum"), state.kills);
   var mag = $("magNum");
@@ -23461,11 +23743,11 @@ function updateZoneMsg(){
   if (!zone || !inGame || (state && state.over)){ el.style.display = "none"; return; }
   var secs = Math.max(0, Math.ceil(zone.t || 0));
   if (zone.phase === "shrink"){
-    el.textContent = "⚠ A zona está fechando! " + secs + "s — fica no círculo";
+    el.textContent = "⌛ A zona está fechando! " + secs + "s — fica no círculo";
     el.style.background = "rgba(160,20,30,.88)";
     el.style.display = "block";
   } else if (zone.stage < 4){
-    el.textContent = "🌀 A zona fecha em " + secs + "s";
+    el.textContent = "⌛ A zona fecha em " + secs + "s";
     el.style.background = "rgba(10,24,42,.78)";
     el.style.display = "block";
   } else el.style.display = "none";
@@ -24835,7 +25117,7 @@ if (inGame && !paused && state){
     perf.fpsN = 0; perf.fpsT = 0;
     if (settings.showFps){  /* 1x/s: texto + cor pelo FPS real */
       var chip = $("fpsChip");
-      chip.textContent = perf.fps + " FPS";
+      chip.textContent = "📶 " + perf.fps + " FPS";
       chip.style.color = fpsColor(perf.fps);
     }
   }
