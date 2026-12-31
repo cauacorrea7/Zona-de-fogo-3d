@@ -1066,15 +1066,19 @@ function botStartUnstuck(room, bot, wantX, wantZ, now) {
     for (const d of [0.8, 1.6, 2.4])
       if (!botBlockedAt(room, bot, bot.x + cx * d, bot.z + cz * d)) free = d;
     let score = free / 2.4 - (i === 4 ? 0.35 : i * 0.02);
-    if (bot.aiUnstuckDir &&
-        cx * bot.aiUnstuckDir[0] + cz * bot.aiUnstuckDir[1] > 0.5)
-      score += 0.25; /* mesmo lado: sem vai-e-volta */
+    if (bot.aiUnstuckSide &&
+        cx * bot.aiUnstuckSide[0] + cz * bot.aiUnstuckSide[1] > 0.5)
+      score += 0.6; /* mesmo lado: sem vai-e-volta */
     if (score > bestScore) { bestScore = score; best = [cx, cz]; }
   });
   bot.aiUnstuckDir = best;
+  bot.aiUnstuckSide = best;
   bot.aiUnstuckWant = [wantX, wantZ];
-  bot.aiUnstuckUntil = now + 2200; /* ate a frente liberar */
-  bot.aiStuckMs = 0;
+  bot.aiUnstuckTX = bot.x + best[0] * 4.2 + wantX * 0.6;
+  bot.aiUnstuckTZ = bot.z + best[1] * 4.2 + wantZ * 0.6;
+  bot.aiUnstuckStartX = bot.x; bot.aiUnstuckStartZ = bot.z;
+  bot.aiUnstuckUntil = now + 3200; /* ate passar do obstaculo */
+  bot.aiStuckMs = 0; bot.aiAnchorMs = 0;
 }
 function dropLootItems(rnd) {
   const items = [];
@@ -2529,11 +2533,28 @@ function tickRankedBots(room, now) {
     }
     if (bot.aiUnstuckUntil && now < bot.aiUnstuckUntil && bot.aiUnstuckDir &&
         bot.aiUnstuckWant &&
+        Math.hypot(bot.x - (bot.aiUnstuckStartX || bot.x),
+                   bot.z - (bot.aiUnstuckStartZ || bot.z)) > 1.8 &&
         !botBlockedAt(room, bot, bot.x + bot.aiUnstuckWant[0] * 2,
                       bot.z + bot.aiUnstuckWant[1] * 2))
-      bot.aiUnstuckUntil = 0; /* frente livre: retoma o caminho */
+      bot.aiUnstuckUntil = 0; /* passou do obstaculo: retoma */
     if (bot.aiUnstuckUntil && now < bot.aiUnstuckUntil && bot.aiUnstuckDir) {
-      mx = bot.aiUnstuckDir[0]; mz = bot.aiUnstuckDir[1];
+      let uwx = (bot.aiUnstuckTX || bot.x) - bot.x;
+      let uwz = (bot.aiUnstuckTZ || bot.z) - bot.z;
+      if (Math.hypot(uwx, uwz) < 0.7) {
+        if (bot.aiUnstuckWant && botBlockedAt(room, bot,
+              bot.x + bot.aiUnstuckWant[0] * 2,
+              bot.z + bot.aiUnstuckWant[1] * 2)) {
+          bot.aiUnstuckTX += (bot.aiUnstuckSide ? bot.aiUnstuckSide[0] : 0) * 4.2 +
+                             bot.aiUnstuckWant[0] * 0.6;
+          bot.aiUnstuckTZ += (bot.aiUnstuckSide ? bot.aiUnstuckSide[1] : 0) * 4.2 +
+                             bot.aiUnstuckWant[1] * 0.6;
+          bot.aiUnstuckStartX = bot.x; bot.aiUnstuckStartZ = bot.z;
+          bot.aiUnstuckUntil = Math.max(bot.aiUnstuckUntil, now + 2500);
+          uwx = bot.aiUnstuckTX - bot.x; uwz = bot.aiUnstuckTZ - bot.z;
+        } else bot.aiUnstuckUntil = 0;
+      }
+      mx = uwx; mz = uwz;
       speed = Math.max(speed, 6.8);
       if (!target) bot.ry = Math.atan2(mx, mz);
     }
@@ -2566,20 +2587,36 @@ function tickRankedBots(room, now) {
         clamp(bot.x + mx / mLen * step, -MAP_HALF + 4, MAP_HALF - 4),
         clamp(bot.z + mz / mLen * step, -MAP_HALF + 4, MAP_HALF - 4));
       bot.speed = moved ? speed : 0;
-      const walked = Math.hypot(bot.x - bx0, bot.z - bz0);
+      /* progresso na direcao desejada (deslizar de lado no gelo nao
+         conta como andar: era por isso que a v22:20 nao disparava) */
+      const proj = ((bot.x - bx0) * mx + (bot.z - bz0) * mz) / mLen;
       if (bot.aiUnstuckUntil && now < bot.aiUnstuckUntil) {
-        if (walked < step * 0.3) { /* manobra travou no canto: outro lado */
+        if (proj < step * 0.3) { /* manobra travou no canto: outro lado */
           bot.aiUnstuckBlockMs = (bot.aiUnstuckBlockMs || 0) + 100 * (bot._stepMult || 1);
-          if (bot.aiUnstuckBlockMs > 350 && bot.aiUnstuckDir) {
-            bot.aiUnstuckBlockMs = 0;
+          if (bot.aiUnstuckBlockMs > 300 && bot.aiUnstuckDir) {
+            bot.aiUnstuckBlockMs = 0; bot.aiUnstuckSide = null;
             botStartUnstuck(room, bot, -bot.aiUnstuckDir[1], bot.aiUnstuckDir[0], now);
           }
         } else bot.aiUnstuckBlockMs = 0;
-      } else if (walked < step * 0.38) {
-        bot.aiStuckMs = (bot.aiStuckMs || 0) + 100 * (bot._stepMult || 1);
-        if (bot.aiStuckMs >= 500)
-          botStartUnstuck(room, bot, mx / mLen, mz / mLen, now);
-      } else bot.aiStuckMs = Math.max(0, (bot.aiStuckMs || 0) - 200);
+      } else {
+        if (proj < step * 0.45) {
+          bot.aiStuckMs = (bot.aiStuckMs || 0) + 100 * (bot._stepMult || 1);
+          if (bot.aiStuckMs >= 400)
+            botStartUnstuck(room, bot, mx / mLen, mz / mLen, now);
+        } else bot.aiStuckMs = Math.max(0, (bot.aiStuckMs || 0) - 100);
+        if (!bot.aiAnchorMs) {
+          bot.aiAnchorX = bot.x; bot.aiAnchorZ = bot.z; bot.aiAnchorMs = 1;
+        } else {
+          bot.aiAnchorMs += 100 * (bot._stepMult || 1);
+          if (bot.aiAnchorMs >= 900) {
+            const net = Math.hypot(bot.x - bot.aiAnchorX, bot.z - bot.aiAnchorZ);
+            if (net < 1.4 && botBlockedAt(room, bot,
+                  bot.x + mx / mLen * 1.6, bot.z + mz / mLen * 1.6))
+              botStartUnstuck(room, bot, mx / mLen, mz / mLen, now);
+            bot.aiAnchorMs = 0;
+          }
+        }
+      }
     } else bot.speed = 0;
     /* agacha na cobertura/curando/mira longa; senao em pe */
     bot.pose = (healingNow || (bot.aiCoverUntil && now < bot.aiCoverUntil) ||

@@ -2986,6 +2986,22 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
   #btnSpecLike.liked{filter:grayscale(.35) brightness(.8);}
   #btnSpecList{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.4);}
   #btnSpecExit{background:linear-gradient(180deg,#ffb02e,#ff8a1e);color:#241300;box-shadow:0 5px 0 #a85a00;}
+  #btnSpecReport{background:rgba(255,71,87,.22);color:#ffb3ba;border:2px solid rgba(255,71,87,.75);}
+  #btnEndReport{background:rgba(255,71,87,.2);color:#ffb3ba;border:2px solid rgba(255,71,87,.75);}
+  /* DENUNCIAR estilo FF (v22:44): motivos prontos, simples */
+  #reportOverlay{z-index:70;}
+  .repReasons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0;}
+  .repReasons button{min-height:48px;border-radius:12px;border:2px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:900;
+    font-size:13.5px;cursor:pointer;padding:7px 8px;text-align:left;}
+  .repReasons button.on{background:rgba(255,71,87,.3);border-color:#ff4757;
+    box-shadow:0 0 0 2px rgba(255,71,87,.55);}
+  .repField{width:100%;box-sizing:border-box;border-radius:12px;margin-top:7px;
+    border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;
+    font:inherit;font-weight:700;padding:11px 12px;}
+  textarea.repField{min-height:64px;resize:vertical;}
+  .repStatus{font-weight:900;}
+  @media (max-width:520px){ .repReasons{grid-template-columns:1fr;} }
   #specList{display:none;margin-top:8px;background:rgba(5,10,20,.92);border:2px solid rgba(255,255,255,.3);
     border-radius:16px;padding:8px;max-height:34dvh;overflow-y:auto;pointer-events:auto !important;}
   #specList.on{display:block;}
@@ -3196,6 +3212,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="specList"></div>
     <div class="specBtns">
       <button id="btnSpecLike" type="button">👍 LIKE</button>
+      <button id="btnSpecReport" type="button" style="display:none">🚩 DENUNCIAR</button>
       <button id="btnSpecList" type="button">👥 JOGADORES</button>
       <button id="btnSpecExit" type="button">🏠 SAIR</button>
     </div>
@@ -3542,7 +3559,7 @@ svg.gunArt{display:block;margin:0 auto;width:100%;max-width:100%;filter:drop-sha
     <div id="menuCoins"></div>
     <div class="hint">✈️ Pula do avião · 🧎 agacha · 🛌 deita · 🏃 corre · ❄️ gelo · 💃 emote</div>
   </div>
-  <div id="buildTag">v22:20</div>
+  <div id="buildTag">v22:44</div>
 </div>
 <script>
 /* Vigia de abertura: erro de fundo NAO tampa o jogo. Se o lobby abriu,
@@ -3604,12 +3621,12 @@ setTimeout(function(){
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Tenta tocar em JOGAR; se não responder, toca em RECARREGAR. " +
-      "Confere se no canto do lobby aparece v22:20.", false);
+      "Confere se no canto do lobby aparece v22:44.", false);
   } else {
     window.__zfShowError("O jogo demorou pra carregar" +
       (window.__zfBootError ? " (" + window.__zfBootError + ")" : "") +
       ". Toca em RECARREGAR. Se continuar, fecha a aba, abre o link de novo " +
-      "e confere se no canto do lobby aparece v22:20.", true);
+      "e confere se no canto do lobby aparece v22:44.", true);
   }
 }, 7000);
 </script>
@@ -3793,6 +3810,7 @@ setTimeout(function(){
         <button type="button" data-frtab="friends" class="on">👥 Meus amigos</button>
         <button type="button" data-frtab="requests">📩 Pedidos <span id="frReqCnt"></span></button>
         <button type="button" data-frtab="add">➕ Adicionar</button>
+        <button type="button" data-frtab="reports">🚩 Minhas denúncias</button>
       </div>
       <div class="ffMain" id="frMain">
         <div id="frInvites"></div>
@@ -4750,6 +4768,25 @@ setTimeout(function(){
   </div>
 </div>
 
+<div class="overlay" id="reportOverlay" style="display:none">
+  <div class="panel" style="width:min(560px,96vw);max-height:94dvh;overflow-y:auto">
+    <h2>🚩 DENUNCIAR JOGADOR</h2>
+    <p class="note" id="repWho">Jogador</p>
+    <div class="repReasons" id="repReasons"></div>
+    <textarea class="repField" id="repDesc" maxlength="500"
+      placeholder="Descrição (opcional): conta o que aconteceu"></textarea>
+    <input class="repField" id="repProof" maxlength="500"
+      placeholder="Prova (opcional): link do vídeo/print">
+    <p class="note">A administração analisa a prova antes de punir.
+      Ninguém é banido só pela quantidade de denúncias.</p>
+    <div class="shopMsg" id="repMsg"></div>
+    <div class="panelBtns">
+      <button class="btnGhost" id="btnRepCancel" type="button">CANCELAR</button>
+      <button class="btnMain" id="btnRepSend" type="button">🚩 ENVIAR DENÚNCIA</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="endOverlay">
   <div class="panel">
     <div class="endHero">
@@ -4784,6 +4821,7 @@ setTimeout(function(){
       <button class="btnGhost" id="btnEndMenu">🏠 MENU</button>
       <button class="btnGhost" id="btnSpectate" style="display:none">👀 TELAR</button>
       <button id="btnEndLike" type="button">👍 LIKE</button>
+      <button id="btnEndReport" type="button" style="display:none">🚩 DENUNCIAR</button>
       <button class="btnMain" id="btnAgain">▶ JOGAR OUTRA</button>
     </div>
   </div>
@@ -15382,14 +15420,14 @@ function muzzleFlash(colorHex){
   flashT = 0.045;
 }
 
-/* ===== ABERTURA LEVE (v22:20) =====
+/* ===== ABERTURA LEVE (v22:42) =====
    O Three.js (845 KB) fica guardado como texto e SO e lido quando o 3D
    e necessario: tocar JOGAR/ONLINE ou lobby 3D em aparelho forte.
    Antes ele era lido na abertura (em base64, 1,15 MB) e o lobby 3D
    montava cena+sombra+texturas 300ms depois de abrir: no celular fraco
    isso congelava a tela e os botoes nao respondiam. Agora o lobby abre
    so com HTML/CSS + boneco desenhado, botoes vivos na hora. */
-var BUILD_TAG = "v22:20";
+var BUILD_TAG = "v22:44";
 try{ document.getElementById("buildTag").textContent = BUILD_TAG; }catch(e){}
 var threeLoaded = false;
 function ensureThree(){
@@ -18301,6 +18339,8 @@ function renderSpectateHud(){
     var b = $(id); if (b) b.style.display = canCycle ? "" : "none";
   });
   if (!canCycle) spectate.listOpen = false;
+  var rb = $("btnSpecReport");
+  if (rb) rb.style.display = reportableBot(t) ? "" : "none";
   var liked = !!spectate.liked[t.id || t.name];
   var lb = $("btnSpecLike");
   if (spectate._hudLiked !== liked){
@@ -18431,6 +18471,8 @@ function resultLikeTarget(){
 function updateResultLikeBtn(){
   var btn = $("btnEndLike"); if (!btn) return;
   var t = resultLikeTarget();
+  var erb = $("btnEndReport");
+  if (erb) erb.style.display = reportableBot(t) ? "" : "none";
   if (!t){ btn.style.display = "none"; return; }
   btn.style.display = "";
   var liked = !!spectate.liked[t.id || t.name];
@@ -23586,7 +23628,7 @@ function botThrowGrenade(bot, tx, tz){
     feed("💣 " + bot.name + " jogou uma granada!");
 }
 var BOT_CLOSE_W = ["mp40", "escopeta", "uzi", "ump"];
-/* BOT PRESO NA PAREDE (Vice v22:20): testa com a colisao de verdade
+/* BOT PRESO NA PAREDE (Vice v22:42): testa com a colisao de verdade
    quanto anda pra cada lado e escolhe a saida livre (contornar pela
    esquerda/direita, diagonal pra tras ou recuar). A manobra dura
    ~0,9s e NAO e apagada pelo alvo refeito todo frame no Contra
@@ -23611,16 +23653,22 @@ function botStartUnstuck(bot, pos, wantX, wantZ){
     /* lado livre vale mais; recuar so se nao tiver lado; repetir o
        mesmo lado da manobra anterior evita vai-e-volta na parede */
     var score = botProbeFree(pos, cx, cz, 2.4) - (i === 4 ? 0.35 : i * 0.02);
-    if (bot.unstuckDirX != null &&
-        cx * bot.unstuckDirX + cz * bot.unstuckDirZ > 0.5) score += 0.25;
+    if (bot.unstuckSideX != null &&
+        cx * bot.unstuckSideX + cz * bot.unstuckSideZ > 0.5) score += 0.6;
     if (score > bestScore){ bestScore = score; best = [cx, cz]; }
   }
   bot.unstuckDirX = best[0]; bot.unstuckDirZ = best[1];
+  bot.unstuckSideX = best[0]; bot.unstuckSideZ = best[1];
   bot.unstuckWantX = wantX; bot.unstuckWantZ = wantZ;
-  /* dura ate a frente liberar (checagem barata a cada 0,15s),
-     no maximo 2,2s pra nao sair andando pra longe */
-  bot.unstuckT = 2.2; bot.unstuckCheckT = 0.3; bot.unstuckBlockT = 0;
-  bot.stuckT = 0;
+  /* v22:42: manobra com PONTO DE SAIDA (lado + um pouco pra frente)
+     e so termina chegando nele ou com a frente livre DEPOIS de
+     andar de verdade — antes acabava cedo/recuava e o bot voltava
+     pra parede (gelo do print do Vice). */
+  bot.unstuckTX = pos.x + best[0] * 4.2 + wantX * 0.6;
+  bot.unstuckTZ = pos.z + best[1] * 4.2 + wantZ * 0.6;
+  bot.unstuckStartX = pos.x; bot.unstuckStartZ = pos.z;
+  bot.unstuckT = 3.2; bot.unstuckCheckT = 0.3; bot.unstuckBlockT = 0;
+  bot.stuckT = 0; bot._anchorT = 0;
 }
 function updateBot(bot, dt){
   if (!bot || !bot.parts || !bot.parts.group) return;
@@ -24048,16 +24096,35 @@ function updateBot(bot, dt){
     bot.unstuckCheckT = (bot.unstuckCheckT || 0) - dt;
     if (bot.unstuckCheckT <= 0){
       bot.unstuckCheckT = 0.15;
-      if (botProbeFree(pos, bot.unstuckWantX || 0,
-                       bot.unstuckWantZ || 0, 2.0) > 0.85)
-        bot.unstuckT = 0;   /* frente livre: retoma o caminho */
+      var walkedOut = Math.hypot(pos.x - (bot.unstuckStartX || pos.x),
+                                 pos.z - (bot.unstuckStartZ || pos.z));
+      if (walkedOut > 1.8 && botProbeFree(pos, bot.unstuckWantX || 0,
+                       bot.unstuckWantZ || 0, 2.0) > 0.92)
+        bot.unstuckT = 0;   /* passou do obstaculo: retoma o caminho */
     }
-    move.set(bot.unstuckDirX || 0, 0, bot.unstuckDirZ || 0);
+    var uwx = (bot.unstuckTX || pos.x) - pos.x;
+    var uwz = (bot.unstuckTZ || pos.z) - pos.z;
+    if (Math.hypot(uwx, uwz) < 0.7){
+      /* chegou no ponto de saida mas a frente continua bloqueada
+         (parede comprida): estica a manobra pro mesmo lado em vez
+         de voltar pro alvo e encostar de novo */
+      if (botProbeFree(pos, bot.unstuckWantX || 0,
+                       bot.unstuckWantZ || 0, 2.0) < 0.92){
+        bot.unstuckTX += (bot.unstuckSideX || 0) * 4.2 +
+                         (bot.unstuckWantX || 0) * 0.6;
+        bot.unstuckTZ += (bot.unstuckSideZ || 0) * 4.2 +
+                         (bot.unstuckWantZ || 0) * 0.6;
+        bot.unstuckStartX = pos.x; bot.unstuckStartZ = pos.z;
+        bot.unstuckT = Math.max(bot.unstuckT, 2.5);
+        uwx = bot.unstuckTX - pos.x; uwz = bot.unstuckTZ - pos.z;
+        move.set(uwx, 0, uwz).normalize();
+      } else bot.unstuckT = 0;
+    } else move.set(uwx, 0, uwz).normalize();
     speed = Math.max(speed, 6.8);
     if (!combat)
       bot.parts.group.rotation.y = angleLerp(bot.parts.group.rotation.y,
         Math.atan2(move.x, move.z), dampK(8, dt));
-    if (bot.unstuckT <= 0) bot.unstuckCd = 0.8;
+    if (bot.unstuckT <= 0) bot.unstuckCd = 0.25;
   }
 
   /* velocidade suave: acelera, freia e desliza na parede igual ao jogador */
@@ -24069,26 +24136,44 @@ function updateBot(bot, dt){
   if (bot.vel.lengthSq() > 0.0004)
     moveActor(pos, bot.vel.x * dt, bot.vel.z * dt, 0.55);
   if (wantVel.length() > 2){
-    var moved = Math.hypot(pos.x-beforeX, pos.z-beforeZ);
-    var esperado = wantVel.length() * dt;
+    var wl2 = wantVel.length();
+    var esperado = wl2 * dt;
+    /* v22:42: progresso NA DIRECAO que ele quer ir. Antes era o
+       total andado: deslizando de lado no gelo/parede (strafe de
+       combate) ele andava >38% e a deteccao NUNCA disparava —
+       ficava vai-e-volta encostado, igual no video do Vice. */
+    var proj = ((pos.x-beforeX) * wantVel.x +
+                (pos.z-beforeZ) * wantVel.z) / wl2;
     if (bot.unstuckT > 0){
-      /* manobra tambem travou (canto): troca de lado na hora */
-      if (moved < esperado * 0.3){
+      if (proj < esperado * 0.3){
         bot.unstuckBlockT = (bot.unstuckBlockT || 0) + dt;
-        if (bot.unstuckBlockT > 0.35){
-          var wvl = wantVel.length();
+        if (bot.unstuckBlockT > 0.3){
+          bot.unstuckSideX = null; /* canto: libera trocar de lado */
           botStartUnstuck(bot, pos, -bot.unstuckDirZ, bot.unstuckDirX);
         }
       } else bot.unstuckBlockT = 0;
-    } else if (moved < esperado * 0.38){
-      /* querendo andar mas quase nao sai do lugar: parede na frente */
-      bot.stuckT = (bot.stuckT || 0) + dt;
-      if (bot.stuckT > 0.55 && bot.unstuckCd <= 0){
-        var wl = wantVel.length();
-        botStartUnstuck(bot, pos, wantVel.x / wl, wantVel.z / wl);
+    } else {
+      if (proj < esperado * 0.45){
+        bot.stuckT = (bot.stuckT || 0) + dt;
+        if (bot.stuckT > 0.4 && bot.unstuckCd <= 0)
+          botStartUnstuck(bot, pos, wantVel.x / wl2, wantVel.z / wl2);
+      } else bot.stuckT = Math.max(0, (bot.stuckT || 0) - dt);
+      /* ancora: andando mas sem sair do lugar em ~0,9s (vai-e-volta
+         encostado) e com a frente bloqueada = travado tambem */
+      if (bot._anchorT == null || bot._anchorT === 0){
+        bot._anchorX = pos.x; bot._anchorZ = pos.z; bot._anchorT = 0.0001;
+      } else {
+        bot._anchorT += dt;
+        if (bot._anchorT >= 0.9){
+          var net = Math.hypot(pos.x - bot._anchorX, pos.z - bot._anchorZ);
+          if (net < 1.4 && bot.unstuckCd <= 0 &&
+              botProbeFree(pos, wantVel.x / wl2, wantVel.z / wl2, 1.6) < 0.55)
+            botStartUnstuck(bot, pos, wantVel.x / wl2, wantVel.z / wl2);
+          bot._anchorT = 0;
+        }
       }
-    } else bot.stuckT = Math.max(0, (bot.stuckT || 0) - dt * 2);
-  }
+    }
+  } else { bot.stuckT = 0; bot._anchorT = 0; }
   bot.speed = bot.vel.length();
   bot.walkPhase += bot.speed * dt * 1.55;
   var botPose = (br.crouchT > 0 || br.healT > 0 ||
@@ -30601,6 +30686,36 @@ function renderFriends(){
       hint.textContent = "🎮 Cria uma sala em ONLINE COM AMIGOS e volta aqui pra convidar teus amigos com 1 toque.";
       list.appendChild(hint);
     }
+  } else if (frTab === "reports"){
+    list.innerHTML = '<div class="frEmpty">🚩 Carregando tuas denúncias…</div>';
+    apiPost("/api/denuncia/minhas", { token:account.token })
+    .then(function(j){
+      if (frTab !== "reports") return;
+      if (!j.ok){ list.innerHTML = '<div class="frEmpty">' +
+        escHtml(shopErr(j)) + '</div>'; return; }
+      var reps = j.reports || [];
+      if (!reps.length){
+        list.innerHTML = '<div class="frEmpty">🚩 Nenhuma denúncia ainda.<br>' +
+          'Na partida, telando ou no resultado, toca em <b>🚩 DENUNCIAR</b>.</div>';
+        return;
+      }
+      var stTxt = { "pendente":"⏳ Pendente",
+        "em-analise":"🔎 Em análise", "resolvida":"✅ Resolvida",
+        "rejeitada":"❌ Não comprovada" };
+      list.innerHTML = reps.map(function(r){
+        return '<div class="frRow"><div class="frInfo">' +
+          '<div class="frName">🚩 ' + escHtml(r.targetName) +
+          ' <small>ID ' + r.targetId + '</small></div>' +
+          '<div class="frSub">' + escHtml(r.reasonLabel) + ' · ' +
+          new Date(r.at).toLocaleString("pt-BR") + '</div>' +
+          '<div class="repStatus">' +
+          (stTxt[r.status] || escHtml(r.status)) + '</div>' +
+          '</div></div>';
+      }).join("");
+    }).catch(function(){
+      if (frTab === "reports")
+        list.innerHTML = '<div class="frEmpty">❌ Sem conexão. Tenta de novo.</div>';
+    });
   } else if (frTab === "requests"){
     if (!frData.requestsIn.length && !frData.requestsOut.length)
       list.innerHTML = '<div class="frEmpty">📩 Nenhum pedido agora.<br>Quando alguém te adicionar, aparece aqui.</div>';
@@ -30729,23 +30844,9 @@ $("frMain").addEventListener("click", function(e){
   }
   else if (act === "callteam") callFriendToTeam(id, btn);
   else if (act === "report"){
-    var motivo = prompt("🚩 Denunciar jogador ID " + id +
-      "\nQual o motivo? (ex.: hack, xingamento, trapaca)");
-    if (!motivo || !motivo.trim()) return;
-    var prova = prompt("Prova (opcional): cola o link do video/print " +
-      "ou escreve o que aconteceu. Pode deixar vazio.") || "";
-    btn.disabled = true;
-    apiPost("/api/denuncia/criar", { token:account.token, playerId:id,
-      reason:motivo.trim(), proof:prova.trim() }).then(function(j){
-      btn.disabled = false;
-      if (!j.ok){ frMsg(shopErr(j)); return; }
-      frMsg(j.already
-        ? "🚩 Tu ja denunciou esse jogador e ta pendente. O dono vai ver."
-        : "🚩 Denuncia enviada! O dono ve no painel e decide.");
-    }).catch(function(){
-      btn.disabled = false;
-      frMsg("❌ Sem conexão. Tenta de novo.");
-    });
+    openReport({ accountId:id, name:"jogador ID " + id },
+      { source:"amigos", onDone:function(){ frMsg(
+        "🚩 Denúncia enviada! Vê o status em 🚩 Minhas denúncias."); } });
   }
   else if (act === "dismiss")
     frAction("/api/amigos/limpar-convite", { fromId:id }, btn, "Convite dispensado.");
@@ -33260,6 +33361,101 @@ $("btnSpectate").addEventListener("click", function(){
   if (typeof end3dDetach === "function") end3dDetach();
   if (!spectate.on) startSpectate(spectate.killerId);
   else renderSpectateHud();
+});
+/* ===== DENUNCIAR estilo FF (v22:44) =====
+   Botao dentro da partida (telando quem te matou/companheiro
+   no CS), no resultado e na busca de amigos. So jogador real
+   com conta (bot nao se denuncia). Motivos prontos, descricao
+   e prova opcionais; confirmacao na tela ao enviar. */
+var REPORT_REASONS_UI = [
+  ["hack","🚫 Hack ou trapaça"],
+  ["aimbot","🎯 Aimbot (mira automática)"],
+  ["wallhack","🧱 Wallhack (ver pelas paredes)"],
+  ["speed","🏃 Speed Hack (velocidade ilegal)"],
+  ["toxico","☠️ Comportamento tóxico"],
+  ["ofensas","🤬 Ofensas e palavrões"],
+  ["bug","🐛 Abuso de bugs"],
+  ["perfil","🪪 Nome ou perfil impróprio"],
+  ["outros","❓ Outros motivos"]
+];
+var reportCtx = null, reportReason = null;
+function reportableBot(b){
+  return !!(b && b.remote && b.accountId && !b.botFlag);
+}
+function reportMatchCtx(source){
+  return { matchId:(typeof state !== "undefined" && state && state.matchId) ||
+             (typeof csMode !== "undefined" && csMode && csMode.matchId) || null,
+           mode:(typeof csActive === "function" && csActive()) ? "contra"
+             : (typeof gameMode !== "undefined" ? gameMode : null),
+           source:source || null };
+}
+function openReport(target, ctx){
+  if (!account.token || !account.profile){
+    feed("🚩 Entra na tua conta pra denunciar."); return;
+  }
+  if (!target || !target.accountId){
+    feed("🚩 Só dá pra denunciar jogador real com conta."); return;
+  }
+  reportCtx = { accountId:target.accountId, name:target.name || "",
+                matchId:ctx && ctx.matchId || null,
+                mode:ctx && ctx.mode || null,
+                source:ctx && ctx.source || null,
+                onDone:ctx && ctx.onDone || null };
+  reportReason = null;
+  $("repWho").textContent = "Denunciar: " + reportCtx.name +
+    " · ID " + reportCtx.accountId +
+    (reportCtx.matchId ? " · partida " + reportCtx.matchId : "");
+  $("repDesc").value = ""; $("repProof").value = "";
+  $("repMsg").textContent = "";
+  var box = $("repReasons"); box.innerHTML = "";
+  REPORT_REASONS_UI.forEach(function(r){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = r[1];
+    b.addEventListener("click", function(){
+      reportReason = r[0];
+      box.querySelectorAll("button").forEach(function(x){
+        x.classList.toggle("on", x === b); });
+    });
+    box.appendChild(b);
+  });
+  $("reportOverlay").style.display = "flex";
+}
+function closeReport(){
+  $("reportOverlay").style.display = "none"; reportCtx = null;
+}
+$("btnRepCancel").addEventListener("click", closeReport);
+$("btnRepSend").addEventListener("click", function(){
+  if (!reportCtx) return;
+  if (!reportReason){
+    $("repMsg").textContent = "⚠️ Escolhe o motivo da denúncia."; return;
+  }
+  var btn = this; btn.disabled = true;
+  var ctx = reportCtx;
+  apiPost("/api/denuncia/criar", { token:account.token,
+    playerId:ctx.accountId, reasonCode:reportReason,
+    description:$("repDesc").value.trim(),
+    proof:$("repProof").value.trim(),
+    matchId:ctx.matchId, mode:ctx.mode, source:ctx.source
+  }).then(function(j){
+    btn.disabled = false;
+    if (!j.ok){ $("repMsg").textContent = shopErr(j); return; }
+    closeReport();
+    feed(j.already
+      ? "🚩 Tu já denunciou " + ctx.name + " e tá em análise."
+      : "🚩 Denúncia enviada! A administração vai analisar a prova.");
+    if (ctx.onDone) ctx.onDone(j);
+  }).catch(function(){
+    btn.disabled = false;
+    $("repMsg").textContent = "❌ Sem conexão. Tenta de novo.";
+  });
+});
+$("btnSpecReport").addEventListener("click", function(){
+  var t = specTarget();
+  if (reportableBot(t)) openReport(t, reportMatchCtx("telar"));
+});
+$("btnEndReport").addEventListener("click", function(){
+  var t = resultLikeTarget();
+  if (reportableBot(t)) openReport(t, reportMatchCtx("resultado"));
 });
 $("btnSpecPrev").addEventListener("click", function(){ specCycle(-1); });
 $("btnSpecNext").addEventListener("click", function(){ specCycle(1); });

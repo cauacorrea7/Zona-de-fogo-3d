@@ -749,7 +749,7 @@ function defaultState() {
     orders: {},    // codigo -> pedido
     mailBroadcasts: [], // avisos pra todos (entregues 1x por conta)
     mailSent: [],  // historico do dono: correios enviados
-    /* PAINEL ADMINISTRATIVO (v22:20): banimentos, denuncias,
+    /* PAINEL ADMINISTRATIVO (v22:42): banimentos, denuncias,
        alertas anti-hack (so alerta, NUNCA ban automatico), log de
        acoes de admin e historico de alteracoes de conta. */
     bans: [], reports: [], adminLog: [], antihackAlerts: [],
@@ -1150,13 +1150,15 @@ function createShop(env) {
      BUILD_TAG do index.html igual); o broadcast nasce sozinho no
      banco, entrega 1x por conta (mailSeen) e apagado nao volta.
      Sem novidades escritas, cai no texto padrao. */
-  const MAIL_UPDATE = { version:"v22:20",
-    novidades:"o bot nao fica mais andando reto contra " +
-      "a parede: se travar num bloco/parede ele contorna " +
-      "pelo lado livre e continua o caminho, no Contra " +
-      "Squad e no mapa grande. Inclui o painel " +
-      "administrativo fora do jogo e a barra de cima do " +
-      "Contra Squad um pouco menor." };
+  const MAIL_UPDATE = { version:"v22:44",
+    novidades:"sistema de denuncias completo estilo FF: " +
+      "botao DENUNCIAR na partida (telando e no resultado), " +
+      "motivos prontos (hack, aimbot, wallhack, speed, " +
+      "toxico e mais), descricao e prova, minhas denuncias " +
+      "com status e aviso no correio quando a analise " +
+      "terminar. Ninguem e banido so pela quantidade de " +
+      "denuncias: o dono analisa a prova antes. E o bot " +
+      "nao fica mais andando reto contra a parede nem o gelo." };
   function ensureMail(state) {
     let changed = false;
     if (!Array.isArray(state.mailBroadcasts)) { state.mailBroadcasts = []; changed = true; }
@@ -1934,7 +1936,7 @@ function createShop(env) {
     };
   }
 
-  /* ----- dono / painel administrativo (v22:20) -----
+  /* ----- dono / painel administrativo (v22:42) -----
      Niveis: DONO pode tudo. MODERADOR (senha propria, definida
      pelo dono no painel) pode ver jogadores/estatisticas/
      historico, banir TEMPORARIO (max 30 dias), desbanir
@@ -2048,10 +2050,47 @@ function createShop(env) {
       unbanReason:b.unbanReason || null,
       endedAt:b.endedAt || null, endReason:b.endReason || null };
   }
-  function reportPublic(r) {
+  /* DENUNCIAS (v22:44): motivos prontos estilo FF (referencia
+     de funcionamento, sem logo/assets). Quantidade de denuncia
+     NUNCA bane sozinho: so o admin, depois de ver a prova. */
+  const REPORT_REASONS = {
+    hack:"Hack ou trapaça",
+    aimbot:"Aimbot (mira automática)",
+    wallhack:"Wallhack (enxergar através das paredes)",
+    speed:"Speed Hack (velocidade ilegal)",
+    toxico:"Comportamento tóxico",
+    ofensas:"Ofensas e palavrões",
+    bug:"Abuso de bugs",
+    perfil:"Nome ou perfil impróprio",
+    outros:"Outros motivos"
+  };
+  const REPORT_HACK_REASONS = ["hack","aimbot","wallhack","speed"];
+  const REPORT_DAY_LIMIT = 5;      /* denuncias por jogador/dia */
+  const REPORT_COOLDOWN_MS = 30000;
+  /* denunciante com muita denuncia rejeitada = possivel abuso;
+     sinaliza pro admin (nunca pune sozinho) */
+  function reporterStats(state, fromId) {
+    ensureAdmin(state);
+    const mine = state.reports.filter((r) => r.fromId === fromId);
+    const rejected = mine.filter((r) => r.status === "rejeitada").length;
+    const decided = mine.filter((r) =>
+      r.status === "resolvida" || r.status === "rejeitada").length;
+    return { made:mine.length, rejected, decided,
+      flagged:rejected >= 3 && decided > 0 && rejected / decided >= 0.6 };
+  }
+  function reportPublic(r, state) {
+    const from = state ? reporterStats(state, r.fromId) : null;
     return { id:r.id, targetId:r.targetId, targetName:r.targetName,
       fromId:r.fromId, fromName:r.fromName, reason:r.reason,
+      reasonCode:r.reasonCode || "outros",
+      reasonLabel:r.reasonLabel || r.reason,
+      description:r.description || "",
       proof:r.proof || "", status:r.status, at:r.at,
+      matchId:r.matchId || null, mode:r.mode || null,
+      source:r.source || null, outcome:r.outcome || null,
+      alertId:r.alertId || null,
+      fromStats:from ? { made:from.made, rejected:from.rejected,
+        flagged:from.flagged } : null,
       resolvedAt:r.resolvedAt || null, resolvedBy:r.resolvedBy || null,
       resolution:r.resolution || null, banId:r.banId || null };
   }
@@ -2059,12 +2098,13 @@ function createShop(env) {
     return { id:a.id, at:a.at, playerId:a.playerId,
       playerName:a.playerName, kind:a.kind, severity:a.severity,
       evidence:a.evidence, matchId:a.matchId || null,
+      reportId:a.reportId || null,
       status:a.status, reviewedBy:a.reviewedBy || null,
       reviewedAt:a.reviewedAt || null };
   }
   /* ANTI-HACK: heuristica gera ALERTA com evidencia; nunca
      pune sozinho. Dedupe por partida+tipo pra nao floodar. */
-  function addAntihackAlert(state, player, kind, severity, evidence, matchId) {
+  function addAntihackAlert(state, player, kind, severity, evidence, matchId, reportId) {
     if (!player || isOwnerProfile(player)) return null;
     ensureAdmin(state);
     const mid = matchId ? String(matchId).slice(0, 64) : null;
@@ -2075,6 +2115,7 @@ function createShop(env) {
       playerId:player.id, playerName:player.name, kind,
       severity:severity || "media",
       evidence:cleanAdminText(evidence, 400), matchId:mid,
+      reportId:reportId || null,
       status:"pendente", reviewedBy:null, reviewedAt:null };
     state.antihackAlerts.push(alert);
     return alert;
@@ -2135,7 +2176,12 @@ function createShop(env) {
         now - p.lastSeen < 2 * 60 * 1000).length,
       bansActive:state.bans.filter((b) => banPublic(b).active).length,
       bansTotal:state.bans.length,
-      reportsPending:state.reports.filter((r) => r.status === "pendente").length,
+      reportsPending:state.reports.filter((r) =>
+        r.status === "pendente" || r.status === "em-analise").length,
+      reportsAnalise:state.reports.filter((r) =>
+        r.status === "em-analise").length,
+      reportsRejected:state.reports.filter((r) =>
+        r.status === "rejeitada").length,
       reportsTotal:state.reports.length,
       alertsPending:state.antihackAlerts.filter((a) => a.status === "pendente").length,
       alertsTotal:state.antihackAlerts.length,
@@ -2158,7 +2204,7 @@ function createShop(env) {
         state.config.moderator.hash),
       stats:adminStats(state),
       bans:state.bans.slice(-100).reverse().map(banPublic),
-      reports:state.reports.slice(-100).reverse().map(reportPublic),
+      reports:state.reports.slice(-100).reverse().map((r) => reportPublic(r, state)),
       alerts:state.antihackAlerts.slice(-100).reverse().map(alertPublic),
       adminLog:state.adminLog.slice(-100).reverse(),
       /* historico de conta (e-mail/login) so o dono ve */
@@ -2184,9 +2230,9 @@ function createShop(env) {
       ranked:rankedPublic(p), counterSquad:csPublic(p),
       matchHistory:hist.slice().reverse(),
       reportsAgainst:state.reports.filter((r) => r.targetId === p.id)
-        .slice(-30).reverse().map(reportPublic),
+        .slice(-30).reverse().map((r) => reportPublic(r, state)),
       reportsMade:state.reports.filter((r) => r.fromId === p.id)
-        .slice(-30).reverse().map(reportPublic),
+        .slice(-30).reverse().map((r) => reportPublic(r, state)),
       bans:state.bans.filter((b) => b.playerId === p.id)
         .slice(-30).reverse().map(banPublic),
       alerts:state.antihackAlerts.filter((a) => a.playerId === p.id)
@@ -3531,36 +3577,93 @@ function createShop(env) {
       return { ok: true, profile: publicProfile(me) };
     }),
 
-    /* ===== PAINEL ADMINISTRATIVO (v22:20) =====
+    /* ===== PAINEL ADMINISTRATIVO (v22:42) =====
        Denuncia: jogador logado denuncia outro (motivo
        obrigatorio, prova opcional texto/link). Admin ve na
        aba Denuncias e pode resolver ou punir dali. */
     "/api/denuncia/criar": async (body, ip) => {
-      rateLimit(ip, "denuncia", 10, 10 * 60 * 1000);
+      rateLimit(ip, "denuncia", 20, 10 * 60 * 1000);
       return mutate((state) => {
         const { player: me } = authPlayer(state, body.token);
         const target = findPlayerByQuery(state, body);
         if (!target) fail(404, "Jogador não encontrado. Confere o ID ou o nome exato.");
         if (target.id === me.id)
           fail(400, "Não dá pra denunciar você mesmo 😄");
-        const reason = cleanAdminText(body.reason, 300);
-        if (!reason) fail(400, "Escreve o motivo da denúncia.");
+        /* motivo pronto da lista; texto livre antigo vira
+           "outros" com a descricao = texto (compatibilidade) */
+        let reasonCode = String(body.reasonCode || "");
+        let description = cleanAdminText(body.description, 500);
+        if (!REPORT_REASONS[reasonCode]) {
+          const free = cleanAdminText(body.reason, 300);
+          if (!free && !reasonCode)
+            fail(400, "Escolhe o motivo da denúncia.");
+          if (reasonCode && !free)
+            fail(400, "Motivo de denúncia inválido.");
+          reasonCode = "outros";
+          if (!description) description = free;
+        }
         ensureAdmin(state);
-        /* anti-spam: mesma pessoa denunciando o mesmo jogador
-           com denuncia pendente nao duplica */
-        const dup = state.reports.find((r) => r.status === "pendente" &&
+        const now = Date.now();
+        /* anti-spam: duplicada aberta nao duplica; limite por
+           dia + cooldown entre denuncias do mesmo jogador */
+        const dup = state.reports.find((r) =>
+          (r.status === "pendente" || r.status === "em-analise") &&
           r.fromId === me.id && r.targetId === target.id);
         if (dup) return { __noSave:true, value:{ ok:true, already:true,
-          report:reportPublic(dup) } };
+          report:reportPublic(dup, state) } };
+        const mine = state.reports.filter((r) => r.fromId === me.id);
+        const last = mine[mine.length - 1];
+        if (last && now - last.at < REPORT_COOLDOWN_MS)
+          fail(429, "Espera um pouquinho entre uma denúncia e outra.");
+        if (mine.filter((r) => now - r.at < 86400000).length >=
+            REPORT_DAY_LIMIT)
+          fail(429, "Limite de denúncias por dia atingido. " +
+            "Amanhã dá pra denunciar de novo.");
         const report = { id:adminId("rep"), targetId:target.id,
           targetName:target.name, fromId:me.id, fromName:me.name,
-          reason, proof:cleanAdminText(body.proof, 500),
-          status:"pendente", at:Date.now(), resolvedAt:null,
-          resolvedBy:null, resolution:null, banId:null };
+          reason:REPORT_REASONS[reasonCode], reasonCode,
+          reasonLabel:REPORT_REASONS[reasonCode], description,
+          proof:cleanAdminText(body.proof, 500),
+          matchId:body.matchId
+            ? cleanAdminText(body.matchId, 64) : null,
+          mode:body.mode ? cleanAdminText(body.mode, 24) : null,
+          source:body.source ? cleanAdminText(body.source, 24) : null,
+          status:"pendente", at:now, resolvedAt:null,
+          resolvedBy:null, resolution:null, outcome:null,
+          banId:null, alertId:null };
         state.reports.push(report);
-        return { ok:true, report:reportPublic(report) };
+        /* denuncia de hack conversa com o anti-hack: gera alerta
+           ligado a denuncia pra analise conjunta. So alerta:
+           quantidade de denuncia NUNCA bane sozinho. */
+        if (REPORT_HACK_REASONS.includes(reasonCode)) {
+          const alert = addAntihackAlert(state, target, reasonCode,
+            "media",
+            "Denúncia de jogador: " + REPORT_REASONS[reasonCode] +
+            " (denúncia " + report.id + ", por " + me.name +
+            " ID " + me.id + ")" +
+            (description ? " — " + description.slice(0, 160) : "") +
+            ". Conferir prova antes de punir.",
+            report.matchId, report.id);
+          if (alert) report.alertId = alert.id;
+        }
+        return { ok:true, report:reportPublic(report, state) };
       });
     },
+
+    /* Minhas denuncias: status visivel pra quem denunciou,
+       sem dado privado do outro jogador */
+    "/api/denuncia/minhas": async (body) => read((state) => {
+      const { player: me } = authPlayer(state, body.token);
+      ensureAdmin(state);
+      return { ok:true, reports:state.reports
+        .filter((r) => r.fromId === me.id)
+        .slice(-30).reverse().map((r) => ({
+          id:r.id, targetId:r.targetId, targetName:r.targetName,
+          reasonLabel:r.reasonLabel || r.reason,
+          status:r.status, at:r.at,
+          resolvedAt:r.resolvedAt || null,
+          outcome:r.outcome || null })) };
+    }),
 
     /* Banir: dono qualquer; moderador so temporario <=30d.
        Motivo obrigatorio (validado em applyBan). */
@@ -3600,8 +3703,12 @@ function createShop(env) {
       });
     },
 
-    /* Denuncia: resolver sem punir ou punir (bane o denunciado
-       e resolve junto). Moderador punindo = temporario. */
+    /* Denuncia (v22:44): pendente -> em-analise -> resolvida/
+       rejeitada. Acoes: analise, advertir (aviso no correio do
+       denunciado), punir (suspensao temporaria ou banimento),
+       resolver (sem punir), rejeitar. Ao concluir, quem
+       denunciou recebe aviso no correio SEM dado privado do
+       outro (so se houve providencia ou nao se comprovou). */
     "/api/dono/denuncia-resolver": async (body) => {
       const sess = authOwner(body.ownerToken);
       return mutate((state) => {
@@ -3609,32 +3716,82 @@ function createShop(env) {
         const report = state.reports.find((r) =>
           r.id === String(body.reportId || ""));
         if (!report) fail(404, "Denúncia não encontrada.");
-        if (report.status !== "pendente")
-          fail(409, "Essa denúncia já foi resolvida.");
+        if (report.status === "resolvida" ||
+            report.status === "rejeitada")
+          fail(409, "Essa denúncia já foi concluída.");
+        const action = String(body.action || "resolver");
+        const note = cleanAdminText(body.reason, 300);
+        if (action === "analise") {
+          report.status = "em-analise";
+          report.resolution = note || "em análise pela administração";
+          logAdmin(state, sess, "denuncia-analise",
+            { id:report.targetId, name:report.targetName },
+            report.reasonLabel || report.reason);
+          return { ok:true, report:reportPublic(report, state),
+                   ban:null };
+        }
         let ban = null;
-        if (body.action === "punir") {
+        if (action === "punir") {
           const target = playerById(state, report.targetId);
           if (!target) fail(404, "Jogador denunciado não existe mais.");
           ban = applyBan(state, sess, target,
             { kind:body.kind, days:body.days,
-              reason:cleanAdminText(body.reason, 300) ||
-                ("Denúncia: " + report.reason),
+              reason:note || ("Denúncia confirmada: " +
+                (report.reasonLabel || report.reason)),
               reportId:report.id });
           report.banId = ban.id;
+          report.outcome = ban.kind === "permanente"
+            ? "banimento" : "suspensao";
           report.resolution = "punido: " + ban.kind +
             (ban.days ? " " + ban.days + " dias" : "");
+          report.status = "resolvida";
+        } else if (action === "advertir") {
+          const target = playerById(state, report.targetId);
+          if (!target) fail(404, "Jogador denunciado não existe mais.");
+          sendMail(target, { kind:"aviso",
+            dedupe:"advertencia:" + report.id,
+            title:"⚠️ Advertência da administração",
+            body:"Tu recebeu uma advertência por: " +
+              (report.reasonLabel || report.reason) + ". " +
+              (note ? note + " " : "") +
+              "Respeita as regras pra não levar suspensão ou " +
+              "banimento. — Administração do Zona de Fogo 3D" });
+          report.outcome = "advertencia";
+          report.resolution = "advertência enviada no correio" +
+            (note ? ": " + note : "");
+          report.status = "resolvida";
+        } else if (action === "rejeitar") {
+          report.outcome = "rejeitada";
+          report.resolution = note ||
+            "rejeitada: infração não comprovada";
+          report.status = "rejeitada";
         } else {
-          report.resolution = cleanAdminText(body.reason, 300) ||
-            "resolvida sem punição";
+          report.outcome = "sem-punicao";
+          report.resolution = note || "resolvida sem punição";
+          report.status = "resolvida";
         }
-        report.status = "resolvida";
         report.resolvedAt = Date.now();
         report.resolvedBy = sess.name;
-        logAdmin(state, sess,
-          body.action === "punir" ? "denuncia-punir" : "denuncia-resolver",
+        /* avisa quem denunciou, sem revelar punicao/dado privado */
+        const reporter = playerById(state, report.fromId);
+        if (reporter) sendMail(reporter, { kind:"aviso",
+          dedupe:"denuncia-fim:" + report.id,
+          title:"🚩 Análise da tua denúncia concluída",
+          body:"A denúncia contra " + report.targetName +
+            " (" + (report.reasonLabel || report.reason) +
+            ") foi analisada. " +
+            (report.status === "rejeitada"
+              ? "Não foi comprovada infração dessa vez. " +
+                "Obrigado por avisar!"
+              : report.outcome === "sem-punicao"
+                ? "Foi resolvida pela administração. " +
+                  "Obrigado por avisar!"
+                : "Providências foram tomadas. " +
+                  "Obrigado por ajudar a manter o jogo limpo!") });
+        logAdmin(state, sess, "denuncia-" + action,
           { id:report.targetId, name:report.targetName },
           report.resolution);
-        return { ok:true, report:reportPublic(report),
+        return { ok:true, report:reportPublic(report, state),
                  ban:ban ? banPublic(ban) : null };
       });
     },
